@@ -24,6 +24,7 @@ export class FallbackActor {
     body.beginFill(color, 0.85).drawCircle(0, 0, 170).endFill();
   }
   deploy() {}
+  attack() {} // a marker has no attack clip; the renderer calls this for every attack event
   update() {}
   die() {}
   setBase() {}

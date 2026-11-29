@@ -10,8 +10,9 @@
 import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
 
 export const MAINLINE16_SYSTEM = 'env_v066_mainline16_ctrl', MAINLINE16_HIDE = 'mainline16_enemy_target_free';
-/** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, and the Miner Guerrilla (which only clears). */
-export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_3010_mcreep']);
+/** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, the Ursus Armored Caster, and the Miner
+ * Guerrilla (which only clears). */
+export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1110_uamord', 'enemy_3010_mcreep']);
 
 export function mainline16NativeReviewed(e = environments) {
   const rows = (e.envSystems?.[MAINLINE16_SYSTEM] ?? []).map(r => r.data), hide = (e.prefabs?.[MAINLINE16_HIDE] ?? []).map(r => r.data ?? r);
@@ -37,7 +38,8 @@ export function compileMainline16Rule(rune, key) {
 /** Devices and enemies of the chapter whose part in the pollution is built (stage-mainline16-devices.js,
  * enemy-army-features.js). */
 export const MAINLINE16_DEVICES = Object.freeze(['trap_270_spawnp', 'trap_271_fowstn', 'trap_272_nomstn']);
-export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'enemy_1109_uabone', 'enemy_10120_uaghst']);
+export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'enemy_1109_uabone', 'enemy_10120_uaghst', 'enemy_10120_uaghst_2',
+  'enemy_10121_uasnip', 'enemy_10121_uasnip_2', 'enemy_10124_uashld', 'enemy_10124_uashld_2']);
 const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty'];
 
 /** True when everything in the original level that touches the pollution is built: only the three reviewed devices

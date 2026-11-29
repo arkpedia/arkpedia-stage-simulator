@@ -1,10 +1,11 @@
-# Chapter 16: Toxic Pollution, its devices, the Miner Guerrilla and the Army Infiltrator
+# Chapter 16: Toxic Pollution, its devices, the Miner Guerrilla and the army's soldiers
 
 Every chapter 16 level names two things: the pollution system `env_v066_mainline16_ctrl` and the global buff `mainline16_enemy_target_free`. Every level also has Miner Guerrillas (`enemy_3010_mcreep`, PRTS 矿工游击队).
 
 Built so far:
 - **First batch:** the Miner Guerrilla, and the system where a level gives it nothing to do. Published 16-2 and its six-star variant, and CG-3 and its Challenge (1,224 available; main story 486 of 564).
 - **Second batch:** the pollution itself, the Heavily Polluted Facility, the Rock Wall, the Hidden Tunnel and the Army Infiltrator. Publishes 16-3 and its six-star variant (1,226 available; main story 488 of 564).
+- **Third batch:** the Army Shieldguards, the Army Crossbowmen and the Army Phantom. Publishes TR-27, 16-4 and its six-star variant, and the event stage CG-S-2, whose only missing piece was the Shieldguard (1,230 available; main story 491 of 564).
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -18,7 +19,7 @@ Built so far:
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
 - only the three devices below, none of them hidden (16-13 switches facilities on by wave action; not built);
 - no supplied card;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Miner Guerrilla and the Army Infiltrator;
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards and both Crossbowmen;
 - only ordinary tiles.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
@@ -52,6 +53,28 @@ Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sourc
 - **Attacks only neutral ground units** within 1 tile (here: Miner Guerrillas), for Physical damage of its ATK. It never attacks an operator.
 - **Engages one Miner Guerrilla:** every 0.3 s, if it holds none, the nearest free one whose body its 0.9 circle touches is held (centres up to 1.0 apart). Both stand still and fight. The hold ends when their centres are more than 1.1 apart, or either is gone.
 
+**Army Phantom** `enemy_10120_uaghst_2` (PRTS 集团军幽灵兵): the same soldier with 7,000 HP, 400 ATK and 250 DEF. No published stage has it yet.
+
+## Army Shieldguard
+
+`enemy_10124_uashld` (PRTS 集团军盾卫). 15,000 HP, 800 ATK, 1,500 DEF, 60 RES, speed 0.7, attack interval 3.8 s. The Army Veteran Shieldguard `enemy_10124_uashld_2` (集团军中坚盾卫) has 25,000 HP, 950 ATK and 1,800 DEF.
+- **More likely to be attacked:** taunt level 1.
+- **Engages three Miner Guerrillas:** as the Infiltrator does, one more every 0.3 s.
+- **Two attacks, both Physical at its ATK:** blocked, it strikes the operator blocking it. Not blocked, it strikes one Miner Guerrilla within 1 tile.
+- **Under the commander's order:** Physical and Arts damage it takes is reduced by 40%.
+
+## Army Mobile Crossbowman
+
+`enemy_10121_uasnip` (PRTS 集团军机动弩手). 7,000 HP, 380 ATK, 200 DEF, speed 0.75, attack interval 5 s, range 2.5. The Army Elite Crossbowman `enemy_10121_uasnip_2` (集团军精锐弩手) has 8,500 HP and 500 ATK.
+- **Bolt:** Physical damage of 2.5x its ATK (950) on one ground unit in range, an operator or a Miner Guerrilla.
+- **Interference:** every 0.1 s it looks for a player-side unit or a Miner Guerrilla inside a circle of 1.5 around itself. With one there it cannot shoot.
+- **Blocked:** it strikes its blocker for its plain ATK (380).
+- **Under the commander's order:** the interference circle is 0.5.
+
+## The commander's order
+
+The Army Frontline Commander gives every army soldier on the field the buff `enemy_uacomd_extra_power`. The Commander is not built, and no published stage has one. The two responses above are built and tested by giving a soldier the order directly.
+
 ## Miner Guerrilla
 
 3,000 HP, 500 ATK, 150 DEF, speed 0.7, attack interval 3 s. Review: `shared/arkpedia/enemy-miner-guerrilla-features.js`; runtime: `server/sim/content/arkpedia-enemy-miner-guerrilla.js`.
@@ -80,6 +103,12 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | How far a Miner Guerrilla reaches an enemy | 1.1: its 1.0 circle touching a 0.1 body | Same rule; the first batch used 1.0. This also applies in 16-2 and CG-3. An engaged Miner Guerrilla must be able to strike the soldier holding it. [inference] |
 | Two facilities covering the same tile | The tile stays polluted until both are gone | The system's bookkeeping is compiled code. 16-3's two facilities share three tiles. [inference] |
 | An operator on a polluted tile | That one tile is clear while the operator stands there | PRTS: pollution "can be dispelled for a while by Miner Guerrillas or by units the player deploys on it". How far and how long is not stated. [inference] |
+| How far a soldier's strike reaches a Miner Guerrilla | 1.25 between centres | The simulator's enemy attack circle adds an operator's 0.25 body for every target; a Miner Guerrilla's body is 0.1, which would give 1.1. [simplification] |
+| A blocked Shieldguard with a Miner Guerrilla in reach | It strikes only its blocker | Its Combat attack is the one a blocked enemy uses. It keeps holding the Miner Guerrillas. [inference] |
+| What interferes with a Crossbowman | Any player-side unit, the Hidden Tunnel and other placed devices included; of neutral units, only Miner Guerrillas | The check names the player side with no category, and neutral units holding the Miner Guerrilla's mark. [inference] |
+| How close a unit must be to interfere | An operator within 1.75 between centres, a Miner Guerrilla within 1.6 (0.75 and 0.6 under the order) | The circle touching the unit's body, as elsewhere. [inference] |
+| A blocked Crossbowman | It strikes its blocker at 1x ATK, interfered or not | Its Combat attack has no interference check. [inference] |
+| The Shieldguard's ordered protection with other damage reduction | The strongest reduction of that kind applies, not both | It is built as the simulator's Sanctuary status. [simplification] |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
@@ -106,19 +135,35 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **Whole runs:** 16-3 with no input ends with 22 counted enemies and no errors. Six-star 16-3 has 1 life point and Infiltrators at 6,000 HP, 440 ATK and 220 DEF; with the miners sent out it runs to the end without errors.
 - **In the browser:** 16-3 opens with the polluted tiles tinted purple and the five devices as markers. The tunnel's panel shows its SP and counts. A real click on "Send out" switched it to "Sending out" with the button reading "Gather"; the miner walked off and the tiles around it lost their tint. No console errors.
 
+`test/arkpedia-stage-16-4.test.js`:
+- **Reviews:** the Army Phantom, both Shieldguards and both Crossbowmen pass. A Shieldguard without its taunt, with full protection or with another engage count, and a Crossbowman whose ordered circle is wider or which is a melee enemy, are refused. 16-5, 16-6, 16-7, 16-8 and 16-10 stay blocked.
+- **Shieldguard:** with four Miner Guerrillas in reach it holds three; all stand. It hits them for 650 (800 ATK against 150 DEF) and not the operator one tile away. Blocked, it hits only its blocker, and still holds the Miner Guerrilla beside it.
+- **Its ordered protection:** 4,000 Physical, Arts and true damage take 2,500, 1,600 and 4,000 HP; under the order 1,500, 960 and 4,000; without it again 2,500 and 1,600.
+- **Crossbowman:** it shoots an operator 2 tiles away for 2.5x ATK every 5 s. With a Miner Guerrilla 1.2 tiles away it does not shoot for 11 s. Under the order it shoots again. With an operator 1 tile away, not blocking it, it does not shoot. Blocked, it hits its blocker for its plain ATK.
+- **TR-27 with no tunnel input:** Frostleaf, Meteorite and Folinic are placed on tiles the standing facility does not pollute. The second group of operators is handed over at about 104 s and can be deployed; a polluted tile refuses them like any other. The run ends with 13 counted and no errors.
+- **Whole runs:** TR-27 (13 counted enemies, with its placed operators), 16-4 (17), six-star 16-4 (1 life point; Crossbowmen at 8,400 HP and 418 ATK) and CG-S-2 run to the end without errors.
+
+- **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
+- **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
+
 ## Not checked
 
 - In game.
 - **The readings in the table above.**
 - **CG-3 against a wiki page.** It became available because its only missing piece was the Miner Guerrilla; its own numbers were not compared.
 - **Enemies attacking the Miner Guerrillas** beyond the Army Infiltrator. The Patrol Captains' and crossbowmen's shots at neutral units were built for chapter 8 and were not re-tested here.
+- **TR-27's and 16-4's enemy counts against the wiki.** 13 and 17 are the levels' own counts.
+- **CG-S-2 against a wiki page.** It became available because its only missing piece was the Shieldguard.
+- **The commander's order in a stage.** Nothing gives it yet.
 - **A run won with a squad.** The whole-stage runs have no operators or are driven by the test.
+- **In the browser, this batch:** a Shieldguard or a Crossbowman on screen (the watched runs ended before either appeared), and CG-S-2.
 - **No art:** the devices and the Miner Guerrillas draw as markers, pollution as a purple tint, and a hidden enemy is not drawn differently by this work.
 - **In the browser:** a deploy refused by pollution, an operator attacking a cleared facility, and a facility being destroyed were tested headless only.
 
 ## Left in chapter 16
 
+- The other soldiers: Army Light Artillery (16-5), Fortbreaker (16-6) and Army Frontline Commander; with all three and the tunnel's fly-only tile, 16-7.
+- The Abnormal Originium Slug and Abnormal Manglerbeast (16-8, 16-10, 16-11); the 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
 - A facility switched on by a wave action (16-13).
-- The other soldiers: Army Phantom, Army Shieldguard, Army Mobile Crossbowman, Army Light Artillery, Army Frontline Commander and the Fortbreaker; the Abnormal Originium Slug and Abnormal Manglerbeast; the 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
 - The Hidden Tunnel's fly-only tile, for tunnels on road tiles (16-7, 16-11).
 - 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue).

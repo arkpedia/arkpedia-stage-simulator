@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1226,
-  "blocked": 2666,
-  "componentObjects": 8339,
-  "componentBytes": 19806256,
-  "manifestBytes": 1331767,
-  "inlineStageBytes": 27026392,
-  "referencedComponentBytes": 29748979,
+  "available": 1230,
+  "blocked": 2662,
+  "componentObjects": 8361,
+  "componentBytes": 19869998,
+  "manifestBytes": 1330167,
+  "inlineStageBytes": 27104272,
+  "referencedComponentBytes": 29834495,
   "priorities": [
     {
       "kind": "branch-program",
@@ -8047,36 +8047,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-11",
-        "16-11_six_star",
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "16-18",
-        "16-4",
-        "16-4_six_star",
-        "16-5",
-        "16-5_six_star",
-        "16-6",
-        "16-7",
-        "16-7_six_star",
-        "16-8",
-        "16-8_six_star",
-        "16-9",
-        "tr-27"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10113_ymgung_2",
       "stages": [
@@ -8884,6 +8854,33 @@
         "pa-ex-7",
         "pa-ex-7_challenge_mode",
         "pa-tr-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-10",
+        "16-10_six_star",
+        "16-11",
+        "16-11_six_star",
+        "16-12",
+        "16-12_six_star",
+        "16-13",
+        "16-14",
+        "16-14_six_star",
+        "16-15",
+        "16-15_six_star",
+        "16-18",
+        "16-5",
+        "16-5_six_star",
+        "16-6",
+        "16-7",
+        "16-7_six_star",
+        "16-8",
+        "16-8_six_star",
+        "16-9"
       ],
       "soleReportedBlockerStages": []
     },
@@ -11879,50 +11876,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10120_uaghst_2",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-13",
-        "16-13_six_star",
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "16-16",
-        "16-16_six_star",
-        "h16-1",
-        "h16-3",
-        "h16-4",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10124_uashld",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-13",
-        "16-13_six_star",
-        "16-5",
-        "16-5_six_star",
-        "16-7",
-        "16-7_six_star",
-        "16-8",
-        "16-8_six_star",
-        "cg-s-2",
-        "h16-1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_3-6",
-        "tr-27"
-      ],
-      "soleReportedBlockerStages": [
-        "cg-s-2"
-      ]
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1418_mmkonm_2",
       "stages": [
         "ak-6",
@@ -12548,26 +12501,6 @@
         "zt-s-5",
         "zt-s-5_challenge_mode",
         "zt-tr-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10124_uashld_2",
-      "stages": [
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "16-16",
-        "16-16_six_star",
-        "16-17",
-        "16-17_six_star",
-        "16-18",
-        "h16-2",
-        "h16-3",
-        "h16-4",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
       ],
       "soleReportedBlockerStages": []
     },
@@ -18058,18 +17991,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10121_uasnip",
-      "stages": [
-        "16-4",
-        "16-4_six_star",
-        "16-7",
-        "16-7_six_star",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_3-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10123_uareap",
       "stages": [
         "16-6",
@@ -20581,16 +20502,6 @@
         "16-16",
         "16-16_six_star",
         "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10121_uasnip_2",
-      "stages": [
-        "16-17",
-        "16-17_six_star",
-        "h16-1"
       ],
       "soleReportedBlockerStages": []
     },

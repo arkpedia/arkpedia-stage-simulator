@@ -686,7 +686,7 @@ export class StageRenderer {
         const v = this.views.get(ev[1]);
         const u = battle.units.find((u) => u.id === ev[1]),
           target = battle.units.find((u) => u.id === ev[2]);
-        v?.actor.attack(u?.s.interval || 1, false, ev[4]);
+        v?.actor.attack?.(u?.s.interval || 1, false, ev[4]);
         if (u && target && u.def.position === "RANGED" && !ev[4]?.projectile)
           this.effects.push({
             source: u,

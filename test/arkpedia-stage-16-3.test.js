@@ -76,9 +76,9 @@ test('the three devices and the Army Infiltrator are reviewed; other numbers and
   // A facility a wave action switches on, a supplied card, a soldier that is not built yet, another device.
   assert.equal(mainline16Supported({ ...ok, predefines: { tokenInsts: [{ inst: { characterKey: POLLUTED_FACILITY }, hidden: true }] } }), false);
   assert.equal(mainline16Supported({ ...ok, predefines: { ...ok.predefines, tokenCards: [{ inst: { characterKey: 'trap_001_crate' } }] } }), false);
-  assert.equal(mainline16Supported({ ...ok, enemyDbRefs: [{ id: 'enemy_10124_uashld' }] }), false);
+  assert.equal(mainline16Supported({ ...ok, enemyDbRefs: [{ id: 'enemy_10122_uacann' }] }), false);
   assert.equal(mainline16Supported({ ...ok, predefines: { tokenInsts: [{ inst: { characterKey: 'trap_001_crate' }, hidden: false }] } }), false);
-  for (const id of ['16-4', '16-13', '16-18', 'tr-27']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['16-5', '16-13', '16-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('16-3 opens with its devices; the tiles around both facilities are polluted and nothing can be deployed there', async () => {

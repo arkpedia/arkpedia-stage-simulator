@@ -45,8 +45,8 @@ test('the Miner Guerrilla and the pollution system are reviewed; a level with an
   assert.equal(mainline16Supported(plain), true);
   // A device or an enemy whose part in the pollution is not built is refused (the built ones: test/arkpedia-stage-16-3.test.js).
   assert.equal(mainline16Supported({ ...plain, predefines: { tokenInsts: [{ inst: { characterKey: 'trap_001_crate' }, hidden: false }] } }), false);
-  assert.equal(mainline16Supported({ ...plain, enemyDbRefs: [{ id: 'enemy_10124_uashld' }] }), false);
-  for (const id of ['16-4', '16-9', 'tr-27']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  assert.equal(mainline16Supported({ ...plain, enemyDbRefs: [{ id: 'enemy_10122_uacann' }] }), false);
+  for (const id of ['16-5', '16-9']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('16-2: eight Miner Guerrillas walk through as neutral units; they are not counted and their exit costs nothing', async () => {

@@ -865,7 +865,9 @@ function enemyAttack(b, e) {
   e.stats.attacks++;
   const attackId = ++b._attackSeq;
   const type = dmgType === 'heal' ? 'arts' : dmgType;
-  const rangedShot = radius > 0 && !(e.blockedBy && targets[0] === e.blockedBy && radius < 1);
+  // `e.profile.strikeInReach`: an attack with a radius and no projectile (chapter 16's soldiers striking a Miner
+  // Guerrilla beside them) lands at once.
+  const rangedShot = radius > 0 && !e.profile?.strikeInReach && !(e.blockedBy && targets[0] === e.blockedBy && radius < 1);
   // content-resolved attacks (`e.profile.deferHit`: 帝国炮火先兆者's shell landing 3 s later): the attack itself happens
   // — the 'atk' event (kind `e.profile.shot`, drawn by the content's own fx), cooldown, pause, the 'attack' hook — and
   // the content's 'attack' handler deals its damage
