@@ -64,7 +64,7 @@ test('the Army Phantom, both Shieldguards and both Crossbowmen are reviewed; oth
   assert.deepEqual(orderedProtectionParams(record(VETERAN)), { order: 'enemy_uacomd_extra_power', reduction: .4 });
   assert.deepEqual(interferedShotParams(record(ELITE_BOW)), { order: 'enemy_uacomd_extra_power', interval: .1, radius: 1.5, orderedRadius: .5, shotScale: 2.5 });
   // Levels with a soldier that is not built stay blocked.
-  for (const id of ['16-5', '16-6', '16-7', '16-8', '16-10']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['16-8', '16-10', '16-11']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 /** The stage with both facilities gone, so that no tile is polluted and nothing is hidden. */

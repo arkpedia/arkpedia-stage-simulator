@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1230,
-  "blocked": 2662,
-  "componentObjects": 8361,
-  "componentBytes": 19869998,
-  "manifestBytes": 1330167,
-  "inlineStageBytes": 27104272,
-  "referencedComponentBytes": 29834495,
+  "available": 1235,
+  "blocked": 2657,
+  "componentObjects": 8390,
+  "componentBytes": 19937604,
+  "manifestBytes": 1328539,
+  "inlineStageBytes": 27213043,
+  "referencedComponentBytes": 29957756,
   "priorities": [
     {
       "kind": "branch-program",
@@ -8858,33 +8858,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-11",
-        "16-11_six_star",
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "16-18",
-        "16-5",
-        "16-5_six_star",
-        "16-6",
-        "16-7",
-        "16-7_six_star",
-        "16-8",
-        "16-8_six_star",
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1419_mmcike",
       "stages": [
@@ -11275,6 +11248,28 @@
         "ur-ex-7_challenge_mode",
         "ur-ex-8",
         "ur-ex-8_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-10",
+        "16-10_six_star",
+        "16-11",
+        "16-11_six_star",
+        "16-12",
+        "16-12_six_star",
+        "16-13",
+        "16-14",
+        "16-14_six_star",
+        "16-15",
+        "16-15_six_star",
+        "16-18",
+        "16-8",
+        "16-8_six_star",
+        "16-9"
       ],
       "soleReportedBlockerStages": []
     },
@@ -14393,23 +14388,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10125_uacomd_2",
-      "stages": [
-        "16-13",
-        "16-13_six_star",
-        "16-16",
-        "16-16_six_star",
-        "16-17",
-        "16-17_six_star",
-        "16-18",
-        "h16-1",
-        "h16-3",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10203_mumag",
       "stages": [
         "17-10",
@@ -15068,22 +15046,6 @@
         "wr-ex-5_challenge_mode",
         "wr-ex-7",
         "wr-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10122_uacann_2",
-      "stages": [
-        "16-15",
-        "16-15_six_star",
-        "16-16",
-        "16-16_six_star",
-        "16-18",
-        "h16-2",
-        "h16-3",
-        "h16-4",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_3-6"
       ],
       "soleReportedBlockerStages": []
     },
@@ -17991,18 +17953,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10123_uareap",
-      "stages": [
-        "16-6",
-        "16-6_six_star",
-        "16-7",
-        "16-7_six_star",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10208_mucow_2",
       "stages": [
         "17-14",
@@ -19136,17 +19086,6 @@
         "vec-12_act1break_12",
         "vec-c_act2break_h03",
         "vec-d_act1break_h04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10122_uacann",
-      "stages": [
-        "16-5",
-        "16-5_six_star",
-        "16-7",
-        "16-7_six_star"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20502,16 +20441,6 @@
         "16-16",
         "16-16_six_star",
         "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10125_uacomd",
-      "stages": [
-        "16-7",
-        "16-7_six_star",
-        "17-16"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24831,7 +24760,9 @@
       "stages": [
         "16-6_six_star"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "16-6_six_star"
+      ]
     },
     {
       "kind": "enemy-alias",

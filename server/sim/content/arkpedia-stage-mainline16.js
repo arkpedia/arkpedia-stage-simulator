@@ -68,6 +68,8 @@ export class StageMainline16 {
     if (!b.stageBranches?.branches[spec.branchId]?.spawns?.some(a => a.order === spec.actionIndex)) throw Error(`Missing Hidden Tunnel branch action: ${spec.branchId}/${spec.actionIndex}`);
     const unit = b.spawnDevice(d.key, d.row, d.col, { name: d.name, hp: spec.hp, def: spec.def, blockCnt: 0 });
     if (!unit) throw Error(`Occupied Hidden Tunnel tile: ${d.row},${d.col}`);
+    // Its prefab rewrites the tile to fly-only: no walking unit crosses it.
+    b.setObstacle(d.row, d.col, true);
     unit.def.profession = 'TRAP'; unit.deploymentSlotCost = 0; unit.mem.stageDeviceId = id; unit.base.tauntLevel = spec.taunt; unit.markDirty();
     // An obstacle-category ally trap: no enemy selector takes it.
     b.addBuff(unit, { key: 'stage:hiddenTunnel', persist: true, flags: { untargetable: true, invulnerable: true, noMove: true, noDisplace: true, disarm: true, noHeal: true } });

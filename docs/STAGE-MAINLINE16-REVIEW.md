@@ -6,6 +6,7 @@ Built so far:
 - **First batch:** the Miner Guerrilla, and the system where a level gives it nothing to do. Published 16-2 and its six-star variant, and CG-3 and its Challenge (1,224 available; main story 486 of 564).
 - **Second batch:** the pollution itself, the Heavily Polluted Facility, the Rock Wall, the Hidden Tunnel and the Army Infiltrator. Publishes 16-3 and its six-star variant (1,226 available; main story 488 of 564).
 - **Third batch:** the Army Shieldguards, the Army Crossbowmen and the Army Phantom. Publishes TR-27, 16-4 and its six-star variant, and the event stage CG-S-2, whose only missing piece was the Shieldguard (1,230 available; main story 491 of 564).
+- **Fourth batch:** the Army Commanders and their order, the Army Artillery, the Fortbreaker, and the Hidden Tunnel's closed tile. Publishes 16-5 and 16-7 with their six-star variants, and 16-6 (1,235 available; main story 496 of 564). Six-star 16-6 stays blocked: it has the Fortbreaker Mk-II.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -19,7 +20,7 @@ Built so far:
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
 - only the three devices below, none of them hidden (16-13 switches facilities on by wave action; not built);
 - no supplied card;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards and both Crossbowmen;
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces and the Fortbreaker;
 - only ordinary tiles.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
@@ -71,9 +72,35 @@ Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sourc
 - **Blocked:** it strikes its blocker for its plain ATK (380).
 - **Under the commander's order:** the interference circle is 0.5.
 
-## The commander's order
+## Army Frontline Commander and the commander's order
 
-The Army Frontline Commander gives every army soldier on the field the buff `enemy_uacomd_extra_power`. The Commander is not built, and no published stage has one. The two responses above are built and tested by giving a soldier the order directly.
+`enemy_10125_uacomd` (PRTS 集团军前线指挥员). 15,000 HP, 1,000 ATK, 500 DEF, 40 RES, speed 0.7, attack interval 2 s. The Army Senior Commander `enemy_10125_uacomd_2` (集团军核心指挥官) has 20,000 HP and 1,500 ATK.
+- **The order:** while a Commander is alive on the field, every ground army soldier holds the commander's order (the game's buff `enemy_uacomd_extra_power`). The Commanders themselves do not. With two Commanders, the order ends when both are gone.
+- **Attacks:** blocked, it strikes its blocker; not blocked, one Miner Guerrilla within 1 tile. It never attacks an operator it is not blocked by (PRTS agrees).
+- **Engages one Miner Guerrilla.**
+
+What the order changes:
+- Shieldguards take 40% less Physical and Arts damage.
+- Crossbowmen are interfered with only inside 0.5.
+- Artillery takes Miner Guerrillas first.
+- The Fortbreaker fires 6 missiles.
+- Nothing for the Infiltrator and the Phantom.
+
+## Army Light Artillery
+
+`enemy_10122_uacann` (PRTS 集团军轻型火炮). 8,000 HP, 350 ATK, 350 DEF, speed 0.8, attack interval 5 s, range 10. The Army Heavy Artillery `enemy_10122_uacann_2` (集团军重型火炮) has 10,000 HP, 500 ATK and burns for 150.
+- **Shell:** Physical damage of its ATK on one ground unit in range, and on every other ground unit within 1 tile of it (PRTS). It uses the same attack when blocked.
+- **Burning area:** where the shell hits its target it leaves a circle of 1.5 for 3 s. A ground unit takes 100 Arts damage for every full second it has spent inside. Areas stack, and they stay when the gun is destroyed.
+- **Under the order:** with a Miner Guerrilla in range it shoots only Miner Guerrillas.
+
+## Fortbreaker
+
+`enemy_10123_uareap` (PRTS 破城者). 25,000 HP, 800 ATK, 1,300 DEF, 20 RES, speed 0.5, attack interval 3.5 s, range 1.7. Immune to Silence.
+- **Takes three block:** only an operator with three free block can block it.
+- **Attacks:** a Physical bolt at its ATK on one ground unit in range; blocked, it strikes its blocker.
+- **Engages three Miner Guerrillas.**
+- **Bombard** (every 10 s, first after 5 s; only with a ground unit in range): 3 missiles 0.2 s apart, at different units first. Each deals 70% ATK Physical to every ground unit within 1.1 of where it lands. 6 missiles under the order.
+- The Fortbreaker Mk-II `enemy_10123_uareap_2` has two more talents and is not reviewed.
 
 ## Miner Guerrilla
 
@@ -109,10 +136,17 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | How close a unit must be to interfere | An operator within 1.75 between centres, a Miner Guerrilla within 1.6 (0.75 and 0.6 under the order) | The circle touching the unit's body, as elsewhere. [inference] |
 | A blocked Crossbowman | It strikes its blocker at 1x ATK, interfered or not | Its Combat attack has no interference check. [inference] |
 | The Shieldguard's ordered protection with other damage reduction | The strongest reduction of that kind applies, not both | It is built as the simulator's Sanctuary status. [simplification] |
+| Who a shell, a burning area and a missile hit | Ground player units and Miner Guerrillas | Their target options name the opposing sides and ground units; the attacks that fire them take Miner Guerrillas. The Hidden Tunnel and other placed devices are not hit. [inference] |
+| The shell's 1-tile blast | As PRTS states | The prefab's own circle is a point; the talent carries `projectile_range` 1.0, which PRTS reads as the blast. |
+| When a burning area burns | Once for each full second a unit has been inside; a unit that leaves starts again | The area gives a buff that fires every 1 s and is removed on leaving. A unit inside all 3 s burns three times. [inference] |
+| Where a missile lands | Where its target stood when it left | The missile does not follow. [simplification] |
+| The Fortbreaker while it fires | It keeps walking and attacking | Its skill animation is not modelled. [simplification] |
+| Missiles with fewer units than missiles | They go round the units in range in turn | PRTS: "at different targets first". [inference] |
+| A Commander hidden by pollution | It still commands | The aura covers the whole field. [inference] |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
-| The Hidden Tunnel's tile | Not made fly-only | The prefab rewrites it. 16-3's tunnel is off every route; 16-7 and 16-11 put tunnels on road tiles and need it. [not built] |
+| The Hidden Tunnel's tile | Closed to walking units | The prefab rewrites it to fly-only. Built in the fourth batch. |
 | 16-3's four `raid` Infiltrators | Not in the stage | No base rule switches that hidden group on; PRTS counts 22 enemies without them. |
 
 ## Checked
@@ -143,8 +177,20 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **TR-27 with no tunnel input:** Frostleaf, Meteorite and Folinic are placed on tiles the standing facility does not pollute. The second group of operators is handed over at about 104 s and can be deployed; a polluted tile refuses them like any other. The run ends with 13 counted and no errors.
 - **Whole runs:** TR-27 (13 counted enemies, with its placed operators), 16-4 (17), six-star 16-4 (1 life point; Crossbowmen at 8,400 HP and 418 ATK) and CG-S-2 run to the end without errors.
 
+`test/arkpedia-stage-16-7.test.js`:
+- **Reviews:** both Commanders, both Artillery pieces and the Fortbreaker pass. A ranged Commander, a gun with no burn damage or with a skill, a Fortbreaker with no cooldown or another skill number are refused; the Mk-II is unsupported. 16-8, 16-10, 16-11 and 16-13 stay blocked.
+- **Commander:** before it appears a Shieldguard and a Crossbowman hold no order; with it they do, and the Commanders do not. The Shieldguard then loses 1,500 HP to 4,000 Physical. The Commander holds one of two Miner Guerrillas and hits it for 850; the operator beside it is untouched. With two Commanders the order survives the first death and ends with the second.
+- **Artillery:** two operators one tile apart are both hit by the shell (350 ATK). The area (radius 1.5, 3 s) burns each for 100 Arts at 1, 2 and 3 s after the gun is destroyed, then is gone.
+- **Entering and leaving, and the order:** an ordered gun shoots the Miner Guerrilla, not the operator. Moved out after the first burn, the Miner Guerrilla burns once; another put in at 1.5 s burns once, at 2.5 s.
+- **Fortbreaker:** it has 3 block weight and is not blocked by a 1-block operator. Its first volley leaves at 5.0, 5.2 and 5.4 s: 3 missiles at 560 Physical before DEF, split over the two operators. Bolts of 800 in between. The next volley, under the order, is 6 missiles, 3 on each.
+- **Missile blast and holding fire:** with nothing in range it does not fire for 8 s, then fires at once when two Miner Guerrillas appear; each of the 3 missiles hits both (6 hits of 410). A 3-block operator blocks it and is struck for 800 before DEF. A 1-block operator standing on its path does not block it; it walks through.
+- **Tunnel tile:** the tunnel's tile in 16-3 is closed. No route in a published stage needed that tile, so no walk around it was tested.
+- **Whole runs:** 16-5 (26 counted, two tunnels), 16-6 (21), 16-7 (26, with and without the tunnel's skill) and six-star 16-5 and 16-7 (1 life point) run to the end without errors. In those runs, with the pollution standing, a gun left burning areas in 16-5, the Fortbreaker fired in 16-6, and soldiers held the order in 16-7.
+
 - **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
 - **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
+
+- **In the browser, 16-6:** it opens with 0/21 and 3 life points and plays with the Fortbreaker on the field: a facility fell to the stage's own Miner Guerrillas, a soldier killed one of them, and the view kept moving to 1 of 21 with no console error in a fresh tab. Which hits were missiles could not be told on screen.
 
 ## Not checked
 
@@ -154,7 +200,9 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **Enemies attacking the Miner Guerrillas** beyond the Army Infiltrator. The Patrol Captains' and crossbowmen's shots at neutral units were built for chapter 8 and were not re-tested here.
 - **TR-27's and 16-4's enemy counts against the wiki.** 13 and 17 are the levels' own counts.
 - **CG-S-2 against a wiki page.** It became available because its only missing piece was the Shieldguard.
-- **The commander's order in a stage.** Nothing gives it yet.
+- **16-5's, 16-6's and 16-7's enemy counts against the wiki.** 26, 21 and 26 are the levels' own counts.
+- **In the browser, this batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
+- **The burning area is not drawn.** The shell's blast shows; the 3 s area does not.
 - **A run won with a squad.** The whole-stage runs have no operators or are driven by the test.
 - **In the browser, this batch:** a Shieldguard or a Crossbowman on screen (the watched runs ended before either appeared), and CG-S-2.
 - **No art:** the devices and the Miner Guerrillas draw as markers, pollution as a purple tint, and a hidden enemy is not drawn differently by this work.
@@ -162,8 +210,7 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 
 ## Left in chapter 16
 
-- The other soldiers: Army Light Artillery (16-5), Fortbreaker (16-6) and Army Frontline Commander; with all three and the tunnel's fly-only tile, 16-7.
+- The Fortbreaker Mk-II (six-star 16-6 and later stages).
 - The Abnormal Originium Slug and Abnormal Manglerbeast (16-8, 16-10, 16-11); the 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
 - A facility switched on by a wave action (16-13).
-- The Hidden Tunnel's fly-only tile, for tunnels on road tiles (16-7, 16-11).
 - 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue).
