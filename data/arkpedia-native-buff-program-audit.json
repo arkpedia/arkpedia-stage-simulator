@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
-    "data/arkpedia-enemy-native-abilities.json": "40b81bf88291642da7b91b7f5a9d3ebfae5da43475e3a46906a2b2e8365b2b1f",
-    "data/arkpedia-enemy-support.json": "5244008321f659b32c07497f43dc11cc5141182136db0c6feff005e784bb6360",
+    "data/arkpedia-enemy-native-abilities.json": "c9d16509061ced7935647787b79265ebc714125b6d795216e47ef35a26ff1d1a",
+    "data/arkpedia-enemy-support.json": "5e3f9e2f385a0d87e910db4d00753464bc10bfc5b08a12865060f94c7e71f1d0",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
     "shared/arkpedia/environment-conditions.js": "acaeb57a0a36b3128be852a565f1cf3a82fdf89130ed349bc9b69467834778a7"
   },
-  "retainedPrefabs": 558,
-  "templates": 614,
+  "retainedPrefabs": 561,
+  "templates": 625,
   "compiled": 30,
-  "refused": 584,
+  "refused": 595,
   "results": [
     {
       "key": "Dark_Effect_x_4",
@@ -640,6 +640,9 @@
         "enemy_10134_pycspy_2",
         "enemy_10202_mubow",
         "enemy_10202_mubow_2",
+        "enemy_10203_mumag",
+        "enemy_10203_mumag_2",
+        "enemy_10211_murad",
         "enemy_1022_dmage",
         "enemy_1022_dmage_2",
         "enemy_1045_hammer",
@@ -4165,6 +4168,106 @@
       "reason": "Unsupported native behaviour: action HealViaMaxHpRatio"
     },
     {
+      "key": "enemy_mumag_s[modify_sp]",
+      "consumers": [
+        "enemy_10203_mumag",
+        "enemy_10203_mumag_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: SP addition"
+    },
+    {
+      "key": "enemy_murad_check_appear",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: mode switch"
+    },
+    {
+      "key": "enemy_murad_check_appear[sp_recover]",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: SP addition"
+    },
+    {
+      "key": "enemy_murad_locate_damage",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: ordinary source damage"
+    },
+    {
+      "key": "enemy_murad_locate_passive",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: derived marker"
+    },
+    {
+      "key": "enemy_murad_passive_buff",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action FinishBuffsOfEveryCharacterById"
+    },
+    {
+      "key": "enemy_murad_pollut_buff",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate IfTarget"
+    },
+    {
+      "key": "enemy_murad_pollut_buff[ally]",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action CheckBlockMode"
+    },
+    {
+      "key": "enemy_murad_pollut_buff[mode2]",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate IfTarget"
+    },
+    {
+      "key": "enemy_murad_pollut_log",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_OWNER_KILLED"
+    },
+    {
+      "key": "enemy_murad_s_flag",
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
+    },
+    {
       "key": "enemy_murgby_enhance",
       "consumers": [
         "enemy_4009_murgby",
@@ -6887,6 +6990,7 @@
         "enemy_mpprhd_in_action",
         "enemy_mpprme_s_fly[start]",
         "enemy_mpprts_dying",
+        "enemy_murad_s_flag",
         "enemy_ncrmcr_shield_effect",
         "enemy_smedzi_blink[end_effect]",
         "enemy_smedzi_tile_pollute",
@@ -6916,6 +7020,7 @@
       "consumers": [
         "enemy_10072_mpprhd",
         "enemy_10092_hlslp",
+        "enemy_10211_murad",
         "enemy_1072_dlancer",
         "enemy_1072_dlancer_2",
         "enemy_1076_bsthmr",
@@ -7046,11 +7151,13 @@
         "enemy_mandra_stone_skin[damage]",
         "enemy_mcmstr_t",
         "enemy_mpprme_ray_damage",
+        "enemy_murad_locate_damage",
         "enemy_smdeer_lasso_damage",
         "enemy_stmgun_s[damage]",
         "enemy_stmkgt_s[damage]"
       ],
       "consumers": [
+        "enemy_10211_murad",
         "enemy_1239_ltbow",
         "enemy_1239_ltbow_2",
         "enemy_1241_ltmage",
@@ -7357,6 +7464,7 @@
         "enemy_dfello_summon[dseed]",
         "enemy_duchns_boom",
         "enemy_eslime_add_energy_global",
+        "enemy_murad_pollut_log",
         "enemy_ncrmcr_aura",
         "enemy_sgbdg_death_rattle",
         "enemy_sgelder_aura_vg",
@@ -7375,6 +7483,7 @@
       ],
       "consumers": [
         "enemy_10091_hlsttu_3",
+        "enemy_10211_murad",
         "enemy_1089_ltlntc",
         "enemy_1089_ltlntc_2",
         "enemy_1092_mdgint",
@@ -7479,6 +7588,41 @@
       ]
     },
     {
+      "reason": "Unsupported native behaviour: SP addition",
+      "templates": [
+        "enemy_bmbcar1_sp[modify]",
+        "enemy_hlslp[heal_add_sp_core]",
+        "enemy_lrtsia[clear_sp][p2]",
+        "enemy_mumag_s[modify_sp]",
+        "enemy_murad_check_appear[sp_recover]",
+        "enemy_spmode_sp_reduce",
+        "jakill_reborn",
+        "modify_sp[ratio]"
+      ],
+      "consumers": [
+        "enemy_10092_hlslp",
+        "enemy_10203_mumag",
+        "enemy_10203_mumag_2",
+        "enemy_10211_murad",
+        "enemy_1213_mtrsnp",
+        "enemy_1213_mtrsnp_2",
+        "enemy_1214_mtrmgc",
+        "enemy_1214_mtrmgc_2",
+        "enemy_1216_cansld",
+        "enemy_1216_cansld_2",
+        "enemy_1219_mtrbty",
+        "enemy_1219_mtrbty_2",
+        "enemy_1369_bmbcar1",
+        "enemy_1516_jakill",
+        "enemy_1527_martyr",
+        "enemy_1531_bbrain",
+        "enemy_1554_lrtsia"
+      ],
+      "unsupportedConsumers": [
+        "enemy_10092_hlslp"
+      ]
+    },
+    {
       "reason": "Unsupported native behaviour: empty effect",
       "templates": [
         "enemy_bomscr_boom_and_killself",
@@ -7501,36 +7645,6 @@
       ],
       "unsupportedConsumers": [
         "enemy_7011_paki"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: SP addition",
-      "templates": [
-        "enemy_bmbcar1_sp[modify]",
-        "enemy_hlslp[heal_add_sp_core]",
-        "enemy_lrtsia[clear_sp][p2]",
-        "enemy_spmode_sp_reduce",
-        "jakill_reborn",
-        "modify_sp[ratio]"
-      ],
-      "consumers": [
-        "enemy_10092_hlslp",
-        "enemy_1213_mtrsnp",
-        "enemy_1213_mtrsnp_2",
-        "enemy_1214_mtrmgc",
-        "enemy_1214_mtrmgc_2",
-        "enemy_1216_cansld",
-        "enemy_1216_cansld_2",
-        "enemy_1219_mtrbty",
-        "enemy_1219_mtrbty_2",
-        "enemy_1369_bmbcar1",
-        "enemy_1516_jakill",
-        "enemy_1527_martyr",
-        "enemy_1531_bbrain",
-        "enemy_1554_lrtsia"
-      ],
-      "unsupportedConsumers": [
-        "enemy_10092_hlslp"
       ]
     },
     {
@@ -7651,6 +7765,126 @@
       ]
     },
     {
+      "reason": "Unsupported native behaviour: derived marker",
+      "templates": [
+        "buff_yang",
+        "buff_yin",
+        "dlancer_t[trigger]",
+        "enemy_axetro_t",
+        "enemy_bmbcar1_sp[ctrl]",
+        "enemy_dsrunr_blockfree",
+        "enemy_liberty[warning]",
+        "enemy_ltseal_t[attack_effect]",
+        "enemy_ltseal_t[damage]",
+        "enemy_murad_locate_passive",
+        "enemy_sfhu_atkspeed_dec[resist]",
+        "enemy_sfhu_atkspeed_dec[trig]",
+        "enemy_sfpin_power_attack[resist]",
+        "enemy_strength_talent_start_listener[atk]",
+        "enemy_strength_talent_start_listener[atk_speed]",
+        "enemy_strength_talent_start_listener[move_speed]",
+        "feawpj_a[mcreep_fear]",
+        "folchr_s[mcreep_fear]",
+        "mirbst_m2_t[effect_manager]"
+      ],
+      "consumers": [
+        "enemy_10128_fearpj",
+        "enemy_10211_murad",
+        "enemy_1072_dlancer",
+        "enemy_1072_dlancer_2",
+        "enemy_1078_sotisc",
+        "enemy_1078_sotisc_2",
+        "enemy_1082_soticn",
+        "enemy_1082_soticn_2",
+        "enemy_1083_sotiab",
+        "enemy_1083_sotiab_2",
+        "enemy_1117_liiprr",
+        "enemy_1117_liiprr_2",
+        "enemy_1120_vofwiz",
+        "enemy_1120_vofwiz_2",
+        "enemy_1121_lifbos",
+        "enemy_1121_lifbos_2",
+        "enemy_1203_sfhu",
+        "enemy_1203_sfhu_2",
+        "enemy_1205_sfpin",
+        "enemy_1205_sfpin_2",
+        "enemy_1231_dsrunr",
+        "enemy_1231_dsrunr_2",
+        "enemy_1245_ltseal",
+        "enemy_1369_bmbcar1",
+        "enemy_1571_mirbst",
+        "enemy_1572_folchr",
+        "enemy_2005_axetro"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: mode switch",
+      "templates": [
+        "dscout_t[buff]",
+        "dspred_tr_1[switch_mode_2]",
+        "enemy_bsnake_t[screen_attack]",
+        "enemy_liberty_force",
+        "enemy_lrdead[switch_mode_after_skill]",
+        "enemy_lrdead[switchmode]",
+        "enemy_lrtsia[switchMode]",
+        "enemy_mainline12[switchMode]",
+        "enemy_mubow_switch_back",
+        "enemy_murad_check_appear",
+        "enemy_stmkgt_finish_buff[invincible]",
+        "enemy_stmkgt_s_hero_bomb[after_zantetsuken]",
+        "enemy_stmkgt_t[reborn_bomb]",
+        "enemy_wdslmSTD[switchMode]",
+        "enemy_wdslm[switchMode]",
+        "switch_mode",
+        "switch_mode_no_restore",
+        "switch_mode_restart_fsm",
+        "switch_mode_restart_fsm_when_trigger"
+      ],
+      "consumers": [
+        "enemy_10202_mubow",
+        "enemy_10202_mubow_2",
+        "enemy_10211_murad",
+        "enemy_1073_dscout",
+        "enemy_1073_dscout_2",
+        "enemy_1121_lifbos",
+        "enemy_1121_lifbos_2",
+        "enemy_1143_merrpg",
+        "enemy_1143_merrpg_2",
+        "enemy_1271_nhkodo",
+        "enemy_1271_nhkodo_2",
+        "enemy_1314_wdnjd",
+        "enemy_1314_wdnjd_2",
+        "enemy_1315_wdyjd",
+        "enemy_1315_wdyjd_2",
+        "enemy_1316_wdpjd",
+        "enemy_1316_wdpjd_2",
+        "enemy_1438_dspred",
+        "enemy_1438_dspred_2",
+        "enemy_1503_talula",
+        "enemy_1506_patrt",
+        "enemy_1512_mcmstr",
+        "enemy_1514_smephi",
+        "enemy_1515_bsnake",
+        "enemy_1516_jakill",
+        "enemy_1523_mandra",
+        "enemy_1528_manfri",
+        "enemy_1533_stmkgt",
+        "enemy_1534_stmkgt2",
+        "enemy_1536_ncrmcr",
+        "enemy_1541_wdslms",
+        "enemy_1542_wdslm",
+        "enemy_1542_wdslm_2",
+        "enemy_1553_lrdead",
+        "enemy_1554_lrtsia",
+        "enemy_1572_folchr",
+        "enemy_2008_flking",
+        "enemy_2013_csbot",
+        "enemy_3002_ftrtal"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action TriggerAbility",
       "templates": [
         "enemy_bigstorm[traceStorm]",
@@ -7695,122 +7929,6 @@
         "enemy_1553_lrdead_2",
         "enemy_1554_lrtsia",
         "enemy_1565_mpprme"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: derived marker",
-      "templates": [
-        "buff_yang",
-        "buff_yin",
-        "dlancer_t[trigger]",
-        "enemy_axetro_t",
-        "enemy_bmbcar1_sp[ctrl]",
-        "enemy_dsrunr_blockfree",
-        "enemy_liberty[warning]",
-        "enemy_ltseal_t[attack_effect]",
-        "enemy_ltseal_t[damage]",
-        "enemy_sfhu_atkspeed_dec[resist]",
-        "enemy_sfhu_atkspeed_dec[trig]",
-        "enemy_sfpin_power_attack[resist]",
-        "enemy_strength_talent_start_listener[atk]",
-        "enemy_strength_talent_start_listener[atk_speed]",
-        "enemy_strength_talent_start_listener[move_speed]",
-        "feawpj_a[mcreep_fear]",
-        "folchr_s[mcreep_fear]",
-        "mirbst_m2_t[effect_manager]"
-      ],
-      "consumers": [
-        "enemy_10128_fearpj",
-        "enemy_1072_dlancer",
-        "enemy_1072_dlancer_2",
-        "enemy_1078_sotisc",
-        "enemy_1078_sotisc_2",
-        "enemy_1082_soticn",
-        "enemy_1082_soticn_2",
-        "enemy_1083_sotiab",
-        "enemy_1083_sotiab_2",
-        "enemy_1117_liiprr",
-        "enemy_1117_liiprr_2",
-        "enemy_1120_vofwiz",
-        "enemy_1120_vofwiz_2",
-        "enemy_1121_lifbos",
-        "enemy_1121_lifbos_2",
-        "enemy_1203_sfhu",
-        "enemy_1203_sfhu_2",
-        "enemy_1205_sfpin",
-        "enemy_1205_sfpin_2",
-        "enemy_1231_dsrunr",
-        "enemy_1231_dsrunr_2",
-        "enemy_1245_ltseal",
-        "enemy_1369_bmbcar1",
-        "enemy_1571_mirbst",
-        "enemy_1572_folchr",
-        "enemy_2005_axetro"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: mode switch",
-      "templates": [
-        "dscout_t[buff]",
-        "dspred_tr_1[switch_mode_2]",
-        "enemy_bsnake_t[screen_attack]",
-        "enemy_liberty_force",
-        "enemy_lrdead[switch_mode_after_skill]",
-        "enemy_lrdead[switchmode]",
-        "enemy_lrtsia[switchMode]",
-        "enemy_mainline12[switchMode]",
-        "enemy_mubow_switch_back",
-        "enemy_stmkgt_finish_buff[invincible]",
-        "enemy_stmkgt_s_hero_bomb[after_zantetsuken]",
-        "enemy_stmkgt_t[reborn_bomb]",
-        "enemy_wdslmSTD[switchMode]",
-        "enemy_wdslm[switchMode]",
-        "switch_mode",
-        "switch_mode_no_restore",
-        "switch_mode_restart_fsm",
-        "switch_mode_restart_fsm_when_trigger"
-      ],
-      "consumers": [
-        "enemy_10202_mubow",
-        "enemy_10202_mubow_2",
-        "enemy_1073_dscout",
-        "enemy_1073_dscout_2",
-        "enemy_1121_lifbos",
-        "enemy_1121_lifbos_2",
-        "enemy_1143_merrpg",
-        "enemy_1143_merrpg_2",
-        "enemy_1271_nhkodo",
-        "enemy_1271_nhkodo_2",
-        "enemy_1314_wdnjd",
-        "enemy_1314_wdnjd_2",
-        "enemy_1315_wdyjd",
-        "enemy_1315_wdyjd_2",
-        "enemy_1316_wdpjd",
-        "enemy_1316_wdpjd_2",
-        "enemy_1438_dspred",
-        "enemy_1438_dspred_2",
-        "enemy_1503_talula",
-        "enemy_1506_patrt",
-        "enemy_1512_mcmstr",
-        "enemy_1514_smephi",
-        "enemy_1515_bsnake",
-        "enemy_1516_jakill",
-        "enemy_1523_mandra",
-        "enemy_1528_manfri",
-        "enemy_1533_stmkgt",
-        "enemy_1534_stmkgt2",
-        "enemy_1536_ncrmcr",
-        "enemy_1541_wdslms",
-        "enemy_1542_wdslm",
-        "enemy_1542_wdslm_2",
-        "enemy_1553_lrdead",
-        "enemy_1554_lrtsia",
-        "enemy_1572_folchr",
-        "enemy_2008_flking",
-        "enemy_2013_csbot",
-        "enemy_3002_ftrtal"
       ],
       "unsupportedConsumers": []
     },
@@ -8934,6 +9052,17 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: predicate IfTarget",
+      "templates": [
+        "enemy_murad_pollut_buff",
+        "enemy_murad_pollut_buff[mode2]"
+      ],
+      "consumers": [
+        "enemy_10211_murad"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action AddFearTargetTiles",
       "templates": [
         "fear_buff"
@@ -9044,6 +9173,16 @@
       "consumers": [
         "enemy_1299_ymkilr",
         "enemy_1299_ymkilr_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action CheckBlockMode",
+      "templates": [
+        "enemy_murad_pollut_buff[ally]"
+      ],
+      "consumers": [
+        "enemy_10211_murad"
       ],
       "unsupportedConsumers": []
     },
@@ -9221,6 +9360,16 @@
       ],
       "consumers": [
         "enemy_1554_lrtsia"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action FinishBuffsOfEveryCharacterById",
+      "templates": [
+        "enemy_murad_passive_buff"
+      ],
+      "consumers": [
+        "enemy_10211_murad"
       ],
       "unsupportedConsumers": []
     },

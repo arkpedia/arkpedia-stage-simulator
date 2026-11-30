@@ -116,7 +116,7 @@ const summonIcon = id => {
   throw Error('Missing original summon avatar: ' + id);
 };
 function selectedEntry(id = selected) {
-  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id);
+  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id) ?? battle?.stageMainline17?.entries?.get(id);
   if (device && !device.supplied) return { ...device, kind: 'stage-device', record: { rangeGrid: device.spec.range } };
   const supply = typeof id === 'string' && id.startsWith('stage-supply:')
     ? battle?.units.find(u => u.mem.stageSupplyId === id) : null;

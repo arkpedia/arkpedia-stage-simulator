@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1261,
-  "blocked": 2631,
-  "componentObjects": 8570,
-  "componentBytes": 20477104,
-  "manifestBytes": 1323939,
-  "inlineStageBytes": 27984270,
-  "referencedComponentBytes": 30810385,
+  "available": 1263,
+  "blocked": 2629,
+  "componentObjects": 8583,
+  "componentBytes": 20495540,
+  "manifestBytes": 1323313,
+  "inlineStageBytes": 28014147,
+  "referencedComponentBytes": 30844275,
   "priorities": [
     {
       "kind": "branch-program",
@@ -6080,44 +6080,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Leak Marker",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-17",
-        "17-17_six_star",
-        "17-18",
-        "17-3",
-        "17-3_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "h17-4",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1415_mmkabi_2",
       "stages": [
@@ -6342,42 +6304,6 @@
         "level_act2multi_raft_start-r-3",
         "level_act2multi_raft_start-r-4",
         "level_act2multi_raft_tr_end-l"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-3",
-        "17-3_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
       ],
       "soleReportedBlockerStages": []
     },
@@ -6699,6 +6625,42 @@
         "isw-no_level_obt_roguelike_ro1_level_rogue1_5-8"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-11",
+        "17-11_six_star",
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "17-4",
+        "17-4_six_star",
+        "17-5",
+        "17-5_six_star",
+        "17-6",
+        "17-6_six_star",
+        "17-7",
+        "17-7_six_star",
+        "17-8",
+        "17-8_six_star",
+        "17-9",
+        "17-9_six_star",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "device",
@@ -11173,28 +11135,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10211_murad",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-11",
-        "17-11_six_star",
-        "17-17",
-        "17-17_six_star",
-        "17-18",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-4",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "Lighting Prop",
       "stages": [
@@ -14232,23 +14172,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10203_mumag",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-3",
-        "17-3_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-6",
-        "17-6_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10204_mudia",
       "stages": [
         "17-11",
@@ -15517,6 +15440,21 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "device-instance",
+      "reason": "Unimplemented device instance override: trap_329_rift",
+      "stages": [
+        "17-12",
+        "17-12_six_star",
+        "17-5",
+        "17-5_six_star",
+        "17-8",
+        "17-8_six_star",
+        "h17-2",
+        "h17-3"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10094_crstf",
       "stages": [
@@ -16161,20 +16099,6 @@
         "zt-ex-8_challenge_mode",
         "zt-s-4",
         "zt-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10203_mumag_2",
-      "stages": [
-        "17-14",
-        "17-17",
-        "17-17_six_star",
-        "17-18",
-        "h17-1",
-        "h17-2",
-        "h17-4"
       ],
       "soleReportedBlockerStages": []
     },

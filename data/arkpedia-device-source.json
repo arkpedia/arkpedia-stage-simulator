@@ -25,6 +25,191 @@
   }
  },
  "devices": {
+  "trap_329_rift": {
+   "name": "泄漏标记",
+   "description": null,
+   "sortIndex": 1069,
+   "spTargetType": "NONE",
+   "spTargetId": null,
+   "canUseGeneralPotentialItem": true,
+   "canUseActivityPotentialItem": false,
+   "potentialItemId": null,
+   "activityPotentialItemId": null,
+   "classicPotentialItemId": null,
+   "nationId": null,
+   "groupId": null,
+   "teamId": null,
+   "mainPower": {
+    "nationId": null,
+    "groupId": null,
+    "teamId": null
+   },
+   "subPower": null,
+   "displayNumber": null,
+   "appellation": "Leak Site",
+   "position": "NONE",
+   "tagList": null,
+   "itemUsage": null,
+   "itemDesc": null,
+   "itemObtainApproach": null,
+   "isNotObtainable": false,
+   "isSpChar": false,
+   "maxPotentialLevel": 0,
+   "rarity": "TIER_1",
+   "profession": "TRAP",
+   "subProfessionId": "notchar2",
+   "trait": {
+    "candidates": [
+     {
+      "unlockCondition": {
+       "phase": "PHASE_0",
+       "level": 1
+      },
+      "requiredPotentialRank": 0,
+      "blackboard": [],
+      "overrideDescripton": null,
+      "prefabKey": null,
+      "rangeId": null
+     }
+    ]
+   },
+   "phases": [
+    {
+     "characterPrefabKey": "trap_329_rift",
+     "rangeId": null,
+     "maxLevel": 30,
+     "attributesKeyFrames": [
+      {
+       "level": 1,
+       "data": {
+        "maxHp": 100,
+        "atk": 0,
+        "def": 0,
+        "magicResistance": 0,
+        "cost": 0,
+        "blockCnt": 0,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 1,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 99,
+        "maxDeckStackCnt": 99,
+        "tauntLevel": 0,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      },
+      {
+       "level": 30,
+       "data": {
+        "maxHp": 100,
+        "atk": 0,
+        "def": 0,
+        "magicResistance": 0,
+        "cost": 0,
+        "blockCnt": 0,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 1,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 99,
+        "maxDeckStackCnt": 99,
+        "tauntLevel": 0,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      }
+     ],
+     "evolveCost": null
+    }
+   ],
+   "skills": [
+    {
+     "skillId": "sktok_rift",
+     "overridePrefabKey": null,
+     "overrideTokenKey": null,
+     "levelUpCostCond": [],
+     "unlockCond": {
+      "phase": "PHASE_0",
+      "level": 1
+     }
+    }
+   ],
+   "displayTokenDict": null,
+   "talents": [
+    {
+     "candidates": [
+      {
+       "unlockCondition": {
+        "phase": "PHASE_0",
+        "level": 1
+       },
+       "requiredPotentialRank": 0,
+       "prefabKey": "SummonMurad",
+       "name": null,
+       "description": null,
+       "rangeId": null,
+       "blackboard": [],
+       "tokenKey": null,
+       "isHideTalent": true
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "unlockCondition": {
+        "phase": "PHASE_0",
+        "level": 1
+       },
+       "requiredPotentialRank": 0,
+       "prefabKey": "InitSp",
+       "name": null,
+       "description": null,
+       "rangeId": null,
+       "blackboard": [
+        {
+         "key": "sp",
+         "value": 0,
+         "valueStr": null
+        }
+       ],
+       "tokenKey": null,
+       "isHideTalent": true
+      }
+     ]
+    }
+   ],
+   "potentialRanks": [],
+   "favorKeyFrames": null,
+   "allSkillLvlup": []
+  },
   "trap_270_spawnp": {
    "name": "隐蔽矿道",
    "description": "每隔一段时间集结一名矿工游击队",
@@ -8793,6 +8978,37 @@
   }
  },
  "skills": {
+  "sktok_rift": {
+   "skillId": "sktok_rift",
+   "iconId": null,
+   "hidden": false,
+   "levels": [
+    {
+     "name": "泄漏",
+     "rangeId": null,
+     "description": "随机选取场上一个可部署的地面位置生成一个<@ba.enemy>泄漏源</>",
+     "skillType": "AUTO",
+     "durationType": "NONE",
+     "spData": {
+      "spType": "INCREASE_WITH_TIME",
+      "levelUpCost": null,
+      "maxChargeTime": 1,
+      "spCost": 55,
+      "initSp": 0,
+      "increment": 1
+     },
+     "prefabId": "sktok_rift",
+     "duration": -1,
+     "blackboard": [
+      {
+       "key": "talent@sp",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
   "sktok_spawnp": {
    "skillId": "sktok_spawnp",
    "iconId": "sktok_spawnp",

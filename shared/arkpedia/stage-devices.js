@@ -24,6 +24,7 @@ import { charlesLynchNativeReviewed } from './stage-charles-lynch.js';
 import { revenantCoreNativeReviewed, revenantGunNativeReviewed } from './stage-kindling-revenant.js';
 import { weakeningNodeNativeReviewed } from './stage-weakening-node.js';
 import { pollutedFacilityNativeReviewed, rockWallNativeReviewed, hiddenTunnelNativeReviewed } from './stage-mainline16-devices.js';
+import { leakMarkerNativeReviewed } from './stage-mainline17-devices.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
@@ -178,6 +179,10 @@ export const STAGE_DEVICES = Object.freeze({
     maxLevel: 1, skillIndices: Object.freeze([-1]) }),
   'Hidden Tunnel': Object.freeze({ keys: Object.freeze(['trap_270_spawnp']), staticLevelReview: true, hiddenTunnel: true, mainline16: true,
     activatable: true, maxLevel: 1, spawns: Object.freeze(['enemy_3010_mcreep']) }),
+  // Chapter 17 (stage-mainline17-devices.js; runtime arkpedia-stage-mainline17.js). PRTS 泄漏标记: every 55 s it puts a
+  // Leak Source on a random free ground tile.
+  'Leak Marker': Object.freeze({ keys: Object.freeze(['trap_329_rift']), staticLevelReview: true, leakMarker: true, mainline17: true,
+    maxLevel: 1, spawns: Object.freeze(['enemy_10211_murad']) }),
   'Torrent Beam Activator': Object.freeze({
     // PRTS 洪流束激发器 (14-18): the Kindling Revenant's enemy-side beam guns (stage-kindling-revenant.js; runtime
     // arkpedia-stage-kindling-revenant.js).
@@ -238,6 +243,7 @@ export function stageDeviceSpec(device) {
     || spec.pollutedFacility && !pollutedFacilityNativeReviewed()
     || spec.rockWall && !rockWallNativeReviewed()
     || spec.hiddenTunnel && !hiddenTunnelNativeReviewed()
+    || spec.leakMarker && !leakMarkerNativeReviewed()
     || spec.revenantGun && !revenantGunNativeReviewed()
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()

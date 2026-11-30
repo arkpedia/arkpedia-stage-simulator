@@ -8,6 +8,39 @@
 // - Experimental Sample R-044 `enemy_10202_mubow` (and `_2`): `enemy_mubow_t` switches it to mode 1 (S1), whose attack is
 //   the same shot dealing Arts damage (`projectile_enemy_mubow_magic`); at that attack `enemy_mubow_switch_back` puts it
 //   back in its default mode and restarts the attack's cooldown.
+//
+// The Leak Source itself (`enemy_10211_murad`; kind leakSource). It cannot be attacked, blocked or moved, and is not
+// counted. Two modes: unseen (Default) and shown (S1).
+// - HideRoundLaser (unseen; every `cooldown` 6 s): `projectileNum` (8) rays `projectile_enemy_murad_hide`, 45 degrees
+//   apart from the left; each flies at speed 6 for at most 1.3 s with a 0.6 circle and stops at the first ground unit
+//   of either side it passes (operators only on the players' side: profession mask 639 leaves out summons and
+//   devices; never another Leak Source). `enemy_murad_pollut_buff` on what it hits:
+//   - a character: `enemy_murad_pollut_buff[ally]` for `dot_duration` (5) s, True damage each interval to a unit whose
+//     block mode is ground. By Manhattan distance d: d <= `min_distance` (1): `max_atk_scale` (2) every `interval`
+//     (1.5) s; d >= `max_distance` (5): `atk_scale` (1) every `max_interval` (1.5) s; between: every
+//     (d - 1) * 1.5 / 4 s, scale 2 - (d - 1) * 2 / 4.
+//   - anything else: TriggerAbility `MuradPollut` on it ("affected by a Leak Source").
+// - RoundLaser (shown, and only without `enemy_murad_appear_flag`; every 4 s): the same rays as
+//   `projectile_enemy_murad` (1.1 s). `enemy_murad_pollut_buff[mode2]`: `atk_scale` (8) True damage at once to a
+//   character whose block mode is ground; `MuradPollut` on anything else.
+// - LevelUp (once, at `spCost` 50 SP of 1 SP/s): `enemy_murad_s_flag` for `duration` (20) s: mode S1, ATK +`atk`
+//   (0.5); when it ends the Leak Source is removed.
+// - CheckAppear `enemy_murad_locate_passive` (every 0.1 s on each operator in range `x-5`: its tile and the four
+//   around it), for one operator at a time (`enemy_murad_locate_active`): `enemy_murad_check_appear` for 5 s, firing
+//   once after `interval` (4) s; `enemy_murad_locate_damage` (`atk_scale` 8 True damage every second); Stun. All end
+//   when the operator leaves. While `enemy_murad_check_appear` lasts the Leak Source is shown; when it ends without
+//   `enemy_murad_s_flag` it is unseen again. When it fires: every operator with a class gains `sp` (8) SP and the Leak
+//   Source is removed. (It also asks for the firewall's weak point, AMa-10's, and puts a card buff with no value of its
+//   own on the operator; neither is built.)
+// PRTS: a ray's hit does not hasten the reveal, whatever the in-game text says.
+//
+// Xenofungus `enemy_10203_mumag` (and `_2`; kind chargeRift): ChargeRift (first after `initCooldown` 5 s, then every
+// `cooldown` 10 s) needs a Leak Marker in its attack range that is not full (`trap_rift` without
+// `trap_rift[sp_full]`); it holds a link `projectile_enemy_mumag_charge` on it for `duration` (15) s, giving it `sp`
+// (1) SP a second, with DEF +`def` (200%) for as long.
+import { LEAK_SOURCE } from './stage-mainline17.js';
+
+const f32 = Math.fround;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
 const types = list => (list ?? []).map(type).join();
@@ -48,9 +81,134 @@ export function leakShooterNative(r, n) {
     && back.ON_BUFF_START[0]._restoreDefault === true && back.ON_BUFF_START[1]._abilityName === 'Attack' && back.ON_BUFF_START[1]._waitFirstPeriod === true;
 }
 
+// ----- the Leak Source -----
+export { LEAK_SOURCE };
+const SOURCE_TEXTS = ['无法被攻击', '常态不可见，显形后攻击力提升',
+  '每过一段时间，发射一圈射线，使首个击中的我方单位在一定时间内持续受到真实伤害，且距离越近受到的伤害越频繁、越高；射线击中目标时，加速自身主动显形',
+  '一定时间后主动显形，发射射线的数量与频率提升；显形一段时间后退场', '所在格及周围四格部署干员时显形，期间射线仅影响附近最早部署的干员，持续一定时间后退场并使所有我方干员获得技力'];
+const RAY_KEYS = ['atk_scale', 'dot_duration', 'endAngle', 'interval', 'max_atk_scale', 'max_distance', 'max_interval', 'min_distance', 'projectileNum', 'startAngle'];
+export const isLeakSource = r => r?.prefabKey === LEAK_SOURCE && r.key === LEAK_SOURCE;
+const sorted = o => Object.keys(o ?? {}).sort();
+/** One clause for each part of the review, so a failing one names itself. */
+export function leakSourceChecks(r, n) {
+  const skill = k => r.skills.find(s => s.prefabKey === k), [hide, shown, up] = ['HideRoundLaser', 'RoundLaser', 'LevelUp'].map(skill);
+  const rays = s => s && same(sorted(s.bb), RAY_KEYS) && s.bb.projectileNum === 8 && s.bb.startAngle === 0 && s.bb.endAngle === 315 && s.spCost === 0
+    && s.cooldown > 0 && s.initCooldown >= 0 && s.bb.atk_scale > 0 && s.bb.max_distance > s.bb.min_distance && s.bb.min_distance === 1;
+  const record = isLeakSource(r) && r.applyWay === 'NONE' && r.stats.motion === 'FLY' && r.stats.moveSpeed === 0 && r.stats.dmgType === 'none' && r.notCountInTotal === true
+    && same(r.skills.map(s => s.prefabKey), ['HideRoundLaser', 'RoundLaser', 'LevelUp']) && rays(hide) && rays(shown)
+    && hide.bb.max_atk_scale > hide.bb.atk_scale && hide.bb.interval > 0 && hide.bb.max_interval > 0 && hide.bb.dot_duration > 0
+    && same(sorted(up.bb), ['atk', 'duration']) && up.spCost > 0 && up.bb.duration > 0 && up.bb.atk > 0
+    && same(r.sp, { type: 'INCREASE_WITH_TIME', maxSp: up.spCost, initSp: 0, increment: 1 })
+    && same(sorted(r.talents.bb), ['CheckAppear.atk_scale', 'CheckAppear.enemy_murad_check_appear.duration', 'CheckAppear.enemy_murad_check_appear.interval', 'CheckAppear.enemy_murad_check_appear.sp'])
+    && r.talents.bb['CheckAppear.enemy_murad_check_appear.interval'] > 0
+    && r.talents.bb['CheckAppear.enemy_murad_check_appear.duration'] >= r.talents.bb['CheckAppear.enemy_murad_check_appear.interval']
+    && !Object.keys(r.talents.bbStr ?? {}).length && same(r.abilities.map(a => a.text), SOURCE_TEXTS);
+  if (!record) return { record };
+  const T = k => n?.$template?.(k)?.eventToActions, ref = x => n?.$ref?.(x), root = n?.[LEAK_SOURCE]?.find(c => '_modes' in c);
+  const wrap = name => (n?.[name] ?? []).find(c => '_maxTriggerTime' in c), cast = name => (n?.[name] ?? []).find(c => '_projectileKey' in c);
+  const sector = (c, key, buff, template) => c?._projectileKey === key && c._isSectorProjectileMovement === 1 && c._loadFromBlackboard === 1 && c._mainDirction === 3
+    && same((c._activeBuffs ?? []).map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [[buff, template, 0]]);
+  const ray = (key, life) => {
+    const rows = n?.$projectile?.(key) ?? [], pick = rows.find(c => '_professionMask' in c), body = rows.find(c => '_lifeTime' in c);
+    return rows.some(c => c.m_Radius === f32(.6)) && rows.some(c => c._speed === 6 && c._moveType === 4)
+      && rows.some(c => c._hitPasserby === 1 && c._exceptSource === 1 && c._interval === f32(.1))
+      && pick?._targetSide === 3 && pick._targetMotion === 1 && pick._needProfessionMask === 1 && pick._professionMask === 639 && pick._maxNum === 1
+      && pick._buffKeyExcluded === 1 && pick._buffKey === 'enemy_murad_passive_buff'
+      && body?._lifeTime === f32(life) && body._lifeTimeType === 1 && body._maxHitNum === 1 && body._stopAfterFirstHit === 1;
+  };
+  const pollute = T('enemy_murad_pollut_buff')?.ON_BUFF_START?.[0], dot = T('enemy_murad_pollut_buff[ally]'), burst = T('enemy_murad_pollut_buff[mode2]')?.ON_BUFF_START?.[0];
+  const pure = a => type(a) === 'AdvancedApplyDamage' && a._damageType === 'PURE' && a._atkScaleVar === 'atk_scale';
+  const ground = a => type(a) === 'CheckBlockMode' && a._blockMode === 'WALK';
+  const character = a => type(a) === 'IfTarget' && a._checkTargetUnitType === true && a._unitType === 'CHARACTER';
+  const near = pollute?._succeedNodes?.[1], far = near?._failNodes?.[0], steps = far?._failNodes ?? [];
+  const up2 = (n?.LevelUp ?? []).find(c => c._buffs?.length)?._buffs ?? [], flag = T('enemy_murad_s_flag');
+  const aura = (n?.CheckAppear ?? []).find(c => c._buffs?.length), locate = T('enemy_murad_locate_passive')?.ON_BUFF_TRIGGER ?? [];
+  const appear = T('enemy_murad_check_appear');
+  return { record,
+    modes: root?._modes?.length === 2 && root._sideTypeIndex === 1 && (root._modes.map(ref)[1]?._generalAbilities ?? []).length === 1,
+    unseenRays: sector(cast('HideRoundLaser'), 'projectile_enemy_murad_hide', 'enemy_murad_pollut_buff', 'enemy_murad_pollut_buff')
+      && wrap('HideRoundLaser')?._maxTriggerTime === -1 && ray('projectile_enemy_murad_hide', 1.3),
+    shownRays: sector(cast('RoundLaser'), 'projectile_enemy_murad', 'enemy_murad_pollut_buff2', 'enemy_murad_pollut_buff[mode2]')
+      && wrap('RoundLaser')?._maxTriggerTime === -1 && ray('projectile_enemy_murad', 1.1),
+    pollution: type(pollute) === 'IfElse' && character(pollute._conditionNode) && types(pollute._succeedNodes) === 'AssignManhattanDistanceToBB,IfElse'
+      && types(pollute._failNodes) === 'TriggerAbility,CreateBuff' && pollute._failNodes[0]._abilityName === 'MuradPollut' && pollute._failNodes[1]._buff.templateKey === 'enemy_murad_pollut_log'
+      && near._conditionNode._blackboardKey === 'distance' && near._conditionNode._valueToCompare === 1 && near._conditionNode._condType === 'LE'
+      && types(near._succeedNodes) === 'AssignValueToBB,CreateBuff' && near._succeedNodes[0]._copyFromKey === 'max_atk_scale'
+      && far._conditionNode._anotherKeyToCompare === 'max_distance' && far._conditionNode._condType === 'GE'
+      && types(far._succeedNodes) === 'AssignValueToBB,CreateBuff' && far._succeedNodes[0]._blackboardKey === 'interval' && far._succeedNodes[0]._copyFromKey === 'max_interval'
+      && types(steps) === 'CalculateBlackboardValueViaParams,CalculateBlackboardValueViaParams,CalculateBlackboardValueViaParams,CalculateBlackboardValueViaParams,CalculateBlackboardValueViaParams,CalculateBlackboardValueViaParams,CreateBuff'
+      && same(steps.slice(0, 6).map(x => [x._inputKey, x._outputKey, x._minusParamKey ?? '', x._multiplyParamKey ?? '', x._dividedParamKey ?? '']),
+        [['max_distance', 'distance_inter', 'min_distance', '', ''], ['distance', 'distance', '', '', ''], ['distance', 'distance', 'min_distance', '', ''],
+          ['distance', 'interval', '', 'max_interval', 'distance_inter'], ['distance', 'distance_for_atk', '', 'max_atk_scale', 'distance_inter'], ['max_atk_scale', 'atk_scale', 'distance_for_atk', '', '']])
+      && [near._succeedNodes[1], far._succeedNodes[1], steps[6]].every(x => x._buff.templateKey === 'enemy_murad_pollut_buff[ally]' && x._buff.durationKey === 'dot_duration'
+        && x._buff.maxStackCnt === 1 && x._buff.waitFirstTriggerInterval === true)
+      && same(Object.keys(dot ?? {}), ['ON_BUFF_TRIGGER']) && dot.ON_BUFF_TRIGGER.length === 2 && ground(dot.ON_BUFF_TRIGGER[0]) && pure(dot.ON_BUFF_TRIGGER[1]),
+    burst: type(burst) === 'IfElse' && character(burst._conditionNode) && burst._succeedNodes.length === 2 && ground(burst._succeedNodes[0]) && pure(burst._succeedNodes[1])
+      && types(burst._failNodes) === 'TriggerAbility' && burst._failNodes[0]._abilityName === 'MuradPollut',
+    reveal: wrap('LevelUp')?._maxTriggerTime === 1
+      && same(up2.map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.durationKey, b.attributes.attributeModifiers.map(a => [a.attributeType, a.formulaItem, a.loadFromBlackboard])]),
+        [['enemy_murad_s_flag', 'enemy_murad_s_flag', 1, 'duration', [[1, 1, 1]]]])
+      && types(flag?.ON_BUFF_START) === 'SwitchMode' && flag.ON_BUFF_START[0]._modeIndex === 1 && types(flag.ON_BUFF_FINISH) === 'IfTarget,InstantKill',
+    counter: same((aura?._buffs ?? []).map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.triggerInterval]), [['enemy_murad_locate_passive', 'enemy_murad_locate_passive', 2, f32(.1)]])
+      && aura._removeBuffWhenTargetLeave === 1
+      && same((aura._passiveBuffs ?? []).map(b => [b.buffKey, b.attributes.abnormalFlags, b.attributes.abnormalImmunes]), [['enemy_murad_passive_buff', [2, 5, 22, 20], [0, 25, 33]]])
+      && types(locate) === 'CheckContainsBuff,IfNot,CreateBuff,CreateBuff,CreateBuff,CreateBuffById'
+      && same(locate[0]._buffKeys, ['enemy_murad_locate_active']) && locate[2]._buff.buffKey === 'enemy_murad_locate_active' && locate[2]._buffOwner === 'BUFF_SOURCE'
+      && locate[3]._buff.templateKey === 'enemy_murad_check_appear' && locate[3]._buff.lifeTimeType === 'LIMITED' && locate[3]._buff.triggerLifeType === 'LIMITED' && locate[3]._buff.triggerCnt === 1
+      && locate[4]._buff.templateKey === 'enemy_murad_locate_damage' && locate[4]._buff.triggerInterval === 1 && locate[4]._buff.waitFirstTriggerInterval === true
+      && locate[5]._buffKey === 'stun' && [2, 3, 4].every(i => locate[i]._isDerivedBuff === true && locate[i]._finishDerivedBuffIfParentFinish === true)
+      && types(T('enemy_murad_locate_damage')?.ON_BUFF_TRIGGER) === 'AdvancedApplyDamage' && pure(T('enemy_murad_locate_damage').ON_BUFF_TRIGGER[0])
+      && types(appear?.ON_BUFF_START) === 'SwitchMode,CreateBuff' && appear.ON_BUFF_START[0]._modeIndex === 1 && appear.ON_BUFF_START[1]._buff.buffKey === 'enemy_murad_appear_flag'
+      && types(appear.ON_BUFF_FINISH) === 'CheckContainsBuff,IfNot,SwitchMode' && same(appear.ON_BUFF_FINISH[0]._buffKeys, ['enemy_murad_s_flag']) && appear.ON_BUFF_FINISH[2]._restoreDefault === true
+      && types(appear.ON_BUFF_TRIGGER) === 'CreateBuffToCertainProfession,CreateFirewallVulnerabilityButton,AlwaysNext,CreateCardBuff,AlwaysNext,LogExtraBattleInfo,AlwaysNext,InstantKill'
+      && appear.ON_BUFF_TRIGGER[0]._professionMask === 'WARRIOR, SNIPER, TANK, MEDIC, SUPPORT, CASTER, SPECIAL, PIONEER'
+      && appear.ON_BUFF_TRIGGER[0]._buffData.templateKey === 'enemy_murad_check_appear[sp_recover]' && appear.ON_BUFF_TRIGGER[7]._targetType === 'BUFF_SOURCE'
+      && types(T('enemy_murad_check_appear[sp_recover]')?.ON_BUFF_START) === 'ModifySp' && T('enemy_murad_check_appear[sp_recover]').ON_BUFF_START[0]._spString === 'sp' };
+}
+export const leakSourceNative = (r, n) => Object.values(leakSourceChecks(r, n)).every(v => v === true);
+export function leakSourceParams(r) {
+  const skill = k => r.skills.find(s => s.prefabKey === k), bb = r.talents.bb, [hide, shown, up] = ['HideRoundLaser', 'RoundLaser', 'LevelUp'].map(skill);
+  return { ray: { speed: 6, radius: .6, count: 8 },
+    unseen: { cooldown: hide.cooldown, init: hide.initCooldown, life: 1.3, duration: hide.bb.dot_duration, minDistance: hide.bb.min_distance, maxDistance: hide.bb.max_distance,
+      scale: hide.bb.atk_scale, maxScale: hide.bb.max_atk_scale, interval: hide.bb.interval, maxInterval: hide.bb.max_interval },
+    shown: { cooldown: shown.cooldown, init: shown.initCooldown, life: 1.1, scale: shown.bb.atk_scale },
+    reveal: { sp: up.spCost, atk: up.bb.atk, duration: up.bb.duration },
+    counter: { tiles: [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], check: .1, hold: bb['CheckAppear.enemy_murad_check_appear.interval'],
+      sp: bb['CheckAppear.enemy_murad_check_appear.sp'], scale: bb['CheckAppear.atk_scale'], damageEvery: 1 } };
+}
+
+// ----- the Xenofungus -----
+export const XENOFUNGI = Object.freeze(['enemy_10203_mumag', 'enemy_10203_mumag_2']);
+const CHARGE_TEXT = '对攻击范围内的泄漏标记持续施法，使其更快产生<泄漏源>，期间自身防御力提升';
+export const isXenofungus = r => XENOFUNGI.includes(r?.prefabKey) && r.key === r.prefabKey;
+export function xenofungusNative(r, n) {
+  const s = r?.skills?.[0];
+  if (!isXenofungus(r) || r.applyWay !== 'RANGED' || r.stats.motion !== 'WALK' || r.stats.dmgType !== 'arts' || !(r.stats.rangeRadius > 0)
+    || r.skills.length !== 1 || s.prefabKey !== 'ChargeRift' || s.spCost !== 0 || !(s.cooldown > 0) || !(s.initCooldown >= 0)
+    || !same(sorted(s.bb), ['def', 'duration', 'hit_duration', 'sp']) || !(s.bb.def > 0) || !(s.bb.sp > 0) || !(s.bb.duration > 0) || s.bb.hit_duration !== s.bb.duration
+    || Object.keys(r.talents.bb).length || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), [CHARGE_TEXT])) return false;
+  const ref = x => n?.$ref?.(x), root = n?.[r.prefabKey]?.find(c => '_modes' in c), mode = ref(root?._modes?.[0]), attack = ref(mode?._attack);
+  const wrap = (n?.ChargeRift ?? []).find(c => '_maxTriggerTime' in c), cast = (n?.ChargeRift ?? []).find(c => '_projectileKey' in c);
+  const link = n?.$projectile?.('projectile_enemy_mumag_charge') ?? [], give = n?.$template?.('enemy_mumag_s[modify_sp]')?.eventToActions;
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1 && attack?._projectileKey === 'projectile_enemy_mumag' && attack._damageType === 2 && ref(mode._combat) === attack
+    && wrap?._maxTriggerTime === -1 && cast?._projectileKey === 'projectile_enemy_mumag_charge' && cast._selectTargetSource === 1 && cast._waitForProjectileInvalid === 1
+    && same((cast._activeBuffs ?? []).map(b => [b.buffKey, b.templateKey]), [['enemy_mumag_s[modify_sp]', 'enemy_mumag_s[modify_sp]']])
+    && link.some(c => c._keepHitTarget === 1 && c._lifeTimeType === 2) && !!n.$projectile?.('projectile_enemy_mumag')
+    && types(give?.ON_BUFF_START) === 'ModifySp' && give.ON_BUFF_START[0]._spString === 'sp' && give.ON_BUFF_START[0]._targetType === 'BUFF_OWNER';
+}
+
 export const LEAK_FEATURES = Object.freeze({
   'talent:MuradPollut': { matchesRecord: isLeakHealer, covers: leakHealerNative, note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal)',
     explains: text => text === HEAL_TEXT, ability: r => ({ kind: 'leakHeal', params: () => ({ ratio: r.talents.bb['MuradPollut.hp_ratio'] }) }) },
   [`ability:${SHOT_TEXT}`]: { matchesRecord: isLeakShooter, covers: leakShooterNative, note: 'Experimental Sample R-044: its next attack is Arts after a Leak Source affects it (kind leakArtsShot)',
     nativeClaim: () => ({ active: 1 }), explains: text => text === SHOT_TEXT, ability: () => ({ kind: 'leakArtsShot', params: () => ({}) }) },
+  'talent:CheckAppear': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: its rays, its reveal and the counter on the tiles around it (kind leakSource)',
+    nativeClaim: () => ({ wrappers: 3 }), explains: text => SOURCE_TEXTS.includes(text), ability: r => ({ kind: 'leakSource', params: () => leakSourceParams(r) }) },
+  'skill:HideRoundLaser': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: the unseen rays' },
+  'skill:RoundLaser': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: the rays once shown' },
+  'skill:LevelUp': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: it shows itself for good, then leaves' },
+  'skill:ChargeRift': { matchesRecord: isXenofungus, covers: xenofungusNative, note: 'Xenofungus: charges a Leak Marker in range (kind chargeRift)',
+    nativeClaim: () => ({ wrappers: 1 }), explains: text => text === CHARGE_TEXT,
+    ability: r => ({ kind: 'chargeRift', params: () => ({ cooldown: r.skills[0].cooldown, init: r.skills[0].initCooldown, duration: r.skills[0].bb.duration,
+      sp: r.skills[0].bb.sp, every: 1, def: r.skills[0].bb.def, range: r.stats.rangeRadius }) }) },
 });

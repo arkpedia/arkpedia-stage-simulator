@@ -355,6 +355,7 @@ export class StandardBattle extends Battle {
     this.stageRevenant = deviceRuntime.create('kindlingRevenant', this, data.stage);
     this.stageWeakeningNodes = deviceRuntime.create('weakeningNodes', this, data.stage);
     this.stageMainline16 = deviceRuntime.create('mainline16', this, data.stage);
+    this.stageMainline17 = deviceRuntime.create('mainline17', this, data.stage);
     this.stagePowerArmor = deviceRuntime.create('powerArmor', this, data.stage);
     this.stageTwigs = deviceRuntime.create('twigs', this, data.stage);
     this.stageRewardDevices = deviceRuntime.create('rewards', this, data.stage);

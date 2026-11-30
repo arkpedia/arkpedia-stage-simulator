@@ -2,18 +2,19 @@
 
 Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an unseen enemy that fires rays. A ray that hits an operator poisons it; a ray that hits another enemy makes that enemy do its "affected by a Leak Source" effect. Most of the chapter's enemies have such an effect, and some make or seek Leak Sources.
 
-- **First batch:** the chapter's system, and the two Experimental Samples that only react to a Leak Source. Publishes 17-2 and its six-star variant (1,261 available; main story 518 of 564). No Leak Source is built yet, so only levels in which none can appear are accepted.
+- **First batch:** the chapter's system, and the two Experimental Samples that only react to a Leak Source. Publishes 17-2 and its six-star variant (1,261 available; main story 518 of 564).
+- **Second batch:** the Leak Source itself, the Leak Marker that makes one every 55 s, and the Xenofungus that charges a Marker. Publishes 17-3 and its six-star variant (1,263 available; main story 520 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
 Every level of the chapter names it. Its stored configuration says one thing: how a Leak Source is put on a tile (one tile, harmless, not counted as defeated), which the Sample that leaves one behind when it dies uses.
-- **Review** (`shared/arkpedia/stage-mainline17.js`, `mainline17NativeReviewed`): two parts, the enemy named, one tile, harmless, uncounted, no delay, no buff. The level's rule may carry only the system's name.
-- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device, no supplied card, no branch and ordinary tiles. So a Leak Source, a Leak Marker, or an enemy that makes or seeks one keeps a level blocked.
+- **Review** (`shared/arkpedia/stage-mainline17.js`, `mainline17NativeReviewed`): two parts, the enemy named, one tile, harmless, uncounted, no delay, no buff. The tile must be one that can be built on (ground or high) and walked across; nothing else is asked of it. The level's rule may carry only the system's name.
+- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device but Leak Markers standing from the start, no supplied card, no branch and ordinary tiles. A wave may not send a Leak Source, and the level may not rewrite its data.
 - **Extraction:** `tools/arkpedia/extract-stage-environments.py` now keeps the system in `data/arkpedia-environment-native-source.json`.
 
 ## The two Experimental Samples (17-2)
 
-Review `shared/arkpedia/enemy-leak-features.js`, runtime `server/sim/content/arkpedia-enemy-leak.js`. Each has an ability the game calls `MuradPollut`; `affectedByLeakSource(b, unit)` is the one entry that runs it, and nothing calls it yet.
+Review `shared/arkpedia/enemy-leak-features.js`, runtime `server/sim/content/arkpedia-enemy-leak.js`. Each has an ability the game calls `MuradPollut`; `affectedByLeakSource(b, unit)` is the one entry that runs it, and a Leak Source's ray calls it.
 - **Experimental Sample F-009** `enemy_10201_muinf` and its stronger form (kind `leakHeal`): heals 20% of its max HP each time.
 - **Experimental Sample R-044** `enemy_10202_mubow` and its stronger form (kind `leakArtsShot`): its next shot deals Arts damage; with that shot it is itself again and its attack interval starts over.
 - **In 17-2** neither effect can happen: the level has no Leak Source and nothing that makes one. Both are ordinary enemies there.
@@ -21,6 +22,51 @@ Review `shared/arkpedia/enemy-leak-features.js`, runtime `server/sim/content/ark
 - **Simplification:** the game restarts R-044's attack when it changes mode; the simulator only changes the next shot's damage type.
 - **Not checked:** nothing in game or in the browser.
 
+## The Leak Marker `trap_329_rift` (PRTS 泄漏标记)
+
+Review `shared/arkpedia/stage-mainline17-devices.js`, runtime `server/sim/content/arkpedia-stage-mainline17.js` (`StageMainline17`).
+- **What it is:** an enemy-side device that cannot be hurt or selected. Its tile is fly-only: no walking unit crosses it and nothing is deployed on it.
+- **Its skill:** 55 SP at 1 SP a second, from 0. When ready it asks the system for a Leak Source.
+- **Spending the SP:** the skill's own trigger is a flag the Marker takes only when a Leak Source was placed. So with no tile to pick it stays full and asks again every tick. This is read from the data, not inferred.
+- **The tile** (`candidateTiles`): picked with the battle's seeded draw among the tiles that can be built on and walked across and that hold no placed unit and no Leak Source. In 17-3 that is its 14 road tiles.
+- **Instances:** level 1, skill level 1, nothing overridden. Any override is refused when the stage is built.
+
+## The Leak Source `enemy_10211_murad` (PRTS 泄漏源)
+
+Kind `leakSource`; review `leakSourceChecks` (eight named clauses) in `shared/arkpedia/enemy-leak-features.js`.
+- **Body:** cannot be selected, hurt, blocked or moved; not counted; the battle does not wait for it.
+- **Unseen (from the start):** every 6 s eight rays, 45 degrees apart from the left. A ray flies at speed 6 for at most 1.3 s with a 0.6 circle and stops at the first ground unit of either side. It passes summons, devices, flying units and other Leak Sources.
+- **A ray on an operator:** Leak Pollution for 5 s, True damage by Manhattan distance: 200% of ATK every 1.5 s at distance 1 or less, 150% every 0.375 s at 2, 100% every 0.75 s at 3, 50% every 1.125 s at 4, 100% every 1.5 s at 5 or more. One at a time on an operator; a new one replaces it.
+- **A ray on an enemy:** that enemy's "affected by a Leak Source" effect, once.
+- **At 50 SP (1 SP a second):** it shows itself for good, ATK +50%, and is removed 20 s later. Shown, its rays come every 4 s (1.1 s of flight) and deal 800% of ATK as True damage at once.
+- **The counter:** an operator on its tile or one of the four around it holds it. The earliest deployed one only: stunned, 800% of ATK as True damage each second, and no rays meanwhile. After 4 s every operator with a class gains 8 SP and the Leak Source is removed. If the operator leaves first, an unseen Leak Source is unseen again.
+- **ATK:** 15; a stage's enemy multiplier reaches it (six-star 17-3: 16.5).
+- **Following PRTS against the in-game text:** a ray's hit does not hasten the reveal (no stored data gives it SP either).
+- **Simplifications and inferences:**
+  - Entering a mode, its rays wait their first cooldown again (6 s unseen, 4 s shown).
+  - In the last second of the counter the Leak Source is removed before that second's damage: three hits, not four.
+  - A ray's circle meets an operator's own 0.25 and an enemy's own 0.1, as the prefabs have them. So an enemy standing exactly beside a Leak Source is met by one ray, an operator a knight's move away by a diagonal ray.
+  - An enemy standing on a Leak Source is inside all eight rays as they start: it is affected eight times by one round (F-009 heals to full). This follows from eight separate projectiles; nothing in the data shares a hit between them.
+  - While unseen it is drawn as a stealthed unit so that a run can be read; in the game nothing is drawn.
+- **Not built:** the firewall weak point the counter opens (AMa-10, not in the stage data here), and a card buff on the countering operator that carries no value of its own.
+- **Not kept by the native view:** the counter's range `x-5` and its profession filter; both are in the prefab dump and in PRTS.
+
+## The Xenofungus `enemy_10203_mumag` (PRTS 异种菌) and its stronger form
+
+Kind `chargeRift`; review `xenofungusNative`.
+- **Its skill:** first after 5 s, then every 10 s, only with a Leak Marker in its attack range that is not full. It links to the Marker for 15 s: 1 SP a second to it, and DEF +200% for itself meanwhile. It stands still while linked.
+- **Inferences:**
+  - The 10 s start when the link ends. The levels walk a Xenofungus in loops around a Marker and make the first one wait beside it, which only matters if it moves on between two links.
+  - The link ends early when the Marker is gone, or full with no tile to put a Leak Source on.
+  - The SP comes at each whole second of the link (15 in all).
+
+## 17-3 and its six-star variant
+
+- **The level:** one Leak Marker; the first Xenofungus stands beside it for 60 s. Its first Leak Source comes at 35 s (5 s, a 15 s link, 10 s, then full 5 s into the second link) instead of 55 s.
+- **Tests** (`test/arkpedia-stage-17-3.test.js`, 14): the Marker's review and refusals; the system's tile rule and the gate; the Leak Source clause by clause and the Xenofungus; pollution at each distance; the Marker's 55 s, its candidate tiles, staying full with no tile, other seeds; unseen rays (first unit only, the knight's move, damage counts); enemies affected once and shielded by an operator; the reveal and the 20 s; an enemy on the Leak Source's own tile (eight times); the counter (earliest deployed, three hits, 8 SP to all, leaving early, and no Stun left on an operator who retreats or falls); the Xenofungus's link; both variants to the end with PRTS's 24 enemies.
+- **Looked at in the browser:** the Marker and its panel, the Xenofungus beside it, the Marker's SP going back to 0 when its first Leak Source was placed, no console error. Not seen there: rays, pollution, the counter, the shown mode.
+- **Not checked:** nothing in game. Open owner checks: whether a Xenofungus's 10 s run from the end of its link, whether the counter's last second deals damage, and whether an unseen Leak Source should be drawn at all.
+
 ## Left in chapter 17
 
-Everything else: the Leak Source itself and the Leak Marker device, then the Samples that make, seek or feed on Leak Sources (`mumag`, `mudia`, `mufly`, `muveg`, `mubrut`, `mucow`, `mubag`, `muwiz`), and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+The Samples that make, seek or feed on Leak Sources (`mudia`, `mufly`, `muveg`, `mubrut`, `mucow`, `mubag`, `muwiz`), TR-28 (a scripted tutorial), and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

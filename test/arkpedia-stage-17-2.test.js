@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Chapter 17, first pieces: the system that places Leak Sources (shared/arkpedia/stage-mainline17.js), the two
 // Experimental Samples that only react to one (enemy-leak-features.js), and 17-2 with its six-star variant, where no
-// Leak Source can appear.
+// Leak Source can appear. The Leak Source, the Leak Marker and 17-3 are in arkpedia-stage-17-3.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -59,11 +59,11 @@ test("chapter 17's system is reviewed: it only says how a Leak Source is put on 
     assert.throws(() => compileMainline17Rule(r), /Unsupported chapter 17 leak rule/);
 });
 
-test('a level is accepted only when nothing in it can make or use a Leak Source', () => {
+test('a level is accepted only with the enemies built so far; none may be sent a Leak Source by a wave', () => {
   const level = (ids, extra = {}) => ({ enemyDbRefs: ids.map(id => ({ id })), waves: [{ fragments: [{ actions: ids.map(key => ({ actionType: 'SPAWN', key })) }] }],
     predefines: { tokenInsts: [], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }, { tileKey: 'tile_hole' }] }, ...extra });
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10202_mubow'])), true);
-  assert.equal(mainline17Supported(level(MAINLINE17_ENEMIES)), true);
+  assert.equal(mainline17Supported(level(MAINLINE17_ENEMIES.filter(id => id !== LEAK_SOURCE))), true);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10208_mucow'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_1007_slime'])), false);
@@ -72,7 +72,7 @@ test('a level is accepted only when nothing in it can make or use a Leak Source'
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { branches: { any: { phases: [] } } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { mapData: { tiles: [{ tileKey: 'tile_another' }] } })), false);
   // The stages still waiting keep their reason.
-  for (const id of ['17-3', '17-9', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-4', '17-9', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('both Experimental Samples and their stronger forms are reviewed; a changed number, attack or reaction is refused', () => {

@@ -28,6 +28,10 @@ export const DEVICE_RUNTIME_INDEX=Object.freeze([
     create:(m,b,stage)=>new m.StageKindlingRevenant(b,devices(stage),stage.geometry,stage)},
   {...ordinary('mainline16','mainline16','StageMainline16',()=>import('./arkpedia-stage-mainline16.js')),
     create:(m,b,stage)=>new m.StageMainline16(b,devices(stage),stage.geometry,stage)},
+  {...ordinary('mainline17','mainline17','StageMainline17',()=>import('./arkpedia-stage-mainline17.js')),
+    // Without a Leak Marker the system still places the Leak Sources enemies make.
+    selected:stage=>has(stage,'mainline17')||stage.rules?.mainline17===true,
+    create:(m,b,stage)=>new m.StageMainline17(b,devices(stage),stage.geometry,stage)},
   ordinary('magicCircuit','magicCircuit','StageMagicCircuit',()=>import('./arkpedia-stage-magic-circuit.js')),
   ordinary('flow','flowGenerator','StageFlowGenerators',()=>import('./arkpedia-stage-flow-generators.js')),
   ordinary('gramophones','gramophone','StageGramophones',()=>import('./arkpedia-stage-gramophones.js')),
