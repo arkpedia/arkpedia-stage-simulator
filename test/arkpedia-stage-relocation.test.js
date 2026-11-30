@@ -92,7 +92,9 @@ test('the device rows move with the map: each hidden tunnel lands on its level i
   for (const id of ['16-16', 'h16-4']) {
     const { receipt } = await loadStageRuleReceipt(root, id), spec = levelRelocation(receipt.source.gitBlob);
     const { level } = await readOriginalLevel(root, receipt);
-    const table = JSON.parse(await readFile(new URL('../../../arkpedia-data/source/data/stage-devices.json', import.meta.url)))[id];
+    // The viewer's rows carry the level's own positions (the content repository is not here in CI): rebuilt from the
+    // original level.
+    const table = (await original(receipt)).predefines.tokenInsts.map(p => ({ key: p.inst.characterKey, row: p.position.row, col: p.position.col, hidden: p.hidden }));
     const moved = relocateDevices(table, spec), insts = level.predefines.tokenInsts;
     assert.equal(moved.length, table.length, id);
     const place = list => list.map(d => `${d.key}:${d.row}:${d.col}:${d.hidden}`).sort();
