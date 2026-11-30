@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1290,
-  "blocked": 2602,
-  "componentObjects": 8752,
-  "componentBytes": 20894339,
-  "manifestBytes": 1316428,
-  "inlineStageBytes": 28621479,
-  "referencedComponentBytes": 31523052,
+  "available": 1291,
+  "blocked": 2601,
+  "componentObjects": 8762,
+  "componentBytes": 20921874,
+  "manifestBytes": 1313463,
+  "inlineStageBytes": 28653686,
+  "referencedComponentBytes": 31560431,
   "priorities": [
     {
       "kind": "branch-program",
@@ -1091,6 +1091,7 @@
         "lt-2_lt_14_02",
         "lt-2_lt_17_02",
         "lt-2_lt_18_02",
+        "lt-2_lt_19_02",
         "lt-3_lt_02_03",
         "lt-3_lt_03_03",
         "lt-3_lt_05_03",
@@ -18178,8 +18179,32 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "enemy-parameters",
+      "reason": "Unsupported original enemy skill/SP override: enemy_2112_dyhlgy",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_dv-5",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
+        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-4"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_2110_dyyrzf",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_dv-5",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
+        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-4"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "enemy-parameters",
+      "reason": "Unsupported original enemy skill/SP override: enemy_2110_dyyrzf",
       "stages": [
         "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2",
@@ -19251,17 +19276,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_2112_dyhlgy",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_dv-5",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
-        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_2114_dylbgg",
       "stages": [
@@ -19278,17 +19292,6 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
-        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_2110_dyyrzf",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_dv-5",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-4"
       ],
@@ -19893,18 +19896,6 @@
         "zt-ex-7_challenge_mode"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-16",
-        "h17-4",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
     },
     {
       "kind": "enemy",
@@ -21424,22 +21415,15 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_1591_mutwin",
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
       "stages": [
-        "17-18",
-        "h17-4"
+        "17-16",
+        "tr-28"
       ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1591_mutwin_2",
-      "stages": [
-        "17-18",
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",
@@ -22793,15 +22777,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_1289_dubmb.PowerAttack",
-      "stages": [
-        "lt-2_lt_19_02",
-        "lt-2_lt_19_02_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1303_mhshep_3",
       "stages": [
@@ -23327,7 +23302,7 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_1587_ubbplwq.Bomb",
+      "reason": "Unsupported original enemy parameter: enemy_1587_ubbplwq.Skill_Speech.enemy_key_list",
       "stages": [
         "pa-ex-8",
         "pa-ex-8_challenge_mode"
@@ -25793,30 +25768,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_1590_muama.Blink",
-      "stages": [
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_1591_mutwin.Blink",
-      "stages": [
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_1591_mutwin_2.Blink",
-      "stages": [
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3005_lpeopl_2",
       "stages": [
@@ -27993,14 +27944,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_2119_dyshhj.SuicideBoombard",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-e"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "conditional",
       "id": "isw-df_level_obt_roguelike_ro5_level_rogue5_t-7",
       "stages": [
@@ -30096,22 +30039,6 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_2112_dyhlgy.StartBattle",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_2110_dyyrzf.StartBattle",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_b-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_2116_dyyysg.EndGame.duration",
       "stages": [
         "isw-no_level_obt_roguelike_ro5_level_rogue5_b-3"
@@ -30400,7 +30327,7 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Malformed original enemy blackboard: enemy_2115_dylbg2.StartBattle",
+      "reason": "Unsupported original enemy parameter: enemy_2115_dylbg2.FirstAid.heal_scale",
       "stages": [
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-7-b"
       ],

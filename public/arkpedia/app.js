@@ -639,8 +639,10 @@ function pick(row, col) {
   battleError = "";
   // Owned devices can deliberately use the enemy targeting side (Stainless).
   const selectable = battle.units.filter(u => u.side === 'ally' || u.mem.regularSummonCard || u.mem.stageDeviceId || u.mem.stageSupplyId);
+  // A firewall boss is an enemy: it stands where it is now, not on the tile it came in on.
+  const standsOn = (u) => u.mem.firewall ? Math.round(u.y) === row && Math.round(u.x) === col : u.tileR === row && u.tileC === col;
   const occupied = selectable.find(
-    (u) => u.alive && u.deployed && u.tileR === row && u.tileC === col,
+    (u) => u.alive && (u.deployed || u.mem.firewall) && standsOn(u),
   );
   // A card that goes onto a deployed operator (SilverAsh the Reignfrost's Eye in S3) is placed, not an inspect.
   const onto = selectedEntry();
@@ -676,7 +678,7 @@ function pick(row, col) {
     } else pending = { row, col, dir: null };
   } else {
     const unit = selectable.find(
-      (u) => u.alive && u.tileR === row && u.tileC === col,
+      (u) => u.alive && standsOn(u),
     );
     selected = unit?.mem.stageSupplyId ?? unit?.mem.stageDeviceId ?? unit?.mem.stageManualDevice ?? (unit?.kind === 'token' || unit?.kind === 'device' && unit.mem.regularSummonCard
       ? summonUnitId(unit) : unit?.defId ?? null);
@@ -1021,7 +1023,9 @@ function drawHud() {
   command.classList.toggle('placing', !!dragging || !!pending);
   command.inert = !!dragging || !!pending;
   workspace.querySelector('#battle-board').classList.toggle('aiming', !!pending);
-  if (unit) highlights = [...unit.rangeKeys];
+  // A firewall boss shows the tiles of its wall that still stand.
+  if (unit?.mem.firewall) highlights = b.spec.range.map(([r, c]) => [b.row + r, b.col + c]).filter(([r, c]) => battle.noDeployTiles?.has(`${r},${c}`)).map(([r, c]) => r * 21 + c);
+  else if (unit) highlights = [...unit.rangeKeys];
   else if (b) for (let r = 0; r < data.stage.geometry.rows; r++)
     for (let c = 0; c < data.stage.geometry.cols; c++)
       if (!placementError(selected, r, c)) highlights.push(r * 21 + c);

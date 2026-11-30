@@ -206,24 +206,34 @@ Kind `warSorcerer`; review `warSorcererNative`; clocks in `data/arkpedia-leak-an
 
 ## The boss system `env_v073_mainline17_boss_ctrl`, the firewall, and AMa-10 `enemy_1590_muama` (PRTS AMa-10)
 
-Opens no stage: H17-4 also needs the twin copies, 17-18 the last boss and a second arena.
+Built first, on its own; H17-4 opens with the two copies (next section).
 
 - **Sources:** the system's component in `data/arkpedia-environment-native-source.json` (`extract-stage-environments.py`), the boss's prefab, templates and three projectiles in `data/arkpedia-enemy-native-abilities.json`, its clip lengths in `data/arkpedia-leak-animations.json`, its record, and PRTS (AMa-10).
 - **Review:** `shared/arkpedia/stage-mainline17-boss.js` (`mainline17BossNativeReviewed`: for AMa-10 and the twins a wall on the 8 tiles around them, a hole of 5 s that takes 3 strikes) and `shared/arkpedia/enemy-firewall-features.js` (`ama10Checks`: record, body, same-target ATK, wall, line attacks, blink, clocks). `talent:DamageResistance` carries kind `firewallBoss` (wrappers 3). `skill:Blink` is also 'Awaken''s key: `enemy-features.js` sends each record to its own review, claim and ability.
 - **The rule** is read only in H17-4's form (`key` and the boss UI plug-in, nothing else); 17-18's form, with arenas and a camera, is refused. A boss rule without the chapter's system is refused.
-- **The wall** (`StageMainline17`): its 8 tiles take no operator (an operator already there stays); Physical or Arts damage with a source standing beyond a side that still stands is cut to 10% (`damageFinal`); True damage and damage no one deals are not.
+- **The wall** (`StageMainline17`): its own tile and the 8 around it take no operator (an operator already there stays; breaking sides never frees its own tile); Physical or Arts damage with a source standing beyond a side that still stands is cut to 10% (`damageFinal`); True damage and damage no one deals are not.
 - **The hole:** only a Leak Source the players removed by holding it opens one, on the nearest side that still stands, for 5 s. Three strikes break that side: its 3 tiles take operators again and damage through it is whole. Left alone it closes and the strikes are lost.
-- **In the client** the boss can be selected and its button strikes the hole (the game has the player tap the hole itself). `stageMainline17.autoBreak` breaks a hole as it opens; nothing sets it yet. **Not checked in the browser:** no stage sends the boss yet. This is the first check of the next piece.
-- **AMa-10:** cannot move. Arts attack; each attack on the target of the one before adds 100 ATK, 4 times at most. Rows at 40 s then every 40 s, columns at 20 s then every 40 s: with a ground unit in its three rows (columns), three shots toward that unit's side, speed 10, the first ground unit each passes: ATK as Physical damage, Stun for 8 s (10 s) and 120 True damage each second. Blink at 30 s then every 60 s: 2 s, then to its next checkpoint, then 1.5 s; 0.1 s after it lands its wall is whole again around it. With no checkpoint left it stays.
+- **In the client** the boss can be selected where it stands and its button strikes the hole (the game has the player tap the hole itself; PRTS notes the level's auto-deploy needs a person for this). Its panel shows the wall's standing tiles. `stageMainline17.autoBreak` breaks a hole as it opens; nothing sets it. **Checked in the browser on H17-4:** Fang held the first Leak Source, the hole opened on the left side, three clicks broke it and its three tiles took operators again. The boss has no art of its own in the client: it is drawn as a device's disc.
+- **AMa-10:** cannot move. Arts attack; each attack on the target of the one before adds 100 ATK, 4 times at most. Rows at 40 s then every 40 s, columns at 20 s then every 40 s: with a ground unit in its three rows (columns), three shots toward that unit's side, speed 10, the first ground unit each passes: ATK as Physical damage, Stun for 8 s (10 s) and 120 True damage each second. Blink at 30 s then every 60 s: 2 s, then to its next checkpoint, then 1.5 s, protected for all 3.5 s (PRTS 闪现保护: invincible, unblockable, not to be moved); 0.1 s after it lands its wall is whole again around it. With no checkpoint left it stays.
 - **Inferences and simplifications, for the owner to check in the game:**
   - The first attack on a target is a plain one (the class is code; PRTS says "each attack").
   - From an exact diagonal a strike crosses two sides: it is cut while either stands.
   - A second countered Leak Source replaces an open hole and its strikes.
-  - The blink waits under Silence here (in the game it cannot be silenced; the helper has one rule for all three casts).
-  - It can be struck during its blink (nothing retained says otherwise). The blink buff's 5 s immunity (flag 3) is not modelled.
+  - **A boss whose last checkpoint is its route's end leaves from there when that blink is over, and costs its Life Points.** H17-4 and 17-18 both put the last checkpoint of every boss on the end tile; nothing read says what the game does there. If it stays in the game, H17-4 here ends sooner than it should (AMa-10 at 323.5 s).
+  - The blink buff's 5 s immunity to being made unblockable (flag 3) is not modelled.
   - The Stun is the engine's status and the True damage always runs its full time, even on a unit that refuses or shortens the Stun.
 - **Tests** (`test/arkpedia-firewall-boss.test.js`, 9).
 
+## The AMa-10 copies `enemy_1591_mutwin` / `enemy_1591_mutwin_2` (PRTS AMa-10异构体) and H17-4
+
+- **Review:** the same clauses as AMa-10 under the copies' keys (Physical attack, their own projectiles and buff keys) plus `twin`: mode 1 `FakeDeath` without attack or skill, its mark on the other copy by name, the heal template, the mark template, the one common ability (the bind), and for the first copy the camera buff. `talent:Reborn` is the shared rebirth key: for a copy it defers to this review and gives no rebirth of its own. Claims: wrappers 3, active 1.
+- **Fake death:** knocked out (any number of times) it stands 0.1 s later with 2% HP: invincible, unblockable, no attack, no skill, HP bar hidden; its wall and its same-target ATK stay. If the other copy stood (not itself knocked out) at that moment, it heals 4% of its max HP each second and rises at 100% (25 s). If the other copy is knocked out or leaves meanwhile it is killed at once; with no copy standing when it lay down it is killed at its first second. So both must be knocked out within 25 s of each other.
+- **Inferences:** its skills' clocks run on while it lies; statuses from the players are cleared when it falls (as in every rebirth here).
+- **Not built:** `enemy_mutwin_move_camera` (the first copy gone: the view moves and the level's branch `boss` comes). H17-4 has neither; 17-18 has both and stays blocked.
+- **H17-4** (`hard_17-04`, 44 enemies, 3 Life Points, all three bosses): AMa-10 100000 HP, the copies 60000, all 700 ATK, then the level's 130%; rows and columns every 35 s from 35 s, blink every 40 s from 40 s. The level writes the Blink skill without a blackboard: `applyStageEnemyBlackboard` now takes that for a skill that has none in the database. Published (1,291 available).
+- **Checks against PRTS:** 44 enemies; with every boss knocked out as early as the rules allow the battle ends at 399 s, PRTS's shortest time of 6:39.
+- **Tests** (`test/arkpedia-stage-h17-4.test.js`, 6).
+
 ## Left in chapter 17
 
-17-14 (see above), 17-16, and the bosses still to build: the twin copies (H17-4) and the last boss (17-18). PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (see above), 17-16, and 17-18: the last boss `enemy_1593_musnake`, two arenas with a moving view, the branch `boss`, and the level's `_a` enemy names. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

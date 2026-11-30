@@ -14,7 +14,7 @@ export const MAINLINE17_SYSTEM = 'env_v073_mainline17_ctrl', LEAK_SOURCE = 'enem
 export const MAINLINE17_ENEMIES = Object.freeze(['enemy_10201_muinf', 'enemy_10201_muinf_2', 'enemy_10202_mubow', 'enemy_10202_mubow_2',
   'enemy_10203_mumag', 'enemy_10203_mumag_2', 'enemy_10204_mudia', 'enemy_10204_mudia_2', 'enemy_10205_mufly', 'enemy_10205_mufly_2',
   'enemy_10206_muveg', 'enemy_10206_muveg_2', 'enemy_10207_mubrut', 'enemy_10207_mubrut_2', 'enemy_10208_mucow', 'enemy_10208_mucow_2',
-  'enemy_10209_mubag', 'enemy_10209_mubag_2', 'enemy_10210_muwiz', 'enemy_1590_muama', LEAK_SOURCE]);
+  'enemy_10209_mubag', 'enemy_10209_mubag_2', 'enemy_10210_muwiz', 'enemy_1590_muama', 'enemy_1591_mutwin', 'enemy_1591_mutwin_2', LEAK_SOURCE]);
 /** A supplied Roadblock is an ordinary device: a Leak Source is never put on its tile, and no ray stops at it. */
 export const MAINLINE17_CARDS = Object.freeze(['trap_001_crate']);
 const LEAK_MARKER = 'trap_329_rift';

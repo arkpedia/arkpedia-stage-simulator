@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Prioritized independent cooldowns with one active cast. Content supplies
- * selection, release effects and source clocks; interruption owns cleanup. */
+ * selection, release effects and source clocks; interruption owns cleanup.
+ * A spec's own `silenceable` overrides the helper's for that cast. */
 export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceable = true, canCast = () => true, beforeCast = () => {} } = {}) {
+  const silenced = (e, spec) => (spec.silenceable ?? silenceable) && e.s.flags.silence;
   const finish = (b, e, a) => {
     const cast=a.cast;
     if (a.cast && specs[a.cast.index].cooldownFromEnd) a.clocks[a.cast.index] = specs[a.cast.index].cooldown;
@@ -20,7 +22,7 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
     tick(b, e, a, dt) {
       a.clocks = a.clocks.map(left => left - dt);
       if (a.cast) {
-        if (!e.canAct || silenceable && e.s.flags.silence || !canCast(b,e)) { finish(b, e, a); return; }
+        if (!e.canAct || silenced(e, specs[a.cast.index]) || !canCast(b,e)) { finish(b, e, a); return; }
         const c = a.cast, spec = specs[c.index]; c.elapsed += dt * (spec.slowDown ? e.s.slowDownRate : 1);
         if (spec.slowDown && e.mem.regularFormVisual) e.mem.regularFormVisual.speed = e.s.slowDownRate;
         if (!c.released && c.elapsed + 1e-9 >= spec.release) {
@@ -31,9 +33,9 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
         if (c.elapsed + 1e-9 >= spec.duration) finish(b, e, a);
         return;
       }
-      if (!e.canAct || silenceable && e.s.flags.silence || !canCast(b,e)) return;
+      if (!e.canAct || !canCast(b,e)) return;
       for (let i = 0; i < specs.length; i++) {
-        if (a.clocks[i] > 1e-9) continue;
+        if (a.clocks[i] > 1e-9 || silenced(e, specs[i])) continue;
         const s = specs[i], targets = s.select(b, e);
         if (!targets.length && s.requiresTargets !== false) continue;
         beforeCast(b,e,i,a);if(!e.alive||!e.deployed)return;
@@ -46,7 +48,7 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
         break;
       }
     },
-    status(_c, b, e, a) { if (a.cast && (!e.canAct || silenceable && e.s.flags.silence || !canCast(b,e))) finish(b, e, a); },
+    status(_c, b, e, a) { if (a.cast && (!e.canAct || silenced(e, specs[a.cast.index]) || !canCast(b,e))) finish(b, e, a); },
     death(_c, b, e, a) { finish(b, e, a); b.off(a.off); },
   };
 }

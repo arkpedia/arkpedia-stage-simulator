@@ -104,6 +104,7 @@ test('the boss rule is read in the one form reviewed; a wall has four sides of t
 test('the wall: no operator on its eight tiles, and Physical or Arts damage from beyond it is cut to a tenth', async () => {
   const b = await field(), e = boss(b, [3, 3]);
   assert.deepEqual(banned(b, 3, 3), ring(3, 3).filter(k => { const [r, c] = k.split(',').map(Number); return b.grid.inRect(r, c); }));
+  assert.ok(b.noDeployTiles.has('3,3'), 'nor on its own tile');
   assert.ok(e.s.flags.noMove); assert.equal(e.mem.stageDeviceId, `firewall:${e.id}`);
   const outside = deploy(b, 'char_123_fang', [3, 5]);
   e.base.def = 0; e.base.res = 0; e.markDirty(); void e.s;
@@ -150,6 +151,7 @@ test('a countered Leak Source opens a hole for 5 seconds; three strikes break th
   m.autoBreak = true; counter(b, 3, 0);
   assert.equal(f.hole, null); assert.ok(f.broken.has(firewallSidesFrom(3, 3, 3, 0)[0]));
   near(strike(b, e, left, 'phys'), 5000, 'the left side is down');
+  assert.ok(b.noDeployTiles.has('3,3'), 'its own tile is never freed');
   // With the boss gone, so are its wall and its button.
   b.kill(e, null); b.step();
   assert.deepEqual(banned(b, 3, 3), []); assert.equal(m.entries.has(id), false);
@@ -217,9 +219,11 @@ test('its blink takes it to its next checkpoint, and its wall is whole again aro
   const stays = deploy(b, 'char_123_fang', [4, 6]), far = deploy(b, 'char_208_melan', [3, 9]);
   counter(b, 3, 7); m.activate(e.mem.stageDeviceId); m.activate(e.mem.stageDeviceId); m.activate(e.mem.stageDeviceId);
   assert.equal(f.broken.size, 1);
+  // Silence stops its line attacks, never its blink.
+  b.addBuff(e, { key: 'test:silence', flags: { silence: true } }); assert.ok(e.s.flags.silence);
   until(b, () => state(e).blinks >= 1, 35);
   near(b.time, P.blink.init, 'it begins');
-  assert.ok(!e.s.flags.invulnerable && !e.s.flags.untargetable, 'it can be struck while it does');
+  assert.ok(e.s.flags.invulnerable && e.s.flags.unblockable && !e.s.flags.untargetable, 'the blink protects it');
   assert.deepEqual([e.x, e.y], [1, 3]);
   wait(b, P.blink.before + .05);
   assert.deepEqual([e.x, e.y], [5, 3]);
@@ -228,7 +232,7 @@ test('its blink takes it to its next checkpoint, and its wall is whole again aro
   assert.deepEqual(banned(b, 3, 5), ring(3, 5).filter(k => { const [r, c] = k.split(',').map(Number); return b.grid.inRect(r, c); }));
   assert.deepEqual(banned(b, 3, 1).filter(k => !ring(3, 5).includes(k)), [], 'the old tiles are free');
   wait(b, P.blink.after + .1);
-  assert.ok(e.s.flags.noMove);
+  assert.ok(e.s.flags.noMove && !e.s.flags.invulnerable);
   // The operator the wall came to stand on stays, inside it: its hits are whole. One beyond the wall is cut again.
   assert.ok(stays.alive && stays.deployed !== false && b.noDeployTiles.has('4,6'));
   near(strike(b, e, stays, 'phys'), 5000, 'from a tile of the ring');

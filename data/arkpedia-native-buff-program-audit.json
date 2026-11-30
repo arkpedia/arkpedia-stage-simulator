@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
-    "data/arkpedia-enemy-native-abilities.json": "e8e5e29095fad2dbd4b30f3a95daea2103a11619cccb98675fd086cda2ed8838",
-    "data/arkpedia-enemy-support.json": "31c04fe6f82cc328378a77553b23d7ecc70fe655375468f474ecc4c83c1b6b61",
+    "data/arkpedia-enemy-native-abilities.json": "43726f63596edb0bdc772133da2b61a0e6c5f3f649691bf5f9e3021d384019af",
+    "data/arkpedia-enemy-support.json": "1b4041623710a27fa122763fa72a2b4ad2edb019e33a1efb9b941c2bf7c77720",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
     "shared/arkpedia/environment-conditions.js": "acaeb57a0a36b3128be852a565f1cf3a82fdf89130ed349bc9b69467834778a7"
   },
   "retainedPrefabs": 574,
-  "templates": 643,
+  "templates": 646,
   "compiled": 30,
-  "refused": 613,
+  "refused": 616,
   "results": [
     {
       "key": "Dark_Effect_x_4",
@@ -945,6 +945,8 @@
         "enemy_1572_folchr",
         "enemy_1586_suiy",
         "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2",
         "enemy_19065_aktstn",
         "enemy_2001_duckmi",
         "enemy_2003_rockman",
@@ -4123,17 +4125,16 @@
         "enemy_1591_mutwin",
         "enemy_1591_mutwin_2"
       ],
-      "unsupportedConsumers": [
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: event ON_OWNER_ROOT_TILE_CHANGED"
     },
     {
       "key": "enemy_muama_line_buff",
       "consumers": [
-        "enemy_1590_muama"
+        "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -4142,7 +4143,9 @@
     {
       "key": "enemy_muama_t[damage_resistance]",
       "consumers": [
-        "enemy_1590_muama"
+        "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -4155,10 +4158,7 @@
         "enemy_1591_mutwin",
         "enemy_1591_mutwin_2"
       ],
-      "unsupportedConsumers": [
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action TriggerEnvSystem"
     },
@@ -4456,6 +4456,35 @@
       ],
       "compiled": false,
       "reason": "Unsupported native behaviour: action CheckUnitInMoveState"
+    },
+    {
+      "key": "enemy_mutin_mark_alive",
+      "consumers": [
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
+    },
+    {
+      "key": "enemy_mutiwin_t[heal]",
+      "consumers": [
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio"
+    },
+    {
+      "key": "enemy_mutwin_move_camera",
+      "consumers": [
+        "enemy_1591_mutwin"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
     },
     {
       "key": "enemy_muveg_t",
@@ -7180,6 +7209,8 @@
         "enemy_mpprme_s_fly[start]",
         "enemy_mpprts_dying",
         "enemy_murad_s_flag",
+        "enemy_mutin_mark_alive",
+        "enemy_mutwin_move_camera",
         "enemy_ncrmcr_shield_effect",
         "enemy_smedzi_blink[end_effect]",
         "enemy_smedzi_tile_pollute",
@@ -7256,6 +7287,8 @@
         "enemy_1565_mpprme",
         "enemy_1571_mirbst",
         "enemy_1572_folchr",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2",
         "enemy_2004_balloon",
         "enemy_2056_smedzi",
         "enemy_2065_skzjs",
@@ -7470,6 +7503,8 @@
         "enemy_1554_lrtsia",
         "enemy_1571_mirbst",
         "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2",
         "enemy_2001_duckmi",
         "enemy_2008_flking",
         "enemy_2085_skzjxd",
@@ -7613,41 +7648,6 @@
       "unsupportedConsumers": [
         "enemy_10160_mnlaur",
         "enemy_10160_mnlaur_2"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: event ON_OWNER_ROOT_TILE_CHANGED",
-      "templates": [
-        "enemy_muama_blink_buff",
-        "enemy_ymtro_t[mark]",
-        "folchr_m0_t[shadow_tile]"
-      ],
-      "consumers": [
-        "enemy_1302_ymtro",
-        "enemy_1302_ymtro_2",
-        "enemy_1572_folchr",
-        "enemy_1590_muama",
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: action TriggerEnvSystem",
-      "templates": [
-        "enemy_muama_trriger_env"
-      ],
-      "consumers": [
-        "enemy_1590_muama",
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
       ]
     },
     {
@@ -8021,6 +8021,8 @@
         "enemy_1571_mirbst",
         "enemy_1572_folchr",
         "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2",
         "enemy_2005_axetro"
       ],
       "unsupportedConsumers": []
@@ -8660,6 +8662,26 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio",
+      "templates": [
+        "enemy_lyengs[modify_hp]",
+        "enemy_muinf_t",
+        "enemy_mutiwin_t[heal]",
+        "enemy_nhnrs_t[healtrap]"
+      ],
+      "consumers": [
+        "enemy_10201_muinf",
+        "enemy_10201_muinf_2",
+        "enemy_1250_lyengs",
+        "enemy_1250_lyengs_2",
+        "enemy_1268_nhnrs",
+        "enemy_1268_nhnrs_2",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action NoSourceDamage",
       "templates": [
         "enemy_toxcar_t",
@@ -8783,23 +8805,6 @@
       "unsupportedConsumers": []
     },
     {
-      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio",
-      "templates": [
-        "enemy_lyengs[modify_hp]",
-        "enemy_muinf_t",
-        "enemy_nhnrs_t[healtrap]"
-      ],
-      "consumers": [
-        "enemy_10201_muinf",
-        "enemy_10201_muinf_2",
-        "enemy_1250_lyengs",
-        "enemy_1250_lyengs_2",
-        "enemy_1268_nhnrs",
-        "enemy_1268_nhnrs_2"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
       "reason": "Unsupported native behaviour: action LogExtraBattleInfo",
       "templates": [
         "enemy_egun_over_energy_buff[log]",
@@ -8871,6 +8876,23 @@
         "enemy_1542_wdslm_2",
         "enemy_1572_folchr",
         "enemy_3010_mcreep"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: event ON_OWNER_ROOT_TILE_CHANGED",
+      "templates": [
+        "enemy_muama_blink_buff",
+        "enemy_ymtro_t[mark]",
+        "folchr_m0_t[shadow_tile]"
+      ],
+      "consumers": [
+        "enemy_1302_ymtro",
+        "enemy_1302_ymtro_2",
+        "enemy_1572_folchr",
+        "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
       ],
       "unsupportedConsumers": []
     },
@@ -9881,6 +9903,18 @@
       ],
       "consumers": [
         "enemy_1528_manfri"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action TriggerEnvSystem",
+      "templates": [
+        "enemy_muama_trriger_env"
+      ],
+      "consumers": [
+        "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
       ],
       "unsupportedConsumers": []
     },

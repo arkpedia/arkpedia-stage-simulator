@@ -64,12 +64,14 @@ export class StageMainline17 {
     entry.row = Math.round(unit.y); entry.col = Math.round(unit.x); entry.broken.clear(); entry.hole = null; entry.resets += 1;
     this.syncWalls();
   }
-  /** The tiles no operator can be deployed on: every ring tile none of whose sides is broken. */
+  /** The tiles no operator can be deployed on: the boss's own tile, and every ring tile none of whose sides is broken. */
   syncWalls() {
     const b = this.battle, wanted = new Set();
     b.noDeployTiles ??= new Set();
     for (const f of this.firewalls) {
       const free = new Set([...f.broken].flatMap(side => firewallSideTiles(f.row, f.col, side).map(([r, c]) => key(r, c))));
+      // Range `x-4` is the 3x3 with its centre: no side holds that tile, so it is never freed.
+      wanted.add(key(f.row, f.col));
       for (const [r, c] of f.spec.range) { const k = key(f.row + r, f.col + c); if (b.grid.inRect(f.row + r, f.col + c) && !free.has(k)) wanted.add(k); }
     }
     const fixed = new Set(this.markers.map(d => key(d.row, d.col)));

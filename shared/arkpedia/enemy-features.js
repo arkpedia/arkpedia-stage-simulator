@@ -35,7 +35,7 @@ import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
 import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
 import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
-import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10 } from './enemy-firewall-features.js';
+import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10, isTwin, ama10Native } from './enemy-firewall-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -315,9 +315,9 @@ function coversDeathBlast(r, group) {
 }
 function rebornFamily(group) {
   return { [`talent:${group}`]: {
-    covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBoneguard(r) ? boneguardNative(r, n) : isPilot(r) ? PILOT_REBORN.covers(r, n) : isJesselton(r) ? jesseltonNative(r,n) : isBladeKnight(r) ? bladeNative(r, n) : isUproar(r) ? uproarNative(r, n) : r.key === 'enemy_1522_captan'
+    covers: (r, n) => isTwin(r) ? ama10Native(r, n) : formBoss(r) ? formBoss(r)(r, n) : isBoneguard(r) ? boneguardNative(r, n) : isPilot(r) ? PILOT_REBORN.covers(r, n) : isJesselton(r) ? jesseltonNative(r,n) : isBladeKnight(r) ? bladeNative(r, n) : isUproar(r) ? uproarNative(r, n) : r.key === 'enemy_1522_captan'
       || (r.talents.groups[group].includes('duration') && r.talents.groups[group].every(p => REBORN_PARAMS.has(p))),
-    ability: r => isBoneguard(r) ? { kind: 'boneguard', params: () => boneguardParams(r) } : isPilot(r) ? PILOT_REBORN.ability(r) : formBoss(r) || isJesselton(r) || isBladeKnight(r) || r.key === 'enemy_1522_captan' ? null : { kind: 'reborn', params: () => ({ dur: r.talents.bb[`${group}.duration`], hpRatio: r.talents.bb[`${group}.hp_ratio`] ?? 1,
+    ability: r => isTwin(r) ? null : isBoneguard(r) ? { kind: 'boneguard', params: () => boneguardParams(r) } : isPilot(r) ? PILOT_REBORN.ability(r) : formBoss(r) || isJesselton(r) || isBladeKnight(r) || r.key === 'enemy_1522_captan' ? null : { kind: 'reborn', params: () => ({ dur: r.talents.bb[`${group}.duration`], hpRatio: r.talents.bb[`${group}.hp_ratio`] ?? 1,
       invincible: r.talents.bb[`${group}.invincible`] ?? 0 }) },
     note: 'reborn(): first KO → rebirth of duration s, then hp_ratio of max HP and invincible s', explains: /^Rebirth$/ } };
 }
@@ -1581,12 +1581,12 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...LEAK_FEATURES,
   ...FIREWALL_FEATURES,
   // One key, two bosses: 'Awaken' and AMa-10. A claim is counted per prefab, so 'Awaken''s is not AMa-10's.
-  'skill:Blink': (awake => ({ ...awake, matchesRecord: r => isAma10(r) || awake.matchesRecord(r),
+  'skill:Blink': ((awake, isAma10) => ({ ...awake, matchesRecord: r => isAma10(r) || awake.matchesRecord(r),
     covers: (r, n, ...rest) => isAma10(r) ? FIREWALL_BLINK.covers(r, n, ...rest) : awake.covers(r, n, ...rest),
     explains: (text, r) => !isAma10(r) && awake.explains(text),
     nativeClaim: (p, nat) => nat?.HorizontalLineAttack ? null : awake.nativeClaim(p, nat),
     ability: r => isAma10(r) ? null : awake.ability,
-    note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink']),
+    note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink'], r => isAma10(r) || isTwin(r)),
 }, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
