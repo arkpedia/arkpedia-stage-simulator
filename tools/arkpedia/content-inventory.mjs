@@ -10,6 +10,7 @@ import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
 import { compileStage, STANDARD_STAGE_MODES } from './build-stage.mjs';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
+import { levelRelocation, relocateGeometry } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
 import { prepareStageDeploymentTiles } from './stage-deployment-tiles.mjs';
 import { prepareStageSupplyCards } from './stage-supply-cards.mjs';
@@ -98,6 +99,9 @@ export async function planStage(context, id, { compile = true, waves = false } =
     if (await exists(path)) { geometry = await readSource(path); geometryKey = key; break; }
   }
   if (!geometry) blockers.push({ kind: 'geometry', id });
+  // Two arenas wider than the board: the stored geometry moves as the level does (stage-relocation.js).
+  const relocation = levelRelocation(rules?.source?.gitBlob);
+  if (geometry && relocation) geometry = relocateGeometry(geometry, relocation);
   const localEnemies = await prepareStageEnemyAliases({ root: context.root, rules, geometry, records, support });
   localSources.push(...localEnemies.sources);
   for (const failure of localEnemies.failures) blockers.push({ kind: 'enemy-alias', ...failure });

@@ -16049,7 +16049,7 @@
         {
           "kind": "device-instance",
           "id": "16-16",
-          "message": "Scheduled device activation requires a controller: trap_270_spawnp"
+          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
         },
         {
           "kind": "device",
@@ -16063,10 +16063,6 @@
         {
           "kind": "conditional",
           "id": "16-16"
-        },
-        {
-          "kind": "grid-size",
-          "id": "8x30"
         },
         {
           "kind": "enemy",
@@ -16146,7 +16142,7 @@
         {
           "kind": "device-instance",
           "id": "16-16_six_star",
-          "message": "Scheduled device activation requires a controller: trap_270_spawnp"
+          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
         },
         {
           "kind": "device",
@@ -16160,10 +16156,6 @@
         {
           "kind": "conditional",
           "id": "16-16_six_star"
-        },
-        {
-          "kind": "grid-size",
-          "id": "8x30"
         },
         {
           "kind": "enemy",
@@ -80196,7 +80188,7 @@
         {
           "kind": "device-instance",
           "id": "h16-4",
-          "message": "Scheduled device activation requires a controller: trap_270_spawnp"
+          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
         },
         {
           "kind": "device",
@@ -80210,10 +80202,6 @@
         {
           "kind": "conditional",
           "id": "h16-4"
-        },
-        {
-          "kind": "grid-size",
-          "id": "9x30"
         },
         {
           "kind": "enemy",
@@ -318002,14 +317990,14 @@
     },
     {
       "kind": "device-instance",
-      "reason": "Scheduled device activation requires a controller: trap_270_spawnp",
+      "reason": "Missing or ambiguous original device instance: trap_270_spawnp",
       "stages": [
         "16-16",
         "16-16_six_star",
         "h16-4"
       ],
       "soleReportedBlockerStages": [],
-      "id": "Scheduled device activation requires a controller: trap_270_spawnp"
+      "id": "Missing or ambiguous original device instance: trap_270_spawnp"
     },
     {
       "kind": "device",
@@ -319619,15 +319607,6 @@
         "16-13_six_star"
       ],
       "id": "Unsupported additive character attribute rule"
-    },
-    {
-      "kind": "grid-size",
-      "id": "8x30",
-      "stages": [
-        "16-16",
-        "16-16_six_star"
-      ],
-      "soleReportedBlockerStages": []
     },
     {
       "kind": "enemy",
@@ -324197,14 +324176,6 @@
     {
       "kind": "conditional",
       "id": "h16-4",
-      "stages": [
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "grid-size",
-      "id": "9x30",
       "stages": [
         "h16-4"
       ],

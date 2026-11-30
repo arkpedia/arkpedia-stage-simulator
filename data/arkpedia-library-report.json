@@ -4,7 +4,7 @@
   "blocked": 2638,
   "componentObjects": 8523,
   "componentBytes": 20336545,
-  "manifestBytes": 1323291,
+  "manifestBytes": 1323196,
   "inlineStageBytes": 27756454,
   "referencedComponentBytes": 30557553,
   "priorities": [
@@ -20246,7 +20246,7 @@
     },
     {
       "kind": "device-instance",
-      "reason": "Scheduled device activation requires a controller: trap_270_spawnp",
+      "reason": "Missing or ambiguous original device instance: trap_270_spawnp",
       "stages": [
         "16-16",
         "16-16_six_star",
@@ -21821,15 +21821,6 @@
       "soleReportedBlockerStages": [
         "16-13_six_star"
       ]
-    },
-    {
-      "kind": "grid-size",
-      "id": "8x30",
-      "stages": [
-        "16-16",
-        "16-16_six_star"
-      ],
-      "soleReportedBlockerStages": []
     },
     {
       "kind": "enemy",
@@ -26212,14 +26203,6 @@
     {
       "kind": "conditional",
       "id": "h16-4",
-      "stages": [
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "grid-size",
-      "id": "9x30",
       "stages": [
         "h16-4"
       ],

@@ -13,6 +13,7 @@ Built so far:
 - **Eighth batch:** the boss of 16-12, the Rampaging Abnormal Manglerbeast. Publishes 16-12 with its six-star variant, and H16-2 (1,253 available; main story 511 of 564).
 - **Ninth batch:** the six-star rule that doubles the Abnormal Originium Slug's barrier. Publishes six-star 16-8 (1,254 available; main story 512 of 564). The Slug's and the Manglerbeast's barrier size is now a value a stage may scale, as long as it stays below the whole of max HP. In six-star 16-8 the Slug has 5,400 HP and a 1,080 barrier (a fifth), against 4,500 and 450 in 16-8; a test reads both off a spawned Slug, and the stage runs to the end (35 counted, 1 life). Not checked in game.
 - **Tenth batch:** the 'Core of Stupor'. Opens no stage: 16-9, 16-13, 16-16 and H16-4 each wait for something else as well.
+- **Eleventh batch:** the 30-column maps of 16-16 and H16-4 fit the board, the second arena moved above the first. Opens no stage.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -330,8 +331,18 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **Guesses:** the death comes on the simulation step after the shot leaves, where the game waits for the end of the attack animation. A second hit on a Miner Guerrilla that is already feared changes nothing.
 - **Not checked:** nothing in game or in the browser. How a feared Miner Guerrilla moves is the simulator's general Fear; in one run on 16-11 it stood still until it died. No test has a real Medic heal one to full.
 
+## Two arenas on one map (16-16, H16-4)
+
+Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 columns). Each is two separate arenas side by side, and the game moves the camera from the first to the second when the boss changes form.
+- **What the simulator does:** `shared/arkpedia/stage-relocation.js` moves the second arena above the first when the level is read. 16-16 becomes 19 rows by 13 columns (8 rows, 3 empty rows, 8 rows); H16-4 the same size (9, 1, 9). The empty columns between the arenas are dropped.
+- **It is a pure translation:** every tile, route point and device goes through one function, so nothing inside an arena changes. The level's checksum is still taken from the original bytes.
+- **Guards:** the rule is keyed by the level's pinned git blob; a level of another size, or with anything in the columns between the arenas, is refused. No route has places in both arenas.
+- **Tests** (`test/arkpedia-stage-relocation.test.js`): each tile, route point and device of both levels lands on the same tile; the stored geometry moves the same way.
+- **Seen differently from the game:** both arenas are on screen at once, one above the other, and there is no camera move.
+- **Not done yet:** the boss's own fixed coordinates (the area it pollutes in its second form) must go through the same function when it is built. Both stages stay blocked until the boss and the hidden tunnels are built.
+
 ## Left in chapter 16
 
 - 16-13: the module its placed operator Mantra wears (`uniequip_002_mantra`, stage 3) must be reviewed like Logos's for 14-11; that needs the CN `battle_equip_table.json` and `uniequip_table.json` at the pinned commit, which are not cached (the owner's permission to download). Its hidden facilities and the 'Core of Stupor' are built.
-- Yurodstvo (16-16, H16-4), with hidden tunnels switched on by wave action, a moving camera and a 30-column map.
+- Yurodstvo `enemy_1572_folchr` (16-16, H16-4): the boss itself (two forms, its domains, its rebirth into the second arena, the Cores it summons) and hidden tunnels switched on by a wave action. The map now fits.
 - 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. The owner's call; it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { levelRelocation, relocateLevel } from '../../shared/arkpedia/stage-relocation.js';
 import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -53,5 +54,8 @@ export async function readOriginalLevel(root, receipt) {
   const sha256 = sha256Of(bytes);
   const blob = blobOf(bytes);
   if (sha256 !== receipt.source.sha256 || blob !== receipt.source.gitBlob) throw Error('Original level definitions checksum mismatch');
-  return { level: JSON.parse(bytes), source: { path, sha256 } };
+  // A level of two arenas wider than the board is read with its second arena moved (stage-relocation.js); the
+  // checksum above is of the original bytes.
+  const level = JSON.parse(bytes), relocation = levelRelocation(receipt.source.gitBlob);
+  return { level: relocation ? relocateLevel(level, relocation) : level, source: { path, sha256 } };
 }
