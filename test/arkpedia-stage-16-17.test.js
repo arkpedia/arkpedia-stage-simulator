@@ -71,7 +71,9 @@ test('a tunnel waiting for its wave action is not on the field and gathers nobod
   assert.deepEqual([tunnel.row, tunnel.col, tunnel.state, m.waiting(tunnel).length], [waiting.row, waiting.col, 'standby', 0]);
   // It gathers from the moment it appears: one Miner Guerrilla every 15 s.
   assert.ok(until(b, () => m.waiting(tunnel).length >= 1, b.time + 17));
-  assert.equal(m.reveal(waiting.alias), false, 'it is switched on once');
+  // A repeated action (16-16 sends ten) is taken and changes nothing.
+  b.activateStagePredefined(waiting.alias);
+  assert.equal(m.tunnels.length, others + 1, 'it is switched on once');
 });
 
 test('a facility waiting for its wave action is not on the field and pollutes nothing until it is switched on', async () => {
@@ -90,7 +92,8 @@ test('a facility waiting for its wave action is not on the field and pollutes no
   b.step();
   // Both now: two areas of 21 sharing three tiles, as in the stage itself.
   assert.deepEqual([m.facilities.length, m.pollutedTiles().length, m.polluted(4, 9)], [2, 39, true]);
-  assert.equal(m.reveal(waiting.alias), false, 'once');
+  assert.equal(m.reveal(waiting.alias), true, 'a repeated action is taken');
+  assert.equal(m.facilities.length, 2, 'once');
 });
 
 test('16-17 is an endurance stage: the wiki\'s 79 enemies and 103 Miner Guerrillas, and it ends at 7 minutes', async () => {

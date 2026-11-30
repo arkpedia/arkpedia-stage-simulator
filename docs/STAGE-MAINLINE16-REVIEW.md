@@ -15,6 +15,7 @@ Built so far:
 - **Tenth batch:** the 'Core of Stupor'. Opens no stage: 16-9, 16-13, 16-16 and H16-4 each wait for something else as well.
 - **Eleventh batch:** the 30-column maps of 16-16 and H16-4 fit the board, the second arena moved above the first. Opens no stage.
 - **Twelfth batch:** the module Mantra wears in 16-13, and the six-star rule that adds 10,000 max HP to each Heavily Polluted Facility. Publishes 16-13 and its six-star variant (1,256 available; main story 514 of 564).
+- **Thirteenth batch:** the boss Yurodstvo, hidden tunnels a wave action switches on, and the camera settings of the two-arena levels. Publishes 16-16 with its six-star variant, and H16-4 (1,259 available; main story 516 of 564). Only 16-9 is left in the chapter.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -200,6 +201,11 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | A facility before its wave action | Not on the field, pollutes nothing, and its tile cannot be deployed on | A hidden device does not exist until it is switched on. In 16-13 all twelve are switched on at the start. [inference] |
 | The scale of Mantra's module trait (16-13) | The trait's one number, `damage_scale` 1.1, on every damage she outputs to a unit in an element burst | The template's scaling step names no key; the trait has only that one. Element injury is not damage, and the burst's own hit has no source, so neither is scaled. [inference] |
 | Mantra placed inside the pollution (16-13) | She appears on her tile although it is polluted; the tile reads clear while she stands there | The level places her by a wave action, which is not a deployment. The second half is the existing reading for an operator on a polluted tile. [inference] |
+| Yurodstvo clearing the field when it moves on | Every enemy but a boss, every Miner Guerrilla and every operator is knocked out; operators come back in a fifth of their redeployment time; devices leave too | PRTS: it "knocks out every unit on the field except enemy bosses; operators knocked out this way have 80% less redeployment time". It is not in the boss's own templates. Devices are the simulator's addition: the game moves the camera away from them. [PRTS; devices: inference] |
+| The Domain | It stays for the rest of the battle | No step that ends it was found in the retained data. [inference] |
+| A repeated switch-on action (16-16 sends ten to each hidden tunnel, 5 s apart) | The first switches the tunnel on; the rest change nothing | What a second activation does is compiled game code. [inference] |
+| H16-4's tunnel actions marked harmless | Accepted: a tunnel's Miner Guerrillas are harmless and uncounted whatever the action says | The tunnel's own summon sets it. [from data] |
+| A Miner Guerrilla drawn to Yurodstvo | It walks to the centre of the boss's tile | The game picks a point within 0.3 of the centre. [simplification] |
 | 16-17 at its time limit | The battle ends; enemies still on the field cost no life | PRTS: "the battle ends after 7 minutes even if not every enemy is defeated". The result panel reads "Simulation stopped", the simulator's wording for every time-limited stage. |
 | 16-18's counter | 13, where the game shows 15 | Two Targeteers only fly over and count as defeated from the start; the simulator leaves such units out of the count. |
 | The boss's hunt | Built to PRTS's description: it walks to a tile next to the unit that hurt it and holds there while the unit is in reach | The game's own hunt is compiled code (its sandbox "trace target"). A hunted unit with no walkable tile beside it ends the hunt. [inference] |
@@ -342,7 +348,8 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Guards:** the rule is keyed by the level's pinned git blob; a level of another size, or with anything in the columns between the arenas, is refused. No route has places in both arenas.
 - **Tests** (`test/arkpedia-stage-relocation.test.js`): each tile, route point and device of both levels lands on the same tile; the stored geometry moves the same way.
 - **Seen differently from the game:** both arenas are on screen at once, one above the other, and there is no camera move.
-- **Not done yet:** the boss's own fixed coordinates (the area it pollutes in its second form) must go through the same function when it is built. Both stages stay blocked until the boss and the hidden tunnels are built.
+- **The boss's own coordinates:** the area it pollutes for good goes through the same function at run time (`StageMainline16.levelBlob`), and the viewer's device rows are moved too (`relocateDevices`).
+- **The camera settings:** both levels name the two plugins that move the camera. The pair is accepted for a relocated level only.
 
 ## Mantra's module (16-13)
 
@@ -356,7 +363,20 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Six-star 16-13:** its rule `char_attribute_add` gives `trap_271_fowstn` +10,000 max HP (30,000 to 40,000). The facility has no other HP modifier, so there is no order to decide. Only this device, this attribute, a positive whole number and the six-star mask are accepted; the earlier Turret ATK rule is unchanged. A character multiplier still does not reach the facility.
 - **Two facilities never appear:** `trap_271_fowstn#11` and `#13` are switched on by actions in the hidden group `raid21`, which no rule of either variant enables, so both variants have ten facilities. [from data; not compared with the game]
 
+## Yurodstvo (16-16, six-star 16-16, H16-4)
+
+`enemy_1572_folchr`, PRTS 圣愚, levels 0 and 1. Review `shared/arkpedia/enemy-folchr-features.js` (`yurodstvoChecks` names every clause), runtime `server/sim/content/arkpedia-enemy-folchr.js`, kind `yurodstvo`.
+- **Whole life:** cannot be blocked. Pollutes the 21 tiles around it. Every 0.5 s each Miner Guerrilla within 3 that is not waiting in a tunnel walks to it.
+- **Form 1:** one shot every 4 s at a ground unit anywhere on the field, anything before a Miner Guerrilla. Each shot gives 1 SP; at 3 SP the next is Weight of the Spirit (ATK x2): a target already in a Domain is knocked out, any other gets a Domain on its tile and the four around it (attack speed -70 for everyone on it, ground or air). Cocoon of Ignorance first after 10 s, then every 20 s, when a ground unit is within 1.7: ATK x0.5 Arts to all of them, Miner Guerrillas feared until healed to full (checked every 0.2 s; the Core's holder, now `holdMinerFear`).
+- **The move:** knocked out, it comes back after 0.766 s at full HP, then spends 1 s invincible. The wave is released at once; 0.99 s in it takes the route of the level branch `folchr_m2_route` (it appears in the second arena and waits 10 s), its second arena is polluted for good, and the field is cleared.
+- **Form 2:** attack interval 8 s; five hits 0.25 s apart at ATK x0.7 Arts, a unit not yet hit first. Cores from the level branch `folchr_fearpj_route`, one phase a cast, looped: first after 15 s, then every 30 s (H16-4: 20 s and 50 s, which the stage sets). Chaos of Nothingness for each 20% of HP lost: ATK x1.5 Arts within 1.7.
+- **Not in the retained evidence:** the two attack triggers' selectors (the preference for anything but a Miner Guerrilla), the +1 SP buff, the rebirth count and mode, and the buffs of ReviveEnd and SummonFearpj. They were read from the prefab dump when the boss was researched; the review does not re-check them.
+- **Shared key:** `skill:PowerAttack` belongs to other enemies too; `enemy-wine-features.js` dispatches to this review.
+- **Stage pieces:** a Hidden Tunnel a wave action switches on (16-16's two in the second arena, H16-4's one); the branch bindings (`yurodstvoBranchBindings`: a route branch and a looped sequence branch); `advanceSpawns(key, { loop })`; pollution from something other than a facility (`StageMainline16.setSource`).
+- **Tests** (`test/arkpedia-stage-16-16.test.js`): the review at both levels and its refusals; three shots then the weighted one, the Domain's five tiles and -70, the knock-out in a Domain; the Cocoon's times, a Miner Guerrilla sent to the boss; the whole move on the real 16-16 (rebirth time, the field cleared, a fifth of the redeployment time, 104 polluted tiles all in the second arena, the boss on its tile for 10 s, both tunnels switched on once); five hits in 1 s, two bursts for 45% lost, Cores at 15, 45 and 75 s; all three stages to the end with PRTS's totals (50, 50, 59).
+- **Seen differently from the game:** both arenas are on screen at once and there is no camera move; after the move the first arena stays on screen, empty. The Domain is not drawn. The boss is shown as a marker.
+- **Not checked:** nothing in game. The stages were run without a real squad; the boss was knocked out by the test, not fought.
+
 ## Left in chapter 16
 
-- Yurodstvo `enemy_1572_folchr` (16-16, H16-4): the boss itself (two forms, its domains, its rebirth into the second arena, the Cores it summons) and hidden tunnels switched on by a wave action. The map now fits.
 - 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. The owner's call; it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.

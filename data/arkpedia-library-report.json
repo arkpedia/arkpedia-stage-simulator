@@ -1,19 +1,17 @@
 {
   "combatStages": 3892,
-  "available": 1256,
-  "blocked": 2636,
-  "componentObjects": 8533,
-  "componentBytes": 20382940,
-  "manifestBytes": 1322795,
-  "inlineStageBytes": 27842616,
-  "referencedComponentBytes": 30650450,
+  "available": 1259,
+  "blocked": 2633,
+  "componentObjects": 8557,
+  "componentBytes": 20463834,
+  "manifestBytes": 1320821,
+  "inlineStageBytes": 27965225,
+  "referencedComponentBytes": 30789395,
   "priorities": [
     {
       "kind": "branch-program",
       "reason": "Missing or unsupported stage branch binding",
       "stages": [
-        "16-16",
-        "16-16_six_star",
         "17-18",
         "ak-1",
         "ak-2",
@@ -111,7 +109,6 @@
         "fm-s-1",
         "h13-3_adverse_environment",
         "h14-3_adverse_environment",
-        "h16-4",
         "he-8",
         "he-ex-8",
         "he-ex-8_challenge_mode",
@@ -18920,17 +18917,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "16-9",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10209_mubag",
       "stages": [
@@ -20242,16 +20228,6 @@
         "zt-ex-4_challenge_mode",
         "zt-ex-7",
         "zt-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1572_folchr",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24473,24 +24449,16 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "16-16",
-      "stages": [
-        "16-16"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "16-16_six_star",
-      "stages": [
-        "16-16_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3010_mcreep",
+      "stages": [
+        "16-9"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
       "stages": [
         "16-9"
       ],
@@ -26149,22 +26117,6 @@
       "id": "h14-3_adverse_environment",
       "stages": [
         "h14-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "h16-4",
-      "stages": [
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1572_folchr",
-      "stages": [
-        "h16-4"
       ],
       "soleReportedBlockerStages": []
     },

@@ -68,11 +68,13 @@ export class StageBranchScheduler {
   }
   /** MoveNextLevelBranch on a spawn branch (the Core Amplifiers' branch): start its next phase's spawns. Past the last
    * phase nothing happens. */
-  advanceSpawns(key) {
+  advanceSpawns(key, { loop = false } = {}) {
     const branch = this.branches[key];
     if (!Array.isArray(branch?.sequencePhases)) throw Error(`Unknown sequence branch: ${key}`);
     this.phaseIndex ??= {};
-    const i = this.phaseIndex[key] ?? 0;
+    let i = this.phaseIndex[key] ?? 0;
+    // `_isLoop` (Yurodstvo's Cores): past the last phase it starts again from the first.
+    if (loop && branch.sequencePhases.length) i %= branch.sequencePhases.length;
     if (this.battle.finished || i >= branch.sequencePhases.length) return false;
     this.phaseIndex[key] = i + 1;
     return this._startSpawns(branch.sequencePhases[i]);

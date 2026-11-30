@@ -10,6 +10,7 @@ import { REVENANT_CORE } from '../../shared/arkpedia/stage-kindling-revenant.js'
 import { HIDDEN_TUNNEL, MINER_BRANCH } from '../../shared/arkpedia/stage-mainline16-devices.js';
 import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-features.js';
 import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
+import { yurodstvoBranchBindings } from '../../shared/arkpedia/enemy-folchr-features.js';
 // The Throne's branch ids are fixed by sktok_bldore, not by the instance.
 const THRONE = bloodThroneDefinition({ level: 1, skillLevel: 1, direction: 'UP', branchId: 'bldore' });
 
@@ -41,7 +42,9 @@ export function compileStageBranches(level, input, conditional, bindings, random
         || !Number.isSafeInteger(action.count) || action.count < 1 || action.count > 10000
         || !delay(action.preDelay) || !delay(action.interval) || action.hiddenGroup || action.randomSpawnGroupKey
         || action.randomSpawnGroupPackKey || action.extraMeta != null || action.notCountInTotal
-        || action.isValid === false || action.isUnharmfulAndAlwaysCountAsKilled || action.forceBlockWaveInBranch
+        // H16-4 marks its tunnel actions unharmful; a Hidden Tunnel's summon is unharmful whatever the action says.
+        || action.isValid === false || (action.isUnharmfulAndAlwaysCountAsKilled && !(key === MINER_BRANCH && action.key === MINER_GUERRILLA))
+        || action.forceBlockWaveInBranch
         || ![undefined, 'ALWAYS', 0].includes(action.randomType) || ![undefined, 'ALWAYS', 0].includes(action.refreshType))
         throw Error(`Unsupported branch action: ${key}`);
       for (const flag of ['blockFragment', 'dontBlockWave', 'autoPreviewRoute', 'autoDisplayEnemyInfo'])
@@ -131,7 +134,9 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     // 12-20: the 'Damazti Cluster' and its decoy summon their fragments through the level's branches.
     .concat(damaztiBranchBindings(level))
     // 16-12, H16-2: the route the Rampaging Abnormal Manglerbeast takes from a hole back onto the field.
-    .concat(rampagingBeastBranchBindings(level));
+    .concat(rampagingBeastBranchBindings(level))
+    // 16-16, H16-4: Yurodstvo's route into the second arena, and the Cores it summons phase by phase.
+    .concat(yurodstvoBranchBindings(level).route, yurodstvoBranchBindings(level).sequence);
   // A level can keep the Twigs payload branches (one Corrupted Seed each) without placing any Twigs (11-20 and its
   // adverse variant): nothing can advance them, and the stage's target count excludes them. Accept exactly that case:
   // validate and consume the viewer's branch entries, then compile each as a no-op (no spawns), like the unreferenced
@@ -155,6 +160,7 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     const cores = devices.filter(d => d.key === REVENANT_CORE && instances[`${d.key}:${d.row}:${d.col}`]?.branchId === key);
     if (randomKeys.has(key) || level.branches[key]?.phases?.length !== cores.length) throw Error('Unsupported Core Amplifier branch phases');
   }
+  for (const key of yurodstvoBranchBindings(level).sequence) sequenceKeys.add(key);
   const compiled=compileStageBranches(level, geometry, conditional, [...new Set(bindings)], randomKeys, sequenceKeys);
   for(const d of [...devices.filter(d=>POWER_ARMOR_DEVICE_KEYS.includes(d.key)), ...inactiveDevices]){
     const key=`${d.key}:${d.row}:${d.col}`,instance=instances[key]??inactiveInstances[key],branch=compiled.branches[instance.branchId];

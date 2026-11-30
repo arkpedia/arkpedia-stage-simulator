@@ -29,6 +29,8 @@ export class StageMainline16 {
   constructor(b, devices, geometry, stage = null) {
     this.battle = b; this.entries = new Map(); this.facilities = []; this.walls = []; this.tunnels = [];
     this.cover = new Map(); this.cleared = new Map(); this.checkT = 0; this.hidden = new Set(); this.pending = new Map();
+    // The level's blob: a two-arena level's own coordinates are moved with stage-relocation.js.
+    this.levelBlob = stage?.rules?.source?.gitBlob ?? null; this.revealed = new Set();
     const mine = devices.filter(d => stageDeviceSpec(d)?.mainline16);
     if (!mine.length) return;
     if (stage?.rules?.mainline16 !== true) throw Error('Chapter 16 devices require the pollution system');
@@ -47,8 +49,9 @@ export class StageMainline16 {
    * starts gathering. */
   reveal(alias) {
     const waiting = this.pending.get(alias);
-    if (!waiting) return false;
-    this.pending.delete(alias);
+    // 16-16 repeats the action on its tunnels (count 10, every 5 s): once switched on, another one changes nothing. [inference]
+    if (!waiting) return this.revealed.has(alias);
+    this.pending.delete(alias); this.revealed.add(alias);
     if (waiting.spec.hiddenTunnel) this.placeTunnel(waiting.d, waiting.id); else this.placeEnemyDevice(waiting.d, waiting.id, waiting.spec);
     return true;
   }
@@ -99,7 +102,16 @@ export class StageMainline16 {
   }
 
   // ----- pollution -----
-  /** A living facility covers the tile, no Miner Guerrilla cleared it lately, and no ally unit stands on it. */
+  /** Pollution that does not come from a facility (Yurodstvo: the tiles around it, and its second arena for good).
+   * `tiles` replaces what `id` covered before; an empty list ends it. */
+  setSource(id, tiles) {
+    this.sources ??= new Map();
+    for (const [r, c] of this.sources.get(id) ?? []) this.cover.set(key(r, c), Math.max(0, (this.cover.get(key(r, c)) ?? 0) - 1));
+    const inside = tiles.filter(([r, c]) => this.battle.grid.inRect(r, c));
+    if (inside.length) this.sources.set(id, inside); else this.sources.delete(id);
+    for (const [r, c] of inside) this.cover.set(key(r, c), (this.cover.get(key(r, c)) ?? 0) + 1);
+  }
+  /** A living facility or another source covers the tile, no Miner Guerrilla cleared it lately, and no ally unit stands on it. */
   polluted(row, col) {
     const k = key(row, col), b = this.battle;
     if (!(this.cover.get(k) > 0) || this.cleared.get(k) > b.time + 1e-9) return false;

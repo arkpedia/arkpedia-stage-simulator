@@ -11,7 +11,7 @@ export const stuporHeld = b => [...(HELD.get(b)?.keys() ?? [])];
 
 // feawpj_a[mcreep_fear] on a Miner Guerrilla: Fear and DISARMED with no time limit; every `check` seconds it ends when
 // the unit is at full HP. It belongs to the unit, not to the Core, which is dead by then.
-function hold(b, u, source, check) {
+export function holdMinerFear(b, u, source, check) {
   let held = HELD.get(b);
   if (!held) {
     HELD.set(b, held = new Map());
@@ -41,7 +41,7 @@ export function stuporCore(p) {
     b.fx('explode', { x, y, r: p.radius, kind: 'enemyArea' });
     for (const u of new Set([...(t?.alive ? [t] : []), ...inCircle(b, e, x, y, p.radius)])) {
       b.dealDamage(e, u, { amount: atk, type: 'arts', isAttack: true, attackId, applyWay: 'ranged', isSplash: u !== t, tags: ['stuporCore'] });
-      if (u.alive && u.mem?.minerGuerrilla) hold(b, u, e, p.check);
+      if (u.alive && u.mem?.minerGuerrilla) holdMinerFear(b, u, e, p.check);
     }
   };
   return {
