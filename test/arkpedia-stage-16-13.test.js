@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Chapter 16: 16-13, whose placed operator Mantra wears her module (shared/arkpedia/predefined-modules.js, PRI-X
-// stage 3, reviewed from the CN tables because Global does not have her yet).
+// stage 3, reviewed from the CN tables because Global does not have her yet), and its six-star variant, which adds
+// 10,000 max HP to each Heavily Polluted Facility.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -13,6 +14,9 @@ import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild, recordFor } from '../shared/arkpedia/loadout.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { elementBurst } from '../server/sim/damage.js';
+import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
+import { loadStageRuleReceipt } from '../tools/arkpedia/stage-rule-storage.mjs';
+import { fileURLToPath } from 'node:url';
 
 const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
 const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
@@ -178,13 +182,52 @@ test('a player\'s Mantra has no module trait', async () => {
   near(amount, 1000);
 });
 
-test('headless 16-13 runs past her arrival to the end', async () => {
-  const stage = await load('16-13');
-  assert.equal(stage.excludedOperators?.includes?.(MANTRA) ?? true, true);
-  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
-    { operators: [defaultBuild(mvp.operators.char_123_fang)] }, { seed: 3 });
-  b.life = 999;
-  let seen = false;
-  while (!b.finished && b.time < 900) { b.step(); seen ||= !!b.bench[MANTRA]?.unit?.deployed; }
-  assert.ok(seen && b.finished, `finished ${b.finished} at ${b.time}`);
+test('headless 16-13 and its six-star variant run past her arrival to the end', async () => {
+  for (const [id, life] of [['16-13', 3], ['16-13_six_star', 1]]) {
+    const stage = await load(id);
+    const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+      { operators: [defaultBuild(mvp.operators.char_123_fang)] }, { seed: 3 });
+    assert.equal(b.life, life, id);
+    b.life = 999;
+    let seen = false;
+    while (!b.finished && b.time < 900) { b.step(); seen ||= !!b.bench[MANTRA]?.unit?.deployed; }
+    assert.deepEqual([seen, b.finished, (b.errors ?? []).length], [true, true, 0], `${id} at ${b.time}`);
+  }
+});
+
+test('six-star 16-13 adds 10,000 max HP to each Heavily Polluted Facility; no other additive rule is let through', async () => {
+  const facilities = async id => {
+    const stage = await load(id);
+    const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+      { operators: [defaultBuild(mvp.operators.char_123_fang)] }, { seed: 1 });
+    b.life = 999; b.autoFinish = false;
+    until(b, () => b.stageMainline16.facilities.length === 10, 5); b.step();
+    return { hp: [...new Set(b.stageMainline16.facilities.map(f => f.unit.s.maxHp))], count: b.stageMainline16.facilities.length, life: stage.life ?? b.maxLife, b };
+  };
+  const normal = await facilities('16-13'), six = await facilities('16-13_six_star');
+  // Two more facilities belong to a hidden group that no rule of either variant enables.
+  assert.deepEqual([normal.hp, normal.count], [[30000], 10]);
+  assert.deepEqual([six.hp, six.count], [[40000], 10]);
+  assert.ok(six.b.stageMainline16.facilities.every(f => f.unit.hp === 40000));
+  // Mantra is the same in both.
+  assert.ok(until(six.b, () => !!six.b.bench[MANTRA]?.unit?.deployed, 90));
+  assert.equal(six.b.bench[MANTRA].unit.def.raw.module.burstDamageScale, 1.1);
+  const { receipt } = await loadStageRuleReceipt(fileURLToPath(new URL('..', import.meta.url)), '16-13_six_star');
+  const source = { id: receipt.stageId, variant: { kind: 'six_star', of_stage_id: receipt.parentStageId, shares_parent_level_file: true } };
+  const added = compileStageRules(source, receipt).characterAttributes.filter(r => r.additions);
+  assert.deepEqual(added.map(r => [r.ids, r.additions]), [[['trap_271_fowstn'], { maxHp: 10000 }]]);
+  const entry = (r, key) => r.blackboard.find(x => x.key === key);
+  for (const [name, change] of Object.entries({
+    'another device': r => { entry(r, 'char').valueStr = 'trap_272_nomstn'; },
+    'two devices': r => { entry(r, 'char').valueStr = 'trap_271_fowstn|trap_272_nomstn'; },
+    'an operator': r => { entry(r, 'char').valueStr = 'char_4204_mantra'; },
+    'ATK': r => { entry(r, 'max_hp').key = 'atk'; },
+    'less HP': r => { entry(r, 'max_hp').value = -10000; },
+    'a part of a point': r => { entry(r, 'max_hp').value = .5; },
+    'every difficulty': r => { r.difficultyMask = 'ALL'; },
+    'ranged tiles only': r => { r.buildableMask = 'RANGED'; },
+  })) {
+    const bad = structuredClone(receipt); change(bad.runes.find(r => r.key === 'char_attribute_add'));
+    assert.throws(() => compileStageRules(source, bad), /Unsupported additive|Unsupported character attribute/, name);
+  }
 });

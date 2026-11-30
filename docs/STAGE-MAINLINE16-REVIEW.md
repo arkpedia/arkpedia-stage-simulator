@@ -14,7 +14,7 @@ Built so far:
 - **Ninth batch:** the six-star rule that doubles the Abnormal Originium Slug's barrier. Publishes six-star 16-8 (1,254 available; main story 512 of 564). The Slug's and the Manglerbeast's barrier size is now a value a stage may scale, as long as it stays below the whole of max HP. In six-star 16-8 the Slug has 5,400 HP and a 1,080 barrier (a fifth), against 4,500 and 450 in 16-8; a test reads both off a spawned Slug, and the stage runs to the end (35 counted, 1 life). Not checked in game.
 - **Tenth batch:** the 'Core of Stupor'. Opens no stage: 16-9, 16-13, 16-16 and H16-4 each wait for something else as well.
 - **Eleventh batch:** the 30-column maps of 16-16 and H16-4 fit the board, the second arena moved above the first. Opens no stage.
-- **Twelfth batch:** the module Mantra wears in 16-13. Publishes 16-13 (1,255 available; main story 513 of 564). Six-star 16-13 stays blocked on its own rule (+10,000 HP on each Heavily Polluted Facility).
+- **Twelfth batch:** the module Mantra wears in 16-13, and the six-star rule that adds 10,000 max HP to each Heavily Polluted Facility. Publishes 16-13 and its six-star variant (1,256 available; main story 514 of 564).
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -353,9 +353,10 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Runtime:** the compiled definition is part of her record (`predefined-module-record.js`, now one of two trait effects: Logos's injury or Mantra's scale). `arkpedia-mantra.js` accepts exactly this module on top of her checked source build and adds a `hit` hook for the trait. A placed operator may appear on a polluted tile.
 - **Tests** (`test/arkpedia-stage-16-13.test.js`): the review and its refusals; the definition at both Potential steps; her arrival with the module's HP, ATK and talent numbers; x1.7 on a palsy trigger; x1.1 on Physical, Arts, True and Elemental damage during a Burn burst and not before or after it, not on injury, not on the burst's own hit, not for a player's Mantra; a headless run to the end.
 - **Not checked:** nothing in game. Whether the game shows her tile as polluted while she stands on it.
+- **Six-star 16-13:** its rule `char_attribute_add` gives `trap_271_fowstn` +10,000 max HP (30,000 to 40,000). The facility has no other HP modifier, so there is no order to decide. Only this device, this attribute, a positive whole number and the six-star mask are accepted; the earlier Turret ATK rule is unchanged. A character multiplier still does not reach the facility.
+- **Two facilities never appear:** `trap_271_fowstn#11` and `#13` are switched on by actions in the hidden group `raid21`, which no rule of either variant enables, so both variants have ten facilities. [from data; not compared with the game]
 
 ## Left in chapter 16
 
-- Six-star 16-13: the rule `char_attribute_add` that gives each Heavily Polluted Facility +10,000 max HP.
 - Yurodstvo `enemy_1572_folchr` (16-16, H16-4): the boss itself (two forms, its domains, its rebirth into the second arena, the Cores it summons) and hidden tunnels switched on by a wave action. The map now fits.
 - 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. The owner's call; it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.

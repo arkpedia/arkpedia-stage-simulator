@@ -711,11 +711,11 @@
     "stages": {
       "total": 3892,
       "public": 564,
-      "loadable": 1255,
-      "capabilityBlocked": 2637,
+      "loadable": 1256,
+      "capabilityBlocked": 2636,
       "testOnly": 341,
-      "ready": 398,
-      "blocked": 2589,
+      "ready": 399,
+      "blocked": 2588,
       "nonCombat": 316,
       "catalogue": 905,
       "embedded": 1
@@ -725,10 +725,10 @@
         "total": 564,
         "public": 318,
         "testOnly": 41,
-        "ready": 156,
-        "blocked": 49,
-        "loadable": 513,
-        "capabilityBlocked": 51
+        "ready": 157,
+        "blocked": 48,
+        "loadable": 514,
+        "capabilityBlocked": 50
       },
       "sub": {
         "total": 86,
@@ -15825,14 +15825,8 @@
       "name": "Never Forgotten",
       "mode": "main",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "stage-rules",
-          "id": "six_star",
-          "message": "Unsupported additive character attribute rule"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_10120_uaghst_2",
@@ -15864,6 +15858,10 @@
         {
           "path": "data/arkpedia-device-source.json",
           "sha256": "f40b05c79eb5ec943c436e61144ad770adc3a522f851fd5626a303a564f07d1b"
+        },
+        {
+          "path": "data/arkpedia-favor-source.json",
+          "sha256": "7a07a19507560ebb8524c670c57f6ff50eeded0e8b1410367fb390fbef3133f4"
         }
       ]
     },
@@ -319595,18 +319593,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported additive character attribute rule",
-      "stages": [
-        "16-13_six_star",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_5-6"
-      ],
-      "soleReportedBlockerStages": [
-        "16-13_six_star"
-      ],
-      "id": "Unsupported additive character attribute rule"
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1590_muama",
       "stages": [
@@ -327142,6 +327128,15 @@
         "isw-no_level_obt_roguelike_ro3_level_rogue3_5-5"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Unsupported additive character attribute rule",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro3_level_rogue3_5-6"
+      ],
+      "soleReportedBlockerStages": [],
+      "id": "Unsupported additive character attribute rule"
     },
     {
       "kind": "conditional",

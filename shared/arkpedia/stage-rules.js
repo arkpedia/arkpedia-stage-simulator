@@ -219,9 +219,15 @@ export function compileStageRules(source, receipt) {
       if (stray && !ids?.includes(stray)) throw Error('Unsupported character attribute: enemy');
       // The reviewed additive use is Turret ATK. Other character attributes
       // require a reviewed modifier-order contract before they can be admitted.
-      if (additive && (!ids?.length || ids.some(id => id !== 'trap_007_ballis')
+      // Six-star 16-13 adds max HP to the Heavily Polluted Facility, which has no other HP modifier, so there is no
+      // order to decide; arkpedia-stage-mainline16.js adds it when the facility is placed.
+      const facilityHp = additive && rune.difficultyMask === 'SIX_STAR' && ids?.join() === 'trap_271_fowstn'
+        && Object.keys(multipliers).join() === 'maxHp' && Number.isSafeInteger(multipliers.maxHp) && multipliers.maxHp > 0;
+      if (additive && !facilityHp && (!ids?.length || ids.some(id => id !== 'trap_007_ballis')
         || ![1023, PROFESSION_BITS.TRAP].includes(professionMask) || buildableMask !== 3
         || Object.keys(multipliers).join() !== 'atk')) throw Error('Unsupported additive character attribute rule');
+      if (facilityHp && (![1023, PROFESSION_BITS.TRAP].includes(professionMask) || buildableMask !== 3))
+        throw Error('Unsupported additive character attribute rule');
       characterAttributes.push({ professionMask, buildableMask, ...(ids ? { ids } : {}), ...(side ? { side } : {}),
         [additive ? 'additions' : 'multipliers']: multipliers });
       continue;

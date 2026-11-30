@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1255,
-  "blocked": 2637,
-  "componentObjects": 8530,
-  "componentBytes": 20374923,
-  "manifestBytes": 1323149,
-  "inlineStageBytes": 27798762,
-  "referencedComponentBytes": 30603224,
+  "available": 1256,
+  "blocked": 2636,
+  "componentObjects": 8533,
+  "componentBytes": 20382940,
+  "manifestBytes": 1323112,
+  "inlineStageBytes": 27842616,
+  "referencedComponentBytes": 30650450,
   "priorities": [
     {
       "kind": "branch-program",
@@ -21812,17 +21812,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported additive character attribute rule",
-      "stages": [
-        "16-13_six_star",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_5-6"
-      ],
-      "soleReportedBlockerStages": [
-        "16-13_six_star"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1590_muama",
       "stages": [
@@ -29133,6 +29122,14 @@
       "id": "isw-no_level_obt_roguelike_ro3_level_rogue3_5-5",
       "stages": [
         "isw-no_level_obt_roguelike_ro3_level_rogue3_5-5"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Unsupported additive character attribute rule",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro3_level_rogue3_5-6"
       ],
       "soleReportedBlockerStages": []
     },

@@ -10,6 +10,7 @@
 //   them. A Rock Wall cannot be selected and holds its tile until it is destroyed.
 // - A Hidden Tunnel gathers Miner Guerrillas (one every 15 s; at most 3 waiting and 5 alive). Its skill (15 SP) sends
 //   out the ones waiting; used again it goes back to gathering.
+import { stageCharacterAdditions } from '../../../shared/arkpedia/stage-character-attributes.js';
 import { pollutedFacilityDefinition, rockWallDefinition, hiddenTunnelDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
 import { MINER_BODY } from './arkpedia-enemy-miner-guerrilla.js';
 
@@ -52,7 +53,10 @@ export class StageMainline16 {
   }
   placeEnemyDevice(d, id, family) {
     const b = this.battle, spec = family.pollutedFacility ? pollutedFacilityDefinition(d.instance) : rockWallDefinition(d.instance);
-    const unit = b.spawnDevice(d.key, d.row, d.col, { side: 'enemy', name: d.name, hp: spec.hp, def: spec.def, res: spec.res, blockCnt: 0 });
+    // A stage's added max HP (six-star 16-13: +10,000 on each facility). Only that: a character multiplier is for
+    // the player's side.
+    const more = stageCharacterAdditions(b.stageCardRules, { id: d.key, profession: 'TRAP', position: 'NONE' }).maxHp ?? 0;
+    const unit = b.spawnDevice(d.key, d.row, d.col, { side: 'enemy', name: d.name, hp: spec.hp + more, def: spec.def, res: spec.res, blockCnt: 0 });
     if (!unit) throw Error(`Occupied ${d.name} tile: ${d.row},${d.col}`);
     unit.def.profession = 'TRAP'; unit.deploymentSlotCost = 0; unit.mem.stageDeviceId = id; unit.base.tauntLevel = spec.taunt;
     unit.profile.characterLikeDevice = true; unit.profile.holdsBattle = false;
