@@ -379,4 +379,6 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 
 ## Left in chapter 16
 
-- 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. The owner's call; it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.
+Nothing is planned: the chapter is complete but for the skipped scene below.
+
+- 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. Skipped by the owner's decision (2026-11-30); it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.
