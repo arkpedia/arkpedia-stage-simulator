@@ -33,7 +33,7 @@ test("the pollution system's rule may carry is_record_time; nothing else, and no
   for (const [r, key] of refused) assert.throws(() => compileMainline16Rule(r, key), /Unsupported chapter 16 pollution rule/);
 });
 
-test('a hidden facility is accepted only with a wave action on its alias; a hidden tunnel is not', () => {
+test('a hidden facility or tunnel is accepted only with a wave action on its alias; a hidden Rock Wall is not', () => {
   const facility = { inst: { characterKey: 'trap_271_fowstn' }, hidden: true, alias: 'trap_271_fowstn#3' };
   const on = { actionType: 'ACTIVATE_PREDEFINED', key: 'trap_271_fowstn#3' };
   const level = (insts, actions) => ({ enemyDbRefs: [{ id: MINER_GUERRILLA }], waves: [{ fragments: [{ actions }] }], predefines: { tokenInsts: insts }, mapData: { tiles: [{ tileKey: 'tile_road' }] } });
@@ -42,7 +42,29 @@ test('a hidden facility is accepted only with a wave action on its alias; a hidd
   assert.equal(mainline16Supported(level([facility], [{ ...on, key: 'trap_271_fowstn#4' }])), false);
   assert.equal(mainline16Supported(level([{ ...facility, alias: null }], [on])), false);
   const tunnel = { inst: { characterKey: 'trap_270_spawnp' }, hidden: true, alias: 'trap_270_spawnp#3' };
-  assert.equal(mainline16Supported(level([tunnel], [{ ...on, key: tunnel.alias }])), false);
+  assert.equal(mainline16Supported(level([tunnel], [{ ...on, key: tunnel.alias }])), true);
+  assert.equal(mainline16Supported(level([tunnel], [on])), false);
+  assert.equal(mainline16Supported(level([tunnel], [])), false);
+  const wall = { inst: { characterKey: 'trap_272_nomstn' }, hidden: true, alias: 'trap_272_nomstn#1' };
+  assert.equal(mainline16Supported(level([wall], [{ ...on, key: wall.alias }])), false);
+});
+
+test('a tunnel waiting for its wave action is not on the field and gathers nobody until it is switched on', async () => {
+  const stage = structuredClone(await load('16-3'));
+  const waiting = stage.devices.find(d => d.key === 'trap_270_spawnp');
+  Object.assign(waiting, { hidden: true, alias: 'trap_270_spawnp#9', scheduledActivation: true });
+  const b = battle(stage), m = b.stageMainline16, others = m.tunnels.length;
+  b.life = 999; b.autoFinish = false;
+  until(b, () => false, 40);
+  assert.deepEqual([m.tunnels.length, b.allyUnits.some(u => u.alive && u.tileR === waiting.row && u.tileC === waiting.col)], [others, false]);
+  assert.throws(() => b._deployOperator('char_123_fang', waiting.row, waiting.col, 'RIGHT', { fromSkill: true }), /unavailable|Choose|occupied|Tile/);
+  b.activateStagePredefined(waiting.alias);
+  assert.equal(m.tunnels.length, others + 1);
+  const tunnel = m.tunnels.at(-1);
+  assert.deepEqual([tunnel.row, tunnel.col, tunnel.state, m.waiting(tunnel).length], [waiting.row, waiting.col, 'standby', 0]);
+  // It gathers from the moment it appears: one Miner Guerrilla every 15 s.
+  assert.ok(until(b, () => m.waiting(tunnel).length >= 1, b.time + 17));
+  assert.equal(m.reveal(waiting.alias), false, 'it is switched on once');
 });
 
 test('a facility waiting for its wave action is not on the field and pollutes nothing until it is switched on', async () => {

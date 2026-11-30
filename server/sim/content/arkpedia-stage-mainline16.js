@@ -35,20 +35,21 @@ export class StageMainline16 {
     b.noDeployTiles ??= new Set();
     for (const d of mine) {
       const spec = stageDeviceSpec(d), id = `stage-device:${d.key}:${d.row}:${d.col}`;
-      // A hidden facility waits for the wave action on its alias (`reveal`); its tile is kept free for it.
-      if (d.hidden && spec.pollutedFacility && d.scheduledActivation === true && typeof d.alias === 'string') { this.pending.set(d.alias, { d, id, spec }); b.noDeployTiles.add(key(d.row, d.col)); continue; }
+      // A hidden facility or tunnel waits for the wave action on its alias (`reveal`); its tile is kept free for it.
+      if (d.hidden && (spec.pollutedFacility || spec.hiddenTunnel) && d.scheduledActivation === true && typeof d.alias === 'string') { this.pending.set(d.alias, { d, id, spec }); b.noDeployTiles.add(key(d.row, d.col)); continue; }
       if (d.hidden) throw Error(`Hidden chapter 16 device requires an activation controller: ${d.key}`);
       if (spec.hiddenTunnel) this.placeTunnel(d, id); else this.placeEnemyDevice(d, id, spec);
       b.noDeployTiles.add(key(d.row, d.col));
     }
     b.on('tick', ({ dt }) => this.tick(dt));
   }
-  /** ACTIVATE_PREDEFINED on a hidden facility's alias: it appears and pollutes from then on. */
+  /** ACTIVATE_PREDEFINED on a hidden device's alias: a facility appears and pollutes from then on; a tunnel appears and
+   * starts gathering. */
   reveal(alias) {
     const waiting = this.pending.get(alias);
     if (!waiting) return false;
     this.pending.delete(alias);
-    this.placeEnemyDevice(waiting.d, waiting.id, waiting.spec);
+    if (waiting.spec.hiddenTunnel) this.placeTunnel(waiting.d, waiting.id); else this.placeEnemyDevice(waiting.d, waiting.id, waiting.spec);
     return true;
   }
   placeEnemyDevice(d, id, family) {

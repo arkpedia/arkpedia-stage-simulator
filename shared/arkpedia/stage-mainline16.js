@@ -60,9 +60,9 @@ export function mainline16Supported(level) {
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []);
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...(level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? [])
     .filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key))), ...Object.values(level.branches ?? {}).flatMap(br => (br.phases ?? []).flatMap(ph => (ph.actions ?? []).map(a => a.key)))]);
-  // A hidden facility that a wave action switches on by its alias is built; any other hidden device is not.
+  // A hidden facility or tunnel that a wave action switches on by its alias is built; a hidden Rock Wall is not.
   const actions = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => f.actions ?? []));
-  const revealed = p => p.hidden === true && p.inst?.characterKey === 'trap_271_fowstn' && typeof p.alias === 'string'
+  const revealed = p => p.hidden === true && ['trap_271_fowstn', 'trap_270_spawnp'].includes(p.inst?.characterKey) && typeof p.alias === 'string'
     && actions.some(a => ['ACTIVATE_PREDEFINED', 6].includes(a.actionType) && a.key === p.alias);
   // A supplied Roadblock is an ordinary device: the deploy ban covers it, and it does not clear pollution.
   return cards.every(c => MAINLINE16_CARDS.includes(c.inst?.characterKey)) && insts.every(p => MAINLINE16_DEVICES.includes(p.inst?.characterKey) && (p.hidden === false || revealed(p)))
