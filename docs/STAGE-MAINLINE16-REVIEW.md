@@ -8,6 +8,7 @@ Built so far:
 - **Third batch:** the Army Shieldguards, the Army Crossbowmen and the Army Phantom. Publishes TR-27, 16-4 and its six-star variant, and the event stage CG-S-2, whose only missing piece was the Shieldguard (1,230 available; main story 491 of 564).
 - **Fourth batch:** the Army Commanders and their order, the Army Artillery, the Fortbreaker, and the Hidden Tunnel's closed tile. Publishes 16-5 and 16-7 with their six-star variants, and 16-6 (1,235 available; main story 496 of 564). Six-star 16-6 stays blocked: it has the Fortbreaker Mk-II.
 - **Fifth batch:** the Abnormal Originium Slug and the Abnormal Manglerbeast, with their α forms. Publishes 16-8, and 16-10, 16-11, 16-14 and 16-15 with their six-star variants (1,244 available; main story 505 of 564). 16-14 and 16-15 opened because every enemy in them is now built. Six-star 16-8 stays blocked: its rule scales the Slug's barrier, which is not built.
+- **Sixth batch:** the Fortbreaker Mk-II, two stage-rule forms, and the supplied Roadblock. Publishes six-star 16-6, H16-1 and H16-3 (1,247 available; main story 506 of 564; the H stages count as side stages).
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -20,8 +21,8 @@ Built so far:
 
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
 - only the three devices below, none of them hidden (16-13 switches facilities on by wave action; not built);
-- no supplied card;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker, and both Abnormal creatures with their α forms;
+- no supplied card but the Roadblock;
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker and its Mk-II, and both Abnormal creatures with their α forms;
 - only ordinary tiles.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
@@ -101,7 +102,7 @@ What the order changes:
 - **Attacks:** a Physical bolt at its ATK on one ground unit in range; blocked, it strikes its blocker.
 - **Engages three Miner Guerrillas.**
 - **Bombard** (every 10 s, first after 5 s; only with a ground unit in range): 3 missiles 0.2 s apart, at different units first. Each deals 70% ATK Physical to every ground unit within 1.1 of where it lands. 6 missiles under the order.
-- The Fortbreaker Mk-II `enemy_10123_uareap_2` has two more talents and is not reviewed.
+- **Fortbreaker Mk-II** `enemy_10123_uareap_2` (PRTS 破城者·Ⅱ型): 35,000 HP, 1,000 ATK, 1,600 DEF, and otherwise the same. Its record has two more talents (three attack targets; a bonus for kills). Its game file has nothing that would carry either and is built like the base one, and PRTS describes it exactly as the base one, so both are left out.
 
 ## Abnormal Originium Slug and Abnormal Manglerbeast
 
@@ -167,6 +168,9 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | The change when a barrier breaks | At once; the creature keeps walking and attacking | The game plays a change animation (the skill M1Start), during which it cannot be stunned. Not modelled. [simplification] |
 | The Slug's answer to damage over time | Every damage with a unit as its source is answered | The template answers each damage it takes. [inference] |
 | The Slug's answer to a Miner Guerrilla | Answered like any unit: 200 Arts a hit | PRTS lists no exception, and the template's side mask names allies and enemies without naming neutral units. Two hits break a barrier, so each barrier costs a Miner Guerrilla 400 of its 3,000 HP. [inference] |
+| The Mk-II's two extra talents | Not in effect | No object of either name in its prefab, the same components as the base Fortbreaker, and PRTS lists neither effect. If they were live it would hit three units with each bolt and gain attack speed and HP for kills. [inference] |
+| A name listed twice in the game's six-star attribute rule (16-6) | Raised once | Being on the list is what counts. Only that rule is let through; a repeated name in any other rule is still refused. [inference] |
+| The supplied Roadblock (H16-3) | Cannot be placed on a polluted tile, and clears nothing | The ban is on deploying; PRTS says pollution is dispelled by "units the player deploys", which may include it. [inference] |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
@@ -219,12 +223,21 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **In play:** an unblocked Slug hits the Miner Guerrilla it holds for 150, and that Miner Guerrilla breaks its barrier.
 - **Whole runs:** 16-8 (35 counted), 16-10 (27), 16-11 (28), 16-14 (28), 16-15 (27) and the six-star 16-10 (27), 16-11 (32), 16-14 (31) and 16-15 (28) run to the end without errors. In 16-11, with its tunnel on a road tile, the stage's own Miner Guerrillas break barriers.
 
+`test/arkpedia-stage-h16.test.js`:
+- **Mk-II:** it passes the Fortbreaker's review with its two extra talents; with an object for either talent it would be refused. Its parameters equal the base one's.
+- **H16-1's rule:** every enemy but the Miner Guerrilla is raised by 30% (Mk-II 45,500 HP, 1,300 ATK, 2,080 DEF; Miner Guerrilla unchanged).
+- **Six-star 16-6's rule:** the Patrol Captain, named twice, is raised once.
+- **Roadblock in H16-3:** every polluted road tile refuses it ("Toxic Pollution covers this tile."); one placed on a clear tile leaves the pollution as it was. The first run of this test placed one on a polluted tile: the ban only covered operators. Fixed for supplied devices.
+- **Whole runs:** six-star 16-6 (21 counted), H16-1 (43; the Mk-II fires) and H16-3 (64) run to the end without errors.
+
 - **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
 - **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
 
 - **In the browser, 16-6:** it opens with 0/21 and 3 life points and plays with the Fortbreaker on the field: a facility fell to the stage's own Miner Guerrillas, a soldier killed one of them, and the view kept moving to 1 of 21 with no console error in a fresh tab. Which hits were missiles could not be told on screen.
 
 - **In the browser, 16-11:** it opens with 0/28 and no pollution. A real click on "Send out" at 15 SP sent the Miner Guerrillas out; they met two Slugs and fought them past the time a barrier breaks (about 40 s), with the Slugs' HP bars going down, the view moving and no console error in a fresh tab. The barrier itself is not shown: a marker has no barrier bar, and clicking an enemy opens no panel.
+
+- **In the browser, H16-3:** it opens with 0/64, both tunnels, the facilities and walls, the pollution tint and the Roadblock card (x6, 5 DP). A real click to place a Roadblock on a polluted tile was refused with "Toxic Pollution covers this tile." on screen. No console error. The battle itself was not played.
 
 ## Not checked
 
@@ -236,6 +249,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **CG-S-2 against a wiki page.** It became available because its only missing piece was the Shieldguard.
 - **16-5's, 16-6's and 16-7's enemy counts against the wiki.** 26, 21 and 26 are the levels' own counts.
 - **16-8's, 16-10's, 16-11's, 16-14's and 16-15's enemy counts against the wiki.**
+- **H16-1's and H16-3's enemy counts against the wiki; H16-1 and six-star 16-6 in the browser; H16-3 played in the browser.**
+- **Units an operator's skill places** on a polluted tile: the ban is checked for operators and supplied devices only.
 - **16-14 and 16-15 beyond a run to the end.** They opened because their enemies were all built; nothing in them was looked at by hand.
 - **In the browser, the fourth batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
 - **The burning area is not drawn.** The shell's blast shows; the 3 s area does not.
@@ -246,8 +261,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 
 ## Left in chapter 16
 
-- The Fortbreaker Mk-II (six-star 16-6, 16-17, 16-18 and the H stages).
 - A six-star rule that scales the Slug's barrier (six-star 16-8).
-- The 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
+- The 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12 and H16-2, Yurodstvo in 16-16 and H16-4).
 - A facility switched on by a wave action (16-13).
-- 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue), 16-17 (Imperial enemies), H16-1 to H16-4.
+- The system's `is_record_time` setting, which 16-16, 16-17 and H16-4 carry; what it does is not known.
+- 16-17 (Imperial enemies with stage-local numbers), 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue).

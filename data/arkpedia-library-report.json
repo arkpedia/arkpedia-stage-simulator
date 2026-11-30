@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1244,
-  "blocked": 2648,
-  "componentObjects": 8450,
-  "componentBytes": 20072073,
-  "manifestBytes": 1326751,
-  "inlineStageBytes": 27376359,
-  "referencedComponentBytes": 30143622,
+  "available": 1247,
+  "blocked": 2645,
+  "componentObjects": 8474,
+  "componentBytes": 20141041,
+  "manifestBytes": 1326181,
+  "inlineStageBytes": 27463682,
+  "referencedComponentBytes": 30240738,
   "priorities": [
     {
       "kind": "branch-program",
@@ -5834,48 +5834,6 @@
       ]
     },
     {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: enemy_attribute_mul.enemy_exclude",
-      "stages": [
-        "h16-1",
-        "h16-2",
-        "h16-3",
-        "ic-ex-1_challenge_mode",
-        "ic-ex-2_challenge_mode",
-        "ic-ex-3_challenge_mode",
-        "ic-ex-4_challenge_mode",
-        "ic-ex-5_challenge_mode",
-        "ic-ex-6_challenge_mode",
-        "ic-ex-7_challenge_mode",
-        "ic-ex-8_challenge_mode",
-        "ic-s-1",
-        "ic-s-1_challenge_mode",
-        "ic-s-2",
-        "ic-s-2_challenge_mode",
-        "ic-s-3",
-        "ic-s-3_challenge_mode",
-        "ic-s-4",
-        "ic-s-4_challenge_mode",
-        "or-ex-1_challenge_mode",
-        "or-ex-2_challenge_mode",
-        "or-ex-3_challenge_mode",
-        "or-ex-4_challenge_mode",
-        "or-ex-5_challenge_mode",
-        "or-ex-6_challenge_mode",
-        "or-ex-7_challenge_mode",
-        "or-ex-8_challenge_mode",
-        "or-s-1",
-        "or-s-1_challenge_mode",
-        "or-s-2",
-        "or-s-2_challenge_mode",
-        "or-s-3",
-        "or-s-3_challenge_mode",
-        "or-s-4",
-        "or-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "Self-Driving Cart Launchpoint",
       "stages": [
@@ -5917,7 +5875,9 @@
       ],
       "soleReportedBlockerStages": [
         "ic-ex-3",
-        "ic-ex-5"
+        "ic-ex-3_challenge_mode",
+        "ic-ex-5",
+        "ic-ex-5_challenge_mode"
       ]
     },
     {
@@ -9334,32 +9294,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10051_cjmag_2",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_5-6_dlc1",
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_6-1_dlc1",
-        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_5-6_dlc2",
-        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_6-1_dlc2",
-        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_7-2_dlc2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-6",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_6-1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_7-2",
-        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-5",
-        "or-ex-5",
-        "or-ex-5_challenge_mode",
-        "or-ex-8",
-        "or-ex-8_challenge_mode",
-        "or-mo-1",
-        "or-s-1",
-        "or-s-1_challenge_mode",
-        "or-s-3",
-        "or-s-3_challenge_mode",
-        "yan_camp_r_32"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10036_cnvpvd_2",
       "stages": [
         "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2",
@@ -9762,6 +9696,31 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_5-5",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_d-4",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_ev-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "enemy",
+      "id": "enemy_10051_cjmag_2",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_5-6_dlc1",
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_6-1_dlc1",
+        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_5-6_dlc2",
+        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_6-1_dlc2",
+        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_7-2_dlc2",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-6",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_6-1",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_7-2",
+        "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-5",
+        "or-ex-5",
+        "or-ex-5_challenge_mode",
+        "or-ex-8",
+        "or-ex-8_challenge_mode",
+        "or-mo-1",
+        "or-s-1",
+        "or-s-3",
+        "or-s-3_challenge_mode",
+        "yan_camp_r_32"
       ],
       "soleReportedBlockerStages": []
     },
@@ -13628,24 +13587,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10123_uareap_2",
-      "stages": [
-        "16-13",
-        "16-13_six_star",
-        "16-16",
-        "16-16_six_star",
-        "16-17",
-        "16-17_six_star",
-        "16-18",
-        "h16-1",
-        "h16-2",
-        "h16-3",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10202_mubow",
       "stages": [
         "17-2",
@@ -17113,6 +17054,22 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Unsupported device skill-cost rule",
+      "stages": [
+        "14-22",
+        "aw-6_challenge_mode",
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
+        "or-ex-8_challenge_mode",
+        "sv-2_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "aw-6_challenge_mode",
+        "sv-2_challenge_mode"
+      ]
+    },
+    {
       "kind": "device",
       "id": "Shadows of the Lord",
       "stages": [
@@ -17124,6 +17081,21 @@
         "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-5_r1"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-12",
+        "16-12_six_star",
+        "16-13",
+        "16-18",
+        "16-9",
+        "h16-2"
+      ],
+      "soleReportedBlockerStages": [
+        "16-18"
+      ]
     },
     {
       "kind": "enemy",
@@ -17841,33 +17813,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported device skill-cost rule",
-      "stages": [
-        "14-22",
-        "aw-6_challenge_mode",
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
-        "sv-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "aw-6_challenge_mode",
-        "sv-2_challenge_mode"
-      ]
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-18",
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1571_mirbst",
       "stages": [
@@ -17901,7 +17846,10 @@
         "16-17_six_star",
         "h16-4"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "16-17",
+        "16-17_six_star"
+      ]
     },
     {
       "kind": "enemy",
@@ -24695,16 +24643,6 @@
         "16-16_six_star"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Duplicate enemy targeting: enemy_attribute_mul",
-      "stages": [
-        "16-6_six_star"
-      ],
-      "soleReportedBlockerStages": [
-        "16-6_six_star"
-      ]
     },
     {
       "kind": "compile",
@@ -32985,6 +32923,14 @@
     {
       "kind": "conditional",
       "id": "or-s-1_challenge_mode",
+      "stages": [
+        "or-s-1_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "enemy",
+      "id": "enemy_10051_cjmag_2_b",
       "stages": [
         "or-s-1_challenge_mode"
       ],

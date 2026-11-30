@@ -625,6 +625,8 @@ export class StandardBattle extends Battle {
     if (token.maxActive && this.allyUnits.filter(u => u.alive && u.mem.stageSupplyToken === unitId).length >= token.maxActive)
       throw new Error('This token is already deployed.');
     if (this.stageForbiddenTiles.has(`${row},${col}`)) throw new Error('Tile is unavailable for deployment.');
+    // Chapter 16: nothing is deployed on a polluted tile, a supplied device no more than an operator.
+    if (this.stageMainline16?.polluted(row, col)) throw new Error('Toxic Pollution covers this tile.');
     if (token.rangedBuildOnly && !['RANGED', 'ALL'].includes(this.grid.tile(row, col)?.build)) throw new Error('Token needs a ranged tile.');
     if (token.groundBuildOnly && !['MELEE', 'ALL'].includes(this.grid.tile(row, col)?.build)) throw new Error('Token needs a deployable ground tile.');
     if (token.anyBuildOnly && !['MELEE', 'RANGED', 'ALL'].includes(this.grid.tile(row, col)?.build)) throw new Error('Token needs a deployable tile.');

@@ -59,13 +59,12 @@ const near = (x, y) => Math.abs(x - y) < 1e-6;
 /** `only`: the units to record. The stage's own Miner Guerrillas walk through these tests and are hit as well. */
 const watch = (b, source, only = null) => { const hits = []; b.on('damaged', x => { if (x.source === source && (!only || only().includes(x.target))) hits.push([x.target, x.type, x.amount, b.time, x.dmg?.tags ?? []]); }); return hits; };
 
-test('both Commanders, both Artillery pieces and the Fortbreaker are reviewed; other numbers and the Mk-II are refused', () => {
+test('both Commanders, both Artillery pieces and the Fortbreaker are reviewed; other numbers are refused', () => {
   for (const key of ARMY_COMMANDERS) assert.equal(armyCommanderNative(record(key), nat(key)), true, key);
   for (const key of ARMY_ARTILLERY) assert.equal(armyArtilleryNative(record(key), nat(key)), true, key);
   assert.equal(fortbreakerNative(record(FORTBREAKER), nat(FORTBREAKER)), true);
   for (const key of [...ARMY_COMMANDERS, ...ARMY_ARTILLERY, FORTBREAKER])
     assert.deepEqual([support.enemies[key].policy, support.enemies[key].reasons], ['stats-attacks-and-features', []], key);
-  assert.equal(support.enemies.enemy_10123_uareap_2.policy, null);
   const edit = (key, fn) => { const r = clone(record(key)); fn(r); return r; };
   assert.equal(armyCommanderNative(edit(COMMANDER, r => { r.applyWay = 'RANGED'; }), nat(COMMANDER)), false);
   assert.equal(armyCommanderNative(record(COMMANDER), nat(SHIELD)), false);

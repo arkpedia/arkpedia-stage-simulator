@@ -38,21 +38,23 @@ export function compileMainline16Rule(rune, key) {
 /** Devices and enemies of the chapter whose part in the pollution is built (stage-mainline16-devices.js,
  * enemy-army-features.js). */
 export const MAINLINE16_DEVICES = Object.freeze(['trap_270_spawnp', 'trap_271_fowstn', 'trap_272_nomstn']);
+export const MAINLINE16_CARDS = Object.freeze(['trap_001_crate']);
 export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'enemy_1109_uabone', 'enemy_10120_uaghst', 'enemy_10120_uaghst_2',
-  'enemy_10121_uasnip', 'enemy_10121_uasnip_2', 'enemy_10122_uacann', 'enemy_10122_uacann_2', 'enemy_10123_uareap',
+  'enemy_10121_uasnip', 'enemy_10121_uasnip_2', 'enemy_10122_uacann', 'enemy_10122_uacann_2', 'enemy_10123_uareap', 'enemy_10123_uareap_2',
   'enemy_10124_uashld', 'enemy_10124_uashld_2', 'enemy_10125_uacomd', 'enemy_10125_uacomd_2',
   'enemy_10126_rkbomb', 'enemy_10126_rkbomb_2', 'enemy_10127_rkmbst', 'enemy_10127_rkmbst_2']);
 const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty'];
 
 /** True when everything in the original level that touches the pollution is built: only the three reviewed devices
- * (none hidden: a facility a wave action switches on is not built), no supplied card, only reviewed enemies, and only
- * ordinary tiles. */
+ * (none hidden: a facility a wave action switches on is not built), no supplied card but the Roadblock, only reviewed
+ * enemies, and only ordinary tiles. */
 export function mainline16Supported(level) {
   const insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []);
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...(level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? [])
     .filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key))), ...Object.values(level.branches ?? {}).flatMap(br => (br.phases ?? []).flatMap(ph => (ph.actions ?? []).map(a => a.key)))]);
-  return !cards.length && insts.every(p => MAINLINE16_DEVICES.includes(p.inst?.characterKey) && p.hidden === false)
+  // A supplied Roadblock is an ordinary device: the deploy ban covers it, and it does not clear pollution.
+  return cards.every(c => MAINLINE16_CARDS.includes(c.inst?.characterKey)) && insts.every(p => MAINLINE16_DEVICES.includes(p.inst?.characterKey) && p.hidden === false)
     && [...ids].every(id => MAINLINE16_ENEMIES.includes(id))
     && !(level.mapData?.tiles ?? []).some(t => !ORDINARY_TILES.includes(t.tileKey));
 }

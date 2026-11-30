@@ -311,7 +311,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   for (const child of stageEnvironmentEnemyDependencies(environment)) addEnemy(child);
   for (const device of devices) for (const child of stageDeviceSpec(device)?.spawns ?? []) addEnemy(child);
   stage.enemies = Object.fromEntries([...enemyIds].map(id => [id, enemyRuntimeRecord(configured(id))]));
-  for (const id of Object.keys(compiledRules?.enemyScoped ?? {}))
+  for (const id of [...Object.keys(compiledRules?.enemyScoped ?? {}), ...(compiledRules?.enemyExcluding ?? []).flatMap(rule => rule.exclude)])
     if (!records.enemies[id]) throw Error(`Unknown enemy in stage rule: ${id}`);
   for (const id of [...Object.keys(compiledRules?.enemyDynamicAbilities ?? {}), ...Object.keys(compiledRules?.enemyScopedAdd ?? {})])
     if (!records.enemies[id] || !support.enemies[id]?.policy) throw Error(`Unsupported stage enemy modifier target: ${id}`);
@@ -337,6 +337,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     if (compiledRules.enemySkillPeriodScoped?.[id]) record = applyStageEnemySkillPeriod(record, compiledRules.enemySkillPeriodScoped[id]);
     for (const [key, multiplier] of Object.entries(compiledRules.enemies)) record.stats[key] *= multiplier;
     for (const [key, multiplier] of Object.entries(compiledRules.enemyScoped?.[id] ?? {})) record.stats[key] *= multiplier;
+    for (const rule of compiledRules.enemyExcluding ?? []) if (!rule.exclude.includes(id))
+      for (const [key, multiplier] of Object.entries(rule.values)) record.stats[key] *= multiplier;
     for (const [key, amount] of Object.entries(compiledRules.enemyAdd)) record.stats[key] += amount;
     for (const [key, amount] of Object.entries(compiledRules.enemyScopedAdd?.[id] ?? {})) record.stats[key] += amount;
     if (compiledRules.enemyDynamicAbilities?.[id]?.includes('silenceimmue'))

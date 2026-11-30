@@ -3,7 +3,7 @@
   "scope": "Compiled execution plans for already-admitted records; source admission remains separate. Plans belong in shared enemy-definition components, not a duplicated global payload.",
   "source": {
     "data/arkpedia-enemy-records.json": "b75ba11f79473268f8408b28df67165101997fbf8ec8bdcfaa6f68354111b3a8",
-    "data/arkpedia-enemy-support.json": "a44ed8fd6c5df8299d330590d3290b60e70464c5ded549a4e605a19bca26aef5",
+    "data/arkpedia-enemy-support.json": "abaa50a82eb3bc3b7af575000ed1535b7a8d5c4fc9ddbcd57dab2c6fd1f478a4",
     "shared/arkpedia/enemy-runtime-compiler.js": "277cdbe67612b39a03bc0ea0cf9dc57a96a05c877e85b3083d5dd2ac67e34bf6",
     "shared/arkpedia/enemy-runtime-plan.js": "854942a6ddfceb1af2a6dba4ba19a9c3fb2db65122e1789e3ebe8186c908471f",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
@@ -163,13 +163,13 @@
     "data/arkpedia-famiglia-basics-animations.json": "1566c50c15e3b31c0eea77ed4788ea9a6178dc7b2cfe7ff2f8ab7d06aad11c71"
   },
   "summary": {
-    "records": 995,
-    "entries": 1015,
-    "abilities": 949,
+    "records": 996,
+    "entries": 1017,
+    "abilities": 951,
     "traits": 71,
     "properties": 4,
-    "serializedBytes": 307838,
-    "plansSha256": "33cbd193e083404e9abe56ada999c8532badbb94421ff81125a9d609c2b3b03c",
+    "serializedBytes": 308328,
+    "plansSha256": "e8d0d565d270d5f64f83132d318416a2e2cb4197004f97a99bf3d5ab8c378b41",
     "kinds": [
       {
         "kind": "abandonedSplash",
@@ -817,7 +817,7 @@
       },
       {
         "kind": "minerEngage",
-        "instances": 11
+        "instances": 12
       },
       {
         "kind": "minerGuerrilla",
@@ -829,7 +829,7 @@
       },
       {
         "kind": "missileBarrage",
-        "instances": 1
+        "instances": 2
       },
       {
         "kind": "mudrock",

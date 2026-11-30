@@ -75,7 +75,7 @@ test('the three devices and the Army Infiltrator are reviewed; other numbers and
   assert.equal(mainline16Supported(ok), true);
   // A facility a wave action switches on, a supplied card, a soldier that is not built yet, another device.
   assert.equal(mainline16Supported({ ...ok, predefines: { tokenInsts: [{ inst: { characterKey: POLLUTED_FACILITY }, hidden: true }] } }), false);
-  assert.equal(mainline16Supported({ ...ok, predefines: { ...ok.predefines, tokenCards: [{ inst: { characterKey: 'trap_001_crate' } }] } }), false);
+  assert.equal(mainline16Supported({ ...ok, predefines: { ...ok.predefines, tokenCards: [{ inst: { characterKey: 'trap_000_not_built' } }] } }), false);
   assert.equal(mainline16Supported({ ...ok, enemyDbRefs: [{ id: 'enemy_0000_not_built' }] }), false);
   assert.equal(mainline16Supported({ ...ok, predefines: { tokenInsts: [{ inst: { characterKey: 'trap_001_crate' }, hidden: false }] } }), false);
 });

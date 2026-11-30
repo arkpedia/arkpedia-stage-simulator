@@ -24,7 +24,7 @@ function withoutSixStarAlias(rune) {
   if (!tags.length || rune.difficultyMask !== 'SIX_STAR') return rune;
   if (tags.length !== 1 || tags[0].value !== 0 || !SIX_STAR_RUNE_ALIASES.includes(tags[0].valueStr))
     throw Error(`Invalid rune parameter: ${rune.key}.rune_alias`);
-  return { ...rune, blackboard: rune.blackboard.filter(x => x.key !== 'rune_alias') };
+  return { ...rune, blackboard: rune.blackboard.filter(x => x.key !== 'rune_alias'), sixStarAlias: tags[0].valueStr };
 }
 
 export function compileStageRules(source, receipt) {
@@ -66,6 +66,7 @@ export function compileStageRules(source, receipt) {
   const enemySkillPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
   let excludePredefinedTraps = false, predefinedDeckCards = false;
+  const enemyExcluding = [];
   const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
   if (receipt.options != null) {
     if (Object.keys(receipt.options).join() !== 'maxPlayTime' || !Number.isFinite(receipt.options.maxPlayTime)
@@ -430,14 +431,28 @@ export function compileStageRules(source, receipt) {
       continue;
     }
     const bb = {};
-    let targets = null;
+    let targets = null, excluded = null;
     for (const entry of rune.blackboard ?? []) {
+      // `enemy_exclude` (H16-1, H16-3): the multiplier is for every enemy but these.
+      if (entry.key === 'enemy_exclude' && rune.key === 'enemy_attribute_mul') {
+        if (excluded || targets || entry.value !== 0 || typeof entry.valueStr !== 'string'
+          || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(entry.valueStr))
+          throw Error(`Invalid enemy targeting: ${rune.key}`);
+        excluded = entry.valueStr.split('|');
+        if (new Set(excluded).size !== excluded.length) throw Error(`Duplicate enemy targeting: ${rune.key}`);
+        continue;
+      }
       if (entry.key === 'enemy' && ['ebuff_attribute', 'enemy_attribute_mul', 'enemy_attribute_add', 'enemy_weight_add', 'ebuff_talent_blackb_mul', 'enemy_talent_blackb_mul', 'enemy_talent_blackb_add', 'enemy_skill_radius_mul', 'enemy_attackradius_mul'].includes(rune.key)) {
         if (targets || entry.value !== 0 || typeof entry.valueStr !== 'string'
           || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(entry.valueStr))
           throw Error(`Invalid enemy targeting: ${rune.key}`);
+        if (excluded) throw Error(`Invalid enemy targeting: ${rune.key}`);
         targets = entry.valueStr.split('|');
-        if (new Set(targets).size !== targets.length) throw Error(`Duplicate enemy targeting: ${rune.key}`);
+        // The game's own six-star rule (`rune_alias` sixstar_basic_attribute) names one enemy twice in 16-6. Being on
+        // the list is what counts, so it is applied once. Any other repeated name is refused as before.
+        if (rune.key === 'enemy_attribute_mul' && rune.sixStarAlias === 'sixstar_basic_attribute')
+          targets = [...new Set(targets)];
+        else if (new Set(targets).size !== targets.length) throw Error(`Duplicate enemy targeting: ${rune.key}`);
         continue;
       }
       const signedAddition = ['global_initial_cost_add', 'global_placable_char_num_add', 'gbuff_placable_char_num', 'enemy_attribute_add', 'enemy_talent_blackb_add'].includes(rune.key);
@@ -511,6 +526,13 @@ export function compileStageRules(source, receipt) {
         const sets = targets ? targets.map(id => enemyScopedAdd[id] ??= {}) : [enemyAdd];
         for (const set of sets) set[field] = (set[field] ?? 0) + value;
       }
+    } else if (rune.key === 'enemy_attribute_mul' && excluded && Object.keys(bb).length) {
+      const values = {};
+      for (const [key, value] of Object.entries(bb)) {
+        if (!ATTRIBUTES[key]) throw Error(`Unsupported enemy rune attribute: ${key}`);
+        values[ATTRIBUTES[key]] = value;
+      }
+      enemyExcluding.push({ exclude: excluded, values });
     } else if (['ebuff_attribute', 'enemy_attribute_mul'].includes(rune.key) && Object.keys(bb).length) {
       for (const [key, value] of Object.entries(bb)) {
         // The original 4-4 challenge contains this neutral legacy typo.
@@ -539,6 +561,7 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(predefinedDevices).length ? { predefinedDevices } : {}),
     ...(Object.keys(predefinedOperators).length ? { predefinedOperators } : {}),
     ...(Object.keys(enemyScoped).length ? { enemyScoped } : {}),
+    ...(enemyExcluding.length ? { enemyExcluding } : {}),
     ...(Object.keys(enemyTalentAddScoped).length ? { enemyTalentAddScoped } : {}),
     ...(Object.keys(enemyTalentScoped).length ? { enemyTalentScoped } : {}),
     ...(Object.keys(tokenCountAdd).length ? { tokenCountAdd } : {}),

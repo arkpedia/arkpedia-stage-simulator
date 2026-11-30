@@ -47,7 +47,10 @@
 // - Its trigger tries, first, a selector of units holding `enemy_mcreep_self_mark` that needs the commander's order,
 //   then the plain selector: under the order it prefers Miner Guerrillas.
 //
-// Fortbreaker `enemy_10123_uareap` (破城者). The Mk-II `enemy_10123_uareap_2` has two more talents and is not reviewed.
+// Fortbreaker `enemy_10123_uareap` (破城者) and Fortbreaker Mk-II `enemy_10123_uareap_2` (破城者·Ⅱ型). The Mk-II's record
+// has two more talents, AttackParam (`attack@max_target` 3) and KillBonusAura; its prefab has no object of either
+// name and the same components as the base one, and PRTS describes it exactly as the base one. They are carried as
+// dormant.
 // - `_blockVolume` 3: it takes three block.
 // - Attack: a Physical bolt (`projectile_enemy_uareap`, one target) at its ATK on one ground unit in range (1.7).
 //   Combat: a Physical strike on its blocker.
@@ -64,7 +67,8 @@ export const ARMY_SHIELDGUARDS = Object.freeze(['enemy_10124_uashld', 'enemy_101
 export const ARMY_CROSSBOWMEN = Object.freeze(['enemy_10121_uasnip', 'enemy_10121_uasnip_2']);
 export const ARMY_COMMANDERS = Object.freeze(['enemy_10125_uacomd', 'enemy_10125_uacomd_2']);
 export const ARMY_ARTILLERY = Object.freeze(['enemy_10122_uacann', 'enemy_10122_uacann_2']);
-export const FORTBREAKER = 'enemy_10123_uareap';
+export const FORTBREAKER = 'enemy_10123_uareap', FORTBREAKER_MK2 = 'enemy_10123_uareap_2';
+const DORMANT_MK2 = ['AttackParam.attack@max_target', 'KillBonusAura.attack_speed', 'KillBonusAura.hp_ratio', 'KillBonusAura.max_stack_cnt'];
 export const ARMY_ORDER = 'enemy_uacomd_extra_power', MINER_SELF_MARK = 'enemy_mcreep_self_mark', ARMY_SELF_MARK = 'enemy_field_army_self_mark';
 const COMMAND_TEXT = '给予战场中集团军敌人<@eb.key>指令</>';
 const SHELL_TEXT = '攻击会留下燃烧区域', SHELL_ORDER_TEXT = '受到指挥官<@eb.key>指令</>时优先攻击<矿工游击队>';
@@ -82,7 +86,7 @@ export const isArmyShieldguard = r => own(r, ARMY_SHIELDGUARDS);
 export const isArmyCrossbowman = r => own(r, ARMY_CROSSBOWMEN);
 export const isArmyCommander = r => own(r, ARMY_COMMANDERS);
 export const isArmyArtillery = r => own(r, ARMY_ARTILLERY);
-export const isFortbreaker = r => own(r, [FORTBREAKER]);
+export const isFortbreaker = r => own(r, [FORTBREAKER, FORTBREAKER_MK2]);
 const isEngager = r => isArmyInfiltrator(r) || isArmyShieldguard(r) || isArmyCommander(r) || isFortbreaker(r) || isAbnormal(r);
 const buffKeys = (n, name) => (n?.[name] ?? []).flatMap(c => c._buffs ?? []).map(b => b.buffKey).sort();
 const root = (r, n) => { const o = n?.[r.key]?.[0]; return !!o && o._sideTypeIndex === 1 && o._modes?.length === 1; };
@@ -244,7 +248,9 @@ export function fortbreakerNative(r, n) {
   if (!isFortbreaker(r) || r.stats.motion !== 'WALK' || !(r.stats.rawRangeRadius > 0) || r.applyWay !== 'RANGED' || r.skills.length !== 1
     || skill.prefabKey !== 'SkyProjectile' || !(skill.cooldown > 0) || !(skill.initCooldown >= 0) || skill.spCost !== 0
     || !same(Object.keys(skill.bb), ['atk_scale']) || !(skill.bb.atk_scale > 0)
-    || !same(Object.keys(bb).sort(), ENGAGE_KEYS)
+    || !same(Object.keys(bb).sort(), r.key === FORTBREAKER_MK2 ? [...DORMANT_MK2, ...ENGAGE_KEYS].sort() : ENGAGE_KEYS)
+    // The Mk-II's two extra talents have nothing to act through.
+    || r.key === FORTBREAKER_MK2 && (n?.AttackParam || n?.KillBonusAura)
     || !same(r.abilities.map(a => a.text), [FORT_TEXT(bb['BlockMcreep.block_mcreep_cnt']), MISSILE_TEXT, MISSILE_ORDER_TEXT])) return false;
   const combat = (n?.Combat ?? [])[0], attack = (n?.Attack ?? [])[0], multi = (n?.MainMultiRangedAttack ?? []).find(c => c._projectileKey);
   const count = n?.$template?.('uareap_s[assign_addition_cnt]')?.eventToActions?.ON_BUFF_START;
@@ -325,8 +331,10 @@ export const ARMY_FEATURES = Object.freeze({
   'talent:M0Shield': { ...abnormalBarrierFeature(engageNative), nativeClaim: () => ({ active: 1 }) },
   'skill:M1Start': { matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative), nativeClaim: () => ({ wrappers: 1 }),
     note: 'Abnormal creatures: the change of mode when the barrier breaks (kind minerBarrier)' },
+  'talent:AttackParam': { matchesRecord: r => own(r, [FORTBREAKER_MK2]), covers: fortbreakerNative, note: 'Fortbreaker Mk-II: dormant, no object carries it' },
+  'talent:KillBonusAura': { matchesRecord: r => own(r, [FORTBREAKER_MK2]), covers: fortbreakerNative, note: 'Fortbreaker Mk-II: dormant, no object carries it' },
   'skill:SkyProjectile': { matchesRecord: isFortbreaker, covers: fortbreakerNative,
-    note: 'Fortbreaker: takes three block; fires 3 area missiles (6 under the commander\'s order)',
+    note: 'Fortbreaker and Mk-II: take three block; fire 3 area missiles (6 under the commander\'s order)',
     nativeClaim: () => ({ wrappers: 1, active: 1 }), explains: text => text === MISSILE_TEXT || text === MISSILE_ORDER_TEXT,
     ability: r => ({ kind: 'missileBarrage', params: () => missileBarrageParams(r) }) },
 });
