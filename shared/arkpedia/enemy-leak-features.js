@@ -45,6 +45,17 @@
 // `enemy_mudia_summon_self` summons one `enemy_10204_mudia` on its own route, within 0.5 of where it is on each axis,
 // counted by the wave, carrying the flag; then it takes the flag itself. The stronger form's template names the same
 // base enemy; it is not reviewed here.
+//
+// Experimental Sample A-000 `enemy_10205_mufly` (and `_2`; kind leakSeeker): a flyer with no attack and three modes.
+// - TraceTarget (modes 0 and 1; a new search every `_searchCoolDown` 1 s): it flies to the nearest Leak Source that
+//   does not hold its own `enemy_mufly_reached`.
+// - ReachedAura (a 0.25 circle): such a Leak Source inside it gets `enemy_mufly_reached` (once each), which makes the
+//   Sample cast Charge if that skill is ready: clip Change_1 / Change_2 (1 s, event at 0.667 s), at the event
+//   `switch_mode_no_restore` to the next mode. Each mode's Charge fires once (`_maxTriggerTime` 1): a cast cut short
+//   is lost for good (PRTS). Mode 2 has neither, so it grows twice at most and then keeps to its route.
+// - DefaultBoom / S1Boom / S2Boom (`projectile_on_killed`, not while silenced): killed, it leaves
+//   `projectile_enemy_mufly`, which after 1 s deals `atk_scale` (1 / 2 / 3) x ATK Physical damage to the players'
+//   ground units inside its 1.25 circle, camouflaged or not.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
@@ -231,7 +242,51 @@ export function splitterNative(r, n, c = clocks) {
     && clock.duration > 0 && clock.windup > 0 && clock.windup < clock.duration;
 }
 
+// ----- Experimental Sample A-000 -----
+export const SEEKERS = Object.freeze(['enemy_10205_mufly', 'enemy_10205_mufly_2']);
+const SEEKER_TEXTS = ['飞行单位', '死亡后对周围造成大量物理伤害', '不断移动至最近的<泄漏源>，每经过一个<泄漏源>，自身体型变大且死亡后造成的伤害提升，最多提升2次'];
+const BOOMS = ['DefaultBoom', 'S1Boom', 'S2Boom'];
+export const isSeeker = r => SEEKERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+const seekerClock = (key, c = clocks) => {
+  const e = c.enemies?.[key], at = name => { const ev = e?.events?.[name]; return ev?.length === 1 && ev[0].name === 'OnAttack' ? ev[0].time : NaN; };
+  return ['Change_1', 'Change_2'].map(name => ({ clip: name, duration: e?.durations?.[name], windup: at(name) }));
+};
+export function seekerNative(r, n, c = clocks) {
+  if (!isSeeker(r) || r.applyWay !== 'NONE' || r.stats.motion !== 'FLY' || r.stats.dmgType !== 'none'
+    || !same(r.skills.map(s => [s.prefabKey, s.spCost, Object.keys(s.bb).length]), [['Charge', 0, 0], ['Charge', 0, 0]])
+    || !same(sorted(r.talents.bb), BOOMS.map(k => `${k}.atk_scale`).sort()) || !BOOMS.every(k => r.talents.bb[`${k}.atk_scale`] > 0)
+    || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), SEEKER_TEXTS) || r.abilities[1].format !== 'SILENCE') return false;
+  const T = k => n?.$template?.(k)?.eventToActions, ref = x => n?.$ref?.(x), root = n?.[r.prefabKey]?.find(x => '_modes' in x);
+  const wraps = (n?.Charge ?? []).filter(x => '_maxTriggerTime' in x), casts = (n?.Charge ?? []).filter(x => '_animKey' in x && x._animKey);
+  const trace = n?.TraceTarget ?? [], aura = n?.ReachedAura ?? [], reached = T('enemy_mufly_reached')?.ON_BUFF_START, killed = T('projectile_on_killed')?.ON_OWNER_KILLED;
+  const boom = name => (n?.[name] ?? []).find(x => x._buffs?.length), shell = n?.$projectile?.('projectile_enemy_mufly') ?? [], pick = shell.find(x => x._targetOptions);
+  const hit = name => { try { return JSON.parse(boom(name)?._projectileActions?.SerializedState ?? '[]'); } catch { return []; } };
+  const clock = seekerClock(r.prefabKey, c);
+  return root?._modes?.length === 3 && root._sideTypeIndex === 1 && root._modes.map(ref).every(m => m && ref(m._combat) && !ref(m._combat)._projectileKey)
+    && wraps.length === 2 && wraps.every(w => w._maxTriggerTime === 1 && w._ignoreSilence === 1 && w._immuneStunWhenAffecting === 1)
+    && same(casts.map(x => x._animKey).sort(), ['Change_1', 'Change_2'])
+    && trace.length === 2 && trace.every(t => t._searchCoolDown === 1 && t._enableTraceTarget === 1 && t._removeTraceTargetWhenReached === 1)
+    && aura.length === 2 && aura.every(x => x._onlyAddBuffOnceForEachTarget === 1 && same(x._buffs.map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_mufly_reached', 'enemy_mufly_reached', 2]]))
+    && types(reached) === 'TriggerEnemySkill' && reached[0]._skillName === 'Charge' && reached[0]._checkSkillActive === true && reached[0]._checkSkillReady === true
+    && reached[0]._ownerType === 'BUFF_SOURCE'
+    && BOOMS.every(name => same((boom(name)?._buffs ?? []).map(b => [b.buffKey, b.templateKey, b.blackboard.map(x => [x.key, x.valueStr])]), [['enemy_mufly_boom', 'projectile_on_killed', [['projectile', 'projectile_enemy_mufly']]]])
+      && hit(name).length === 1 && type(hit(name)[0]) === 'AdvancedApplyDamage' && hit(name)[0]._damageType === 'PHYSICAL' && hit(name)[0]._atkScaleVar === 'atk_scale' && hit(name)[0]._applyWay === 'NONE')
+    && types(killed) === 'CheckAbnormalFlag,EmitProjectile' && killed[0]._abnormalFlag === 'SILENCED' && killed[0]._isUnset === true
+    && shell.some(x => x.m_Radius === 1.25) && shell.some(x => x._lifeTime === 1 && x._lifeTimeType === 1 && x._alwaysReachInTheEnd === 1)
+    && pick?._targetOptions.targetSide === 2 && pick._targetOptions.targetMotion === 1 && pick._onlyCheckHitWhenReachTarget === 1 && pick._ignoreCamouflage === 1
+    && clock.every(x => x.duration > 0 && x.windup > 0 && x.windup < x.duration);
+}
+export const seekerParams = r => ({ search: 1, reach: .25, growths: seekerClock(r.prefabKey), blast: { radius: 1.25, delay: 1, scales: BOOMS.map(k => r.talents.bb[`${k}.atk_scale`]) } });
+const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, note });
+
 export const LEAK_FEATURES = Object.freeze({
+  'talent:DefaultBoom': { ...seekerPart('Experimental Sample A-000: seeks Leak Sources, grows twice, bursts when killed (kind leakSeeker)'),
+    // Its two Charge wrappers: one is claimed here, the other by the shared skill:Charge entry (which claims one for
+    // every record that has the key).
+    nativeClaim: () => ({ wrappers: 1, active: 1 }), explains: text => SEEKER_TEXTS.includes(text), ability: r => ({ kind: 'leakSeeker', params: () => seekerParams(r) }) },
+  'talent:S1Boom': seekerPart('Experimental Sample A-000: the burst of its second form'),
+  'talent:S2Boom': seekerPart('Experimental Sample A-000: the burst of its third form'),
+  // skill:Charge (its growth) is a shared key: enemy-features.js dispatches to this review.
   'skill:SummonSelf': { matchesRecord: isSplitter, covers: splitterNative, note: 'Stonebreaker Grass: splits once when a Leak Source affects it (kind leakSplit)',
     nativeClaim: () => ({ wrappers: 1 }), explains: text => text === SPLIT_TEXT, dependsOn: () => [SPLITTER],
     ability: () => ({ kind: 'leakSplit', params: () => ({ child: SPLITTER, offset: .5, ...splitClock() }) }) },
@@ -249,3 +304,5 @@ export const LEAK_FEATURES = Object.freeze({
     ability: r => ({ kind: 'chargeRift', params: () => ({ cooldown: r.skills[0].cooldown, init: r.skills[0].initCooldown, duration: r.skills[0].bb.duration,
       sp: r.skills[0].bb.sp, every: 1, def: r.skills[0].bb.def, range: r.stats.rangeRadius }) }) },
 });
+
+export const SEEKER_CHARGE = Object.freeze({ ...seekerPart('Experimental Sample A-000: it grows at a Leak Source'), explains: text => SEEKER_TEXTS.includes(text) });

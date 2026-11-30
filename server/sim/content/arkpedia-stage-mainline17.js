@@ -38,7 +38,7 @@ export class StageMainline17 {
     unit.markDirty();
     // trap_rift_passive_buff: invincible; an obstacle-category trap, so no attack selects it.
     b.addBuff(unit, { key: 'stage:leakMarker', persist: true, flags: { untargetable: true, invulnerable: true, noMove: true, noDisplace: true, disarm: true, noHeal: true } });
-    const entry = { id, name: d.name, key: d.key, row: d.row, col: d.col, unit, sp: spec.initSp, flagT: 0, summoned: 0,
+    const entry = { id, name: d.name, key: d.key, row: d.row, col: d.col, unit, sp: Math.max(0, spec.initSp), flagT: 0, summoned: 0,
       spec: { ...spec, kind: 'leak-marker', passive: true, description: MARKER_TEXT, range: [[0, 0]] } };
     Object.defineProperty(entry.spec, 'statusLabel', { enumerable: true, get: () => `${Math.floor(entry.sp)} / ${spec.spCost} SP` });
     unit.mem.leakMarkerEntry = entry;

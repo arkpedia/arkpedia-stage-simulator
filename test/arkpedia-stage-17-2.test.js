@@ -59,12 +59,12 @@ test("chapter 17's system is reviewed: it only says how a Leak Source is put on 
     assert.throws(() => compileMainline17Rule(r), /Unsupported chapter 17 leak rule/);
 });
 
-test('a level is accepted only with the enemies built so far; none may be sent a Leak Source by a wave', () => {
+test('a level is accepted only with the enemies built so far', () => {
   const level = (ids, extra = {}) => ({ enemyDbRefs: ids.map(id => ({ id })), waves: [{ fragments: [{ actions: ids.map(key => ({ actionType: 'SPAWN', key })) }] }],
     predefines: { tokenInsts: [], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }, { tileKey: 'tile_hole' }] }, ...extra });
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10202_mubow'])), true);
   assert.equal(mainline17Supported(level(MAINLINE17_ENEMIES.filter(id => id !== LEAK_SOURCE))), true);
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), false);
+  assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), true, 'a wave may send a Leak Source');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10208_mucow'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_1007_slime'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [{ inst: { characterKey: 'trap_273_murift' } }] } })), false);
@@ -72,7 +72,7 @@ test('a level is accepted only with the enemies built so far; none may be sent a
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { branches: { any: { phases: [] } } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { mapData: { tiles: [{ tileKey: 'tile_another' }] } })), false);
   // The stages still waiting keep their reason.
-  for (const id of ['17-9', '17-18', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-9', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('both Experimental Samples and their stronger forms are reviewed; a changed number, attack or reaction is refused', () => {

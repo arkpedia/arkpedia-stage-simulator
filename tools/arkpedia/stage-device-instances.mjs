@@ -135,6 +135,10 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
     const tunnelAction = spec.hiddenTunnel ? bb == null ? 0 : Array.isArray(bb) && bb.length === 1 && bb[0].key === 'talent@action_index'
       && bb[0].valueStr == null && Number.isSafeInteger(bb[0].value) && bb[0].value >= 0 ? bb[0].value : undefined : null;
     if (spec.hiddenTunnel && (tunnelAction === undefined || !level.branches?.[MINER_BRANCH])) throw Error('Unsupported Hidden Tunnel branch action');
+    // A Leak Marker's starting SP (`talent@sp`); without the override it is the skill's 0.
+    const markerSp = spec.leakMarker ? bb == null ? 0 : Array.isArray(bb) && bb.length === 1 && bb[0].key === 'talent@sp'
+      && bb[0].valueStr == null && Number.isSafeInteger(bb[0].value) && bb[0].value < 55 ? bb[0].value : undefined : null;
+    if (spec.leakMarker && markerSp === undefined) throw Error('Unsupported Leak Marker starting SP');
     const actionRow=spec.powerArmor&&Array.isArray(bb)?bb.find(row=>row.key==='action_index'):null;
     const actionIndex=actionRow&&(actionRow.valueStr==null||actionRow.valueStr==='')?actionRow.value:null;
     if (spec.powerArmor && (!Number.isSafeInteger(actionIndex)||actionIndex<0)) throw Error('Unsupported Power Armor action index');
@@ -144,7 +148,7 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
     if ((spec.scheduled || switched || revealed ? typeof p.hidden !== 'boolean' || !p.alias || all.filter(e => e.alias === p.alias).length !== 1 : p.hidden !== false)
       || !(spec.skillIndices ?? [0]).includes(p.skillIndex) || !(spec.skillLevels ?? [1]).includes(p.mainSkillLvl) || ![0, 'PHASE_0'].includes(p.inst.phase)
       || (instanced ? !Number.isSafeInteger(p.inst.level) || p.inst.level < 1 || p.inst.level > (spec.maxLevel ?? 90) : p.inst.level !== 1)
-      || (spec.mimic || spec.powerArmor || spec.bombLoader || spec.bloodThrone ? !branchId || !level.branches?.[branchId] : spec.bloodAltar ? !altar : !spec.mire && !spec.revenantCore && !spec.hiddenTunnel && p.overrideSkillBlackboard != null) || p.overrideTalents != null
+      || (spec.mimic || spec.powerArmor || spec.bombLoader || spec.bloodThrone ? !branchId || !level.branches?.[branchId] : spec.bloodAltar ? !altar : !spec.mire && !spec.revenantCore && !spec.hiddenTunnel && !spec.leakMarker && p.overrideSkillBlackboard != null) || p.overrideTalents != null
       || (spec.mine || spec.reward || spec.powerArmor) && (p.inst.potentialRank !== 0 || p.inst.favorPoint !== 0)
       || p.uniEquipIds?.length || p.masterInfos?.length)
       throw Error(`Unimplemented device instance override: ${d.key}`);
@@ -162,6 +166,8 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       ...(altar?.shadowedBranchIds.length ? { shadowedBranchIds: altar.shadowedBranchIds } : {}),
       ...(spec.powerArmor ? { actionIndex } : {}),
       ...(spec.hiddenTunnel ? { actionIndex: tunnelAction } : {}),
+      // A negative one leaves it at 0 (PRTS, 17-5), so the instance carries 0.
+      ...(spec.leakMarker ? { initSp: Math.max(0, markerSp) } : {}),
       ...(spec.directional || spec.turret || spec.flowGenerator || spec.magicCircuit || spec.shieldguard || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun ? { direction: originalDeviceDirection(p.direction) } : {}),
       ...(spec.capturable ? { skillIndex: p.skillIndex } : {}) };
   }

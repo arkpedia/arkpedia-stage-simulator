@@ -51,8 +51,11 @@ export function leakMarkerNativeReviewed(e = native, t = tables) {
     && same(level[0].blackboard.map(x => [x.key, x.value, x.valueStr]), [['talent@sp', 0, null]]);
 }
 
-/** A Marker as the levels place it: level 1, skill level 1, nothing overridden (its starting SP is the skill's own 0). */
+/** A Marker as the levels place it: level 1, skill level 1. `initSp` is the SP InitSp gives it when it appears: the
+ * level's own `talent@sp` (the skill's 0 without one), never below 0 (PRTS, 17-5: the Marker given -15 starts like any
+ * other; the one given 15 starts at 15). The stage build stores it already raised to 0, and refuses one that would start it full. */
 export function leakMarkerDefinition(instance) {
-  if (!leakMarkerNativeReviewed() || instance?.level !== 1 || instance.skillLevel !== 1) throw Error('Unsupported Leak Marker instance');
-  return { spCost: 55, initSp: 0, spPerSecond: 1, flagSeconds: 1 };
+  if (!leakMarkerNativeReviewed() || instance?.level !== 1 || instance.skillLevel !== 1 || !Number.isSafeInteger(instance.initSp) || instance.initSp < 0)
+    throw Error('Unsupported Leak Marker instance');
+  return { spCost: 55, initSp: instance.initSp, spPerSecond: 1, flagSeconds: 1 };
 }

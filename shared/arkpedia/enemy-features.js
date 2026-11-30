@@ -34,7 +34,7 @@ import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-feature
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
 import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
-import { LEAK_FEATURES } from './enemy-leak-features.js';
+import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -643,11 +643,12 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   // Duq'arael, 'Regent's Crimson' (13-21): both forms; his talent:Attack (Blood Affliction) is under talent:Attack.
   ...BLOOD_LORD_FEATURES,
   // Two records share the skill key: the R-Series engineers and Commander Ulšulah (whose runtime is talent:Reborn's).
-  'skill:Charge': ((eng, pilot) => ({ ...eng, matchesRecord: r => isPilot(r) || eng.matchesRecord(r),
-    covers: (r, n) => isPilot(r) ? pilot.covers(r, n) : eng.covers(r, n),
-    explains: (text, r) => isPilot(r) ? pilot.explains(text) : eng.explains.test(text),
-    ability: r => isPilot(r) ? null : eng.ability,
-    note: `${eng.note} / ${pilot.note}` }))(POWER_ARMOR_ENGINEER_FEATURES['skill:Charge'], PILOT_CHARGE),
+  // Experimental Sample A-000 (chapter 17) has it too; its runtime is talent:DefaultBoom's.
+  'skill:Charge': ((eng, pilot) => ({ ...eng, matchesRecord: r => isPilot(r) || isSeeker(r) || eng.matchesRecord(r),
+    covers: (r, n) => isSeeker(r) ? SEEKER_CHARGE.covers(r, n) : isPilot(r) ? pilot.covers(r, n) : eng.covers(r, n),
+    explains: (text, r) => isSeeker(r) ? SEEKER_CHARGE.explains(text) : isPilot(r) ? pilot.explains(text) : eng.explains.test(text),
+    ability: r => isPilot(r) || isSeeker(r) ? null : eng.ability,
+    note: `${eng.note} / ${pilot.note} / ${SEEKER_CHARGE.note}` }))(POWER_ARMOR_ENGINEER_FEATURES['skill:Charge'], PILOT_CHARGE),
   ...ICEFIELD_FEATURES,
   ...AMMO_ENEMY_FEATURES,
   ...SNACK_ENEMY_FEATURES,

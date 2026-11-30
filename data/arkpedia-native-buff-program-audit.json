@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
-    "data/arkpedia-enemy-native-abilities.json": "e3217cfec58f294e3b1feb661bcf761e50da22ba241a743edaefc1fc1ddaba32",
-    "data/arkpedia-enemy-support.json": "99d27ad5712f3d84cd7688d5be6c0e3b3f806c77fa3796b3e3a3584b324344db",
+    "data/arkpedia-enemy-native-abilities.json": "0272385fbe13860f7f48a20299585ed7c52e1b20ab558744e4bdab488a51e56e",
+    "data/arkpedia-enemy-support.json": "00b143af1ebfbb6e69435fc02b6f8ce2afa6086548e79bb2cad73ad902b1a5ce",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
     "shared/arkpedia/environment-conditions.js": "acaeb57a0a36b3128be852a565f1cf3a82fdf89130ed349bc9b69467834778a7"
   },
-  "retainedPrefabs": 562,
-  "templates": 627,
+  "retainedPrefabs": 564,
+  "templates": 628,
   "compiled": 30,
-  "refused": 597,
+  "refused": 598,
   "results": [
     {
       "key": "Dark_Effect_x_4",
@@ -643,6 +643,8 @@
         "enemy_10203_mumag",
         "enemy_10203_mumag_2",
         "enemy_10204_mudia",
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
         "enemy_10211_murad",
         "enemy_1022_dmage",
         "enemy_1022_dmage_2",
@@ -4177,6 +4179,16 @@
       "reason": "Unsupported native behaviour: action SummonEnemiesFollowMyRoute"
     },
     {
+      "key": "enemy_mufly_reached",
+      "consumers": [
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action TriggerEnemySkill"
+    },
+    {
       "key": "enemy_muinf_t",
       "consumers": [
         "enemy_10201_muinf",
@@ -6431,6 +6443,8 @@
     {
       "key": "projectile_on_killed",
       "consumers": [
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
         "enemy_1089_ltlntc",
         "enemy_1089_ltlntc_2",
         "enemy_1105_tyokai",
@@ -6666,6 +6680,8 @@
       "consumers": [
         "enemy_10202_mubow",
         "enemy_10202_mubow_2",
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
         "enemy_1271_nhkodo",
         "enemy_1271_nhkodo_2",
         "enemy_1523_mandra",
@@ -7502,6 +7518,8 @@
       ],
       "consumers": [
         "enemy_10091_hlsttu_3",
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
         "enemy_10211_murad",
         "enemy_1089_ltlntc",
         "enemy_1089_ltlntc_2",
@@ -7863,6 +7881,8 @@
       "consumers": [
         "enemy_10202_mubow",
         "enemy_10202_mubow_2",
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
         "enemy_10211_murad",
         "enemy_1073_dscout",
         "enemy_1073_dscout_2",
@@ -8059,6 +8079,37 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action TriggerEnemySkill",
+      "templates": [
+        "dspred_tr_1[blockee]",
+        "enemy_blord2_kill[bmbcar]",
+        "enemy_duskld_anim_trigger",
+        "enemy_duskls_anim_trigger",
+        "enemy_lrcmra[switchMode][toOrig]",
+        "enemy_mudia_summon",
+        "enemy_mufly_reached",
+        "enemy_ncrmcr_arson_trigger",
+        "skzjxd_t[show_trigger]"
+      ],
+      "consumers": [
+        "enemy_10204_mudia",
+        "enemy_10205_mufly",
+        "enemy_10205_mufly_2",
+        "enemy_1288_duskls",
+        "enemy_1288_duskls_2",
+        "enemy_1292_duskld",
+        "enemy_1292_duskld_2",
+        "enemy_1425_lrcmra",
+        "enemy_1425_lrcmra_2",
+        "enemy_1438_dspred",
+        "enemy_1438_dspred_2",
+        "enemy_1536_ncrmcr",
+        "enemy_1547_blord_2",
+        "enemy_2085_skzjxd"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: predicate FilterByBuffStackCount",
       "templates": [
         "civilian_mainline12[detect_p1_fxController]",
@@ -8170,34 +8221,6 @@
         "enemy_1547_blord",
         "enemy_1547_blord_2",
         "enemy_1554_lrtsia"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: action TriggerEnemySkill",
-      "templates": [
-        "dspred_tr_1[blockee]",
-        "enemy_blord2_kill[bmbcar]",
-        "enemy_duskld_anim_trigger",
-        "enemy_duskls_anim_trigger",
-        "enemy_lrcmra[switchMode][toOrig]",
-        "enemy_mudia_summon",
-        "enemy_ncrmcr_arson_trigger",
-        "skzjxd_t[show_trigger]"
-      ],
-      "consumers": [
-        "enemy_10204_mudia",
-        "enemy_1288_duskls",
-        "enemy_1288_duskls_2",
-        "enemy_1292_duskld",
-        "enemy_1292_duskld_2",
-        "enemy_1425_lrcmra",
-        "enemy_1425_lrcmra_2",
-        "enemy_1438_dspred",
-        "enemy_1438_dspred_2",
-        "enemy_1536_ncrmcr",
-        "enemy_1547_blord_2",
-        "enemy_2085_skzjxd"
       ],
       "unsupportedConsumers": []
     },

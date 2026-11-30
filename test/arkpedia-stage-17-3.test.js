@@ -57,8 +57,8 @@ const trueDamage = (b, unit) => { const hits = []; b.on('damaged', c => { if (c.
 
 test('the Leak Marker is reviewed: 55 SP, spent only when a Leak Source was placed; a changed instance is refused', () => {
   assert.equal(leakMarkerNativeReviewed(), true);
-  assert.deepEqual(leakMarkerDefinition({ level: 1, skillLevel: 1 }), { spCost: 55, initSp: 0, spPerSecond: 1, flagSeconds: 1 });
-  for (const instance of [{ level: 2, skillLevel: 1 }, { level: 1, skillLevel: 2 }, null]) assert.throws(() => leakMarkerDefinition(instance), /Unsupported Leak Marker instance/);
+  assert.deepEqual(leakMarkerDefinition({ level: 1, skillLevel: 1, initSp: 0 }), { spCost: 55, initSp: 0, spPerSecond: 1, flagSeconds: 1 });
+  for (const instance of [{ level: 2, skillLevel: 1, initSp: 0 }, { level: 1, skillLevel: 2, initSp: 0 }, { level: 1, skillLevel: 1 }, null]) assert.throws(() => leakMarkerDefinition(instance), /Unsupported Leak Marker instance/);
   const run = e => e.templates.trap_rift_t.eventToActions.ON_BUFF_TRIGGER;
   for (const [name, change] of Object.entries({
     'another cost': (e, t) => { t.skills.sktok_rift.levels[0].spData.spCost = 40; }, 'a starting SP': (e, t) => { t.skills.sktok_rift.levels[0].spData.initSp = 10; },
@@ -80,13 +80,12 @@ test('the system picks a tile that can be built on and walked across; the gate t
     predefines: { tokenInsts: [marker()], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }, { tileKey: 'tile_fence_bound' }] }, ...extra });
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10203_mumag'])), true);
   assert.equal(mainline17Supported(level(['enemy_10203_mumag_2'], { predefines: { tokenInsts: [marker(), marker()] } })), true);
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), false, 'a wave sends a Leak Source');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10209_mubag'])), false, 'an enemy not built');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker({ hidden: true })] } })), false, 'a hidden Marker');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker(), { inst: { characterKey: 'trap_001_crate' } }] } })), false, 'another device');
   const rewritten = level(['enemy_10201_muinf']); rewritten.enemyDbRefs.at(-1).overwrittenData = { attributes: {} };
   assert.equal(mainline17Supported(rewritten), false, 'a rewritten Leak Source');
-  for (const id of ['17-9', '17-18', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-9', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('the Leak Source and the Xenofungus are reviewed clause by clause; a changed number or reaction is refused', () => {
@@ -160,7 +159,7 @@ test('a Leak Marker: 55 s to its first Leak Source, on one of the free road tile
 test('an unseen Leak Source: eight rays every 6 s; each stops at the first ground unit and pollutes an operator by its distance', async () => {
   const b = await field({ marker: false }), m = b.stageMainline17;
   const e = m.placeLeakSource(5, 6), a = state(e, 'volleys');
-  assert.deepEqual([a.mode, e.s.flags.stealth, e.s.atk], ['unseen', true, 15]);
+  assert.deepEqual([a.mode, e.s.flags.stealth, e.s.atk, e.mem.regularFormVisual.clip, e.mem.regularHideHp], ['unseen', true, 15, 'Hide', true]);
   // Two in a row to its left (distances 2 and 3): only the nearer is hit. One a knight's move away (two up, one left):
   // the diagonal ray passes 0.707 from it, inside 0.6 + its own 0.25.
   const first = deploy(b, FANG, 5, 4), behind = deploy(b, MELANTHA, 5, 3), knight = deploy(b, BEAGLE, 3, 5);
@@ -215,7 +214,7 @@ test('at 50 SP a Leak Source shows itself for good: ATK +50%, rays every 4 s dea
   assert.deepEqual([a.revealed, a.mode, a.volleys], [false, 'unseen', 8]);
   const fang = deploy(b, FANG, 5, 3), hits = trueDamage(b, fang);
   wait(b, 1);
-  assert.deepEqual([a.revealed, a.mode, e.s.flags.stealth ?? false], [true, 'shown', false]);
+  assert.deepEqual([a.revealed, a.mode, e.s.flags.stealth ?? false, e.mem.regularFormVisual], [true, 'shown', false, null]);
   near(e.s.atk, 22.5);
   wait(b, 54.6 - b.time);
   assert.equal(a.volleys, 9, 'its first ray 4 s after it shows');

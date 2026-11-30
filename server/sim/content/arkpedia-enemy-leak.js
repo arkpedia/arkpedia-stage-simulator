@@ -93,6 +93,8 @@ export function leakSource(p) {
     a.mode = mode; a.clock = p[mode].init; // the mode starts over (`_restartFSM`) [inference: its rays wait their first cooldown again]
     if (mode === 'unseen') b.addBuff(e, { key: UNSEEN, persist: true, flags: { stealth: true }, data: { stealthRestore: 0 } });
     else b.removeBuff(e, UNSEEN);
+    // Its skeleton has Hide (empty) and Idle: unseen it shows nothing, shown it plays Idle (the prefab's Idle_2 key).
+    e.mem.regularFormVisual = mode === 'unseen' ? { clip: 'Hide', move: 'Hide', loop: true, speed: 1 } : null;
   };
   /** What a ray may stop at: a ground unit of either side; never a summon, a device or another Leak Source. */
   const stops = (b, e) => {
@@ -137,7 +139,7 @@ export function leakSource(p) {
   };
   return {
     spawn(b, e, a) {
-      e.mem.leakSource = true; e.profile.noAttack = true; e.profile.holdsBattle = false; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
+      e.mem.leakSource = true; e.mem.regularHideHp = true; e.profile.noAttack = true; e.profile.holdsBattle = false; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
       // enemy_murad_passive_buff: it cannot be selected, hurt, blocked or moved.
       b.addBuff(e, { key: BODY, persist: true, flags: { invulnerable: true, untargetable: true, unblockable: true, noMove: true, noDisplace: true, disarm: true, noHeal: true } });
       a.sp = 0; a.revealed = false; a.leaveT = 0; a.counter = null; a.checkT = 0; a.volleys = 0; a.rayHits = 0; a.countered = false; a.mode = null;
@@ -264,5 +266,84 @@ export function leakSplit(p) {
       if (c.t + 1e-9 >= p.duration) end(b, e, a);
     },
     death(_c, b, e, a) { end(b, e, a); },
+  };
+}
+
+// ----- Experimental Sample A-000 -----
+const GROWING = 'leakSeeker:cast';
+export function leakSeeker(p) {
+  if (!(p?.search > 0 && p.reach > 0 && p.growths?.length === 2 && p.growths.every(g => g.windup > 0 && g.duration > g.windup)
+    && p.blast?.radius > 0 && p.blast.delay >= 0 && p.blast.scales?.length === 3 && p.blast.scales.every(v => v > 0))) throw Error('Invalid Experimental Sample A-000 parameters');
+  const sourcesFor = (b, e, a) => b.enemies.filter(u => u.alive && u.mem?.leakSource && !a.reached.has(u))
+    .sort((x, y) => Math.hypot(x.x - e.x, x.y - e.y) - Math.hypot(y.x - e.x, y.y - e.y) || x.id - y.id);
+  // The way to a Leak Source is one more leg in front of its own route; its route goes on from wherever it then is.
+  const dropTrace = (e, a) => {
+    const R = e.route, i = R?.legs?.indexOf(a.leg) ?? -1;
+    if (i >= 0) { R.legs.splice(i, 1); if (i < R.legIdx) R.legIdx -= 1; else if (i === R.legIdx) { R.pts = null; R.waitLeft = null; } }
+    a.leg = null; a.target = null;
+  };
+  const trace = (e, a, target) => {
+    if (a.target === target && e.route?.legs?.[e.route.legIdx] === a.leg) return;
+    dropTrace(e, a);
+    const R = e.route; if (!R?.legs) return;
+    const now = R.legs[R.legIdx];
+    // A wait in progress keeps what is left of it for when it comes back to its route.
+    if (now?.t === 'wait' && R.waitLeft != null) now.time = R.waitLeft;
+    a.leg = { t: 'move', r: target.y, c: target.x }; a.target = target;
+    R.legs.splice(R.legIdx, 0, a.leg); R.pts = null; R.waitLeft = null;
+  };
+  // Its skeleton's clips are numbered by form (Idle_1 .. Idle_3); it has no plain Idle, Move or Die.
+  const form = a => ({ clip: `Idle_${a.mode + 1}`, move: `Move_${a.mode + 1}`, die: `Die_${a.mode + 1}`, loop: true, speed: 1 });
+  const end = (b, e, a) => {
+    if (!a.cast) return;
+    a.cast = null; e.mem.regularFormVisual = form(a);
+    b.removeBuff(e, GROWING); e.skillAnimUntil = b.time;
+  };
+  return {
+    // "Bursts when killed" is the handbook's SILENCE line.
+    spawn(b, e, a) { a.mode = 0; a.reached = new Set(); a.used = [false, false]; a.cast = null; a.searchT = 0; a.leg = null; a.target = null; a.bursts = 0; e.profile.noAttack = true; e.mem.regularFormVisual = form(a); },
+    tick(b, e, a, dt) {
+      if (!e.alive) return;
+      if (a.cast) {
+        // `_immuneStunWhenAffecting`; anything else that stops it loses this growth for good.
+        if (e.hidden || e.s.flags.freeze || e.s.flags.sleep || e.mem.regularShift) { end(b, e, a); return; }
+        a.cast.t += dt;
+        if (!a.cast.fired && a.cast.t + 1e-9 >= a.cast.spec.windup) { a.cast.fired = true; a.mode += 1; }
+        if (a.cast.t + 1e-9 >= a.cast.spec.duration) end(b, e, a);
+        return;
+      }
+      if (a.mode >= 2) { if (a.leg) dropTrace(e, a); return; }
+      // ReachedAura: every unmarked Leak Source inside the circle is marked; the first makes it grow if it still can.
+      for (const u of sourcesFor(b, e, a)) {
+        if (Math.hypot(u.x - e.x, u.y - e.y) > p.reach + ENEMY_BODY + 1e-9) continue;
+        a.reached.add(u);
+        if (a.target === u) dropTrace(e, a);
+        if (!a.cast && !a.used[a.mode] && e.canAct) {
+          a.used[a.mode] = true; a.cast = { t: 0, fired: false, spec: p.growths[a.mode] };
+          b.addBuff(e, { key: GROWING, flags: { noMove: true } });
+          e.mem.regularFormVisual = { clip: a.cast.spec.clip, loop: false, speed: 1, playId: `leakSeeker:${e.id}:${a.mode}` };
+          e.skillAnimUntil = b.time + a.cast.spec.duration;
+        }
+      }
+      if (a.cast) return;
+      if (a.target && (!a.target.alive || a.reached.has(a.target))) dropTrace(e, a);
+      a.searchT -= dt;
+      if (a.searchT > 1e-9 && a.target) return;
+      if (a.searchT <= 1e-9) a.searchT = p.search;
+      const [nearest] = sourcesFor(b, e, a);
+      if (nearest) trace(e, a, nearest); else if (a.leg) dropTrace(e, a);
+    },
+    death(c, b, e, a) {
+      end(b, e, a);
+      if (c.reason !== 'killed' || e.s.flags.silence) return;
+      // projectile_enemy_mufly: where it fell, after its flight time, the players' ground units inside the circle.
+      const x = e.x, y = e.y, amount = e.s.atk * p.blast.scales[a.mode];
+      a.bursts += 1;
+      b.after(p.blast.delay, () => {
+        b.fx?.('explode', { x, y, r: p.blast.radius, kind: 'leakSeeker', id: e.id });
+        for (const u of b.alliesInRadius(x, y, p.blast.radius + ALLY_COLLIDER_RADIUS))
+          if (live(u) && !u.hidden && !airBlockMode(u) && !u.s.flags.untargetable) b.dealDamage(e, u, { amount, type: 'phys', isAttack: false, applyWay: 'none', tags: ['leakSeeker', 'splash'] });
+      });
+    },
   };
 }

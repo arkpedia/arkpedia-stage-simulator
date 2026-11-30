@@ -55,7 +55,7 @@ export const DEVICE_FAMILIES = {
   pollutedFacilityDefinition: { module: 'stage-mainline16-devices', variants: keySet([''], { level: [1], skillLevel: [1] }) },
   rockWallDefinition: { module: 'stage-mainline16-devices', variants: keySet([''], { level: [1], skillLevel: [1] }) },
   hiddenTunnelDefinition: { module: 'stage-mainline16-devices', variants: keySet([''], { level: [1], skillLevel: [1] }, ['actionIndex']) },
-  leakMarkerDefinition: { module: 'stage-mainline17-devices', variants: keySet([''], { level: [1], skillLevel: [1] }) },
+  leakMarkerDefinition: { module: 'stage-mainline17-devices', variants: keySet([''], { level: [1], skillLevel: [1] }, ['initSp']) },
   revenantGunDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1], skillLevel: [1], direction: ['LEFT'] }) },
   // The skill level is the unlock order; `branchId?` is the core's branch, if it has one.
   revenantCoreDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1, 2, 3, 4], skillLevel: [1, 2, 3, 4] }, ['branchId?']) },
