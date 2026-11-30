@@ -4,7 +4,7 @@
   "blocked": 2602,
   "componentObjects": 8752,
   "componentBytes": 20894339,
-  "manifestBytes": 1317279,
+  "manifestBytes": 1316428,
   "inlineStageBytes": 28621479,
   "referencedComponentBytes": 31523052,
   "priorities": [
@@ -19895,6 +19895,18 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-16",
+        "h17-4",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10097_crshd",
       "stages": [
@@ -21408,26 +21420,6 @@
         "wr-2",
         "wr-3",
         "wr-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-16",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1590_muama",
-      "stages": [
-        "17-18",
-        "h17-4"
       ],
       "soleReportedBlockerStages": []
     },
@@ -25801,8 +25793,8 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_v073_mainline17_boss_ctrl",
+      "kind": "enemy-parameters",
+      "reason": "Malformed original enemy blackboard: enemy_1590_muama.Blink",
       "stages": [
         "h17-4"
       ],
@@ -25810,7 +25802,7 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1590_muama",
+      "reason": "Malformed original enemy blackboard: enemy_1591_mutwin.Blink",
       "stages": [
         "h17-4"
       ],
@@ -25818,15 +25810,7 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1591_mutwin",
-      "stages": [
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1591_mutwin_2",
+      "reason": "Malformed original enemy blackboard: enemy_1591_mutwin_2.Blink",
       "stages": [
         "h17-4"
       ],

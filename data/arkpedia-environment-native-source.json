@@ -812,6 +812,156 @@
     },
     "sha256": "9c7f1849a11c00ef178c2aece251d1ae1006d71613da64c7ca0946607a1ccbe1"
    }
+  ],
+  "env_v073_mainline17_boss_ctrl": [
+   {
+    "object": "env_v073_mainline17_boss_ctrl",
+    "pathId": "-3771505453386888341",
+    "data": {
+     "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": "-8199028114065716373"
+     },
+     "m_Enabled": 1,
+     "m_Script": {
+      "m_FileID": 1,
+      "m_PathID": "-2081027859263501444"
+     },
+     "m_Name": "",
+     "_sideType": 2,
+     "_blackboard": [],
+     "_lifeTimeSetting": {
+      "allowAutoLoad": 0,
+      "autoReleaseBehaviour": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     }
+    },
+    "sha256": "2cf8a9534f557d412eabeaf6bab6ad994543fd18dfebc18bd263a92db982d66d"
+   },
+   {
+    "object": "env_v073_mainline17_boss_ctrl",
+    "pathId": "4483974235500252011",
+    "data": {
+     "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": "-8199028114065716373"
+     },
+     "m_Enabled": 1,
+     "m_Script": {
+      "m_FileID": 1,
+      "m_PathID": "2270603529999465102"
+     },
+     "m_Name": "",
+     "_bossFirewallEffectConfigs": [
+      {
+       "bossId": "enemy_1590_muama",
+       "firewallRangeId": "x-4",
+       "firewallWidth": 0,
+       "firewallHeight": 0,
+       "topWallEffect": "enemy_muama_range_01_up_start",
+       "bottomWallEffect": "enemy_muama_range_01_down_start",
+       "leftWallEffect": "enemy_muama_range_01_left_start",
+       "rightWallEffect": "enemy_muama_range_01_right_start",
+       "vulnerabilityButtonDuration": 5.0,
+       "vulnerabilityRequiredClickCount": 3
+      },
+      {
+       "bossId": "enemy_1591_mutwin",
+       "firewallRangeId": "x-4",
+       "firewallWidth": 0,
+       "firewallHeight": 0,
+       "topWallEffect": "enemy_mutwin_range_01_up_start",
+       "bottomWallEffect": "enemy_mutwin_range_01_down_start",
+       "leftWallEffect": "enemy_mutwin_range_01_left_start",
+       "rightWallEffect": "enemy_mutwin_range_01_right_start",
+       "vulnerabilityButtonDuration": 5.0,
+       "vulnerabilityRequiredClickCount": 3
+      },
+      {
+       "bossId": "enemy_1593_musnake",
+       "firewallRangeId": "",
+       "firewallWidth": 7,
+       "firewallHeight": 4,
+       "topWallEffect": "enemy_muama_range_01_up_start",
+       "bottomWallEffect": "enemy_muama_range_01_down_start",
+       "leftWallEffect": "enemy_muama_range_01_left_start",
+       "rightWallEffect": "enemy_muama_range_01_right_start",
+       "vulnerabilityButtonDuration": 5.0,
+       "vulnerabilityRequiredClickCount": 3
+      },
+      {
+       "bossId": "enemy_1591_mutwin_2",
+       "firewallRangeId": "x-4",
+       "firewallWidth": 0,
+       "firewallHeight": 0,
+       "topWallEffect": "enemy_mutwin_range_01_up_start",
+       "bottomWallEffect": "enemy_mutwin_range_01_down_start",
+       "leftWallEffect": "enemy_mutwin_range_01_left_start",
+       "rightWallEffect": "enemy_mutwin_range_01_right_start",
+       "vulnerabilityButtonDuration": 5.0,
+       "vulnerabilityRequiredClickCount": 3
+      }
+     ],
+     "_playEffects": [
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_S",
+        "camera_muama_loop"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_1"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_01"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_2"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_02"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_3"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_03"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_4"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_04"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_5"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_05"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_6"
+      },
+      {
+       "effectKeys": [
+        "camera_muama_start",
+        "camera_muama_crack_06",
+        "camera_muama_crack_L",
+        "camera_muama_crystal"
+       ],
+       "audioKey": "ON_MAINLINE_17_BOSS_BURST_7"
+      }
+     ],
+     "_bossIdForStory": "enemy_1593_musnake"
+    },
+    "sha256": "450945d0d8b25a4b5b466f146436a5a18106aca6499b5485a5f71bca13d92491"
+   }
   ]
  },
  "prefabs": {

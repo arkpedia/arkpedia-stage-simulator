@@ -57,7 +57,7 @@ Kind `leakSource`; review `leakSourceChecks` (eight named clauses) in `shared/ar
   - A ray's circle meets an operator's own 0.25 and an enemy's own 0.1, as the prefabs have them. So an enemy standing exactly beside a Leak Source is met by one ray, an operator a knight's move away by a diagonal ray.
   - An enemy standing on a Leak Source is inside all eight rays as they start: it is affected eight times by one round (F-009 heals to full). This follows from eight separate projectiles; nothing in the data shares a hit between them.
   - While unseen it plays its skeleton's empty `Hide` clip, so with the game's art nothing is drawn; shown, it plays `Idle`. It never has an HP bar. Where the art is missing (the local preview) it is a placeholder disc all the time.
-- **Not built:** the firewall weak point the counter opens (AMa-10, not in the stage data here), and a card buff on the countering operator that carries no value of its own.
+- **Not built:** (the firewall hole the counter opens is built: see the boss system below) and a card buff on the countering operator that carries no value of its own.
 - **Not kept by the native view:** the counter's range `x-5` and its profession filter; both are in the prefab dump and in PRTS.
 
 ## The Xenofungus `enemy_10203_mumag` (PRTS 异种菌) and its stronger form
@@ -204,6 +204,26 @@ Kind `warSorcerer`; review `warSorcererNative`; clocks in `data/arkpedia-leak-an
 - **To open it:** review how her slow acts on each chapter 17 ability's clock, and widen that safeguard. That is a change to a published operator's rule, so it is left for the owner to decide.
 - **Tests** (`test/arkpedia-closure-module.test.js`, 4): the review and its refusals; the definition and record; in a battle the floor, the ATK and the scaled damage; 17-14's blocker.
 
+## The boss system `env_v073_mainline17_boss_ctrl`, the firewall, and AMa-10 `enemy_1590_muama` (PRTS AMa-10)
+
+Opens no stage: H17-4 also needs the twin copies, 17-18 the last boss and a second arena.
+
+- **Sources:** the system's component in `data/arkpedia-environment-native-source.json` (`extract-stage-environments.py`), the boss's prefab, templates and three projectiles in `data/arkpedia-enemy-native-abilities.json`, its clip lengths in `data/arkpedia-leak-animations.json`, its record, and PRTS (AMa-10).
+- **Review:** `shared/arkpedia/stage-mainline17-boss.js` (`mainline17BossNativeReviewed`: for AMa-10 and the twins a wall on the 8 tiles around them, a hole of 5 s that takes 3 strikes) and `shared/arkpedia/enemy-firewall-features.js` (`ama10Checks`: record, body, same-target ATK, wall, line attacks, blink, clocks). `talent:DamageResistance` carries kind `firewallBoss` (wrappers 3). `skill:Blink` is also 'Awaken''s key: `enemy-features.js` sends each record to its own review, claim and ability.
+- **The rule** is read only in H17-4's form (`key` and the boss UI plug-in, nothing else); 17-18's form, with arenas and a camera, is refused. A boss rule without the chapter's system is refused.
+- **The wall** (`StageMainline17`): its 8 tiles take no operator (an operator already there stays); Physical or Arts damage with a source standing beyond a side that still stands is cut to 10% (`damageFinal`); True damage and damage no one deals are not.
+- **The hole:** only a Leak Source the players removed by holding it opens one, on the nearest side that still stands, for 5 s. Three strikes break that side: its 3 tiles take operators again and damage through it is whole. Left alone it closes and the strikes are lost.
+- **In the client** the boss can be selected and its button strikes the hole (the game has the player tap the hole itself). `stageMainline17.autoBreak` breaks a hole as it opens; nothing sets it yet. **Not checked in the browser:** no stage sends the boss yet. This is the first check of the next piece.
+- **AMa-10:** cannot move. Arts attack; each attack on the target of the one before adds 100 ATK, 4 times at most. Rows at 40 s then every 40 s, columns at 20 s then every 40 s: with a ground unit in its three rows (columns), three shots toward that unit's side, speed 10, the first ground unit each passes: ATK as Physical damage, Stun for 8 s (10 s) and 120 True damage each second. Blink at 30 s then every 60 s: 2 s, then to its next checkpoint, then 1.5 s; 0.1 s after it lands its wall is whole again around it. With no checkpoint left it stays.
+- **Inferences and simplifications, for the owner to check in the game:**
+  - The first attack on a target is a plain one (the class is code; PRTS says "each attack").
+  - From an exact diagonal a strike crosses two sides: it is cut while either stands.
+  - A second countered Leak Source replaces an open hole and its strikes.
+  - The blink waits under Silence here (in the game it cannot be silenced; the helper has one rule for all three casts).
+  - It can be struck during its blink (nothing retained says otherwise). The blink buff's 5 s immunity (flag 3) is not modelled.
+  - The Stun is the engine's status and the True damage always runs its full time, even on a unit that refuses or shortens the Stun.
+- **Tests** (`test/arkpedia-firewall-boss.test.js`, 9).
+
 ## Left in chapter 17
 
-17-14 (see above), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (see above), 17-16, and the bosses still to build: the twin copies (H17-4) and the last boss (17-18). PRTS lists stages beyond 17-18 that the stage data here does not have yet.

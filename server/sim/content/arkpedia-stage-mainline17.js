@@ -8,7 +8,9 @@
 import { leakMarkerDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
 import { LEAK_SOURCE } from '../../../shared/arkpedia/stage-mainline17.js';
+import { firewallDefinition, firewallSidesFrom, firewallSideTiles, FIREWALL_SIDES } from '../../../shared/arkpedia/stage-mainline17-boss.js';
 
+const FIREWALL_TEXT = 'Cuts Physical and Arts damage from outside it to 10% and forbids deploying on the tiles around the boss. Hold a Leak Source to open a hole for 5 s, then strike the hole 3 times to break that side.';
 const MARKER_TEXT = 'Gains 1 SP a second. At 55 SP a Leak Source appears on a random free ground tile.';
 const key = (row, col) => `${row},${col}`;
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
@@ -17,6 +19,7 @@ export const isLeakSource = u => u?.mem?.leakSource === true;
 export class StageMainline17 {
   constructor(b, devices, geometry, stage = null) {
     this.battle = b; this.entries = new Map(); this.markers = []; this.rules = stage?.rules ?? null; this.placed = 0;
+    this.firewalls = []; this.walled = new Set(); this.autoBreak = false;
     if (stage?.rules?.mainline17 !== true) {
       if (devices.some(d => stageDeviceSpec(d)?.mainline17)) throw Error('Chapter 17 devices require the leak system');
       return;
@@ -26,7 +29,97 @@ export class StageMainline17 {
       if (d.hidden) throw Error(`Hidden chapter 17 device requires an activation controller: ${d.key}`);
       this.placeMarker(d, `stage-device:${d.key}:${d.row}:${d.col}`);
     }
-    if (this.markers.length) b.on('tick', ({ dt }) => this.tick(dt));
+    b.on('tick', ({ dt }) => { if (this.markers.length) this.tick(dt); if (this.firewalls.length) this.tickFirewalls(dt); });
+    // CreateFirewallVulnerabilityButton: only a Leak Source the players removed by holding it opens holes.
+    b.on('leakSourceCountered', ({ source }) => this.openHoles(source));
+  }
+
+  // ----- firewalls (shared/arkpedia/stage-mainline17-boss.js) -----
+  /** A boss takes its wall where it stands. */
+  registerFirewall(unit) {
+    const b = this.battle, spec = firewallDefinition(unit.defId), id = `firewall:${unit.id}`;
+    if (this.rules?.mainline17Boss !== true) throw Error('A firewall boss requires the chapter 17 boss system');
+    const entry = { id, name: `${unit.name}: firewall`, key: unit.defId, unit, row: Math.round(unit.y), col: Math.round(unit.x), broken: new Set(), hole: null,
+      opened: 0, struck: 0, brokenCount: 0, resets: 0,
+      spec: { ...spec, kind: 'firewall', description: FIREWALL_TEXT, range: [[1, -1], [1, 0], [1, 1], [0, -1], [0, 1], [-1, -1], [-1, 0], [-1, 1]] } };
+    Object.defineProperty(entry.spec, 'statusLabel', { enumerable: true, get: () => {
+      const walls = `${FIREWALL_SIDES.length - entry.broken.size} of 4 sides standing`;
+      return entry.hole ? `Hole on the ${entry.hole.side} side · ${Math.max(0, entry.hole.left).toFixed(1)} s · ${entry.hole.strikes} more · ${walls}` : walls;
+    } });
+    Object.defineProperty(entry.spec, 'actionLabel', { enumerable: true, get: () => entry.hole ? `Strike the hole · ${entry.hole.strikes}` : 'No hole' });
+    unit.mem.stageDeviceId = id; unit.mem.firewall = entry;
+    this.firewalls.push(entry); this.entries.set(id, entry);
+    this.syncWalls();
+    b.on('death', ({ unit: u }) => { if (u === unit) this.dropFirewall(entry); }, { owner: unit });
+    return entry;
+  }
+  dropFirewall(entry) {
+    const i = this.firewalls.indexOf(entry); if (i < 0) return;
+    this.firewalls.splice(i, 1); this.entries.delete(entry.id); entry.hole = null;
+    this.syncWalls();
+  }
+  /** The boss stands on another tile: its wall is whole again around it (enemy_muama_blink_buff). */
+  resetFirewall(unit) {
+    const entry = unit.mem.firewall; if (!entry || !this.firewalls.includes(entry)) return;
+    entry.row = Math.round(unit.y); entry.col = Math.round(unit.x); entry.broken.clear(); entry.hole = null; entry.resets += 1;
+    this.syncWalls();
+  }
+  /** The tiles no operator can be deployed on: every ring tile none of whose sides is broken. */
+  syncWalls() {
+    const b = this.battle, wanted = new Set();
+    b.noDeployTiles ??= new Set();
+    for (const f of this.firewalls) {
+      const free = new Set([...f.broken].flatMap(side => firewallSideTiles(f.row, f.col, side).map(([r, c]) => key(r, c))));
+      for (const [r, c] of f.spec.range) { const k = key(f.row + r, f.col + c); if (b.grid.inRect(f.row + r, f.col + c) && !free.has(k)) wanted.add(k); }
+    }
+    const fixed = new Set(this.markers.map(d => key(d.row, d.col)));
+    for (const k of this.walled) if (!wanted.has(k) && !fixed.has(k)) b.noDeployTiles.delete(k);
+    for (const k of wanted) b.noDeployTiles.add(k);
+    this.walled = wanted;
+  }
+  /** True when a wall lies between `source` and the boss: the damage is cut. */
+  wallBetween(unit, source) {
+    const f = unit.mem.firewall; if (!f || !source || !this.firewalls.includes(f)) return false;
+    const sides = firewallSidesFrom(f.row, f.col, source.y, source.x);
+    return !!sides && sides.some(side => !f.broken.has(side));
+  }
+  /** A hole on each standing boss's unbroken side nearest to the Leak Source that was removed. */
+  openHoles(source) {
+    const b = this.battle, at = source ? [source.y, source.x] : null;
+    for (const f of this.firewalls) {
+      if (!f.unit.alive || !at) continue;
+      const centre = side => { const [, [r, c]] = firewallSideTiles(f.row, f.col, side); return Math.hypot(r - at[0], c - at[1]); };
+      const side = FIREWALL_SIDES.filter(s => !f.broken.has(s)).sort((x, y) => centre(x) - centre(y) || FIREWALL_SIDES.indexOf(x) - FIREWALL_SIDES.indexOf(y))[0];
+      if (!side) continue;
+      f.hole = { side, left: f.spec.holeSeconds, strikes: f.spec.strikes }; f.opened += 1;
+      const [, [r, c]] = firewallSideTiles(f.row, f.col, side);
+      b.fx?.('pulse', { x: c, y: r, id: f.unit.id, kind: 'firewallHole' });
+      if (this.autoBreak) while (f.hole) this.strikeHole(f.id);
+    }
+  }
+  /** One strike on a boss's hole; the last one breaks that side. Returns true when it broke. */
+  strikeHole(id) {
+    const error = this.error(id); if (error) throw Error(error);
+    const f = this.entries.get(id), b = this.battle;
+    f.struck += 1; f.hole.strikes -= 1;
+    if (f.hole.strikes > 0) return false;
+    f.broken.add(f.hole.side); f.brokenCount += 1; f.hole = null;
+    this.syncWalls();
+    b.fx?.('pulse', { x: f.col, y: f.row, id: f.unit.id, kind: 'firewallBroken' });
+    return true;
+  }
+  /** The client's button on a selected boss. */
+  activate(id) { return this.strikeHole(id); }
+  error(id) {
+    const f = this.entries.get(id), b = this.battle;
+    if (!f || f.spec.kind !== 'firewall') return 'Unknown firewall.';
+    if (b.finished) return 'The battle has ended.';
+    if (!f.unit.alive) return 'The boss is gone.';
+    if (!f.hole) return 'No hole is open.';
+    return null;
+  }
+  tickFirewalls(dt) {
+    for (const f of this.firewalls) if (f.hole) { f.hole.left -= dt; if (f.hole.left <= 1e-9) f.hole = null; }
   }
   placeMarker(d, id) {
     const b = this.battle, spec = leakMarkerDefinition(d.instance);

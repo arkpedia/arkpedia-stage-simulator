@@ -20,6 +20,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-stupor',load:()=>import('./arkpedia-enemy-stupor.js'),exports:{stuporCore:'stuporCore'}},
   {key:'arkpedia-enemy-mirbst',load:()=>import('./arkpedia-enemy-mirbst.js'),exports:{rampagingBeast:'rampagingBeast'}},
   {key:'arkpedia-enemy-folchr',load:()=>import('./arkpedia-enemy-folchr.js'),exports:{yurodstvo:'yurodstvo'}},
+  {key:'arkpedia-enemy-firewall',load:()=>import('./arkpedia-enemy-firewall.js'),exports:{firewallBoss:'firewallBoss'}},
   {key:'arkpedia-enemy-leak',load:()=>import('./arkpedia-enemy-leak.js'),exports:{leakHeal:'leakHeal',leakArtsShot:'leakArtsShot',leakSource:'leakSource',chargeRift:'chargeRift',leakSplit:'leakSplit',leakSeeker:'leakSeeker',leakThorns:'leakThorns',leakTripleHit:'leakTripleHit',leakOnDeath:'leakOnDeath',leakDrinker:'leakDrinker',warSorcerer:'warSorcerer'}},
   {key:'arkpedia-enemy-army',load:()=>import('./arkpedia-enemy-army.js'),exports:{minerEngage:'minerEngage',orderedProtection:'orderedProtection',interferedShot:'interferedShot',armyCommand:'armyCommand',burningShell:'burningShell',missileBarrage:'missileBarrage'}},
   {key:'arkpedia-enemy-prts-source',load:()=>import('./arkpedia-enemy-prts-source.js'),exports:{prtsSource:'prtsSource',mimicMachine:'mimicMachine'}},

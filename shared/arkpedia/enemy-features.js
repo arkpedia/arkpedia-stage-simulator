@@ -35,6 +35,7 @@ import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
 import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
 import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
+import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10 } from './enemy-firewall-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -1578,6 +1579,14 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...STUPOR_FEATURES,
   ...YURODSTVO_FEATURES,
   ...LEAK_FEATURES,
+  ...FIREWALL_FEATURES,
+  // One key, two bosses: 'Awaken' and AMa-10. A claim is counted per prefab, so 'Awaken''s is not AMa-10's.
+  'skill:Blink': (awake => ({ ...awake, matchesRecord: r => isAma10(r) || awake.matchesRecord(r),
+    covers: (r, n, ...rest) => isAma10(r) ? FIREWALL_BLINK.covers(r, n, ...rest) : awake.covers(r, n, ...rest),
+    explains: (text, r) => !isAma10(r) && awake.explains(text),
+    nativeClaim: (p, nat) => nat?.HorizontalLineAttack ? null : awake.nativeClaim(p, nat),
+    ability: r => isAma10(r) ? null : awake.ability,
+    note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink']),
 }, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
