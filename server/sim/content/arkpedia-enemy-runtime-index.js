@@ -17,6 +17,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-kindling-revenant',load:()=>import('./arkpedia-enemy-kindling-revenant.js'),exports:{revenantFirst:'revenantFirst',revenantSecond:'revenantSecond'}},
   {key:'arkpedia-enemy-miner-guerrilla',load:()=>import('./arkpedia-enemy-miner-guerrilla.js'),exports:{minerGuerrilla:'minerGuerrilla'}},
   {key:'arkpedia-enemy-abnormal',load:()=>import('./arkpedia-enemy-abnormal.js'),exports:{minerBarrier:'minerBarrier'}},
+  {key:'arkpedia-enemy-mirbst',load:()=>import('./arkpedia-enemy-mirbst.js'),exports:{rampagingBeast:'rampagingBeast'}},
   {key:'arkpedia-enemy-army',load:()=>import('./arkpedia-enemy-army.js'),exports:{minerEngage:'minerEngage',orderedProtection:'orderedProtection',interferedShot:'interferedShot',armyCommand:'armyCommand',burningShell:'burningShell',missileBarrage:'missileBarrage'}},
   {key:'arkpedia-enemy-prts-source',load:()=>import('./arkpedia-enemy-prts-source.js'),exports:{prtsSource:'prtsSource',mimicMachine:'mimicMachine'}},
   {key:'arkpedia-enemy-talulah-fighter',load:()=>import('./arkpedia-enemy-talulah-fighter.js'),exports:{talulahFighter:'talulahFighter',neutralShot:'neutralShot',neutralPreference:'neutralPreference'}},

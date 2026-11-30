@@ -1,19 +1,17 @@
 {
   "combatStages": 3892,
-  "available": 1250,
-  "blocked": 2642,
-  "componentObjects": 8501,
-  "componentBytes": 20293145,
-  "manifestBytes": 1325676,
-  "inlineStageBytes": 27683739,
-  "referencedComponentBytes": 30473978,
+  "available": 1253,
+  "blocked": 2639,
+  "componentObjects": 8520,
+  "componentBytes": 20330687,
+  "manifestBytes": 1323771,
+  "inlineStageBytes": 27736688,
+  "referencedComponentBytes": 30535424,
   "priorities": [
     {
       "kind": "branch-program",
       "reason": "Missing or unsupported stage branch binding",
       "stages": [
-        "16-12",
-        "16-12_six_star",
         "16-16",
         "16-16_six_star",
         "17-18",
@@ -113,7 +111,6 @@
         "fm-s-1",
         "h13-3_adverse_environment",
         "h14-3_adverse_environment",
-        "h16-2",
         "h16-4",
         "he-8",
         "he-ex-8",
@@ -17798,42 +17795,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-9",
-        "h16-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1571_mirbst",
-      "stages": [
-        "16-12",
-        "16-12_six_star",
-        "h16-2",
-        "h16-4",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1571_mirbst.RunToNearestHole.map_position_list",
-      "stages": [
-        "16-12",
-        "16-12_six_star",
-        "h16-2",
-        "h16-4",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10208_mucow_2",
       "stages": [
@@ -21864,6 +21825,15 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-13",
+        "16-9"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "stage-rules",
       "reason": "Unsupported additive character attribute rule",
       "stages": [
@@ -24562,22 +24532,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "16-12",
-      "stages": [
-        "16-12"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "16-12_six_star",
-      "stages": [
-        "16-12_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "wave-program",
       "reason": "Unsupported predefined operator override: char_4204_mantra",
       "stages": [
@@ -26272,14 +26226,6 @@
       "id": "h14-3_adverse_environment",
       "stages": [
         "h14-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "h16-2",
-      "stages": [
-        "h16-2"
       ],
       "soleReportedBlockerStages": []
     },

@@ -69,8 +69,8 @@ test('both Abnormal creatures and their α forms are reviewed; other numbers are
   assert.deepEqual(minerBarrierParams(record(BEAST)), { ratio: .05, reduction: .5, taunt: 1, aspd: 100, immune: ['fear', 'sleep'] });
   assert.deepEqual(minerEngageParams(record(SLUG)), { mark: 'mark_neutral[effect]', neutralOnly: false, reach: 1, soldier: false, engage: { interval: .3, radius: .9, add: .1, count: 1 } });
   assert.equal(minerEngageParams(record(BEAST)).engage.count, 3);
-  // A six-star rule that scales the Slug's barrier is not built; the bosses' and the hidden facilities' stages stay blocked.
-  for (const id of ['16-8_six_star', '16-12', '16-13', '16-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  // A six-star rule that scales the Slug's barrier is not built; 16-13 and 16-16 stay blocked.
+  for (const id of ['16-8_six_star', '16-13', '16-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test("an Abnormal Originium Slug's barrier halves damage, answers its attacker with 200 Arts, and is broken only by Miner Guerrillas", async () => {

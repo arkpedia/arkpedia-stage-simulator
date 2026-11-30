@@ -12,7 +12,7 @@ import environments from '../../data/arkpedia-environment-native-source.json' wi
 export const MAINLINE16_SYSTEM = 'env_v066_mainline16_ctrl', MAINLINE16_HIDE = 'mainline16_enemy_target_free';
 /** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, the Ursus Armored Caster, the Imperial
  * Artillery Core Targeteer and Elite Imperial Striker of 16-17, and the Miner Guerrilla (which only clears). */
-export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1110_uamord',
+export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1108_uterer_2', 'enemy_1110_uamord',
   'enemy_1112_emppnt_2', 'enemy_1113_empace_2', 'enemy_3010_mcreep']);
 
 export function mainline16NativeReviewed(e = environments) {
@@ -47,8 +47,10 @@ export const MAINLINE16_CARDS = Object.freeze(['trap_001_crate']);
 export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'enemy_1109_uabone', 'enemy_10120_uaghst', 'enemy_10120_uaghst_2',
   'enemy_10121_uasnip', 'enemy_10121_uasnip_2', 'enemy_10122_uacann', 'enemy_10122_uacann_2', 'enemy_10123_uareap', 'enemy_10123_uareap_2',
   'enemy_10124_uashld', 'enemy_10124_uashld_2', 'enemy_10125_uacomd', 'enemy_10125_uacomd_2',
-  'enemy_10126_rkbomb', 'enemy_10126_rkbomb_2', 'enemy_10127_rkmbst', 'enemy_10127_rkmbst_2']);
-const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty'];
+  'enemy_10126_rkbomb', 'enemy_10126_rkbomb_2', 'enemy_10127_rkmbst', 'enemy_10127_rkmbst_2', 'enemy_1571_mirbst']);
+const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty',
+  // The stairs of 16-12 and H16-2: ground nothing is deployed on. The boss leaves the field over them.
+  'tile_pollution_roadf'];
 
 /** True when everything in the original level that touches the pollution is built: only the three reviewed devices
  * (none hidden, but a facility a wave action switches on), no supplied card but the Roadblock, only reviewed

@@ -7,10 +7,10 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 |---|---:|---:|
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
-| Enemies supported | 898 | 2163 |
-| Capability-checked combat stages | 1250 | 3892 |
+| Enemies supported | 899 | 2163 |
+| Capability-checked combat stages | 1253 | 3892 |
 
-The generated library can load 1250 stages; 2642
+The generated library can load 1253 stages; 2639
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
 316 story/non-combat source entries are excluded from the combat target.
@@ -31,8 +31,8 @@ source checks or determine admission to the generated library.
 
 | Mode | Loadable | Missing capabilities | Total |
 |---|---:|---:|---:|
-| main | 509 | 55 | 564 |
-| sub | 77 | 9 | 86 |
+| main | 511 | 53 | 564 |
+| sub | 78 | 8 | 86 |
 | activity | 600 | 1525 | 2125 |
 | event | 0 | 171 | 171 |
 | daily | 35 | 0 | 35 |
@@ -50,7 +50,7 @@ not imply that every listed stage becomes playable.
 
 | Kind | Dependency | Affected stages |
 |---|---|---:|
-| branch-program | Missing or unsupported stage branch binding | 822 |
+| branch-program | Missing or unsupported stage branch binding | 819 |
 | mode | climb_tower | 227 |
 | device | Artifact Center | 179 |
 | stage-rules | Invalid or incompatible variant rule receipt | 154 |

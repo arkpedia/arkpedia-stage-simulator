@@ -9,6 +9,7 @@ import { BLOOD_THRONE, BLOOD_LORD, BLOOD_LORD_TWO, bloodThroneDefinition } from 
 import { REVENANT_CORE } from '../../shared/arkpedia/stage-kindling-revenant.js';
 import { HIDDEN_TUNNEL, MINER_BRANCH } from '../../shared/arkpedia/stage-mainline16-devices.js';
 import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-features.js';
+import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
 // The Throne's branch ids are fixed by sktok_bldore, not by the instance.
 const THRONE = bloodThroneDefinition({ level: 1, skillLevel: 1, direction: 'UP', branchId: 'bldore' });
 
@@ -128,7 +129,9 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     // Chapter 16: the Hidden Tunnels summon Miner Guerrillas along their own action of one shared branch.
     .concat(devices.some(d => d.key === HIDDEN_TUNNEL) ? [MINER_BRANCH] : [])
     // 12-20: the 'Damazti Cluster' and its decoy summon their fragments through the level's branches.
-    .concat(damaztiBranchBindings(level));
+    .concat(damaztiBranchBindings(level))
+    // 16-12, H16-2: the route the Rampaging Abnormal Manglerbeast takes from a hole back onto the field.
+    .concat(rampagingBeastBranchBindings(level));
   // A level can keep the Twigs payload branches (one Corrupted Seed each) without placing any Twigs (11-20 and its
   // adverse variant): nothing can advance them, and the stage's target count excludes them. Accept exactly that case:
   // validate and consume the viewer's branch entries, then compile each as a no-op (no spawns), like the unreferenced

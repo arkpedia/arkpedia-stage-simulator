@@ -61,6 +61,7 @@
 //   within 1.1 of where it lands.
 import { NEUTRAL_MARK } from './enemy-miner-guerrilla-features.js';
 import { isAbnormal, abnormalNative, abnormalBarrierFeature } from './enemy-abnormal-features.js';
+import { isRampagingBeast, rampagingBeastNative } from './enemy-mirbst-features.js';
 
 export const ARMY_INFILTRATOR = 'enemy_10120_uaghst', ARMY_PHANTOM = 'enemy_10120_uaghst_2';
 export const ARMY_SHIELDGUARDS = Object.freeze(['enemy_10124_uashld', 'enemy_10124_uashld_2']);
@@ -331,7 +332,10 @@ export const ARMY_FEATURES = Object.freeze({
   'talent:M0Shield': { ...abnormalBarrierFeature(engageNative), nativeClaim: () => ({ active: 1 }) },
   'skill:M1Start': { matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative), nativeClaim: () => ({ wrappers: 1 }),
     note: 'Abnormal creatures: the change of mode when the barrier breaks (kind minerBarrier)' },
-  'talent:AttackParam': { matchesRecord: r => own(r, [FORTBREAKER_MK2]), covers: fortbreakerNative, note: 'Fortbreaker Mk-II: dormant, no object carries it' },
+  // Shared with the Rampaging Abnormal Manglerbeast, whose form 2 does hit `attack@max_target` units (enemy-mirbst-features.js).
+  'talent:AttackParam': { matchesRecord: r => own(r, [FORTBREAKER_MK2]) || isRampagingBeast(r),
+    covers: (r, n) => isRampagingBeast(r) ? rampagingBeastNative(r, n) : fortbreakerNative(r, n),
+    note: 'Fortbreaker Mk-II: dormant, no object carries it. Rampaging Abnormal Manglerbeast: the targets of its form 2 attack (kind rampagingBeast)' },
   'talent:KillBonusAura': { matchesRecord: r => own(r, [FORTBREAKER_MK2]), covers: fortbreakerNative, note: 'Fortbreaker Mk-II: dormant, no object carries it' },
   'skill:SkyProjectile': { matchesRecord: isFortbreaker, covers: fortbreakerNative,
     note: 'Fortbreaker and Mk-II: take three block; fire 3 area missiles (6 under the commander\'s order)',

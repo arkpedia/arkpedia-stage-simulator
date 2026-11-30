@@ -10,6 +10,7 @@ Built so far:
 - **Fifth batch:** the Abnormal Originium Slug and the Abnormal Manglerbeast, with their α forms. Publishes 16-8, and 16-10, 16-11, 16-14 and 16-15 with their six-star variants (1,244 available; main story 505 of 564). 16-14 and 16-15 opened because every enemy in them is now built. Six-star 16-8 stays blocked: its rule scales the Slug's barrier, which is not built.
 - **Sixth batch:** the Fortbreaker Mk-II, two stage-rule forms, and the supplied Roadblock. Publishes six-star 16-6, H16-1 and H16-3 (1,247 available; main story 506 of 564; the H stages count as side stages).
 - **Seventh batch:** the system's record-time setting (16-17 only), a facility switched on by a wave action, and the two Imperial enemies of 16-17. Publishes 16-17 with its six-star variant, and 16-18 (1,250 available; main story 509 of 564). 16-13 does not open yet: its placed operator wears a module that is not reviewed.
+- **Eighth batch:** the boss of 16-12, the Rampaging Abnormal Manglerbeast. Publishes 16-12 with its six-star variant, and H16-2 (1,253 available; main story 511 of 564).
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -23,8 +24,8 @@ Built so far:
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
 - only the three devices below, none of them hidden, except a facility that a wave action switches on by its alias;
 - no supplied card but the Roadblock;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Imperial Artillery Core Targeteer and Elite Imperial Striker of 16-17, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker and its Mk-II, and both Abnormal creatures with their α forms;
-- only ordinary tiles.
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Imperial Artillery Core Targeteer and Elite Imperial Striker of 16-17, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker and its Mk-II, both Abnormal creatures with their α forms, the Ursus Mangler Packmother, and the Rampaging Abnormal Manglerbeast;
+- only ordinary tiles, the stairs of 16-12 and H16-2 (`tile_pollution_roadf`) among them: ground nothing is deployed on.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
 
@@ -123,6 +124,25 @@ Review: `shared/arkpedia/enemy-abnormal-features.js`; runtime: `server/sim/conte
 
 **Manglerbeast only, while the barrier holds:** attack speed +100, and immune to Fear and Sleep.
 
+## Rampaging Abnormal Manglerbeast (boss of 16-12)
+
+`enemy_1571_mirbst` (PRTS 狂躁异质裂兽). 150,000 HP, 1,000 ATK, 300 DEF, 40 RES, speed 0.5, attack interval 3.5 s, 2 life points; immune to Sleep and Fear. Review: `shared/arkpedia/enemy-mirbst-features.js`; runtime: `server/sim/content/arkpedia-enemy-mirbst.js`. 16-12 and H16-2 have no pollution.
+
+**Whole life**
+- A unit it has damaged takes double damage from it for 20 s. The mark is not renewed while it lasts.
+
+**Form 1** (it rages from the start)
+- **Rage:** attack speed +200, move speed x2, Physical and Arts damage taken halved.
+- **Attack:** two hits of its ATK. Blocked, on its blocker. Not blocked, on one ground unit within 1 tile: a player unit, a Miner Guerrilla, or another enemy (double against enemies), but never another of its own kind.
+- **Hunt:** when a unit hurts it and it is hunting nothing, it goes for that unit, stops once the unit is in reach, and stays on it until the unit leaves the field. Then it walks its route again.
+- **HP lock:** damage cannot take it below 20% of its max HP. The first time the lock holds damage back it becomes invulnerable until form 2.
+- **Flight:** at 50% HP, or 120 s after it appeared, the rage ends. It does not attack, cannot be blocked, and walks to the nearest of the stage's tiles for this (16-12: the entry on the left and the two stairs at the top). There it disappears; 10 s later it appears where the stage's route says (16-12: the entry).
+
+**Form 2** (from that moment, with the HP it left with)
+- **Rage:** ATK +100% and Physical and Arts damage taken reduced by 60%, for 60 s.
+- **Attack:** one hit of its ATK on up to 3 ground player units or Miner Guerrillas within 1 tile, blocked or not.
+- **Rockfall** (first 10 s after it appears, then every 20 s; only with an operator on the field): the operator that has dealt it the most damage takes 150% ATK Physical and is stunned for 10 s. Blocking does not matter.
+
 ## Miner Guerrilla
 
 3,000 HP, 500 ATK, 150 DEF, speed 0.7, attack interval 3 s. Review: `shared/arkpedia/enemy-miner-guerrilla-features.js`; runtime: `server/sim/content/arkpedia-enemy-miner-guerrilla.js`.
@@ -176,6 +196,14 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | A facility before its wave action | Not on the field, pollutes nothing, and its tile cannot be deployed on | A hidden device does not exist until it is switched on. In 16-13 all twelve are switched on at the start. [inference] |
 | 16-17 at its time limit | The battle ends; enemies still on the field cost no life | PRTS: "the battle ends after 7 minutes even if not every enemy is defeated". The result panel reads "Simulation stopped", the simulator's wording for every time-limited stage. |
 | 16-18's counter | 13, where the game shows 15 | Two Targeteers only fly over and count as defeated from the start; the simulator leaves such units out of the count. |
+| The boss's hunt | Built to PRTS's description: it walks to a tile next to the unit that hurt it and holds there while the unit is in reach | The game's own hunt is compiled code (its sandbox "trace target"). A hunted unit with no walkable tile beside it ends the hunt. [inference] |
+| The boss's second hit on a fresh target | Double | The mark is given after damage is dealt, so the second hit of the first swing already finds it. [inference] |
+| Which unit an unblocked form 1 attack takes | The nearest of all it can hit, a player unit before an enemy at equal distance | Its selector takes both sides; the order is not stated. [inference] |
+| How long it stands for a swing | One second (or its attack interval, if shorter) | Its animation lengths are not extracted. [simplification] |
+| The two hits of a swing | Both land at once | Each waits for its own animation event in the game. [simplification] |
+| Which tile it flees to | The nearest of the stage's tiles in a straight line | The game takes the nearest reachable one. [simplification] |
+| Rockfall with no damage recorded | The operator deployed first | PRTS: it prefers operators that damaged it. [inference] |
+| The rock's flight | The simulator's slow shell | The projectile's own speed is not read. [simplification] |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
@@ -242,6 +270,16 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **16-17:** 79 counted enemies and 103 Miner Guerrillas, type by type as PRTS lists them; 3 life points; it ends at 420 s by the time limit, without errors. Shieldguards and Crossbowmen walk at 0.5. Seven Rock Walls, no facility, no tunnel, nothing polluted. Six-star: 1 life point, the same end.
 - **16-18:** nobody is on the field before 130 s, and with its real 10 life points none is lost by then; then Mon3tr and Radian stand on their tiles; the player's own squad cannot be used; the fixed squad's Blaze can be deployed from 136 s. 28 Miner Guerrillas, no errors.
 
+`test/arkpedia-stage-16-12.test.js`:
+- **Reviews:** both levels pass with exact claims. A lock of 100%, a Rockfall with no cooldown, a malformed tile list, a missing return branch, an extra parameter and another enemy's prefab are refused. 16-12 gives it its tiles (4,0), (7,4), (7,8); H16-2 gives (5,1), (5,10) and raises it to 234,000 HP and 1,950 ATK.
+- **Form 1:** attack speed 300, move speed 1.0. 4,000 Physical, Arts and true damage take 1,850, 1,200 and 4,000. Damage with no source starts no hunt. On an operator one tile away, not blocking: its ATK, then double on the second hit and on the next swing, 3.5 s / 3 apart. On a Patrol Captain: 1,850 then 3,700. It never hits another Manglerbeast.
+- **Hunt:** hurt by an operator six tiles away it goes for it, ignores a second unit that hurts it, stands within reach, and drops the hunt when the operator is withdrawn.
+- **Lock, flight, return:** a 1,000,000 hit leaves it at 30,000 HP and invulnerable; the next hit takes nothing. It then loses its rage, cannot be blocked, and its route is the entry, disappear, wait, appear, and the way out. Hidden, it costs no life, is not counted as defeated, and the battle waits. 10 s later it appears at the entry in form 2 with 30,000 HP, 2,000 ATK and no invulnerability; 4,000 Physical takes 1,480.
+- **Rockfall:** 10 s after it appears, on the operator that dealt it more, for 150% of its doubled ATK, with a Stun.
+- **Form 2 attack:** three operators around it are hit in the same swing while one blocks it. At 59.5 s its ATK is still 2,000; after 60 s it is 1,000 and 4,000 Physical takes 3,700.
+- **Timer:** left alone it flees 120 s after it appears.
+- **Whole runs:** 16-12 (4 counted and 3 Miner Guerrillas, as PRTS lists), six-star 16-12 (1 life point) and H16-2 run to the end without errors. With no squad its attacks fall on the stage's Patrol Captains and Miner Guerrillas. Driven below half HP in 16-12 it goes through all three states and throws.
+
 - **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
 - **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
 
@@ -252,6 +290,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **In the browser, H16-3:** it opens with 0/64, both tunnels, the facilities and walls, the pollution tint and the Roadblock card (x6, 5 DP). A real click to place a Roadblock on a polluted tile was refused with "Toxic Pollution covers this tile." on screen. No console error. The battle itself was not played.
 
 - **In the browser, 16-18:** it opens with 0/13, 10 life points, an empty hand, the facility's pollution and four walls. Played from the start with no input: the stage's Miner Guerrillas brought the facility down, soldiers and miners fought, and no life was lost. After 130 s Mon3tr and Radian stood on their tiles with their art, the hand showed the fixed squad's cards, and the unit limit read 6. No console error. (The preview paused itself once when the pane lost focus.)
+
+- **In the browser, 16-12:** it opens with 0/4 and 3 life points. Played with no squad: the boss, drawn as a marker, came on, the stage's Patrol Captains fell to it (the counter rose to 3/4), and it went after a Miner Guerrilla towards the exit, with the view moving and no console error. Its flight, form 2 and Rockfall were not watched on screen.
 
 ## Not checked
 
@@ -267,6 +307,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **16-18's fixed squad:** that each of its ten operators is built as PRTS lists them (trust 200%, skills, order of arrival) was not compared one by one.
 - **H16-1's and H16-3's enemy counts against the wiki; H16-1 and six-star 16-6 in the browser; H16-3 played in the browser.**
 - **Units an operator's skill places** on a polluted tile: the ban is checked for operators and supplied devices only.
+- **The boss in the browser beyond a first look** (see above), and its timings against a recording of the game.
+- **H16-2 beyond a run to the end.**
 - **16-14 and 16-15 beyond a run to the end.** They opened because their enemies were all built; nothing in them was looked at by hand.
 - **In the browser, the fourth batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
 - **The burning area is not drawn.** The shell's blast shows; the 3 s area does not.
@@ -279,5 +321,5 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 
 - 16-13: the module its placed operator Mantra wears (`uniequip_002_mantra`, stage 3) must be reviewed like Logos's for 14-11; then the 'Core of Stupor'. Its hidden facilities are built.
 - A six-star rule that scales the Slug's barrier (six-star 16-8).
-- The bosses: Rampaging Abnormal Manglerbeast (16-12, H16-2) and Yurodstvo (16-16, H16-4), with hidden tunnels switched on by wave action and a 30-column map.
+- Yurodstvo (16-16, H16-4), with hidden tunnels switched on by wave action, a moving camera and a 30-column map.
 - 16-9 (stage-local Miner Guerrilla variants, the 'Core of Stupor', an Emperor's Blade).
