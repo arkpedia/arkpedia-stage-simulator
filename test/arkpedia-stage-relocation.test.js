@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
-import { LEVEL_RELOCATIONS, levelRelocation, relocate, relocatedSize, relocateLevel, relocateGeometry, inSecondArena } from '../shared/arkpedia/stage-relocation.js';
+import { LEVEL_RELOCATIONS, levelRelocation, relocate, relocatedSize, relocateLevel, relocateGeometry, relocateDevices, inSecondArena } from '../shared/arkpedia/stage-relocation.js';
 import { readOriginalLevel } from '../tools/arkpedia/original-level.mjs';
 import { loadStageRuleReceipt } from '../tools/arkpedia/stage-rule-storage.mjs';
 import { GEO } from '../shared/constants.js';
@@ -86,4 +86,18 @@ test('the stored geometry moves the same way', () => {
   assert.deepEqual(out.objectiveTiles.map(t => [t.row, t.col]), [[1, 1], [3, 1]]);
   assert.throws(() => relocateGeometry({ ...geometry, tileGrid: [[2, 1, 1, 0, 2, 3], [1, 3, 0, 0, 1, 1]] }, spec), /not empty/);
   assert.throws(() => relocateGeometry(out, spec), /another size/);
+});
+
+test('the device rows move with the map: each hidden tunnel lands on its level instance', async () => {
+  for (const id of ['16-16', 'h16-4']) {
+    const { receipt } = await loadStageRuleReceipt(root, id), spec = levelRelocation(receipt.source.gitBlob);
+    const { level } = await readOriginalLevel(root, receipt);
+    const table = JSON.parse(await readFile(new URL('../../../arkpedia-data/source/data/stage-devices.json', import.meta.url)))[id];
+    const moved = relocateDevices(table, spec), insts = level.predefines.tokenInsts;
+    assert.equal(moved.length, table.length, id);
+    const place = list => list.map(d => `${d.key}:${d.row}:${d.col}:${d.hidden}`).sort();
+    assert.deepEqual(place(moved), place(insts.map(p => ({ key: p.inst.characterKey, row: p.position.row, col: p.position.col, hidden: p.hidden }))), id);
+    assert.ok(moved.some(d => d.hidden && d.row >= spec.rows), id);
+    assert.equal(moved.every(d => d.row < GEO.ROWS && d.col < GEO.COLS), true, id);
+  }
 });

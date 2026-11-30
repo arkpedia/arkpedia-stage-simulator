@@ -72,3 +72,8 @@ export function relocateGeometry(geometry, spec) {
   return { ...geometry, rows, cols, tileGrid, routes: geometry.routes.map(r => route(spec, r, ['start', 'end'])),
     spawnTiles: geometry.spawnTiles.map(tile), objectiveTiles: geometry.objectiveTiles.map(tile) };
 }
+
+/** The viewer's device rows (`stage-devices.json`) of a relocated level: each keeps its place inside its arena. */
+export function relocateDevices(devices, spec) {
+  return devices.map(d => ({ ...d, ...relocate(spec, d.row, d.col) }));
+}

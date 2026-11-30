@@ -4,7 +4,7 @@
   "blocked": 2636,
   "componentObjects": 8533,
   "componentBytes": 20382940,
-  "manifestBytes": 1323112,
+  "manifestBytes": 1322692,
   "inlineStageBytes": 27842616,
   "referencedComponentBytes": 30650450,
   "priorities": [
@@ -20237,26 +20237,6 @@
     {
       "kind": "stage-rules",
       "reason": "Unsupported chapter 16 pollution rule",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device-instance",
-      "reason": "Missing or ambiguous original device instance: trap_270_spawnp",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Hidden Tunnel",
       "stages": [
         "16-16",
         "16-16_six_star",

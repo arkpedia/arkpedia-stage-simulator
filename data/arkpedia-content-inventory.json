@@ -96,7 +96,7 @@
       },
       "deviceRuntime": {
         "path": "data/arkpedia-device-runtime.json",
-        "sha256": "3ffbb2b60158a408a20e63274a1fc77c222f6cec39b4e78b1a368415328db81e"
+        "sha256": "55317e9d37a873cfcc77b3fd072af93954e341449930722d202c00fae6bdd641"
       },
       "whispererAnimations": {
         "path": "data/arkpedia-whisperer-animations.json",
@@ -12896,7 +12896,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -12951,7 +12951,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -16043,15 +16043,6 @@
           "message": "Unsupported chapter 16 pollution rule"
         },
         {
-          "kind": "device-instance",
-          "id": "16-16",
-          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
-        },
-        {
-          "kind": "device",
-          "id": "Hidden Tunnel"
-        },
-        {
           "kind": "branch-program",
           "id": "16-16",
           "message": "Missing or unsupported stage branch binding"
@@ -16119,6 +16110,10 @@
         {
           "path": ".cache/arkpedia/original-level-blobs/8f0fd655377a32e9ee90b177aff6d20a85ab15b1.json",
           "sha256": "a833b33ef171ebd20040aa7e64a27a9602ca3fc96bb82e676188eec053f233bd"
+        },
+        {
+          "path": "data/arkpedia-device-source.json",
+          "sha256": "f40b05c79eb5ec943c436e61144ad770adc3a522f851fd5626a303a564f07d1b"
         }
       ]
     },
@@ -16134,15 +16129,6 @@
           "kind": "stage-rules",
           "id": "six_star",
           "message": "Unsupported chapter 16 pollution rule"
-        },
-        {
-          "kind": "device-instance",
-          "id": "16-16_six_star",
-          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
-        },
-        {
-          "kind": "device",
-          "id": "Hidden Tunnel"
         },
         {
           "kind": "branch-program",
@@ -16212,6 +16198,10 @@
         {
           "path": ".cache/arkpedia/original-level-blobs/8f0fd655377a32e9ee90b177aff6d20a85ab15b1.json",
           "sha256": "a833b33ef171ebd20040aa7e64a27a9602ca3fc96bb82e676188eec053f233bd"
+        },
+        {
+          "path": "data/arkpedia-device-source.json",
+          "sha256": "f40b05c79eb5ec943c436e61144ad770adc3a522f851fd5626a303a564f07d1b"
         }
       ]
     },
@@ -42000,7 +41990,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -42067,7 +42057,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -54100,7 +54090,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -72664,7 +72654,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -72726,7 +72716,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74262,7 +74252,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74367,7 +74357,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74665,7 +74655,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74725,7 +74715,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74785,7 +74775,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74845,7 +74835,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -74974,7 +74964,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -75035,7 +75025,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -75097,7 +75087,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -75159,7 +75149,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -80182,15 +80172,6 @@
           "message": "Unsupported chapter 16 pollution rule"
         },
         {
-          "kind": "device-instance",
-          "id": "h16-4",
-          "message": "Missing or ambiguous original device instance: trap_270_spawnp"
-        },
-        {
-          "kind": "device",
-          "id": "Hidden Tunnel"
-        },
-        {
           "kind": "branch-program",
           "id": "h16-4",
           "message": "Missing or unsupported stage branch binding"
@@ -80264,6 +80245,10 @@
         {
           "path": ".cache/arkpedia/original-level-blobs/5e33ac8b51df7012d59abd8018f3c4afaea6596a.json",
           "sha256": "225a2221a1e8bb204595dd0411cbd4d4601f7ac75d5351c4f5a37942da70ebf4"
+        },
+        {
+          "path": "data/arkpedia-device-source.json",
+          "sha256": "f40b05c79eb5ec943c436e61144ad770adc3a522f851fd5626a303a564f07d1b"
         }
       ]
     },
@@ -91433,7 +91418,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -91783,7 +91768,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -92044,7 +92029,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -93116,7 +93101,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -93400,7 +93385,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -93810,7 +93795,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -94330,7 +94315,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -95646,7 +95631,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -98642,7 +98627,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -98992,7 +98977,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -99253,7 +99238,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -100325,7 +100310,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -100609,7 +100594,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -101019,7 +101004,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -102982,7 +102967,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -103989,7 +103974,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109399,7 +109384,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109473,7 +109458,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109544,7 +109529,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109633,7 +109618,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109726,7 +109711,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109855,7 +109840,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -109951,7 +109936,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -110032,7 +110017,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -110092,7 +110077,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -110159,7 +110144,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -110214,7 +110199,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -110272,7 +110257,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119118,7 +119103,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119205,7 +119190,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119289,7 +119274,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119381,7 +119366,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119479,7 +119464,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119572,7 +119557,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119668,7 +119653,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119755,7 +119740,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119861,7 +119846,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -119959,7 +119944,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120044,7 +120029,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120139,7 +120124,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120224,7 +120209,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120321,7 +120306,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120406,7 +120391,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120504,7 +120489,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120617,7 +120602,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120729,7 +120714,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120820,7 +120805,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -120929,7 +120914,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121015,7 +121000,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121103,7 +121088,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121194,7 +121179,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121318,7 +121303,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121439,7 +121424,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121565,7 +121550,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121671,7 +121656,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121763,7 +121748,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121879,7 +121864,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -121960,7 +121945,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122071,7 +122056,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122187,7 +122172,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122305,7 +122290,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122401,7 +122386,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122491,7 +122476,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122608,7 +122593,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -122707,7 +122692,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123221,7 +123206,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123302,7 +123287,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123383,7 +123368,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123493,7 +123478,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123574,7 +123559,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123655,7 +123640,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123760,7 +123745,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123855,7 +123840,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -123952,7 +123937,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124056,7 +124041,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124148,7 +124133,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124252,7 +124237,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124351,7 +124336,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124430,7 +124415,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124527,7 +124512,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124624,7 +124609,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124723,7 +124708,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124812,7 +124797,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124893,7 +124878,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -124977,7 +124962,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125086,7 +125071,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125239,7 +125224,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125331,7 +125316,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125459,7 +125444,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125551,7 +125536,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125633,7 +125618,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125714,7 +125699,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125833,7 +125818,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -125929,7 +125914,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126030,7 +126015,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126121,7 +126106,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126220,7 +126205,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126325,7 +126310,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126407,7 +126392,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126507,7 +126492,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126609,7 +126594,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126685,7 +126670,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126754,7 +126739,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126817,7 +126802,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126907,7 +126892,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -126970,7 +126955,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127057,7 +127042,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127141,7 +127126,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127226,7 +127211,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127319,7 +127304,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127399,7 +127384,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127490,7 +127475,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127576,7 +127561,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127664,7 +127649,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127765,7 +127750,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127849,7 +127834,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -127933,7 +127918,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128047,7 +128032,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128151,7 +128136,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128244,7 +128229,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128336,7 +128321,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128428,7 +128413,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128512,7 +128497,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128614,7 +128599,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128729,7 +128714,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128831,7 +128816,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -128946,7 +128931,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129039,7 +129024,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129148,7 +129133,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129249,7 +129234,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129350,7 +129335,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129458,7 +129443,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129553,7 +129538,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129680,7 +129665,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129768,7 +129753,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129871,7 +129856,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -129977,7 +129962,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130080,7 +130065,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130160,7 +130145,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130283,7 +130268,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130387,7 +130372,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130474,7 +130459,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130560,7 +130545,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130657,7 +130642,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130776,7 +130761,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -130927,7 +130912,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -131018,7 +131003,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -131103,7 +131088,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -131195,7 +131180,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -131292,7 +131277,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132154,7 +132139,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132348,7 +132333,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132588,7 +132573,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132745,7 +132730,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132835,7 +132820,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -132922,7 +132907,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133018,7 +133003,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133113,7 +133098,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133217,7 +133202,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133299,7 +133284,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133390,7 +133375,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133478,7 +133463,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133575,7 +133560,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133665,7 +133650,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133764,7 +133749,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133867,7 +133852,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -133979,7 +133964,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134065,7 +134050,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134160,7 +134145,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134246,7 +134231,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134341,7 +134326,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134464,7 +134449,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134559,7 +134544,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134663,7 +134648,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134757,7 +134742,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134860,7 +134845,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -134953,7 +134938,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135055,7 +135040,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135145,7 +135130,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135244,7 +135229,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135348,7 +135333,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135461,7 +135446,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135578,7 +135563,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135704,7 +135689,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135815,7 +135800,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -135910,7 +135895,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136014,7 +135999,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136117,7 +136102,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136229,7 +136214,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136331,7 +136316,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136442,7 +136427,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136552,7 +136537,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136671,7 +136656,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136768,7 +136753,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -136874,7 +136859,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137003,7 +136988,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137141,7 +137126,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137231,7 +137216,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137330,7 +137315,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137442,7 +137427,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137557,7 +137542,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137662,7 +137647,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137776,7 +137761,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137858,7 +137843,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -137949,7 +137934,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138074,7 +138059,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138208,7 +138193,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138314,7 +138299,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138433,7 +138418,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138522,7 +138507,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138616,7 +138601,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138704,7 +138689,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138801,7 +138786,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -138900,7 +138885,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139008,7 +138993,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139136,7 +139121,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139229,7 +139214,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139331,7 +139316,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139418,7 +139403,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139514,7 +139499,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139615,7 +139600,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -139721,7 +139706,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -140582,7 +140567,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -140701,7 +140686,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -140810,7 +140795,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -140960,7 +140945,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141099,7 +141084,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141262,7 +141247,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141386,7 +141371,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141523,7 +141508,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141660,7 +141645,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141801,7 +141786,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -141924,7 +141909,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142058,7 +142043,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142211,7 +142196,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142339,7 +142324,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142489,7 +142474,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142647,7 +142632,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142838,7 +142823,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -142968,7 +142953,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143115,7 +143100,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143280,7 +143265,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143418,7 +143403,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143581,7 +143566,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143717,7 +143702,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -143887,7 +143872,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144099,7 +144084,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144320,7 +144305,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144455,7 +144440,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144568,7 +144553,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144679,7 +144664,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144880,7 +144865,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -144988,7 +144973,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145308,7 +145293,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145403,7 +145388,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145518,7 +145503,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145677,7 +145662,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145793,7 +145778,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -145865,7 +145850,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146120,7 +146105,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146271,7 +146256,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146429,7 +146414,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146629,7 +146614,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146760,7 +146745,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -146909,7 +146894,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147074,7 +147059,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147213,7 +147198,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147386,7 +147371,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147525,7 +147510,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147696,7 +147681,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -147921,7 +147906,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148142,7 +148127,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148277,7 +148262,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148415,7 +148400,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148617,7 +148602,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148744,7 +148729,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148862,7 +148847,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -148970,7 +148955,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149119,7 +149104,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149285,7 +149270,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149390,7 +149375,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149528,7 +149513,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149690,7 +149675,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149813,7 +149798,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -149949,7 +149934,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150086,7 +150071,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150226,7 +150211,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150362,7 +150347,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150502,7 +150487,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150624,7 +150609,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150757,7 +150742,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -150909,7 +150894,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151016,7 +151001,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151143,7 +151128,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151292,7 +151277,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151449,7 +151434,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151639,7 +151624,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151768,7 +151753,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -151914,7 +151899,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152096,7 +152081,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152260,7 +152245,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152397,7 +152382,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152559,7 +152544,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152694,7 +152679,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -152863,7 +152848,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153074,7 +153059,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153207,7 +153192,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153427,7 +153412,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153561,7 +153546,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153699,7 +153684,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -153890,7 +153875,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -157012,7 +156997,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -157871,7 +157856,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -157960,7 +157945,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -158071,7 +158056,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -158285,7 +158270,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -158405,7 +158390,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159108,7 +159093,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159430,7 +159415,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159510,7 +159495,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159625,7 +159610,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159784,7 +159769,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159900,7 +159885,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -159971,7 +159956,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160110,7 +160095,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160272,7 +160257,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160470,7 +160455,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160834,7 +160819,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160919,7 +160904,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -160975,7 +160960,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161044,7 +161029,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161140,7 +161125,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161212,7 +161197,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161295,7 +161280,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161382,7 +161367,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161450,7 +161435,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161856,7 +161841,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -161959,7 +161944,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162047,7 +162032,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162197,7 +162182,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162606,7 +162591,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162710,7 +162695,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162798,7 +162783,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -162956,7 +162941,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -163109,7 +163094,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -163536,7 +163521,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -163755,7 +163740,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -164154,7 +164139,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -164255,7 +164240,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -164355,7 +164340,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -165971,7 +165956,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -166123,7 +166108,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -167353,7 +167338,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -172578,7 +172563,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -173642,7 +173627,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -173711,7 +173696,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -173841,7 +173826,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -173918,7 +173903,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -174001,7 +173986,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -174085,7 +174070,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -182504,7 +182489,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -182576,7 +182561,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -185713,7 +185698,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -185783,7 +185768,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -186405,7 +186390,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -186507,7 +186492,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -187910,7 +187895,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -188019,7 +188004,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -190171,7 +190156,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -192445,7 +192430,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -192552,7 +192537,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -196251,7 +196236,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200297,7 +200282,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200362,7 +200347,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200504,7 +200489,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200588,7 +200573,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200651,7 +200636,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200808,7 +200793,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200867,7 +200852,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200920,7 +200905,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -200981,7 +200966,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201042,7 +201027,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201103,7 +201088,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201183,7 +201168,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201263,7 +201248,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201336,7 +201321,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201401,7 +201386,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201454,7 +201439,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201519,7 +201504,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201587,7 +201572,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201663,7 +201648,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -201743,7 +201728,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -221537,7 +221522,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -222025,7 +222010,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -222262,7 +222247,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -223885,7 +223870,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -223941,7 +223926,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -236338,7 +236323,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -263128,7 +263113,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -263191,7 +263176,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -265159,7 +265144,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -265263,7 +265248,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -265750,7 +265735,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -265818,7 +265803,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -266315,7 +266300,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -266383,7 +266368,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -266880,7 +266865,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -266972,7 +266957,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -267653,7 +267638,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -267757,7 +267742,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -268449,7 +268434,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -268553,7 +268538,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -269245,7 +269230,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -269355,7 +269340,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -270135,7 +270120,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -270233,7 +270218,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -271028,7 +271013,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -271126,7 +271111,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -271921,7 +271906,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -272025,7 +272010,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -272220,7 +272205,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -272883,7 +272868,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -273078,7 +273063,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -273751,7 +273736,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -273946,7 +273931,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -274620,7 +274605,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -274823,7 +274808,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -282828,7 +282813,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -283112,7 +283097,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -283909,7 +283894,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -285566,7 +285551,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -286009,7 +285994,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -286767,7 +286752,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -286847,7 +286832,7 @@
         },
         {
           "path": "data/arkpedia-enemy-support.json",
-          "sha256": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31"
+          "sha256": "f776a32af5b4de450fd100d11807a31d0faf370582b05b2385b029c307aed1fd"
         },
         {
           "path": "data/arkpedia-enemy-native-abilities.json",
@@ -317983,27 +317968,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Unsupported chapter 16 pollution rule"
-    },
-    {
-      "kind": "device-instance",
-      "reason": "Missing or ambiguous original device instance: trap_270_spawnp",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": [],
-      "id": "Missing or ambiguous original device instance: trap_270_spawnp"
-    },
-    {
-      "kind": "device",
-      "id": "Hidden Tunnel",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
     },
     {
       "kind": "enemy",

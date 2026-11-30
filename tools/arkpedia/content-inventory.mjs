@@ -10,7 +10,7 @@ import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
 import { compileStage, STANDARD_STAGE_MODES } from './build-stage.mjs';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
-import { levelRelocation, relocateGeometry } from '../../shared/arkpedia/stage-relocation.js';
+import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
 import { prepareStageDeploymentTiles } from './stage-deployment-tiles.mjs';
 import { prepareStageSupplyCards } from './stage-supply-cards.mjs';
@@ -109,6 +109,7 @@ export async function planStage(context, id, { compile = true, waves = false } =
   records = { ...records, enemies: { ...records.enemies, ...localEnemies.records } };
   support = { ...support, enemies: { ...support.enemies, ...localEnemies.support } };
   let devices = context.devices[source.geometryKey ?? id] ?? context.devices[base] ?? [];
+  if (relocation) devices = relocateDevices(devices, relocation);
   receipts.push({ path: 'stage-devices.json', sha256: context.sourceRevision.deviceTableSha256 });
   const deviceInstances = {};
   try {
