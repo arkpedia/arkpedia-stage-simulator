@@ -711,11 +711,11 @@
     "stages": {
       "total": 3892,
       "public": 564,
-      "loadable": 1254,
-      "capabilityBlocked": 2638,
+      "loadable": 1255,
+      "capabilityBlocked": 2637,
       "testOnly": 341,
-      "ready": 397,
-      "blocked": 2590,
+      "ready": 398,
+      "blocked": 2589,
       "nonCombat": 316,
       "catalogue": 905,
       "embedded": 1
@@ -725,10 +725,10 @@
         "total": 564,
         "public": 318,
         "testOnly": 41,
-        "ready": 155,
-        "blocked": 50,
-        "loadable": 512,
-        "capabilityBlocked": 52
+        "ready": 156,
+        "blocked": 49,
+        "loadable": 513,
+        "capabilityBlocked": 51
       },
       "sub": {
         "total": 86,
@@ -15779,14 +15779,8 @@
       "name": "Never Forgotten",
       "mode": "main",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "wave-program",
-          "id": "16-13",
-          "message": "Unsupported predefined operator override: char_4204_mantra"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_10120_uaghst_2",
@@ -15818,6 +15812,10 @@
         {
           "path": "data/arkpedia-device-source.json",
           "sha256": "f40b05c79eb5ec943c436e61144ad770adc3a522f851fd5626a303a564f07d1b"
+        },
+        {
+          "path": "data/arkpedia-favor-source.json",
+          "sha256": "7a07a19507560ebb8524c670c57f6ff50eeded0e8b1410367fb390fbef3133f4"
         }
       ]
     },
@@ -322404,17 +322402,6 @@
         "15-2"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_4204_mantra",
-      "stages": [
-        "16-13"
-      ],
-      "soleReportedBlockerStages": [
-        "16-13"
-      ],
-      "id": "Unsupported predefined operator override: char_4204_mantra"
     },
     {
       "kind": "conditional",

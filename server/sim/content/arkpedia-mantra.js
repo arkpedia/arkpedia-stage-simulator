@@ -49,8 +49,17 @@ export function selectedMantraInputs(unit) {
   const skill = unit.def.skill, build = unit.def.raw.arkpedia;
   if (!skill) throw Error('Incomplete original selected Mantra inputs');
   const s = selectedMantraBuild({...build, skillId: skill.id});
-  if (unit.def.charId !== ID || !same(unit.def.stats, normalizeChess({stats: s.stats}).stats) || !same(unit.rangeGrid, s.rangeGrid)
-    || !same(unit.def.talents.map(t => t.bb), s.talentBb) || !same(skill.bb, s.bb) || skill.spCost !== s.source.spData.spCost)
+  // A stage's preset Mantra may wear her reviewed module (shared/arkpedia/predefined-module-record.js): its attributes
+  // and talent numbers are on the record, so the bare source build is compared after taking them off again.
+  const worn = unit.def.raw.module ?? null, raw = unit.def.raw;
+  if (worn && (worn.id !== 'uniequip_002_mantra' || worn.stage !== 3 || worn.burstDamageScale !== 1.1 || unit.def.talents.length < 1
+    || !same(Object.keys(unit.def.talents[0].bb), Object.keys(s.talentBb[0]))
+    || !(raw.stats.maxHp > s.stats.maxHp) || !(raw.stats.atk > s.stats.atk)
+    || !same({...raw.stats, maxHp: s.stats.maxHp, atk: s.stats.atk}, s.stats)))
+    throw Error('Incomplete original selected Mantra inputs');
+  const stats = worn ? raw.stats : s.stats, talentBb = worn ? [unit.def.talents[0].bb, ...s.talentBb.slice(1)] : s.talentBb;
+  if (unit.def.charId !== ID || !same(unit.def.stats, normalizeChess({stats}).stats) || !same(unit.rangeGrid, s.rangeGrid)
+    || !same(unit.def.talents.map(t => t.bb), talentBb) || !same(skill.bb, s.bb) || skill.spCost !== s.source.spData.spCost)
     throw Error('Incomplete original selected Mantra inputs');
   return s;
 }
@@ -152,6 +161,12 @@ class MantraOwner {
       }, {owner: u}),
       b.on('death', ({unit}) => { if (unit === u) this.endS3(); }, {owner: u}),
     ];
+    // PRI-X trait (a stage's preset Mantra only): every damage she outputs to a unit in an element burst's recovery,
+    // of any element, is scaled. Element injury is not damage, and a burst's own hits have no source.
+    const scale = u.def.raw.module?.burstDamageScale;
+    if (scale > 1) this.handles.push(b.on('hit', ({source, target, dmg}) => {
+      if (source === u && this.valid() && !dmg.sourceless && dmg.type !== 'element' && target?.s?.flags?.burstLock) dmg.mul *= scale;
+    }, {owner: u}));
   }
 }
 export function customizeMantraKit({battle: b, id, unit: u, kit}) {

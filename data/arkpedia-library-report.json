@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1254,
-  "blocked": 2638,
-  "componentObjects": 8523,
-  "componentBytes": 20336545,
-  "manifestBytes": 1323196,
-  "inlineStageBytes": 27756454,
-  "referencedComponentBytes": 30557553,
+  "available": 1255,
+  "blocked": 2637,
+  "componentObjects": 8530,
+  "componentBytes": 20374923,
+  "manifestBytes": 1323149,
+  "inlineStageBytes": 27798762,
+  "referencedComponentBytes": 30603224,
   "priorities": [
     {
       "kind": "branch-program",
@@ -24501,16 +24501,6 @@
         "15-2"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_4204_mantra",
-      "stages": [
-        "16-13"
-      ],
-      "soleReportedBlockerStages": [
-        "16-13"
-      ]
     },
     {
       "kind": "conditional",

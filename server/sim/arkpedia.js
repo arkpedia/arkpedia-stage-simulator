@@ -586,7 +586,8 @@ export class StandardBattle extends Battle {
       return "Tile is occupied.";
     if (this.tileReservation(row, col)) return "Tile is reserved for an operator's return.";
     if (this.noDeployTiles?.has(`${row},${col}`)) return "Tile is unavailable for deployment.";
-    if (this.stageMainline16?.polluted(row, col)) return "Toxic Pollution covers this tile.";
+    // A stage's own placed operator is not a deployment: 16-13 switches Mantra on inside the pollution.
+    if (!predefined && this.stageMainline16?.polluted(row, col)) return "Toxic Pollution covers this tile.";
     // Zones that follow a living owner (the Kazdel fire elemental's enemy_vcblva_t_tile).
     for (const [owner, tiles] of this.noDeployZones ?? []) if (owner.alive && tiles.has(`${row},${col}`)) return "Tile is unavailable for deployment.";
     if (!fromSkill && !canSpendDp(this, 'arkpedia', this.cost(id))) return "Not enough DP.";

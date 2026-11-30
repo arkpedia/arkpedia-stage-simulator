@@ -19,6 +19,24 @@
    }
   }
  },
+ "cnTableSource": {
+  "repository": "Kengxxiao/ArknightsGameData",
+  "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+  "files": {
+   "battle_equip_table": {
+    "path": "zh_CN/gamedata/excel/battle_equip_table.json",
+    "gitBlob": "106129ae4e8708b12bd84b3df86c2de71d4ec810",
+    "bytes": 5710707,
+    "sha256": "006687f201a823abf31c6a1c57b2269099bd3ea375c2ec3ae5595cc98a1ec460"
+   },
+   "uniequip_table": {
+    "path": "zh_CN/gamedata/excel/uniequip_table.json",
+    "gitBlob": "ccee0499e1e80287710720a1958d9c2b88ef6bd7",
+    "bytes": 3365012,
+    "sha256": "b508483cc87c03d8313f4dd8dfc1b9195bc50385a8dfec51d17e657cb26ffad9"
+   }
+  }
+ },
  "nativeSource": {
   "repository": "Kengxxiao/ArknightsGameData",
   "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
@@ -470,6 +488,319 @@
      }
     ]
    }
+  },
+  "uniequip_002_mantra": {
+   "equip": {
+    "uniEquipId": "uniequip_002_mantra",
+    "uniEquipName": "中枢神经探测模块",
+    "typeIcon": "pri-x",
+    "typeName1": "PRI",
+    "typeName2": "X",
+    "charId": "char_4204_mantra",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 60
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": "mantra_equip_1_1_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "对处于元素爆发期间的敌人造成的伤害提升至110%",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 1.1,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 90,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 43,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": "mantra_equip_1_2_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "对处于元素爆发期间的敌人造成的伤害提升至110%",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 1.1,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "场上敌人触发<$ba.palsy>麻痹</>效果时立即受到相当于真言攻击力155%的元素伤害，且触发<$ba.palsy>麻痹</>时有10%概率不消耗<$ba.palsy>麻痹</>层数",
+           "talentIndex": 0,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "噤声限域",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk_scale",
+             "value": 1.55,
+             "valueStr": null
+            },
+            {
+             "key": "prob",
+             "value": 0.1,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "场上敌人触发<$ba.palsy>麻痹</>效果时立即受到相当于真言攻击力165%<@ba.talpu>（+10%）</>的元素伤害，且触发<$ba.palsy>麻痹</>时有13%<@ba.talpu>（+3%）</>概率不消耗<$ba.palsy>麻痹</>层数",
+           "talentIndex": 0,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "噤声限域",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk_scale",
+             "value": 1.65,
+             "valueStr": null
+            },
+            {
+             "key": "prob",
+             "value": 0.13,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 125,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 69,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": "mantra_equip_1_3_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "对处于元素爆发期间的敌人造成的伤害提升至110%",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 1.1,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "场上敌人触发<$ba.palsy>麻痹</>效果时立即受到相当于真言攻击力160%的元素伤害，且触发<$ba.palsy>麻痹</>时有15%概率不消耗<$ba.palsy>麻痹</>层数",
+           "talentIndex": 0,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "噤声限域",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk_scale",
+             "value": 1.6,
+             "valueStr": null
+            },
+            {
+             "key": "prob",
+             "value": 0.15,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "场上敌人触发<$ba.palsy>麻痹</>效果时立即受到相当于真言攻击力170%<@ba.talpu>（+10%）</>的元素伤害，且触发<$ba.palsy>麻痹</>时有18%<@ba.talpu>（+3%）</>概率不消耗<$ba.palsy>麻痹</>层数",
+           "talentIndex": 0,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "噤声限域",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk_scale",
+             "value": 1.7,
+             "valueStr": null
+            },
+            {
+             "key": "prob",
+             "value": 0.18,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 145,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 87,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   },
+   "tables": "cn"
   }
  },
  "prefabs": {
@@ -742,6 +1073,115 @@
           "valueStr": "projectile_chr_logos_t"
          }
         ],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "uniequip_002_mantra": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_mantra.prefab",
+   "components": [
+    {
+     "pathId": "-6978565995007302506",
+     "object": "uniequip_002_mantra",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6453491397981166442"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "equipment_system_primcaster_buff_x"
+      ]
+     }
+    }
+   ]
+  },
+  "mantra_equip_1_3_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/mantra_equip_1_3_p1.prefab",
+   "components": [
+    {
+     "pathId": "2591359196782300709",
+     "object": "mantra_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-3890821342537150939"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "mantra_e_002[tr]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "mantra_e_002[tr]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "duration",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
         "enableInitDirectionFromSource": 0
        }
       ]
@@ -1143,6 +1583,41 @@
       "_useProjectilePos": false,
       "_excludeTarget": false,
       "_excludeTargetType": "SOURCE"
+     }
+    ]
+   }
+  },
+  "mantra_e_002[tr]": {
+   "templateKey": "mantra_e_002[tr]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_OUTPUT_DAMAGE": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+      "_conditionNode": {
+       "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery, Assembly-CSharp",
+       "_target": "MODIFIER_TARGET",
+       "_checkRecoveryType": false,
+       "_elementType": "NONE"
+      },
+      "_succeedNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+        "_filterDamageType": false,
+        "_damageMask": "NONE",
+        "_filterApplyWay": false,
+        "_applyWayFilter": "NONE",
+        "_filterModifierKey": false,
+        "_modifierKey": "",
+        "_isOneMinus": false,
+        "_isStackable": false,
+        "_isValidStackCnt": false,
+        "_cachedDeltaValueToBBKey": "",
+        "_customKey": ""
+       }
+      ],
+      "_failNodes": null
      }
     ]
    }

@@ -14,6 +14,7 @@ Built so far:
 - **Ninth batch:** the six-star rule that doubles the Abnormal Originium Slug's barrier. Publishes six-star 16-8 (1,254 available; main story 512 of 564). The Slug's and the Manglerbeast's barrier size is now a value a stage may scale, as long as it stays below the whole of max HP. In six-star 16-8 the Slug has 5,400 HP and a 1,080 barrier (a fifth), against 4,500 and 450 in 16-8; a test reads both off a spawned Slug, and the stage runs to the end (35 counted, 1 life). Not checked in game.
 - **Tenth batch:** the 'Core of Stupor'. Opens no stage: 16-9, 16-13, 16-16 and H16-4 each wait for something else as well.
 - **Eleventh batch:** the 30-column maps of 16-16 and H16-4 fit the board, the second arena moved above the first. Opens no stage.
+- **Twelfth batch:** the module Mantra wears in 16-13. Publishes 16-13 (1,255 available; main story 513 of 564). Six-star 16-13 stays blocked on its own rule (+10,000 HP on each Heavily Polluted Facility).
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -197,6 +198,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | The supplied Roadblock (H16-3) | Cannot be placed on a polluted tile, and clears nothing | The ban is on deploying; PRTS says pollution is dispelled by "units the player deploys", which may include it. [inference] |
 | The system's `is_record_time` (16-17 only) | It keeps the endurance stage's clock; no other effect on the battle | What the system does with it is compiled game code. 16-17 is the only level with it and the only one with a time limit (its own `maxPlayTime`, 420 s, with the remaining time shown). PRTS lists no other rule for the stage. [inference] |
 | A facility before its wave action | Not on the field, pollutes nothing, and its tile cannot be deployed on | A hidden device does not exist until it is switched on. In 16-13 all twelve are switched on at the start. [inference] |
+| The scale of Mantra's module trait (16-13) | The trait's one number, `damage_scale` 1.1, on every damage she outputs to a unit in an element burst | The template's scaling step names no key; the trait has only that one. Element injury is not damage, and the burst's own hit has no source, so neither is scaled. [inference] |
+| Mantra placed inside the pollution (16-13) | She appears on her tile although it is polluted; the tile reads clear while she stands there | The level places her by a wave action, which is not a deployment. The second half is the existing reading for an operator on a polluted tile. [inference] |
 | 16-17 at its time limit | The battle ends; enemies still on the field cost no life | PRTS: "the battle ends after 7 minutes even if not every enemy is defeated". The result panel reads "Simulation stopped", the simulator's wording for every time-limited stage. |
 | 16-18's counter | 13, where the game shows 15 | Two Targeteers only fly over and count as defeated from the start; the simulator leaves such units out of the count. |
 | The boss's hunt | Built to PRTS's description: it walks to a tile next to the unit that hurt it and holds there while the unit is in reach | The game's own hunt is compiled code (its sandbox "trace target"). A hunted unit with no walkable tile beside it ends the hunt. [inference] |
@@ -341,8 +344,18 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Seen differently from the game:** both arenas are on screen at once, one above the other, and there is no camera move.
 - **Not done yet:** the boss's own fixed coordinates (the area it pollutes in its second form) must go through the same function when it is built. Both stages stay blocked until the boss and the hidden tunnels are built.
 
+## Mantra's module (16-13)
+
+16-13 places Mantra (Elite 2 level 90, Potential 6, skill 3 at rank 10) on a high tile inside the pollution, 15 s into the second fragment (about 42 s). She wears `uniequip_002_mantra` at stage 3. Players' operators have no modules in the simulator; only a stage's own placed operator can wear one, and only a module reviewed in `shared/arkpedia/predefined-modules.js`.
+- **Source:** Global does not have Mantra yet, so the module's rows are the CN `battle_equip_table.json` and `uniequip_table.json` at the pinned CN commit (checked by git blob), with the prefabs and the buff template from the pinned CN client. `tools/arkpedia/predefined-module-source.mjs` keeps them in `data/arkpedia-predefined-module-source.json` (`cnTableSource`, `tables: 'cn'`). A CN row is refused when the Global tables have the module. Names and descriptions stay Chinese, like her operator record.
+- **What it does:** +145 max HP and +87 ATK. Talent 1's numbers become ATK x1.7 Elemental damage on a palsy trigger and an 18% chance to keep the layer (x1.6 and 15% below Potential 5; without the module x1.45 and 13%). The trait scales every damage she outputs to a unit in an element burst by 1.1, whatever the element or the damage type.
+- **Review:** stages 1 and 2, another module, another owner, a build below Elite 2 level 60, a changed number, a third part, a talent prefab, a filter on the element or the damage type, a named scale key, another event and a row from the Global tables are refused.
+- **Runtime:** the compiled definition is part of her record (`predefined-module-record.js`, now one of two trait effects: Logos's injury or Mantra's scale). `arkpedia-mantra.js` accepts exactly this module on top of her checked source build and adds a `hit` hook for the trait. A placed operator may appear on a polluted tile.
+- **Tests** (`test/arkpedia-stage-16-13.test.js`): the review and its refusals; the definition at both Potential steps; her arrival with the module's HP, ATK and talent numbers; x1.7 on a palsy trigger; x1.1 on Physical, Arts, True and Elemental damage during a Burn burst and not before or after it, not on injury, not on the burst's own hit, not for a player's Mantra; a headless run to the end.
+- **Not checked:** nothing in game. Whether the game shows her tile as polluted while she stands on it.
+
 ## Left in chapter 16
 
-- 16-13: the module its placed operator Mantra wears (`uniequip_002_mantra`, stage 3) must be reviewed like Logos's for 14-11; that needs the CN `battle_equip_table.json` and `uniequip_table.json` at the pinned commit, which are not cached (the owner's permission to download). Its hidden facilities and the 'Core of Stupor' are built.
+- Six-star 16-13: the rule `char_attribute_add` that gives each Heavily Polluted Facility +10,000 max HP.
 - Yurodstvo `enemy_1572_folchr` (16-16, H16-4): the boss itself (two forms, its domains, its rebirth into the second arena, the Cores it summons) and hidden tunnels switched on by a wave action. The map now fits.
 - 16-9: a watch-only story scene (training level, no cost, no cards, five dialogues; its Cores have 0 ATK), like 14-22, 15-2 and 15-19. The owner's call; it would need the Emperor's Blade `enemy_3011_dyegrd` and a stage-local Miner Guerrilla.

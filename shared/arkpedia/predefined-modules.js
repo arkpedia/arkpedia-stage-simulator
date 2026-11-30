@@ -12,12 +12,65 @@
 //   `logos_t_1` with the template `logos_e_002_t_1`: the same extra shot (probability 0.6, Arts ATK x0.6, or x0.65 from
 //   Potential 5; Slow 0.8 s), and, when the shot's target is in its Necrosis burst (`IsTargetInEPBreakRecovery` DARK),
 //   Elemental damage of ATK x0.6 after the Arts damage.
+//
+// Mantra, PRI-X `uniequip_002_mantra` stage 3 (16-13). Global does not have her yet, so the table rows are the CN ones
+// at the pinned CN commit (`cnTableSource`); texts stay in the source language, like her operator record.
+// - Attributes: +145 max HP, +87 ATK.
+// - Trait part `mantra_equip_1_3_p1` attaches `mantra_e_002[tr]` for life: damage Mantra outputs to a unit in an element
+//   burst's recovery (any element: `_checkRecoveryType` false) is scaled by `damage_scale` 1.1, with no filter on the
+//   damage type or the way it is applied. [inference: the unnamed `DamageScale` key is the trait's one blackboard key]
+// - Talent part (data only, no prefab) replaces talent 0's numbers: `atk_scale` 1.6 and `prob` 0.15, or 1.7 and 0.18
+//   from Potential 5.
 import source from '../../data/arkpedia-predefined-module-source.json' with { type: 'json' };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = action => String(action?.$type ?? '').replace('Torappu.Battle.Action.Nodes+', '').replace(', Assembly-CSharp', '');
 const pairs = rows => (rows ?? []).map(x => [x.key, x.value]);
 export const LOGOS = 'char_4133_logos', LOGOS_MODULE = 'uniequip_002_logos';
+
+export const MANTRA = 'char_4204_mantra', MANTRA_MODULE = 'uniequip_002_mantra';
+
+export function mantraModuleReviewed(e = source) {
+  const module = e.modules?.[MANTRA_MODULE], equip = module?.equip, phases = module?.battle?.phases ?? [], phase = phases[2];
+  const [trait, talent] = phase?.parts ?? [];
+  const tr = trait?.overrideTraitDataBundle?.candidates, t = talent?.addOrOverrideTalentDataBundle?.candidates;
+  const unlocked = c => c?.unlockCondition?.phase === 'PHASE_2' && c.unlockCondition.level === 60;
+  const part = key => e.prefabs?.[key]?.components?.map(c => c.data) ?? [];
+  const root = part(MANTRA_MODULE), p1 = part('mantra_equip_1_3_p1'), buffs = p1[0]?._buffs ?? [];
+  const actions = e.templates?.['mantra_e_002[tr]']?.eventToActions, out = actions?.ON_OUTPUT_DAMAGE ?? [];
+  const cond = out[0]?._conditionNode, scale = out[0]?._succeedNodes ?? [];
+  return module?.tables === 'cn' && e.cnTableSource?.commit === e.nativeSource?.commit
+    && equip?.charId === MANTRA && equip.type === 'ADVANCED' && equip.typeIcon === 'pri-x' && equip.tmplId == null
+    && equip.unlockEvolvePhase === 'PHASE_2' && equip.unlockLevel === 60
+    && phases.length === 3 && phase.equipLevel === 3 && phase.parts.length === 2
+    && same(pairs(phase.attributeBlackboard), [['max_hp', 145], ['atk', 87]]) && same(phase.tokenAttributeBlackboard, {})
+    && trait.target === 'TRAIT' && trait.isToken === false && trait.resKey === 'mantra_equip_1_3_p1'
+    && trait.addOrOverrideTalentDataBundle.candidates == null && tr?.length === 1 && unlocked(tr[0])
+    && tr[0].requiredPotentialRank === 0 && same(pairs(tr[0].blackboard), [['damage_scale', 1.1]])
+    && tr[0].rangeId == null && tr[0].prefabKey == null && tr[0].overrideDescripton == null
+    && talent.target === 'TALENT_DATA_ONLY' && talent.isToken === false && talent.resKey == null
+    && talent.overrideTraitDataBundle.candidates == null && t?.length === 2
+    && t.every(c => unlocked(c) && c.talentIndex === 0 && c.prefabKey === '1' && c.isHideTalent === false && c.rangeId == null
+      && c.tokenKey == null && c.validModeIndices == null && c.name === t[0].name)
+    && same(t.map(c => c.requiredPotentialRank), [0, 4])
+    && same(pairs(t[0].blackboard), [['atk_scale', 1.6], ['prob', .15]])
+    && same(pairs(t[1].blackboard), [['atk_scale', 1.7], ['prob', .18]])
+    && [trait, talent].every(p => p.validInGameTag == null && p.validInMapTag == null)
+    // Prefabs: the root only names an effect; the trait part holds one buff for life and overwrites no talent.
+    && root.length === 1 && same(root[0]._effects, ['equipment_system_primcaster_buff_x']) && !('_buffs' in root[0])
+    && p1.length === 1 && !('_overwriteTalentKey' in p1[0]) && buffs.length === 1
+    && buffs[0].buffKey === 'mantra_e_002[tr]' && buffs[0].templateKey === 'mantra_e_002[tr]' && buffs[0].lifeTimeType === 2
+    && buffs[0].loadFromDB === 0 && buffs[0].maxStackCnt === 1 && same(buffs[0].blackboard, [])
+    && same(buffs[0].attributes, { abnormalFlags: [], abnormalImmunes: [], abnormalAntis: [], abnormalCombos: [],
+      abnormalComboImmunes: [], attributeModifiers: [] })
+    // Trait template: output damage to a unit in any element burst's recovery is scaled, whatever its type.
+    && same(Object.keys(actions ?? {}), ['ON_OUTPUT_DAMAGE']) && same(out.map(type), ['IfElse'])
+    && type(cond) === 'IsTargetInEPBreakRecovery' && cond._target === 'MODIFIER_TARGET' && cond._checkRecoveryType === false
+    && cond._elementType === 'NONE' && out[0]._failNodes == null
+    && same(scale.map(type), ['DamageScale']) && scale[0]._filterDamageType === false && scale[0]._filterApplyWay === false
+    && scale[0]._filterModifierKey === false && scale[0]._isOneMinus === false && scale[0]._isStackable === false
+    && scale[0]._isValidStackCnt === false && scale[0]._cachedDeltaValueToBBKey === '' && scale[0]._customKey === '';
+}
 
 export function logosModuleReviewed(e = source) {
   const module = e.modules?.[LOGOS_MODULE], equip = module?.equip, phases = module?.battle?.phases ?? [], phase = phases[2];
@@ -84,18 +137,30 @@ export function logosModuleReviewed(e = source) {
     && hit[2]._sourceType === 'SOURCE' && hit[2]._targetType === 'TARGET' && hit[2]._noSource === false;
 }
 
+const fits = (build, operator) => build?.id === operator && build.elite === 2 && build.level >= 60
+  && Number.isSafeInteger(build.potential) && build.potential >= 1 && build.potential <= 6;
+const talentOf = (candidates, build) => {
+  const c = candidates.findLast(c => build.potential - 1 >= c.requiredPotentialRank);
+  return { index: 0, name: c.name, description: c.upgradeDescription, blackboard: c.blackboard, bb: Object.fromEntries(pairs(c.blackboard)) };
+};
+
 /** The reviewed module of a preset operator, or an error. `module` is `{ id, stage }`; `build` is the operator's build.
  * The stage compiler stores the result on the preset entry; the battle applies it with predefined-module-record.js and
  * never imports this file or its source data. */
 export function predefinedModuleDefinition(module, build) {
-  if (!module || module.id !== LOGOS_MODULE || module.stage !== 3 || build?.id !== LOGOS || build.elite !== 2
-    || !(build.level >= 60) || !Number.isSafeInteger(build.potential) || build.potential < 1 || build.potential > 6
-    || !logosModuleReviewed()) throw Error(`Unsupported predefined operator module: ${module?.id}`);
-  const phase = source.modules[LOGOS_MODULE].battle.phases[2];
-  const candidate = phase.parts[2].addOrOverrideTalentDataBundle.candidates.findLast(c => build.potential - 1 >= c.requiredPotentialRank);
-  return { id: LOGOS_MODULE, stage: 3, operator: LOGOS, name: source.modules[LOGOS_MODULE].equip.uniEquipName,
-    stats: { maxHp: 170, atk: 67 }, epDamageRatio: .08, element: 'apoptosis',
-    trait: phase.parts[0].overrideTraitDataBundle.candidates[0].additionalDescription,
-    talent: { index: 0, name: candidate.name, description: candidate.upgradeDescription, blackboard: candidate.blackboard,
-      bb: Object.fromEntries(pairs(candidate.blackboard)) } };
+  if (module?.stage === 3 && module.id === LOGOS_MODULE && fits(build, LOGOS) && logosModuleReviewed()) {
+    const phase = source.modules[LOGOS_MODULE].battle.phases[2];
+    return { id: LOGOS_MODULE, stage: 3, operator: LOGOS, name: source.modules[LOGOS_MODULE].equip.uniEquipName,
+      stats: { maxHp: 170, atk: 67 }, epDamageRatio: .08, element: 'apoptosis',
+      trait: phase.parts[0].overrideTraitDataBundle.candidates[0].additionalDescription,
+      talent: talentOf(phase.parts[2].addOrOverrideTalentDataBundle.candidates, build) };
+  }
+  if (module?.stage === 3 && module.id === MANTRA_MODULE && fits(build, MANTRA) && mantraModuleReviewed()) {
+    const phase = source.modules[MANTRA_MODULE].battle.phases[2];
+    return { id: MANTRA_MODULE, stage: 3, operator: MANTRA, name: source.modules[MANTRA_MODULE].equip.uniEquipName,
+      stats: { maxHp: 145, atk: 87 }, burstDamageScale: 1.1,
+      trait: phase.parts[0].overrideTraitDataBundle.candidates[0].additionalDescription,
+      talent: talentOf(phase.parts[1].addOrOverrideTalentDataBundle.candidates, build) };
+  }
+  throw Error(`Unsupported predefined operator module: ${module?.id}`);
 }
