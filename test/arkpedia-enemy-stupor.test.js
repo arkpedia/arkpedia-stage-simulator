@@ -87,6 +87,11 @@ test('its shot hits every ground unit within 1.0 of where it lands for Arts dama
   assert.ok(before[1] - near.hp >= 700, String(before[1] - near.hp));
   assert.equal(far.hp, before[2]);
   assert.deepEqual([b.life, b.finished], [life, false]);
+  // A counted Core's own death is a kill like any other (16-13 and 16-16 count theirs).
+  placing = true; const counted = b.spawnEnemy(STUPOR_CORE, { pos: [row, col + .6], route: { start: [row, col + 1], steps: [{ t: 'wait', s: 1e9 }] } }); placing = false;
+  const kills = b.killed, counts = counted.counted;
+  until(b, () => !counted.alive, b.time + 10);
+  assert.deepEqual([counts, counted.alive, b.killed - kills, b.life], [true, false, 1, life]);
   // Only the Miner Guerrilla is feared and disarmed.
   assert.deepEqual(stuporHeld(b), [near]);
   assert.deepEqual([!!near.s.flags.fear, !!near.s.flags.disarm, !!op.s.flags.fear, !!far.s.flags.fear], [true, true, false, false]);
