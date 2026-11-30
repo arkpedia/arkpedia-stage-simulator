@@ -62,6 +62,7 @@
 import { NEUTRAL_MARK } from './enemy-miner-guerrilla-features.js';
 import { isAbnormal, abnormalNative, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 import { isRampagingBeast, rampagingBeastNative } from './enemy-mirbst-features.js';
+import { STUPOR_CORE, isStuporCore, stuporCoreNative } from './enemy-stupor-features.js';
 
 export const ARMY_INFILTRATOR = 'enemy_10120_uaghst', ARMY_PHANTOM = 'enemy_10120_uaghst_2';
 export const ARMY_SHIELDGUARDS = Object.freeze(['enemy_10124_uashld', 'enemy_10124_uashld_2']);
@@ -307,12 +308,13 @@ const engagerNative = (r, n) => isArmyInfiltrator(r) ? armyInfiltratorNative(r, 
 const engageText = r => { const n = r.talents.bb['BlockMcreep.block_mcreep_cnt']; return isArmyShieldguard(r) ? SHIELD_TEXT(n) : isFortbreaker(r) ? FORT_TEXT(n) : ENGAGE_TEXT(n); };
 export const ARMY_FEATURES = Object.freeze({
   // The Infiltrator's unblockable handbook line is the shared key 'ability:无法被阻挡' (enemy-reactive-features.js).
-  'talent:BlockMcreep': { matchesRecord: isEngager, covers: engagerNative,
+  'talent:BlockMcreep': { matchesRecord: r => isEngager(r) || isStuporCore(r), covers: (r, n) => isStuporCore(r) ? stuporCoreNative(r, n) : engagerNative(r, n),
     note: 'Army Infiltrator, Phantom, Shieldguards, Commanders, the Fortbreaker and the Abnormal creatures: engage Miner Guerrillas in reach (both stand); the Infiltrators attack only neutral units',
     // The army soldiers' engagement rides on a general ability of theirs; the Abnormal creatures' does not.
-    nativeClaim: p => ({ active: /^enemy_1012[67]_rk/.test(p?.rootName ?? '') ? 0 : 1 }),
+    // Nor does the 'Core of Stupor', where the talent is dormant.
+    nativeClaim: p => ({ active: /^enemy_1012[678]_/.test(p?.rootName ?? '') ? 0 : 1 }),
     explains: (text, r) => !isAbnormal(r) && text === engageText(r),
-    ability: r => ({ kind: 'minerEngage', params: () => minerEngageParams(r) }) },
+    ability: r => isStuporCore(r) ? null : { kind: 'minerEngage', params: () => minerEngageParams(r) } },
   'talent:ExtraPower': { matchesRecord: isArmyShieldguard, covers: armyShieldguardNative,
     note: 'Army Shieldguards: Physical and Arts damage taken is reduced while they hold the commander\'s order',
     explains: text => text === SHIELD_ORDER_TEXT,
@@ -329,7 +331,12 @@ export const ARMY_FEATURES = Object.freeze({
     nativeClaim: () => ({ active: 1 }), explains: text => text === SHELL_TEXT || text === SHELL_ORDER_TEXT,
     ability: r => ({ kind: 'burningShell', params: () => burningShellParams(r) }) },
   // The Slug's barrier is the shared key 'talent:Shield' (enemy-features.js).
-  'talent:M0Shield': { ...abnormalBarrierFeature(engageNative), nativeClaim: () => ({ active: 1 }) },
+  // On the 'Core of Stupor' the talent is dormant: no object carries it (enemy-stupor-features.js).
+  'talent:M0Shield': (barrier => ({ ...barrier, matchesRecord: r => barrier.matchesRecord(r) || isStuporCore(r),
+    covers: (r, n) => isStuporCore(r) ? stuporCoreNative(r, n) : barrier.covers(r, n),
+    nativeClaim: p => ({ active: p?.rootName === STUPOR_CORE ? 0 : 1 }),
+    explains: (text, r) => !isStuporCore(r) && barrier.explains(text, r),
+    ability: r => isStuporCore(r) ? null : barrier.ability(r) }))(abnormalBarrierFeature(engageNative)),
   'skill:M1Start': { matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative), nativeClaim: () => ({ wrappers: 1 }),
     note: 'Abnormal creatures: the change of mode when the barrier breaks (kind minerBarrier)' },
   // Shared with the Rampaging Abnormal Manglerbeast, whose form 2 does hit `attack@max_target` units (enemy-mirbst-features.js).

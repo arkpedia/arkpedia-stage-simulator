@@ -3,7 +3,7 @@
   "scope": "Compiled execution plans for already-admitted records; source admission remains separate. Plans belong in shared enemy-definition components, not a duplicated global payload.",
   "source": {
     "data/arkpedia-enemy-records.json": "b75ba11f79473268f8408b28df67165101997fbf8ec8bdcfaa6f68354111b3a8",
-    "data/arkpedia-enemy-support.json": "64dd1b641246a15e676887092aa8dadbbf67ecada48a4ec6400445edb301e9f7",
+    "data/arkpedia-enemy-support.json": "d23aae48b4f2ef19298d0d31591f3466b0abe36e44fd94df5888d3adf1f8ef31",
     "shared/arkpedia/enemy-runtime-compiler.js": "277cdbe67612b39a03bc0ea0cf9dc57a96a05c877e85b3083d5dd2ac67e34bf6",
     "shared/arkpedia/enemy-runtime-plan.js": "854942a6ddfceb1af2a6dba4ba19a9c3fb2db65122e1789e3ebe8186c908471f",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
@@ -163,13 +163,13 @@
     "data/arkpedia-famiglia-basics-animations.json": "1566c50c15e3b31c0eea77ed4788ea9a6178dc7b2cfe7ff2f8ab7d06aad11c71"
   },
   "summary": {
-    "records": 998,
-    "entries": 1019,
-    "abilities": 953,
+    "records": 1000,
+    "entries": 1021,
+    "abilities": 955,
     "traits": 71,
     "properties": 4,
-    "serializedBytes": 309344,
-    "plansSha256": "e5289cf197120c24e4fe1cc4223d243957901ef19d846eadb761fc80b5a8e886",
+    "serializedBytes": 309738,
+    "plansSha256": "8dd9bf2d1cf61b054543b5d5524ff4828f7d072c6bfaea1618708885981d79ee",
     "kinds": [
       {
         "kind": "abandonedSplash",
@@ -1206,6 +1206,10 @@
       {
         "kind": "stunAttack",
         "instances": 4
+      },
+      {
+        "kind": "stuporCore",
+        "instances": 2
       },
       {
         "kind": "sudaram",

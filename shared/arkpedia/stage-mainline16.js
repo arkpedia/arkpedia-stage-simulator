@@ -47,7 +47,7 @@ export const MAINLINE16_CARDS = Object.freeze(['trap_001_crate']);
 export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'enemy_1109_uabone', 'enemy_10120_uaghst', 'enemy_10120_uaghst_2',
   'enemy_10121_uasnip', 'enemy_10121_uasnip_2', 'enemy_10122_uacann', 'enemy_10122_uacann_2', 'enemy_10123_uareap', 'enemy_10123_uareap_2',
   'enemy_10124_uashld', 'enemy_10124_uashld_2', 'enemy_10125_uacomd', 'enemy_10125_uacomd_2',
-  'enemy_10126_rkbomb', 'enemy_10126_rkbomb_2', 'enemy_10127_rkmbst', 'enemy_10127_rkmbst_2', 'enemy_1571_mirbst']);
+  'enemy_10126_rkbomb', 'enemy_10126_rkbomb_2', 'enemy_10127_rkmbst', 'enemy_10127_rkmbst_2', 'enemy_1571_mirbst', 'enemy_10128_fearpj']);
 const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty',
   // The stairs of 16-12 and H16-2: ground nothing is deployed on. The boss leaves the field over them.
   'tile_pollution_roadf'];

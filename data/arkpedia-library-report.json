@@ -4,7 +4,7 @@
   "blocked": 2638,
   "componentObjects": 8523,
   "componentBytes": 20336545,
-  "manifestBytes": 1323696,
+  "manifestBytes": 1323291,
   "inlineStageBytes": 27756454,
   "referencedComponentBytes": 30557553,
   "priorities": [
@@ -17081,19 +17081,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10128_fearpj",
-      "stages": [
-        "16-13",
-        "16-13_six_star",
-        "16-16",
-        "16-16_six_star",
-        "16-9",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10208_mucow",
       "stages": [
         "17-10",
@@ -21825,22 +21812,15 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-13",
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "stage-rules",
       "reason": "Unsupported additive character attribute rule",
       "stages": [
         "16-13_six_star",
         "isw-no_level_obt_roguelike_ro3_level_rogue3_5-6"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "16-13_six_star"
+      ]
     },
     {
       "kind": "grid-size",
@@ -24537,7 +24517,9 @@
       "stages": [
         "16-13"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "16-13"
+      ]
     },
     {
       "kind": "conditional",
@@ -24558,6 +24540,14 @@
     {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3010_mcreep",
+      "stages": [
+        "16-9"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
       "stages": [
         "16-9"
       ],

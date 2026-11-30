@@ -39,7 +39,8 @@ const ordered = e => !!e.findBuff(ARMY_ORDER_BUFF);
 const enlist = e => { e.mem.fieldArmy = true; };
 /** Ground units of the sides an army soldier fights whose body touches the circle: player units an area effect may
  * select, and Miner Guerrillas. */
-const inCircle = (b, e, x, y, r) => [
+/** Ground units of the player's sides and Miner Guerrillas whose body touches the circle. */
+export const inCircle = (b, e, x, y, r) => [
   ...b.alliesInRadius(x, y, r + ALLY_COLLIDER_RADIUS, null).filter(u => !u.isFlying && areaSelectable(e, u)),
   ...b.neutralUnits.filter(u => live(u) && u.mem.minerGuerrilla && !u.isFlying && Math.hypot(u.x - x, u.y - y) <= r + MINER_BODY + 1e-9)];
 
