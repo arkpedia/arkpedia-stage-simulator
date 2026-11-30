@@ -347,3 +347,41 @@ export function leakSeeker(p) {
     },
   };
 }
+
+// ----- the Three-Lives Flower -----
+const STRENGTHENED = 'leakThorns:strengthened';
+export function leakThorns(p) {
+  if (!(p?.delay > 0 && p.duration > 0 && p.value > 0 && p.high > 0 && p.max >= 1 && p.radius > 0)) throw Error('Invalid Three-Lives Flower parameters');
+  return {
+    spawn(b, e, a) { a.leaks = 0; a.returns = 0; a.areas = 0; a.late = 0; e.profile.deferHit = true; e.profile.shot = 'none'; },
+    // enemy_muveg_t[scale_up]: for `duration`; again, it starts over.
+    leak(b, e, a) { a.leaks += 1; b.addBuff(e, { key: STRENGTHENED, duration: p.duration, refresh: 'replace', visible: true }); },
+    // muveg_attack_damage: the hit is a buff on the target that goes off after `delay`, with the ATK it had then.
+    attack(c, b, e, a) {
+      const amount = e.s.atk * (e.profile?.atkScale ?? 1);
+      for (const t of c.targets ?? []) {
+        const life = t.deploySeq;
+        b.after(p.delay, () => {
+          if (!live(t) || t.deploySeq !== life) return;
+          a.late += 1;
+          b.dealDamage(e.alive ? e : null, t, { amount, type: 'phys', isAttack: true, applyWay: 'none', ...(e.alive ? {} : { sourceless: true }), tags: ['leakThorns:attack'] });
+        });
+      }
+    },
+    // enemy_muveg_t ON_TAKE_DAMAGE: to the one that hurt it, or around that one while strengthened. Its own answer has
+    // no source, so two Flowers never answer each other.
+    taken(c, b, e, a) {
+      const by = c.source;
+      if (!by || by === e || by.side !== 'ally' || !live(by) || !(c.amount > 0)) return;
+      if (!e.findBuff(STRENGTHENED)) {
+        a.returns += 1;
+        b.dealDamage(null, by, { amount: p.value, type: 'phys', sourceless: true, isAttack: false, applyWay: 'none', tags: ['leakThorns', 'leakThorns:single'] });
+        return;
+      }
+      a.areas += 1;
+      const hit = b.alliesInRadius(by.x, by.y, p.radius, null, { includeDevices: false }).filter(u => live(u) && !u.hidden)
+        .sort((x, y) => Math.hypot(x.x - by.x, x.y - by.y) - Math.hypot(y.x - by.x, y.y - by.y) || x.deploySeq - y.deploySeq).slice(0, p.max);
+      for (const u of hit) b.dealDamage(null, u, { amount: p.high, type: 'phys', sourceless: true, isAttack: false, applyWay: 'none', tags: ['leakThorns', 'leakThorns:area', 'splash'] });
+    },
+  };
+}

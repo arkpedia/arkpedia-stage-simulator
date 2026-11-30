@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1269,
-  "blocked": 2623,
-  "componentObjects": 8616,
-  "componentBytes": 20569367,
-  "manifestBytes": 1320969,
-  "inlineStageBytes": 28127600,
-  "referencedComponentBytes": 30971157,
+  "available": 1271,
+  "blocked": 2621,
+  "componentObjects": 8626,
+  "componentBytes": 20587833,
+  "manifestBytes": 1320335,
+  "inlineStageBytes": 28165225,
+  "referencedComponentBytes": 31013515,
   "priorities": [
     {
       "kind": "branch-program",
@@ -8479,36 +8479,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_2023_sypult",
       "stages": [
@@ -8948,6 +8918,34 @@
         "pv-tr-1"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-11",
+        "17-11_six_star",
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "17-8",
+        "17-8_six_star",
+        "17-9",
+        "17-9_six_star",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "stage-rules",
@@ -16906,19 +16904,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10206_muveg",
-      "stages": [
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10096_crprp",
       "stages": [
         "ad-2",
@@ -20361,16 +20346,6 @@
         "go-9",
         "go-ex-8",
         "go-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10206_muveg_2",
-      "stages": [
-        "h17-1",
-        "h17-3",
-        "h17-4"
       ],
       "soleReportedBlockerStages": []
     },

@@ -6,6 +6,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Second batch:** the Leak Source itself, the Leak Marker that makes one every 55 s, and the Xenofungus that charges a Marker. Publishes 17-3 and its six-star variant (1,263 available; main story 520 of 564).
 - **Third batch:** the Stonebreaker Grass, which splits once when a Leak Source affects it. Publishes 17-4 and its six-star variant (1,265 available; main story 522 of 564).
 - **Fourth batch:** Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed; a Leak Marker's starting SP; Leak Sources sent by a wave. Publishes 17-5, 17-6 and their six-star variants (1,269 available; main story 526 of 564). TR-28 opened with them and was then skipped by the owner's decision (2026-11-30).
+- **Fifth batch:** the Three-Lives Flower, which strikes back at whoever hurts it. Publishes 17-7 and its six-star variant (1,271 available; main story 528 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -105,6 +106,20 @@ Kind `leakSeeker`; review `seekerNative`; clocks in `data/arkpedia-leak-animatio
 - **Tests** (`test/arkpedia-stage-17-5.test.js`, 8): two Samples on one route; TR-28 blocked; the review of both forms and its refusals; a Marker's starting SP and a wave's Leak Source; seeking, both growths and the return to its route; the burst by form, silenced, and on leaving; a growth cut short; all four levels to the end.
 - **Not checked:** nothing in game or in the browser.
 
+## The Three-Lives Flower `enemy_10206_muveg` (PRTS 三生花), its stronger form, and 17-7
+
+Kind `leakThorns`; review `thornNative`. Its talent name `MuradPollut` is the key F-009 also uses: the one entry `talent:MuradPollut` reviews each by its own record.
+- **Its attack:** the blow deals nothing; 0.7 s later the target takes its ATK as Physical damage. A target that has left the field by then takes nothing.
+- **Hurt by a unit of the players' side:** that unit takes 350 Physical damage with no source (450 from the stronger form).
+- **For 5 s after a Leak Source affects it** (affected again, the 5 s start over): instead, up to five of the players' units within 1.0 of the one that hurt it take 550 each (650).
+- **Simplifications and inferences:**
+  - It answers every hit that deals damage, not only attacks; the data's trigger is "takes damage".
+  - Damage with no source, and damage from another enemy, gets no answer (there is no one to answer).
+  - The five are the nearest to the one that hurt it; the data only gives the limit.
+- **17-7:** PRTS's 28 enemies; its hidden groups never come.
+- **Tests** (`test/arkpedia-stage-17-7.test.js`, 5): the review of both forms and its refusals, with F-009 still reviewed under the shared name; the late hit; the answer to one unit; the area answer, its 1.0 radius and its 5 s; both variants to the end.
+- **Not checked:** nothing in game or in the browser.
+
 ## Left in chapter 17
 
-The Samples that feed on or remove Leak Sources (`muveg`, `mubrut`, `mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+The Samples that feed on or remove Leak Sources (`mubrut`, `mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

@@ -56,6 +56,14 @@
 // - DefaultBoom / S1Boom / S2Boom (`projectile_on_killed`, not while silenced): killed, it leaves
 //   `projectile_enemy_mufly`, which after 1 s deals `atk_scale` (1 / 2 / 3) x ATK Physical damage to the players'
 //   ground units inside its 1.25 circle, camouflaged or not.
+//
+// Three-Lives Flower `enemy_10206_muveg` (PRTS 三生花; and `_2`; kind leakThorns):
+// - Its attack deals nothing itself: it puts `muveg_attack_damage` on the target, which 0.7 s later deals ATK as
+//   Physical damage.
+// - ReverseDamage `enemy_muveg_t`, whenever it takes damage: `atk_value` (350) Physical damage with no source to the one
+//   that hurt it; while it holds `enemy_muveg_t[scale_up]`, `high_atk_value` (550) instead to up to `max_target` (5) of
+//   the players' units within 1.0 of the one that hurt it.
+// - `MuradPollut` gives it `enemy_muveg_t[scale_up]` for `duration` (5) s; again, it starts over.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
@@ -216,6 +224,35 @@ export function xenofungusNative(r, n) {
     && types(give?.ON_BUFF_START) === 'ModifySp' && give.ON_BUFF_START[0]._spString === 'sp' && give.ON_BUFF_START[0]._targetType === 'BUFF_OWNER';
 }
 
+// ----- the Three-Lives Flower -----
+export const THORNS = Object.freeze(['enemy_10206_muveg', 'enemy_10206_muveg_2']);
+const THORN_TEXTS = ['受到攻击时对目标造成物理伤害', '受到<泄漏源>的影响后一段时间内，受到攻击时造成的物理伤害变为溅射且伤害提升'];
+const THORN_KEYS = ['MuradPollut.duration', 'ReverseDamage.atk_value', 'ReverseDamage.high_atk_value', 'ReverseDamage.max_target', 'ReverseDamage.range_radius'];
+export const isThorn = r => THORNS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export function thornNative(r, n) {
+  const bb = r?.talents?.bb ?? {};
+  if (!isThorn(r) || r.applyWay !== 'MELEE' || r.stats.motion !== 'WALK' || r.stats.dmgType !== 'phys' || r.skills.length || !same(sorted(bb), THORN_KEYS)
+    || !(bb['MuradPollut.duration'] > 0) || !(bb['ReverseDamage.atk_value'] > 0) || !(bb['ReverseDamage.high_atk_value'] > bb['ReverseDamage.atk_value'])
+    || !Number.isSafeInteger(bb['ReverseDamage.max_target']) || bb['ReverseDamage.max_target'] < 1 || bb['ReverseDamage.range_radius'] !== 1
+    || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), THORN_TEXTS)) return false;
+  const ref = x => n?.$ref?.(x), root = n?.[r.prefabKey]?.find(x => '_modes' in x), attack = ref(ref(root?._modes?.[0])?._combat);
+  const buffs = name => (n?.[name] ?? []).find(x => x._buffs?.length)?._buffs ?? [];
+  const late = n?.$template?.('muveg_attack_damage')?.eventToActions?.ON_BUFF_TRIGGER, back = n?.$template?.('enemy_muveg_t')?.eventToActions?.ON_TAKE_DAMAGE;
+  const [branch] = back ?? [], area = branch?._succeedNodes?.[0], single = branch?._failNodes?.[0];
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1 && attack?._animKey === 'Attack' && !attack._projectileKey
+    && same((attack._activeBuffs ?? []).map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.lifeTime, b.triggerInterval, b.triggerCnt]), [['muveg_attack_damage', 'muveg_attack_damage', 1, 1, f32(.7), 1]])
+    && type(late?.[0]) === 'AdvancedApplyDamage' && late[0]._damageType === 'PHYSICAL' && late[0]._targetType === 'BUFF_OWNER' && late[0]._defaultAtkScale === 1
+    && same(buffs('MuradPollut').map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.durationKey]), [['enemy_muveg_t[scale_up]', 'empty', 1, 'duration']])
+    && same(buffs('ReverseDamage').map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_muveg_t', 'enemy_muveg_t', 2]])
+    && back?.length === 1 && type(branch) === 'IfElse' && type(branch._conditionNode) === 'CheckContainsBuff' && same(branch._conditionNode._buffKeys, ['enemy_muveg_t[scale_up]'])
+    && type(area) === 'AOEDamage' && area._targetType === 'MODIFIER_SOURCE' && area._damageType === 'PHYSICAL' && area._useRadius === true && area._radius === 1
+    && area._useDamageFromBB === true && area._damageKey === 'high_atk_value' && area._isNoSourceDamage === true && area._maxTargetCountKey === 'max_target' && area._targetOptions.targetSide === 'ENEMY'
+    && type(single) === 'FixedValueDamage' && single._damageType === 'PHYSICAL' && single._damageKey === 'atk_value' && single._noSourceDamage === true
+    && single._targetType === 'MODIFIER_SOURCE' && single._multiplierByKey === false;
+}
+export const thornParams = r => ({ delay: .7, duration: r.talents.bb['MuradPollut.duration'], value: r.talents.bb['ReverseDamage.atk_value'], high: r.talents.bb['ReverseDamage.high_atk_value'],
+  max: r.talents.bb['ReverseDamage.max_target'], radius: r.talents.bb['ReverseDamage.range_radius'] });
+
 // ----- the Stonebreaker Grass -----
 export const SPLITTER = 'enemy_10204_mudia';
 const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
@@ -290,8 +327,12 @@ export const LEAK_FEATURES = Object.freeze({
   'skill:SummonSelf': { matchesRecord: isSplitter, covers: splitterNative, note: 'Stonebreaker Grass: splits once when a Leak Source affects it (kind leakSplit)',
     nativeClaim: () => ({ wrappers: 1 }), explains: text => text === SPLIT_TEXT, dependsOn: () => [SPLITTER],
     ability: () => ({ kind: 'leakSplit', params: () => ({ child: SPLITTER, offset: .5, ...splitClock() }) }) },
-  'talent:MuradPollut': { matchesRecord: isLeakHealer, covers: leakHealerNative, note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal)',
-    explains: text => text === HEAL_TEXT, ability: r => ({ kind: 'leakHeal', params: () => ({ ratio: r.talents.bb['MuradPollut.hp_ratio'] }) }) },
+  // Two enemies carry values under this talent name: F-009 (its heal) and the Three-Lives Flower (how long it is strengthened).
+  'talent:MuradPollut': { matchesRecord: r => isLeakHealer(r) || isThorn(r), covers: (r, n) => isThorn(r) ? thornNative(r, n) : leakHealerNative(r, n),
+    note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal) / Three-Lives Flower: strikes back, in an area while strengthened (kind leakThorns)',
+    explains: (text, r) => isThorn(r) ? THORN_TEXTS.includes(text) : text === HEAL_TEXT,
+    ability: r => isThorn(r) ? { kind: 'leakThorns', params: () => thornParams(r) } : { kind: 'leakHeal', params: () => ({ ratio: r.talents.bb['MuradPollut.hp_ratio'] }) } },
+  'talent:ReverseDamage': { matchesRecord: isThorn, covers: thornNative, note: 'Three-Lives Flower: what it deals back' },
   [`ability:${SHOT_TEXT}`]: { matchesRecord: isLeakShooter, covers: leakShooterNative, note: 'Experimental Sample R-044: its next attack is Arts after a Leak Source affects it (kind leakArtsShot)',
     nativeClaim: () => ({ active: 1 }), explains: text => text === SHOT_TEXT, ability: () => ({ kind: 'leakArtsShot', params: () => ({}) }) },
   'talent:CheckAppear': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: its rays, its reveal and the counter on the tiles around it (kind leakSource)',
