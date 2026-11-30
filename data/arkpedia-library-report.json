@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1283,
-  "blocked": 2609,
-  "componentObjects": 8703,
-  "componentBytes": 20771417,
-  "manifestBytes": 1318254,
-  "inlineStageBytes": 28438527,
-  "referencedComponentBytes": 31318049,
+  "available": 1288,
+  "blocked": 2604,
+  "componentObjects": 8740,
+  "componentBytes": 20874088,
+  "manifestBytes": 1317882,
+  "inlineStageBytes": 28578352,
+  "referencedComponentBytes": 31472240,
   "priorities": [
     {
       "kind": "branch-program",
@@ -14744,40 +14744,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-13",
-        "17-13_six_star",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10204_mudia_2",
-      "stages": [
-        "17-13",
-        "17-13_six_star",
-        "17-15",
-        "17-15_six_star",
-        "17-18",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10016_sggint",
       "stages": [
@@ -18634,6 +18600,19 @@
         "vec-d_act1break_h04"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",

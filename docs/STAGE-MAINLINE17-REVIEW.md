@@ -10,12 +10,13 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Sixth batch:** 'Xixiga', whose next attack hits three times after a Leak Source affects it, and the supplied Roadblock. Publishes 17-8, 17-11 and their six-star variants (1,275 available; main story 532 of 564).
 - **Seventh batch:** 'Lihuo', which leaves a Leak Source when it is killed. Publishes 17-9 and its six-star variant (1,277 available; main story 534 of 564).
 - **Eighth batch:** 'Rusalka', which flies to the nearest Leak Source, gains ATK on it and removes it; two hidden-group rule forms. Publishes 17-10, 17-12, 17-17 and their six-star variants (1,283 available; main story 540 of 564).
+- **Ninth batch:** the Crimson Stonebreaker Grass, and a hidden Leak Marker that never appears. Publishes 17-13, its six-star variant, and H17-1 to H17-3 (1,288 available; main story 542 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
 Every level of the chapter names it. Its stored configuration says one thing: how a Leak Source is put on a tile (one tile, harmless, not counted as defeated), which the Sample that leaves one behind when it dies uses.
 - **Review** (`shared/arkpedia/stage-mainline17.js`, `mainline17NativeReviewed`): two parts, the enemy named, one tile, harmless, uncounted, no delay, no buff. The tile must be one that can be built on (ground or high) and walked across; nothing else is asked of it. The level's rule may carry only the system's name.
-- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device but Leak Markers standing from the start, no supplied card but the Roadblock (17-8), no branch and ordinary tiles. The level may not rewrite the Leak Source's data. A wave may send one (17-5, 17-6, TR-28): it cannot move, so it stays where its route starts, and is like any other from then on.
+- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device but Leak Markers (standing from the start, or hidden and named by no wave action: 17-13's second Marker never appears and the stage build leaves it out), no supplied card but the Roadblock (17-8), no branch and ordinary tiles. The level may not rewrite the Leak Source's data. A wave may send one (17-5, 17-6, TR-28): it cannot move, so it stays where its route starts, and is like any other from then on.
 - **Extraction:** `tools/arkpedia/extract-stage-environments.py` now keeps the system in `data/arkpedia-environment-native-source.json`.
 
 ## The two Experimental Samples (17-2)
@@ -81,7 +82,7 @@ Kind `leakSplit`; review `splitterNative`; clocks in `data/arkpedia-leak-animati
 - **Inferences:**
   - A cast cut short before its event (a Stun) leaves it unmarked, so the next Leak Source can split it. A stunned one does not start.
   - The half tile is taken around where it stands; PRTS says around its tile's centre.
-- **The stronger form `enemy_10204_mudia_2`:** its template names the base enemy as the copy. Not reviewed; stages with it stay blocked.
+- **The stronger form `enemy_10204_mudia_2` (Crimson Stonebreaker Grass, ninth batch):** reviewed under the same rule. Its prefab uses the same template, whose summon names the base enemy, so by the data its copy is a plain Stonebreaker Grass. PRTS's text says the copy is a Crimson one. The data is followed. **Open owner check:** which one appears in game (17-13 has 66 of them).
 - **Not kept by the native view:** the two components that attach the split to the cast's event and mark the cast as running; both are in the prefab dump.
 - **17-4:** three plants of a hidden group never come (no rule switches the group on); PRTS counts 7, as here.
 - **Tests** (`test/arkpedia-stage-17-4.test.js`, 5): the review and its refusals; the split (time, place, count, marks, once only); a cast cut short, and a death before the event; a real ray; both variants to the end.
@@ -164,6 +165,13 @@ Kind `leakDrinker`; review `leakDrinkerNative`.
 - **Tests** (`test/arkpedia-stage-17-10.test.js`, 7): Silence and Stun on the skill; the review of both forms and its refusals; the aura; the skill's times, stacks, removal and cooldown; the skill cut short and the limit of 40; the hidden groups by difficulty; all six levels to the end.
 - **Not checked:** nothing in game or in the browser. Open owner checks: whether its 15 s run from the start of its skill, and the six-star counts above.
 
+## 17-13 and the hard levels H17-1 to H17-3
+
+- **17-13:** PRTS's 72 enemies, 66 of them Crimson Stonebreaker Grass; one more plain one, and one more in the total, for each split.
+- **H17-1, H17-2, H17-3:** they opened with this batch because every enemy in them is now built. PRTS's 102, 59 and 50 enemies and each enemy's count match. H17-3's five Markers start at 5 / 15 / 25 / 15 / 5 SP, as PRTS says; H17-2's Marker is given -15, which changes nothing.
+- **Tests** (`test/arkpedia-stage-17-13.test.js`, 3): the stronger form's review and its plain copy in a battle; the hidden Marker in the gate and in 17-13; all five levels to the end.
+- **Not checked:** nothing in game or in the browser.
+
 ## Left in chapter 17
 
-`muwiz` (17-15), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (a preset operator with an override), 17-15 (`muwiz`), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.

@@ -43,7 +43,7 @@ const plant = (b, row, col) => {
   return e;
 };
 
-test('the Stonebreaker Grass is reviewed: one copy of itself at the cast\'s event, both marked; its stronger form is not', () => {
+test('the Stonebreaker Grass is reviewed: one copy of itself at the cast\'s event, both marked', () => {
   assert.deepEqual([support.enemies[SPLITTER].policy, support.enemies[SPLITTER].reasons, support.enemies[SPLITTER].spawns], ['stats-attacks-and-features', [], [SPLITTER]]);
   assert.equal(splitterNative(record(SPLITTER), nat(SPLITTER)), true);
   const edit = fn => { const r = clone(record(SPLITTER)); fn(r); return r; };
@@ -54,8 +54,7 @@ test('the Stonebreaker Grass is reviewed: one copy of itself at the cast\'s even
     'two events': c => { c.enemies[SPLITTER].events.Skill.push(clone(c.enemies[SPLITTER].events.Skill[0])); } })) {
     const c = clone(clocks); fn(c); assert.equal(splitterNative(record(SPLITTER), nat(SPLITTER), c), false, name);
   }
-  assert.equal(support.enemies.enemy_10204_mudia_2.policy, null, 'its template names the base enemy: left for its own review');
-  for (const id of ['17-13', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-16', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('affected by a Leak Source it stops and splits: after 1.17 s a marked copy within half a tile, counted; neither splits again', async () => {

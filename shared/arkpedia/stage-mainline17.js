@@ -12,7 +12,7 @@ import environments from '../../data/arkpedia-environment-native-source.json' wi
 export const MAINLINE17_SYSTEM = 'env_v073_mainline17_ctrl', LEAK_SOURCE = 'enemy_10211_murad';
 /** Enemies whose part in the chapter is built: they do nothing until a Leak Source reaches them. */
 export const MAINLINE17_ENEMIES = Object.freeze(['enemy_10201_muinf', 'enemy_10201_muinf_2', 'enemy_10202_mubow', 'enemy_10202_mubow_2',
-  'enemy_10203_mumag', 'enemy_10203_mumag_2', 'enemy_10204_mudia', 'enemy_10205_mufly', 'enemy_10205_mufly_2',
+  'enemy_10203_mumag', 'enemy_10203_mumag_2', 'enemy_10204_mudia', 'enemy_10204_mudia_2', 'enemy_10205_mufly', 'enemy_10205_mufly_2',
   'enemy_10206_muveg', 'enemy_10206_muveg_2', 'enemy_10207_mubrut', 'enemy_10207_mubrut_2', 'enemy_10208_mucow', 'enemy_10208_mucow_2',
   'enemy_10209_mubag', 'enemy_10209_mubag_2', LEAK_SOURCE]);
 /** A supplied Roadblock is an ordinary device: a Leak Source is never put on its tile, and no ray stops at it. */
@@ -50,7 +50,10 @@ export function mainline17Supported(level) {
   const sent = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key)));
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...sent]);
   const scripted = (level.waves ?? []).some(w => (w.fragments ?? []).some(f => (f.actions ?? []).some(a => a.actionType === 'ACTIVATE_PREDEFINED')));
-  return !scripted && insts.every(t => t.inst?.characterKey === LEAK_MARKER && t.hidden !== true) && cards.every(c => MAINLINE17_CARDS.includes(c.inst?.characterKey) && c.hidden !== true) && !Object.keys(level.branches ?? {}).length
+  // A hidden Leak Marker that no wave action names never appears (17-13's second one): the stage build leaves it out.
+  // One that an action switches on is not built.
+  const named = new Set((level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).map(a => a.key))));
+  return !scripted && insts.every(t => t.inst?.characterKey === LEAK_MARKER && (t.hidden !== true || typeof t.alias === 'string' && !named.has(t.alias))) && cards.every(c => MAINLINE17_CARDS.includes(c.inst?.characterKey) && c.hidden !== true) && !Object.keys(level.branches ?? {}).length
     && [...ids].every(id => MAINLINE17_ENEMIES.includes(id))
     // A Leak Source's own data is the database's: a level that rewrites it is not reviewed.
     && !(level.enemyDbRefs ?? []).some(r => r.id === LEAK_SOURCE && (r.overwrittenData != null || ![0, undefined].includes(r.level)))

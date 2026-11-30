@@ -43,8 +43,8 @@
 // it is splitting (`enemy_mudia_summon_ing`) or has split (`enemy_mudia_casted_flag`), it is made to cast SummonSelf,
 // whatever it was doing. At the cast's attack event (clip Skill: 2 s, event at 1.1667 s; arkpedia-leak-animations.json)
 // `enemy_mudia_summon_self` summons one `enemy_10204_mudia` on its own route, within 0.5 of where it is on each axis,
-// counted by the wave, carrying the flag; then it takes the flag itself. The stronger form's template names the same
-// base enemy; it is not reviewed here.
+// counted by the wave, carrying the flag; then it takes the flag itself. The stronger form `enemy_10204_mudia_2` has the
+// same template, so its copy is the base enemy too.
 //
 // Experimental Sample A-000 `enemy_10205_mufly` (and `_2`; kind leakSeeker): a flyer with no attack and three modes.
 // - TraceTarget (modes 0 and 1; a new search every `_searchCoolDown` 1 s): it flies to the nearest Leak Source that
@@ -354,18 +354,21 @@ export const leakMakerParams = (r, t = deviceTables) => ({ count: r.talents.bb['
 // ----- the Stonebreaker Grass -----
 export const SPLITTER = 'enemy_10204_mudia';
 const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
-export const isSplitter = r => r?.prefabKey === SPLITTER && r.key === SPLITTER;
-const splitClock = (c = clocks) => { const e = c.enemies?.[SPLITTER], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
+/** Both forms. The stronger one's prefab uses the same template, whose summon names the base enemy: by the data a
+ * Crimson Stonebreaker Grass splits off a plain one. PRTS's text names the stronger form; the data is followed. */
+export const SPLITTERS = Object.freeze([SPLITTER, 'enemy_10204_mudia_2']);
+export const isSplitter = r => SPLITTERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+const splitClock = (key, c = clocks) => { const e = c.enemies?.[key], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
 export function splitterNative(r, n, c = clocks) {
   const s = r?.skills?.[0];
   if (!isSplitter(r) || r.applyWay !== 'MELEE' || r.stats.motion !== 'WALK' || r.skills.length !== 1 || s.prefabKey !== 'SummonSelf' || s.spCost !== 0
     || s.cooldown < 99999 || Object.keys(s.bb).length || Object.keys(r.talents.bb).length || Object.keys(r.talents.bbStr ?? {}).length
     || !same(r.abilities.map(a => a.text), [SPLIT_TEXT])) return false;
-  const root = n?.[SPLITTER]?.find(x => '_modes' in x), rows = n?.SummonSelf ?? [], wrap = rows.find(x => '_maxTriggerTime' in x), cast = rows.find(x => x._animKey === 'Skill');
+  const root = n?.[r.prefabKey]?.find(x => '_modes' in x), rows = n?.SummonSelf ?? [], wrap = rows.find(x => '_maxTriggerTime' in x), cast = rows.find(x => x._animKey === 'Skill');
   // The native view keeps the skill's wrapper and cast, not the two components that attach its buffs (the split at the
   // attack event, the busy flag for the cast's length); those are read in the prefab dump.
   const react = n?.$template?.('enemy_mudia_summon')?.eventToActions?.ON_BUFF_START, split = n?.$template?.('enemy_mudia_summon_self')?.eventToActions?.ON_BUFF_START, node = split?.[0];
-  const clock = splitClock(c);
+  const clock = splitClock(r.prefabKey, c);
   return root?._modes?.length === 1 && root._sideTypeIndex === 1 && wrap?._maxTriggerTime === -1 && !!cast
     && same(reaction(n).map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_mudia_summon', 'enemy_mudia_summon', 0]])
     && types(react) === 'CheckContainsBuff,IfNot,CheckContainsBuff,IfNot,TriggerEnemySkill' && same(react[0]._buffKeys, ['enemy_mudia_summon_ing'])
@@ -432,7 +435,7 @@ export const LEAK_FEATURES = Object.freeze({
   // skill:Charge (its growth) is a shared key: enemy-features.js dispatches to this review.
   'skill:SummonSelf': { matchesRecord: isSplitter, covers: splitterNative, note: 'Stonebreaker Grass: splits once when a Leak Source affects it (kind leakSplit)',
     nativeClaim: () => ({ wrappers: 1 }), explains: text => text === SPLIT_TEXT, dependsOn: () => [SPLITTER],
-    ability: () => ({ kind: 'leakSplit', params: () => ({ child: SPLITTER, offset: .5, ...splitClock() }) }) },
+    ability: r => ({ kind: 'leakSplit', params: () => ({ child: SPLITTER, offset: .5, ...splitClock(r.prefabKey) }) }) },
   // Two enemies carry values under this talent name: F-009 (its heal) and the Three-Lives Flower (how long it is strengthened).
   'talent:MuradPollut': { matchesRecord: r => isLeakHealer(r) || isThorn(r), covers: (r, n) => isThorn(r) ? thornNative(r, n) : leakHealerNative(r, n),
     note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal) / Three-Lives Flower: strikes back, in an area while strengthened (kind leakThorns)',
