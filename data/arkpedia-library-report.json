@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1270,
-  "blocked": 2622,
-  "componentObjects": 8621,
-  "componentBytes": 20581072,
-  "manifestBytes": 1320946,
-  "inlineStageBytes": 28142425,
-  "referencedComponentBytes": 30987627,
+  "available": 1269,
+  "blocked": 2623,
+  "componentObjects": 8616,
+  "componentBytes": 20569367,
+  "manifestBytes": 1320969,
+  "inlineStageBytes": 28127600,
+  "referencedComponentBytes": 30971157,
   "priorities": [
     {
       "kind": "branch-program",
@@ -8479,6 +8479,36 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-11",
+        "17-11_six_star",
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "17-7",
+        "17-7_six_star",
+        "17-8",
+        "17-8_six_star",
+        "17-9",
+        "17-9_six_star",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
+    },
+    {
       "kind": "enemy",
       "id": "enemy_2023_sypult",
       "stages": [
@@ -8727,33 +8757,6 @@
         "pa-ex-7",
         "pa-ex-7_challenge_mode",
         "pa-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3"
       ],
       "soleReportedBlockerStages": []
     },

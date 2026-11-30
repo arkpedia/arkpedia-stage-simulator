@@ -5,7 +5,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **First batch:** the chapter's system, and the two Experimental Samples that only react to a Leak Source. Publishes 17-2 and its six-star variant (1,261 available; main story 518 of 564).
 - **Second batch:** the Leak Source itself, the Leak Marker that makes one every 55 s, and the Xenofungus that charges a Marker. Publishes 17-3 and its six-star variant (1,263 available; main story 520 of 564).
 - **Third batch:** the Stonebreaker Grass, which splits once when a Leak Source affects it. Publishes 17-4 and its six-star variant (1,265 available; main story 522 of 564).
-- **Fourth batch:** Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed; a Leak Marker's starting SP; Leak Sources sent by a wave. Publishes 17-5, 17-6, their six-star variants and TR-28 (1,270 available; main story 527 of 564).
+- **Fourth batch:** Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed; a Leak Marker's starting SP; Leak Sources sent by a wave. Publishes 17-5, 17-6 and their six-star variants (1,269 available; main story 526 of 564). TR-28 opened with them and was then skipped by the owner's decision (2026-11-30).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -97,12 +97,12 @@ Kind `leakSeeker`; review `seekerNative`; clocks in `data/arkpedia-leak-animatio
   - Which effects besides Stun cut the cast is my reading; the data only says Stun does not.
 - **Not kept by the native view:** the selectors that pick the nearest unmarked Leak Source; they are in the prefab dump.
 
-## 17-5, 17-6 and TR-28
+## 17-5, 17-6 and TR-28 (skipped)
 
 - **17-5:** PRTS's 18 enemies (20 with the six-star group); one Leak Source sent by the first wave, two Markers.
 - **17-6:** PRTS's 30; one Leak Source sent by the first wave, one Marker.
-- **TR-28:** the tutorial for the Leak Source; PRTS's 9 enemies and 15 Life Points. It opened with the rest: its waves place its own operators (the first four at 5 s and 21 s) and its story pauses do not hold the waves. A scripted lesson rather than a level to plan; the owner may want it skipped like the watch-only scenes.
-- **Tests** (`test/arkpedia-stage-17-5.test.js`, 8): two Samples on one route; TR-28's own operators and wave times; the review of both forms and its refusals; a Marker's starting SP and a wave's Leak Source; seeking, both growths and the return to its route; the burst by form, silenced, and on leaving; a growth cut short; all five levels to the end.
+- **TR-28:** skipped by the owner's decision (2026-11-30), like the watch-only scenes: a scripted lesson whose waves place its own operators. The gate refuses any chapter 17 level with such a wave action. It had run correctly (PRTS's 9 enemies and 15 Life Points).
+- **Tests** (`test/arkpedia-stage-17-5.test.js`, 8): two Samples on one route; TR-28 blocked; the review of both forms and its refusals; a Marker's starting SP and a wave's Leak Source; seeking, both growths and the return to its route; the burst by form, silenced, and on leaving; a growth cut short; all four levels to the end.
 - **Not checked:** nothing in game or in the browser.
 
 ## Left in chapter 17

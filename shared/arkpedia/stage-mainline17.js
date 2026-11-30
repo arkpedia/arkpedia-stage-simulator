@@ -35,13 +35,16 @@ export function compileMainline17Rule(rune) {
 
 /** True when everything in the original level that makes or uses a Leak Source is built: only the reviewed enemies
  * (a wave may send a Leak Source: it stays where its route starts), no device but Leak Markers standing from the
- * start, no supplied card, no branch, only ordinary tiles. */
+ * start, no supplied card, no branch, only ordinary tiles.
+ * A level whose waves place its own operators (TR-28, the chapter's scripted lesson) is refused: skipped by the owner's
+ * decision of 2026-11-30, like the watch-only scenes. */
 export function mainline17Supported(level) {
   const insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []);
   const sent = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key)));
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...sent]);
-  return insts.every(t => t.inst?.characterKey === LEAK_MARKER && t.hidden !== true) && !cards.length && !Object.keys(level.branches ?? {}).length
+  const scripted = (level.waves ?? []).some(w => (w.fragments ?? []).some(f => (f.actions ?? []).some(a => a.actionType === 'ACTIVATE_PREDEFINED')));
+  return !scripted && insts.every(t => t.inst?.characterKey === LEAK_MARKER && t.hidden !== true) && !cards.length && !Object.keys(level.branches ?? {}).length
     && [...ids].every(id => MAINLINE17_ENEMIES.includes(id))
     // A Leak Source's own data is the database's: a level that rewrites it is not reviewed.
     && !(level.enemyDbRefs ?? []).some(r => r.id === LEAK_SOURCE && (r.overwrittenData != null || ![0, undefined].includes(r.level)))

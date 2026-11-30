@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Chapter 17, fourth piece: Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed
 // (shared/arkpedia/enemy-leak-features.js); a Leak Marker's starting SP and Leak Sources sent by a wave; 17-5, 17-6,
-// their six-star variants and TR-28.
+// and their six-star variants. TR-28 is skipped by the owner's decision.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -166,10 +166,10 @@ test('a growth cut short is lost: frozen during the cast it stays as it is at th
   assert.equal(a.mode, 1, 'but never grows again');
 });
 
-test('17-5, 17-6, their six-star variants and TR-28 run to the end with PRTS\'s enemies', async () => {
+test('17-5, 17-6 and their six-star variants run to the end with PRTS\'s enemies', async () => {
   for (const [id, life, total, counts] of [['17-5', 3, 18, { enemy_10201_muinf: 14, enemy_10205_mufly: 2 }], ['17-5_six_star', 1, 20, { enemy_10201_muinf: 14, enemy_10205_mufly: 3 }],
     ['17-6', 3, 30, { enemy_10201_muinf: 13, enemy_10203_mumag: 4, enemy_10205_mufly: 5 }], ['17-6_six_star', 1, 30, { enemy_10201_muinf: 13, enemy_10203_mumag: 4, enemy_10205_mufly: 5 }],
-    ['tr-28', 15, 9, { enemy_10201_muinf: 5, enemy_10202_mubow: 4 }]]) {
+  ]) {
     const b = battle(await load(id), 2);
     assert.deepEqual([b.life, b.total], [life, total], id);
     b.life = 999;
@@ -178,8 +178,8 @@ test('17-5, 17-6, their six-star variants and TR-28 run to the end with PRTS\'s 
     while (!b.finished && b.time < 900) { b.step(); for (const e of b.enemies) if (SEEKERS.includes(e.defId)) grown = Math.max(grown, state(e).mode); }
     assert.deepEqual([b.finished, (b.errors ?? []).length], [true, 0], id);
     for (const [key, n] of Object.entries(counts)) assert.equal(seen[key], n, `${id}: ${key}`);
-    // Nobody is deployed (but TR-28's own operators): nothing is killed, and a Leak Source that leaves is not a kill.
-    if (id !== 'tr-28') assert.equal(b.result().perPlayer.arkpedia.killed, 0, `${id}: kills`);
+    // Nobody is deployed: nothing is killed, and a Leak Source that leaves is not a kill.
+    assert.equal(b.result().perPlayer.arkpedia.killed, 0, `${id}: kills`);
     if (counts.enemy_10205_mufly) assert.equal(grown, 2, `${id}: a Sample grew twice`);
     assert.ok(seen[LEAK_SOURCE] >= 1, id);
   }
@@ -200,14 +200,11 @@ test('two Samples on one route each keep their own way: one seeking does not mov
   assert.deepEqual(b.errors ?? [], []);
 });
 
-test('TR-28 places its own operators as its waves say, and its story pauses do not hold the waves', async () => {
-  const b = battle(await load('tr-28'));
-  const placed = [], enemies = [];
-  b.on('deploy', ({ unit }) => { if (unit.kind === 'op') placed.push([Math.round(b.time), unit.defId ?? unit.def.id, unit.tileR, unit.tileC]); });
-  b.on('enemySpawn', ({ enemy }) => enemies.push([Math.round(b.time), enemy.defId]));
-  while (!b.finished && b.time < 300) b.step();
-  assert.deepEqual(placed.slice(0, 4), [[5, 'char_123_fang', 1, 6], [5, 'char_124_kroos', 2, 5], [21, 'char_212_ansel', 2, 8], [21, 'char_4195_radian', 4, 7]]);
-  assert.deepEqual(enemies.filter(e => e[1] === LEAK_SOURCE), [[6, LEAK_SOURCE], [55, LEAK_SOURCE]], 'the wave\'s own, then the Marker\'s first');
-  assert.equal(enemies.filter(e => e[1] === 'enemy_10201_muinf').at(-1)[0], 48, 'the last wave comes on time');
-  assert.deepEqual([b.finished, b.result().reason, (b.errors ?? []).length], [true, 'cleared', 0]);
+test('TR-28, the scripted lesson whose waves place its own operators, is skipped by the owner\'s decision', () => {
+  assert.equal(manifest.stages.find(s => s.id === 'tr-28').availability, 'blocked');
+  const level = { enemyDbRefs: [{ id: SEEKERS[0], level: 0 }], waves: [{ fragments: [{ actions: [{ actionType: 'SPAWN', key: SEEKERS[0] }, { actionType: 'ACTIVATE_PREDEFINED', key: 'fang' }] }] }],
+    predefines: { tokenInsts: [], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }] } };
+  assert.equal(mainline17Supported(level), false);
+  level.waves[0].fragments[0].actions.pop();
+  assert.equal(mainline17Supported(level), true);
 });
