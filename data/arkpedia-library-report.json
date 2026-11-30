@@ -4,7 +4,7 @@
   "blocked": 2602,
   "componentObjects": 8752,
   "componentBytes": 20894339,
-  "manifestBytes": 1317257,
+  "manifestBytes": 1317279,
   "inlineStageBytes": 28621479,
   "referencedComponentBytes": 31523052,
   "priorities": [
@@ -24143,8 +24143,8 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_4228_closur",
+      "kind": "compile",
+      "reason": "Unsupported predefined operator: Closure's third skill against enemies with abilities",
       "stages": [
         "17-14"
       ],

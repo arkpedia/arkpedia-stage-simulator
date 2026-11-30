@@ -21,6 +21,13 @@
 //   damage type or the way it is applied. [inference: the unnamed `DamageScale` key is the trait's one blackboard key]
 // - Talent part (data only, no prefab) replaces talent 0's numbers: `atk_scale` 1.6 and `prob` 0.15, or 1.7 and 0.18
 //   from Potential 5.
+//
+// Closure, TAC-X `uniequip_002_closur` stage 3 (17-14). CN tables, like Mantra's.
+// - Attributes: +180 max HP, +30 ATK, +25 DEF.
+// - Trait part `closur_equip_1_1_p1` (hidden talent key `10`, `damage_scale` 0.85) attaches `closur_e_002_tr` to her
+//   reinforcements as `closur_e_002[friend]`: damage a reinforcement takes from a unit it is blocking is scaled by 0.85,
+//   whatever its type.
+// - Talent part (data only) replaces talent 1's numbers: `cost` -5 and `atk` 0.08, or -6 and 0.08 from Potential 3.
 import source from '../../data/arkpedia-predefined-module-source.json' with { type: 'json' };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -70,6 +77,47 @@ export function mantraModuleReviewed(e = source) {
     && same(scale.map(type), ['DamageScale']) && scale[0]._filterDamageType === false && scale[0]._filterApplyWay === false
     && scale[0]._filterModifierKey === false && scale[0]._isOneMinus === false && scale[0]._isStackable === false
     && scale[0]._isValidStackCnt === false && scale[0]._cachedDeltaValueToBBKey === '' && scale[0]._customKey === '';
+}
+
+export const CLOSURE = 'char_4228_closur', CLOSURE_MODULE = 'uniequip_002_closur';
+export function closureModuleReviewed(e = source) {
+  const module = e.modules?.[CLOSURE_MODULE], equip = module?.equip, phases = module?.battle?.phases ?? [], phase = phases[2];
+  const [display, hidden, talent] = phase?.parts ?? [];
+  const trait = display?.overrideTraitDataBundle?.candidates, h = hidden?.addOrOverrideTalentDataBundle?.candidates, t = talent?.addOrOverrideTalentDataBundle?.candidates;
+  const unlocked = c => c?.unlockCondition?.phase === 'PHASE_2' && c.unlockCondition.level === 60;
+  const part = key => e.prefabs?.[key]?.components?.map(c => c.data) ?? [];
+  const root = part(CLOSURE_MODULE), p1 = part('closur_equip_1_1_p1'), buffs = p1.find(c => '_buffs' in c)?._buffs ?? [];
+  const taken = e.templates?.closur_e_002_tr?.eventToActions;
+  return module?.tables === 'cn' && e.cnTableSource?.commit === e.nativeSource?.commit
+    && equip?.charId === CLOSURE && equip.type === 'ADVANCED' && equip.typeIcon === 'tac-x' && equip.tmplId == null
+    && equip.unlockEvolvePhase === 'PHASE_2' && equip.unlockLevel === 60
+    && phases.length === 3 && phase.equipLevel === 3 && phase.parts.length === 3
+    && same(pairs(phase.attributeBlackboard), [['max_hp', 180], ['atk', 30], ['def', 25]]) && same(phase.tokenAttributeBlackboard, {})
+    && display.target === 'DISPLAY' && display.isToken === false && display.addOrOverrideTalentDataBundle.candidates == null
+    && trait?.length === 1 && unlocked(trait[0]) && trait[0].requiredPotentialRank === 0 && same(trait[0].blackboard, [])
+    && trait[0].rangeId == null && trait[0].prefabKey == null
+    && hidden.target === 'TALENT' && hidden.isToken === false && hidden.resKey === 'closur_equip_1_1_p1'
+    && hidden.overrideTraitDataBundle.candidates == null && h?.length === 1 && unlocked(h[0]) && h[0].requiredPotentialRank === 0
+    && h[0].talentIndex === -1 && h[0].prefabKey === '10' && h[0].isHideTalent === true && h[0].rangeId == null && h[0].tokenKey == null
+    && same(pairs(h[0].blackboard), [['damage_scale', .85]])
+    && talent.target === 'TALENT_DATA_ONLY' && talent.isToken === false && talent.resKey == null
+    && talent.overrideTraitDataBundle.candidates == null && t?.length === 2
+    && t.every(c => unlocked(c) && c.talentIndex === 1 && c.prefabKey === '2' && c.isHideTalent === false && c.rangeId == null
+      && c.tokenKey == null && c.validModeIndices == null && c.name === t[0].name)
+    && same(t.map(c => c.requiredPotentialRank), [0, 2])
+    && same(pairs(t[0].blackboard), [['cost', -5], ['atk', .08]]) && same(pairs(t[1].blackboard), [['cost', -6], ['atk', .08]])
+    && [display, hidden, talent].every(p => p.validInGameTag == null && p.validInMapTag == null)
+    // Prefabs: the root only names an effect; the part overwrites talent key 10 with one buff on her reinforcements.
+    && root.length === 1 && same(root[0]._effects, ['equipment_system_tactician_buff_x']) && !('_buffs' in root[0])
+    && p1.find(c => '_overwriteTalentKey' in c)?._overwriteTalentKey === '10' && buffs.length === 1
+    && buffs[0].buffKey === 'closur_e_002[friend]' && buffs[0].templateKey === 'closur_e_002_tr' && buffs[0].lifeTimeType === 2
+    && p1.find(c => '_buffs' in c)._removeBuffWhenTargetLeave === 1
+    // Template: damage taken from a unit this one is blocking is scaled, whatever its type.
+    && same(Object.keys(taken ?? {}), ['ON_TAKE_DAMAGE']) && same(taken.ON_TAKE_DAMAGE.map(type), ['CheckBlocked', 'DamageScale'])
+    && taken.ON_TAKE_DAMAGE[0]._targetType === 'MODIFIER_SOURCE' && taken.ON_TAKE_DAMAGE[0]._checkBlockedBySource === true
+    && taken.ON_TAKE_DAMAGE[0]._sourceType === 'BUFF_OWNER' && taken.ON_TAKE_DAMAGE[0]._checkBlockedBySourceToken === false
+    && taken.ON_TAKE_DAMAGE[1]._filterDamageType === false && taken.ON_TAKE_DAMAGE[1]._filterApplyWay === false
+    && taken.ON_TAKE_DAMAGE[1]._isOneMinus === false && taken.ON_TAKE_DAMAGE[1]._isStackable === false;
 }
 
 export function logosModuleReviewed(e = source) {
@@ -139,9 +187,9 @@ export function logosModuleReviewed(e = source) {
 
 const fits = (build, operator) => build?.id === operator && build.elite === 2 && build.level >= 60
   && Number.isSafeInteger(build.potential) && build.potential >= 1 && build.potential <= 6;
-const talentOf = (candidates, build) => {
+const talentOf = (candidates, build, index = 0) => {
   const c = candidates.findLast(c => build.potential - 1 >= c.requiredPotentialRank);
-  return { index: 0, name: c.name, description: c.upgradeDescription, blackboard: c.blackboard, bb: Object.fromEntries(pairs(c.blackboard)) };
+  return { index, name: c.name, description: c.upgradeDescription, blackboard: c.blackboard, bb: Object.fromEntries(pairs(c.blackboard)) };
 };
 
 /** The reviewed module of a preset operator, or an error. `module` is `{ id, stage }`; `build` is the operator's build.
@@ -161,6 +209,13 @@ export function predefinedModuleDefinition(module, build) {
       stats: { maxHp: 145, atk: 87 }, burstDamageScale: 1.1,
       trait: phase.parts[0].overrideTraitDataBundle.candidates[0].additionalDescription,
       talent: talentOf(phase.parts[1].addOrOverrideTalentDataBundle.candidates, build) };
+  }
+  if (module?.stage === 3 && module.id === CLOSURE_MODULE && fits(build, CLOSURE) && closureModuleReviewed()) {
+    const phase = source.modules[CLOSURE_MODULE].battle.phases[2];
+    return { id: CLOSURE_MODULE, stage: 3, operator: CLOSURE, name: source.modules[CLOSURE_MODULE].equip.uniEquipName,
+      stats: { maxHp: 180, atk: 30, def: 25 }, blockedDamageScale: .85,
+      trait: phase.parts[0].overrideTraitDataBundle.candidates[0].overrideDescripton,
+      talent: talentOf(phase.parts[2].addOrOverrideTalentDataBundle.candidates, build, 1) };
   }
   throw Error(`Unsupported predefined operator module: ${module?.id}`);
 }

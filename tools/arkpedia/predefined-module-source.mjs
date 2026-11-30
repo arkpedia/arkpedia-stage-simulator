@@ -27,6 +27,7 @@ const TEMPLATES = { path: 'zh_CN/gamedata/battle/buff_template_data.json', bytes
 const MODULES = {
   uniequip_002_logos: { prefabs: ['uniequip_002_logos', 'logos_equip_1_3_p1', 'logos_equip_1_3_p2'], templates: ['logos_e_002_tr', 'logos_e_002_t_1'] },
   uniequip_002_mantra: { tables: 'cn', prefabs: ['uniequip_002_mantra', 'mantra_equip_1_3_p1'], templates: ['mantra_e_002[tr]'] },
+  uniequip_002_closur: { tables: 'cn', prefabs: ['uniequip_002_closur', 'closur_equip_1_1_p1'], templates: ['closur_e_002_tr'] },
 };
 const META = ['uniEquipId', 'uniEquipName', 'typeIcon', 'typeName1', 'typeName2', 'charId', 'tmplId', 'type', 'unlockEvolvePhase', 'unlockLevel'];
 const hash = (algorithm, bytes) => createHash(algorithm).update(bytes).digest('hex');

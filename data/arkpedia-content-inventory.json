@@ -17214,9 +17214,9 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "wave-program",
+          "kind": "compile",
           "id": "17-14",
-          "message": "Unsupported predefined operator override: char_4228_closur"
+          "message": "Unsupported predefined operator: Closure's third skill against enemies with abilities"
         }
       ],
       "dependencies": {
@@ -17249,6 +17249,10 @@
         {
           "path": "data/arkpedia-device-source.json",
           "sha256": "e95f689daefc35c41edc3708eaad54365449384a0bff243ab14d57de86cdc9b6"
+        },
+        {
+          "path": "data/arkpedia-favor-source.json",
+          "sha256": "7a07a19507560ebb8524c670c57f6ff50eeded0e8b1410367fb390fbef3133f4"
         }
       ]
     },
@@ -320214,15 +320218,15 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_4228_closur",
+      "kind": "compile",
+      "reason": "Unsupported predefined operator: Closure's third skill against enemies with abilities",
       "stages": [
         "17-14"
       ],
       "soleReportedBlockerStages": [
         "17-14"
       ],
-      "id": "Unsupported predefined operator override: char_4228_closur"
+      "id": "Unsupported predefined operator: Closure's third skill against enemies with abilities"
     },
     {
       "kind": "enemy",

@@ -50,6 +50,7 @@ import { charlesLynchDefinition } from '../../shared/arkpedia/stage-charles-lync
 import { revenantCoreDefinition, revenantGunDefinition } from '../../shared/arkpedia/stage-kindling-revenant.js';
 import { weakeningNodeDefinition } from '../../shared/arkpedia/stage-weakening-node.js';
 import { pollutedFacilityDefinition, rockWallDefinition, hiddenTunnelDefinition } from '../../shared/arkpedia/stage-mainline16-devices.js';
+import { assertClosurEnemyCompatibility } from '../../shared/arkpedia/closur-enemy-compatibility.js';
 import { leakMarkerDefinition } from '../../shared/arkpedia/stage-mainline17-devices.js';
 import { prtsStaticForm } from '../../shared/arkpedia/stage-prts-static-forms.js';
 import { PRTS_STATIC_FORMS, prtsStaticFormReviewed } from '../../shared/arkpedia/stage-prts-static-forms.js';
@@ -354,6 +355,12 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   // closure above owns the only candidate records. Absent keys are no-ops;
   // every matching key still requires its feature's multiplier declaration.
   assertRegularEnemies({ ...mvp, enemies: stage.enemies, stage });
+  // A preset Closure with her third skill needs every enemy of the stage to pass her enemy-clock review, as a player's
+  // own would at the start of the battle (server/sim/arkpedia.js); otherwise the stage could never be started (17-14).
+  if ((waveProgram?.predefined?.entries ?? []).some(e => e.build.id === 'char_4228_closur' && e.build.skillId === 'skchr_closur_3')) {
+    try { assertClosurEnemyCompatibility({ enemies: stage.enemies }); }
+    catch { throw Error("Unsupported predefined operator: Closure's third skill against enemies with abilities"); }
+  }
   return stage;
 }
 

@@ -801,6 +801,430 @@
     ]
    },
    "tables": "cn"
+  },
+  "uniequip_002_closur": {
+   "equip": {
+    "uniEquipId": "uniequip_002_closur",
+    "uniEquipName": "给自己的小奖杯",
+    "typeIcon": "tac-x",
+    "typeName1": "TAC",
+    "typeName2": "X",
+    "charId": "char_4228_closur",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 60
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": "可以在攻击范围内选择一次<@ba.kw>战术点</>来召唤援军，援军受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>，自身攻击援军阻挡的敌人时攻击力提升至150%",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "closur_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 0.85,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 150,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 20,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 15,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": "可以在攻击范围内选择一次<@ba.kw>战术点</>来召唤援军，援军受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>，自身攻击援军阻挡的敌人时攻击力提升至150%",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "closur_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 0.85,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低4，【罗德岛】干员攻击力+6%",
+           "talentIndex": 1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "2",
+           "name": "极限调度",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "cost",
+             "value": -4,
+             "valueStr": null
+            },
+            {
+             "key": "atk",
+             "value": 0.06,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低5<@ba.talpu>（+1）</>，【罗德岛】干员攻击力+6%",
+           "talentIndex": 1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 2,
+           "prefabKey": "2",
+           "name": "极限调度",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "cost",
+             "value": -5,
+             "valueStr": null
+            },
+            {
+             "key": "atk",
+             "value": 0.06,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 170,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 25,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 20,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": "可以在攻击范围内选择一次<@ba.kw>战术点</>来召唤援军，援军受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>，自身攻击援军阻挡的敌人时攻击力提升至150%",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "closur_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "damage_scale",
+             "value": 0.85,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低5，【罗德岛】干员攻击力+8%",
+           "talentIndex": 1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "2",
+           "name": "极限调度",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "cost",
+             "value": -5,
+             "valueStr": null
+            },
+            {
+             "key": "atk",
+             "value": 0.08,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低6<@ba.talpu>（+1）</>，【罗德岛】干员攻击力+8%",
+           "talentIndex": 1,
+           "validModeIndices": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 60
+           },
+           "requiredPotentialRank": 2,
+           "prefabKey": "2",
+           "name": "极限调度",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "cost",
+             "value": -6,
+             "valueStr": null
+            },
+            {
+             "key": "atk",
+             "value": 0.08,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 180,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 30,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 25,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   },
+   "tables": "cn"
   }
  },
  "prefabs": {
@@ -1185,6 +1609,293 @@
         "enableInitDirectionFromSource": 0
        }
       ]
+     }
+    }
+   ]
+  },
+  "uniequip_002_closur": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_closur.prefab",
+   "components": [
+    {
+     "pathId": "1425234092613483937",
+     "object": "uniequip_002_closur",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4741192390554960479"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "equipment_system_tactician_buff_x"
+      ]
+     }
+    }
+   ]
+  },
+  "closur_equip_1_1_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/closur_equip_1_1_p1.prefab",
+   "components": [
+    {
+     "pathId": "1902014349825240488",
+     "object": "SharedValidator",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4260231573509870168"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "2387974881844837406"
+      },
+      "m_Name": "",
+      "_targetOptions": {
+       "targetSide": 1,
+       "targetMotion": 1,
+       "targetCategory": 3,
+       "enableAdvancedOptions": 0,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_isTargetEnemy": 0,
+      "_isOwnerEnemy": 0,
+      "_checkIsSameHost": 0
+     }
+    },
+    {
+     "pathId": "894885646179790248",
+     "object": "closur_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2538703624709706328"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "10",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    },
+    {
+     "pathId": "3445343331502943656",
+     "object": "closur_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2538703624709706328"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "9073738633337710967"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "closur_e_002[friend]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "closur_e_002_tr",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 1,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "duration",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_passiveBuffs": [],
+      "_selfOption": 0,
+      "_removeBuffWhenTargetLeave": 1,
+      "_removeBuffWhenAbilityDetached": 1,
+      "_onlyAddBuffOnceForEachTarget": 0,
+      "_effects": [],
+      "_createEffectOnDummy": 1,
+      "_targetValidator": {
+       "m_FileID": 0,
+       "m_PathID": "-1724333025993593432"
+      },
+      "_ignoreOwnerFakeDeath": 0
+     }
+    },
+    {
+     "pathId": "-2027456298177761880",
+     "object": "closur_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2538703624709706328"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-27112951257978254"
+      },
+      "m_Name": "",
+      "_validator": {
+       "m_FileID": 0,
+       "m_PathID": "1902014349825240488"
+      },
+      "_containsCharacterValidator": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_targetRange": {
+       "m_FileID": 0,
+       "m_PathID": "-7816835609079878232"
+      },
+      "_includeSelf": 0,
+      "_updateOriginTile": 1,
+      "_bindOnAttach": 1,
+      "_clearCollidersOnDetach": 1
+     }
+    },
+    {
+     "pathId": "-7816835609079878232",
+     "object": "closur_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2538703624709706328"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-4310568981281620583"
+      },
+      "m_Name": "",
+      "_useBlackboardRangeId": 0,
+      "_extendable": 0,
+      "_rangeId": "empty_range"
+     }
+    },
+    {
+     "pathId": "-1724333025993593432",
+     "object": "closur_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2538703624709706328"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-3637692038217913187"
+      },
+      "m_Name": "",
+      "_targetOptions": {
+       "targetSide": 1,
+       "targetMotion": 1,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 1,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 767,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      }
      }
     }
    ]
@@ -1618,6 +2329,37 @@
        }
       ],
       "_failNodes": null
+     }
+    ]
+   }
+  },
+  "closur_e_002_tr": {
+   "templateKey": "closur_e_002_tr",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_TAKE_DAMAGE": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+      "_targetType": "MODIFIER_SOURCE",
+      "_checkBlockedBySource": true,
+      "_checkBlockedBySourceToken": false,
+      "_sourceType": "BUFF_OWNER",
+      "_checkBlockedCount": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+      "_filterDamageType": false,
+      "_damageMask": "NONE",
+      "_filterApplyWay": false,
+      "_applyWayFilter": "NONE",
+      "_filterModifierKey": false,
+      "_modifierKey": "",
+      "_isOneMinus": false,
+      "_isStackable": false,
+      "_isValidStackCnt": false,
+      "_cachedDeltaValueToBBKey": "",
+      "_customKey": ""
      }
     ]
    }

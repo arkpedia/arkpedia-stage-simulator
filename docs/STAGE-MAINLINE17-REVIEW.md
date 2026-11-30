@@ -12,6 +12,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Eighth batch:** 'Rusalka', which flies to the nearest Leak Source, gains ATK on it and removes it; two hidden-group rule forms. Publishes 17-10, 17-12, 17-17 and their six-star variants (1,283 available; main story 540 of 564).
 - **Ninth batch:** the Crimson Stonebreaker Grass, and a hidden Leak Marker that never appears. Publishes 17-13, its six-star variant, and H17-1 to H17-3 (1,288 available; main story 542 of 564).
 - **Tenth batch:** the Ursus War Sorcerer. Publishes 17-15 and its six-star variant (1,290 available; main story 544 of 564).
+- **Eleventh batch:** Closure's module, which 17-14's preset Closure wears. Opens no stage: 17-14 stays blocked by her third skill (below).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -191,6 +192,18 @@ Kind `warSorcerer`; review `warSorcererNative`; clocks in `data/arkpedia-leak-an
 - **Tests** (`test/arkpedia-stage-17-15.test.js`, 6): the review and its refusals; the shield's threshold, breaking hit and stats; the renewal; the splash and the lock with its thefts and their return; the 1 ATK left and the limit; both variants to the end.
 - **Not checked:** nothing in game or in the browser.
 
+## 17-14: Closure's module, and why the level stays blocked
+
+17-14 places Closure (Elite 2 level 90, third skill at rank 10) wearing her module TAC-X `uniequip_002_closur` at stage 3, and bans the player's own Closure.
+- **The module is reviewed** (`closureModuleReviewed` in `shared/arkpedia/predefined-modules.js`; CN tables, like Mantra's; source in `data/arkpedia-predefined-module-source.json`):
+  - Attributes: +180 max HP, +30 ATK, +25 DEF.
+  - Trait: damage one of her reinforcements takes from a unit it is blocking is scaled by 0.85, whatever its type. Her reinforcements are the command center and the units it marks.
+  - Second talent: the deploy-cost floor is -5 (-6 from Potential 3) instead of -3 (-4), and Rhodes Island operators gain ATK +8% instead of +4%.
+- **Her runtime takes it** for a stage's preset only (`arkpedia-closur-point.js`, `arkpedia-closur-roster.js`); a player's Closure has no module.
+- **Why 17-14 is still blocked:** her third skill slows what it hits, and the simulator allows that skill only in stages where every enemy has no ability of its own (`shared/arkpedia/closur-enemy-compatibility.js`, an earlier safeguard: enemy ability clocks under her slow are not reviewed). Every chapter 17 enemy has abilities. The stage build now refuses such a level by name instead of offering a stage that could not be started.
+- **To open it:** review how her slow acts on each chapter 17 ability's clock, and widen that safeguard. That is a change to a published operator's rule, so it is left for the owner to decide.
+- **Tests** (`test/arkpedia-closure-module.test.js`, 4): the review and its refusals; the definition and record; in a battle the floor, the ATK and the scaled damage; 17-14's blocker.
+
 ## Left in chapter 17
 
-17-14 (a preset operator, Closure, wearing a module that is not reviewed), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (see above), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.

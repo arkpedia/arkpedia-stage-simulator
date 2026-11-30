@@ -377,7 +377,7 @@ export class StandardBattle extends Battle {
         { build: b, unit: null, deployments: 0, readyAt: 0, lastCost: 0 },
       ]),
     );
-    services.installSelectedClosurRoster(this, builds);
+    services.installSelectedClosurRoster(this, builds, worn);
     services.installShuRoster({ battle: this, records: chess });
     services.installMarcilSquad(this);
     services.installPublicMuelsyseSquad(this);

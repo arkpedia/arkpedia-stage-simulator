@@ -128,6 +128,15 @@ export class ClosurPointController {
       if (this.seq !== null && !this.valid()) this.stop(); else this.mark();
     }, { owner: this.u }), this.b.on('death', ({ unit }) => { if (unit === this.u) this.stop(); }, { owner: this.u }),
     this.b.on('battleEnd', () => this.stop())];
+    // A stage's preset Closure may wear her reviewed module (shared/arkpedia/predefined-modules.js; `closur_e_002_tr`):
+    // damage a reinforcement takes from a unit it is blocking is scaled, whatever its type. Her reinforcements are the
+    // command center and the units it marks.
+    const scale = this.u.def.raw.module?.blockedDamageScale;
+    if (scale != null) this.handles.push(this.b.on('damageFinal', ctx => {
+      const t = ctx.target, by = ctx.source;
+      if (!this.valid() || !by || by.blockedBy !== t || !live(t)) return;
+      if (t === this.point?.unit || t.findBuff(this.friendKey)) { ctx.amount *= scale; this.guarded = (this.guarded ?? 0) + 1; }
+    }, { owner: this.u }));
   }
   stop() {
     if (this.stopped) return;
@@ -148,12 +157,22 @@ export function prepareClosurPoint(b, u, { contract } = {}) {
   if (u.def.raw.arkpedia.skillId != null && u.def.raw.arkpedia.skillId !== build.skillId)
     throw Error('Conflicting Closure selected source skill');
   const skill = u.def.skill, source = selected.source;
-  if (!same(u.def.stats, normalizeChess({ stats: selected.stats }).stats) || !same(u.rangeGrid, selected.rangeGrid)
+  // A worn module's attributes and talent numbers are on the record (predefined-module-record.js), so the bare source
+  // build is compared after taking them off again.
+  const worn = u.def.raw.module ?? null, raw = u.def.raw;
+  if (worn && (worn.id !== 'uniequip_002_closur' || worn.stage !== 3 || worn.blockedDamageScale !== .85 || u.def.talents.length < 2
+    || !same(Object.keys(u.def.talents[1].bb), Object.keys(selected.talentBb[1]))
+    || !(raw.stats.maxHp > selected.stats.maxHp) || !(raw.stats.atk > selected.stats.atk) || !(raw.stats.def > selected.stats.def)
+    || !same({ ...raw.stats, maxHp: selected.stats.maxHp, atk: selected.stats.atk, def: selected.stats.def }, selected.stats)))
+    throw Error('Incomplete Closure source selection');
+  const stats = worn ? raw.stats : selected.stats;
+  const talentBb = worn ? selected.talentBb.map((bb, i) => i === 1 ? u.def.talents[1].bb : bb) : selected.talentBb;
+  if (!same(u.def.stats, normalizeChess({ stats }).stats) || !same(u.rangeGrid, selected.rangeGrid)
     || skill.id !== build.skillId || !same(skill.bb, selected.bb) || !same(u.def.tags, selected.tags)
     || skill.skillType !== source.skillType || skill.durationType !== source.durationType
     || skill.spType !== normSpType(source.spData.spType) || skill.spCost !== source.spData.spCost
     || skill.initSp !== source.spData.initSp || skill.duration !== source.duration || skill.maxCharges !== source.spData.maxChargeTime
-    || !same(skill.rangeGrid ?? [], selected.skillRangeGrid) || !same(u.def.talents.map(t => t.bb), selected.talentBb))
+    || !same(skill.rangeGrid ?? [], selected.skillRangeGrid) || !same(u.def.talents.map(t => t.bb), talentBb))
     throw Error('Incomplete Closure source selection');
   const root = sourcePart('9056934687418337401'), aura = sourcePart('5027935209766897785');
   if (root._isFixedRotation !== 1 || root._occupiedRemainingCharacterCnt !== 0 || root._buildCondition.buildableType !== 3
