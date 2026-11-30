@@ -10,9 +10,10 @@
 import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
 
 export const MAINLINE16_SYSTEM = 'env_v066_mainline16_ctrl', MAINLINE16_HIDE = 'mainline16_enemy_target_free';
-/** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, the Ursus Armored Caster, and the Miner
- * Guerrilla (which only clears). */
-export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1110_uamord', 'enemy_3010_mcreep']);
+/** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, the Ursus Armored Caster, the Imperial
+ * Artillery Core Targeteer and Elite Imperial Striker of 16-17, and the Miner Guerrilla (which only clears). */
+export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1110_uamord',
+  'enemy_1112_emppnt_2', 'enemy_1113_empace_2', 'enemy_3010_mcreep']);
 
 export function mainline16NativeReviewed(e = environments) {
   const rows = (e.envSystems?.[MAINLINE16_SYSTEM] ?? []).map(r => r.data), hide = (e.prefabs?.[MAINLINE16_HIDE] ?? []).map(r => r.data ?? r);
@@ -28,10 +29,14 @@ export function mainline16NativeReviewed(e = environments) {
     && JSON.stringify(inShadow._succeedNodes?.at(-1)?._buff?.attributes?.abnormalFlags) === '["INVISIBLE"]';
 }
 
-/** The level's two runes carry only their identities. */
+/** The level's two runes carry their identities. The system's may add `is_record_time`: only 16-17 has it, the
+ * endurance stage that ends after 7 minutes (the level's own `maxPlayTime`, with the remaining time shown). What the
+ * system does with it is compiled game code; it is read as keeping that clock, with no other effect on the battle. */
 export function compileMainline16Rule(rune, key) {
-  if (!mainline16NativeReviewed() || rune?.blackboard?.length !== 1 || rune.blackboard[0].key !== 'key' || rune.blackboard[0].valueStr !== key
-    || rune.blackboard[0].value !== 0) throw Error('Unsupported chapter 16 pollution rule');
+  const [id, ...rest] = rune?.blackboard ?? [];
+  if (!mainline16NativeReviewed() || id?.key !== 'key' || id.valueStr !== key || id.value !== 0
+    || rest.length > (key === MAINLINE16_SYSTEM ? 1 : 0)
+    || rest.some(x => x.key !== 'is_record_time' || ![0, 1].includes(x.value) || x.valueStr)) throw Error('Unsupported chapter 16 pollution rule');
   return true;
 }
 
@@ -46,15 +51,19 @@ export const MAINLINE16_ENEMIES = Object.freeze([...MAINLINE16_PLAIN_ENEMIES, 'e
 const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty'];
 
 /** True when everything in the original level that touches the pollution is built: only the three reviewed devices
- * (none hidden: a facility a wave action switches on is not built), no supplied card but the Roadblock, only reviewed
+ * (none hidden, but a facility a wave action switches on), no supplied card but the Roadblock, only reviewed
  * enemies, and only ordinary tiles. */
 export function mainline16Supported(level) {
   const insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []);
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...(level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? [])
     .filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key))), ...Object.values(level.branches ?? {}).flatMap(br => (br.phases ?? []).flatMap(ph => (ph.actions ?? []).map(a => a.key)))]);
+  // A hidden facility that a wave action switches on by its alias is built; any other hidden device is not.
+  const actions = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => f.actions ?? []));
+  const revealed = p => p.hidden === true && p.inst?.characterKey === 'trap_271_fowstn' && typeof p.alias === 'string'
+    && actions.some(a => ['ACTIVATE_PREDEFINED', 6].includes(a.actionType) && a.key === p.alias);
   // A supplied Roadblock is an ordinary device: the deploy ban covers it, and it does not clear pollution.
-  return cards.every(c => MAINLINE16_CARDS.includes(c.inst?.characterKey)) && insts.every(p => MAINLINE16_DEVICES.includes(p.inst?.characterKey) && p.hidden === false)
+  return cards.every(c => MAINLINE16_CARDS.includes(c.inst?.characterKey)) && insts.every(p => MAINLINE16_DEVICES.includes(p.inst?.characterKey) && (p.hidden === false || revealed(p)))
     && [...ids].every(id => MAINLINE16_ENEMIES.includes(id))
     && !(level.mapData?.tiles ?? []).some(t => !ORDINARY_TILES.includes(t.tileKey));
 }

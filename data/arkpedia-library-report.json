@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1247,
-  "blocked": 2645,
-  "componentObjects": 8474,
-  "componentBytes": 20141041,
-  "manifestBytes": 1326181,
-  "inlineStageBytes": 27463682,
-  "referencedComponentBytes": 30240738,
+  "available": 1250,
+  "blocked": 2642,
+  "componentObjects": 8501,
+  "componentBytes": 20293145,
+  "manifestBytes": 1325676,
+  "inlineStageBytes": 27683739,
+  "referencedComponentBytes": 30473978,
   "priorities": [
     {
       "kind": "branch-program",
@@ -17083,21 +17083,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-18",
-        "16-9",
-        "h16-2"
-      ],
-      "soleReportedBlockerStages": [
-        "16-18"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10128_fearpj",
       "stages": [
@@ -17813,6 +17798,18 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-12",
+        "16-12_six_star",
+        "16-13",
+        "16-9",
+        "h16-2"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_1571_mirbst",
       "stages": [
@@ -17835,21 +17832,6 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported chapter 16 pollution rule",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "16-17",
-        "16-17_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": [
-        "16-17",
-        "16-17_six_star"
-      ]
     },
     {
       "kind": "enemy",
@@ -20305,6 +20287,16 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Unsupported chapter 16 pollution rule",
+      "stages": [
+        "16-16",
+        "16-16_six_star",
+        "h16-4"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "device-instance",
       "reason": "Scheduled device activation requires a controller: trap_270_spawnp",
       "stages": [
@@ -21868,33 +21860,6 @@
         "wr-2",
         "wr-3",
         "wr-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device-instance",
-      "reason": "Scheduled device activation requires a controller: trap_271_fowstn",
-      "stages": [
-        "16-13",
-        "16-13_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Heavily Polluted Facility",
-      "stages": [
-        "16-13",
-        "16-13_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "branch-program",
-      "reason": "Unsupported Hidden Tunnel branch binding",
-      "stages": [
-        "16-13",
-        "16-13_six_star"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24613,18 +24578,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "16-13",
+      "kind": "wave-program",
+      "reason": "Unsupported predefined operator override: char_4204_mantra",
       "stages": [
         "16-13"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "16-13_six_star",
-      "stages": [
-        "16-13_six_star"
       ],
       "soleReportedBlockerStages": []
     },

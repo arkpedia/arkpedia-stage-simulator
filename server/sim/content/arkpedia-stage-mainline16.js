@@ -27,18 +27,28 @@ const tileOf = u => u.side === 'ally' && Number.isInteger(u.tileR) ? [u.tileR, u
 export class StageMainline16 {
   constructor(b, devices, geometry, stage = null) {
     this.battle = b; this.entries = new Map(); this.facilities = []; this.walls = []; this.tunnels = [];
-    this.cover = new Map(); this.cleared = new Map(); this.checkT = 0; this.hidden = new Set();
+    this.cover = new Map(); this.cleared = new Map(); this.checkT = 0; this.hidden = new Set(); this.pending = new Map();
     const mine = devices.filter(d => stageDeviceSpec(d)?.mainline16);
     if (!mine.length) return;
     if (stage?.rules?.mainline16 !== true) throw Error('Chapter 16 devices require the pollution system');
     b.noDeployTiles ??= new Set();
     for (const d of mine) {
       const spec = stageDeviceSpec(d), id = `stage-device:${d.key}:${d.row}:${d.col}`;
+      // A hidden facility waits for the wave action on its alias (`reveal`); its tile is kept free for it.
+      if (d.hidden && spec.pollutedFacility && d.scheduledActivation === true && typeof d.alias === 'string') { this.pending.set(d.alias, { d, id, spec }); b.noDeployTiles.add(key(d.row, d.col)); continue; }
       if (d.hidden) throw Error(`Hidden chapter 16 device requires an activation controller: ${d.key}`);
       if (spec.hiddenTunnel) this.placeTunnel(d, id); else this.placeEnemyDevice(d, id, spec);
       b.noDeployTiles.add(key(d.row, d.col));
     }
     b.on('tick', ({ dt }) => this.tick(dt));
+  }
+  /** ACTIVATE_PREDEFINED on a hidden facility's alias: it appears and pollutes from then on. */
+  reveal(alias) {
+    const waiting = this.pending.get(alias);
+    if (!waiting) return false;
+    this.pending.delete(alias);
+    this.placeEnemyDevice(waiting.d, waiting.id, waiting.spec);
+    return true;
   }
   placeEnemyDevice(d, id, family) {
     const b = this.battle, spec = family.pollutedFacility ? pollutedFacilityDefinition(d.instance) : rockWallDefinition(d.instance);

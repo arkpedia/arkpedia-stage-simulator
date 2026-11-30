@@ -425,6 +425,7 @@ export class StandardBattle extends Battle {
     }
     if (this.stageRewardDevices?.activate(key)) return;
     if (this.stageLightOfGlory?.activate(key)) return;
+    if (this.stageMainline16?.reveal(key)) return;
     if (this.stageCharlesLynch?.activate(key)) return;
     // A hidden supply card: its stock arrives once, when the wave action reveals it (TR-8's crates).
     const supply = (this.stage.tokens ?? this.stage.raw?.tokens ?? []).find(t => t.unitId === key && t.hiddenCount > 0);

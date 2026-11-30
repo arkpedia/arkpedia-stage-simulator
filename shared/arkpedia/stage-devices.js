@@ -170,8 +170,9 @@ export const STAGE_DEVICES = Object.freeze({
   // Chapter 16 (stage-mainline16-devices.js; runtime arkpedia-stage-mainline16.js). PRTS 严重污染设施: pollutes the tiles
   // around it while it stands. PRTS 阻道岩壁: holds a tile until Miner Guerrillas break it. PRTS 隐蔽矿道: gathers Miner
   // Guerrillas along its own action of the level's branch; its skill switches them between waiting and setting out.
+  // A hidden facility is switched on by a wave action on its alias (16-13); until then it is not on the field.
   'Heavily Polluted Facility': Object.freeze({ keys: Object.freeze(['trap_271_fowstn']), staticLevelReview: true, pollutedFacility: true,
-    mainline16: true, maxLevel: 1, skillIndices: Object.freeze([-1]) }),
+    mainline16: true, activatable: true, maxLevel: 1, skillIndices: Object.freeze([-1]) }),
   'Rock Wall': Object.freeze({ keys: Object.freeze(['trap_272_nomstn']), staticLevelReview: true, rockWall: true, mainline16: true,
     maxLevel: 1, skillIndices: Object.freeze([-1]) }),
   'Hidden Tunnel': Object.freeze({ keys: Object.freeze(['trap_270_spawnp']), staticLevelReview: true, hiddenTunnel: true, mainline16: true,

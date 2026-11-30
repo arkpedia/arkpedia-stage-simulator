@@ -9,6 +9,7 @@ Built so far:
 - **Fourth batch:** the Army Commanders and their order, the Army Artillery, the Fortbreaker, and the Hidden Tunnel's closed tile. Publishes 16-5 and 16-7 with their six-star variants, and 16-6 (1,235 available; main story 496 of 564). Six-star 16-6 stays blocked: it has the Fortbreaker Mk-II.
 - **Fifth batch:** the Abnormal Originium Slug and the Abnormal Manglerbeast, with their α forms. Publishes 16-8, and 16-10, 16-11, 16-14 and 16-15 with their six-star variants (1,244 available; main story 505 of 564). 16-14 and 16-15 opened because every enemy in them is now built. Six-star 16-8 stays blocked: its rule scales the Slug's barrier, which is not built.
 - **Sixth batch:** the Fortbreaker Mk-II, two stage-rule forms, and the supplied Roadblock. Publishes six-star 16-6, H16-1 and H16-3 (1,247 available; main story 506 of 564; the H stages count as side stages).
+- **Seventh batch:** the system's record-time setting (16-17 only), a facility switched on by a wave action, and the two Imperial enemies of 16-17. Publishes 16-17 with its six-star variant, and 16-18 (1,250 available; main story 509 of 564). 16-13 does not open yet: its placed operator wears a module that is not reviewed.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -20,9 +21,9 @@ Built so far:
 - **Nothing can be deployed** on a polluted tile (the stage text and PRTS).
 
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
-- only the three devices below, none of them hidden (16-13 switches facilities on by wave action; not built);
+- only the three devices below, none of them hidden, except a facility that a wave action switches on by its alias;
 - no supplied card but the Roadblock;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker and its Mk-II, and both Abnormal creatures with their α forms;
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Imperial Artillery Core Targeteer and Elite Imperial Striker of 16-17, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker and its Mk-II, and both Abnormal creatures with their α forms;
 - only ordinary tiles.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
@@ -171,6 +172,10 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | The Mk-II's two extra talents | Not in effect | No object of either name in its prefab, the same components as the base Fortbreaker, and PRTS lists neither effect. If they were live it would hit three units with each bolt and gain attack speed and HP for kills. [inference] |
 | A name listed twice in the game's six-star attribute rule (16-6) | Raised once | Being on the list is what counts. Only that rule is let through; a repeated name in any other rule is still refused. [inference] |
 | The supplied Roadblock (H16-3) | Cannot be placed on a polluted tile, and clears nothing | The ban is on deploying; PRTS says pollution is dispelled by "units the player deploys", which may include it. [inference] |
+| The system's `is_record_time` (16-17 only) | It keeps the endurance stage's clock; no other effect on the battle | What the system does with it is compiled game code. 16-17 is the only level with it and the only one with a time limit (its own `maxPlayTime`, 420 s, with the remaining time shown). PRTS lists no other rule for the stage. [inference] |
+| A facility before its wave action | Not on the field, pollutes nothing, and its tile cannot be deployed on | A hidden device does not exist until it is switched on. In 16-13 all twelve are switched on at the start. [inference] |
+| 16-17 at its time limit | The battle ends; enemies still on the field cost no life | PRTS: "the battle ends after 7 minutes even if not every enemy is defeated". The result panel reads "Simulation stopped", the simulator's wording for every time-limited stage. |
+| 16-18's counter | 13, where the game shows 15 | Two Targeteers only fly over and count as defeated from the start; the simulator leaves such units out of the count. |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
@@ -230,6 +235,13 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **Roadblock in H16-3:** every polluted road tile refuses it ("Toxic Pollution covers this tile."); one placed on a clear tile leaves the pollution as it was. The first run of this test placed one on a polluted tile: the ban only covered operators. Fixed for supplied devices.
 - **Whole runs:** six-star 16-6 (21 counted), H16-1 (43; the Mk-II fires) and H16-3 (64) run to the end without errors.
 
+`test/arkpedia-stage-16-17.test.js`:
+- **Record-time setting:** accepted as 0 or 1 on the system's rule; another value, another key, a repeat, or the same on the hide rule is refused.
+- **Hidden facility:** a level is accepted with one only when a wave action names its alias; a hidden tunnel is refused.
+- **Switching on:** with one of 16-3's facilities made to wait, 21 tiles are polluted, its own are not, and its tile refuses a deploy; after the wave action's call, 39 are, as in the stage.
+- **16-17:** 79 counted enemies and 103 Miner Guerrillas, type by type as PRTS lists them; 3 life points; it ends at 420 s by the time limit, without errors. Shieldguards and Crossbowmen walk at 0.5. Seven Rock Walls, no facility, no tunnel, nothing polluted. Six-star: 1 life point, the same end.
+- **16-18:** nobody is on the field before 130 s, and with its real 10 life points none is lost by then; then Mon3tr and Radian stand on their tiles; the player's own squad cannot be used; the fixed squad's Blaze can be deployed from 136 s. 28 Miner Guerrillas, no errors.
+
 - **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
 - **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
 
@@ -238,6 +250,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **In the browser, 16-11:** it opens with 0/28 and no pollution. A real click on "Send out" at 15 SP sent the Miner Guerrillas out; they met two Slugs and fought them past the time a barrier breaks (about 40 s), with the Slugs' HP bars going down, the view moving and no console error in a fresh tab. The barrier itself is not shown: a marker has no barrier bar, and clicking an enemy opens no panel.
 
 - **In the browser, H16-3:** it opens with 0/64, both tunnels, the facilities and walls, the pollution tint and the Roadblock card (x6, 5 DP). A real click to place a Roadblock on a polluted tile was refused with "Toxic Pollution covers this tile." on screen. No console error. The battle itself was not played.
+
+- **In the browser, 16-18:** it opens with 0/13, 10 life points, an empty hand, the facility's pollution and four walls. Played from the start with no input: the stage's Miner Guerrillas brought the facility down, soldiers and miners fought, and no life was lost. After 130 s Mon3tr and Radian stood on their tiles with their art, the hand showed the fixed squad's cards, and the unit limit read 6. No console error. (The preview paused itself once when the pane lost focus.)
 
 ## Not checked
 
@@ -249,6 +263,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **CG-S-2 against a wiki page.** It became available because its only missing piece was the Shieldguard.
 - **16-5's, 16-6's and 16-7's enemy counts against the wiki.** 26, 21 and 26 are the levels' own counts.
 - **16-8's, 16-10's, 16-11's, 16-14's and 16-15's enemy counts against the wiki.**
+- **16-17 and six-star 16-17 in the browser** (a 7-minute stage), **a battle fought with 16-18's squad**, and 16-18's dialogue steps, which the simulator passes over.
+- **16-18's fixed squad:** that each of its ten operators is built as PRTS lists them (trust 200%, skills, order of arrival) was not compared one by one.
 - **H16-1's and H16-3's enemy counts against the wiki; H16-1 and six-star 16-6 in the browser; H16-3 played in the browser.**
 - **Units an operator's skill places** on a polluted tile: the ban is checked for operators and supplied devices only.
 - **16-14 and 16-15 beyond a run to the end.** They opened because their enemies were all built; nothing in them was looked at by hand.
@@ -261,8 +277,7 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 
 ## Left in chapter 16
 
+- 16-13: the module its placed operator Mantra wears (`uniequip_002_mantra`, stage 3) must be reviewed like Logos's for 14-11; then the 'Core of Stupor'. Its hidden facilities are built.
 - A six-star rule that scales the Slug's barrier (six-star 16-8).
-- The 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12 and H16-2, Yurodstvo in 16-16 and H16-4).
-- A facility switched on by a wave action (16-13).
-- The system's `is_record_time` setting, which 16-16, 16-17 and H16-4 carry; what it does is not known.
-- 16-17 (Imperial enemies with stage-local numbers), 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue).
+- The bosses: Rampaging Abnormal Manglerbeast (16-12, H16-2) and Yurodstvo (16-16, H16-4), with hidden tunnels switched on by wave action and a 30-column map.
+- 16-9 (stage-local Miner Guerrilla variants, the 'Core of Stupor', an Emperor's Blade).
