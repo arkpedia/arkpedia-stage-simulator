@@ -7,12 +7,13 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Third batch:** the Stonebreaker Grass, which splits once when a Leak Source affects it. Publishes 17-4 and its six-star variant (1,265 available; main story 522 of 564).
 - **Fourth batch:** Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed; a Leak Marker's starting SP; Leak Sources sent by a wave. Publishes 17-5, 17-6 and their six-star variants (1,269 available; main story 526 of 564). TR-28 opened with them and was then skipped by the owner's decision (2026-11-30).
 - **Fifth batch:** the Three-Lives Flower, which strikes back at whoever hurts it. Publishes 17-7 and its six-star variant (1,271 available; main story 528 of 564).
+- **Sixth batch:** 'Xixiga', whose next attack hits three times after a Leak Source affects it, and the supplied Roadblock. Publishes 17-8, 17-11 and their six-star variants (1,275 available; main story 532 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
 Every level of the chapter names it. Its stored configuration says one thing: how a Leak Source is put on a tile (one tile, harmless, not counted as defeated), which the Sample that leaves one behind when it dies uses.
 - **Review** (`shared/arkpedia/stage-mainline17.js`, `mainline17NativeReviewed`): two parts, the enemy named, one tile, harmless, uncounted, no delay, no buff. The tile must be one that can be built on (ground or high) and walked across; nothing else is asked of it. The level's rule may carry only the system's name.
-- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device but Leak Markers standing from the start, no supplied card, no branch and ordinary tiles. The level may not rewrite the Leak Source's data. A wave may send one (17-5, 17-6, TR-28): it cannot move, so it stays where its route starts, and is like any other from then on.
+- **The gate** (`mainline17Supported`): a level passes only with the enemies built so far, no device but Leak Markers standing from the start, no supplied card but the Roadblock (17-8), no branch and ordinary tiles. The level may not rewrite the Leak Source's data. A wave may send one (17-5, 17-6, TR-28): it cannot move, so it stays where its route starts, and is like any other from then on.
 - **Extraction:** `tools/arkpedia/extract-stage-environments.py` now keeps the system in `data/arkpedia-environment-native-source.json`.
 
 ## The two Experimental Samples (17-2)
@@ -120,6 +121,19 @@ Kind `leakThorns`; review `thornNative`. Its talent name `MuradPollut` is the ke
 - **Tests** (`test/arkpedia-stage-17-7.test.js`, 5): the review of both forms and its refusals, with F-009 still reviewed under the shared name; the late hit; the answer to one unit; the area answer, its 1.0 radius and its 5 s; both variants to the end.
 - **Not checked:** nothing in game or in the browser.
 
+## 'Xixiga' `enemy_10207_mubrut` (PRTS “希希加”), its stronger form, 17-8 and 17-11
+
+Kind `leakTripleHit`; review `tripleHitterNative`; clocks in `data/arkpedia-leak-animations.json`. It has no talent or skill of its own in the data, so the feature is keyed by its handbook line, like R-044's.
+- **What it does:** after a Leak Source affects it, its next attack hits three times: the second 0.43 s and the third 0.83 s after the first. When that attack ends (1.37 s after the first hit) it is itself again and its 6 s interval starts over in full.
+- **Simplifications and inferences:**
+  - The two later hits land on what the first was aimed at. They are lost if that target has left, or if it cannot act then.
+  - A second Leak Source before the attack changes nothing more.
+- **The Roadblock (17-8 supplies five):** a Leak Source is never put on a tile holding a placed device, no ray stops at one, and it cannot hold a Leak Source.
+- **17-8:** PRTS's 40 enemies; its Marker starts at 20 SP (PRTS). The six-star variant bans Defenders.
+- **17-11:** PRTS's 50 enemies (and one more for each split); two Markers. It opened with this batch because all its enemies are now built.
+- **Tests** (`test/arkpedia-stage-17-8.test.js`, 5): the review of both forms and its refusals; the three hits, their times and the interval after; the later hits lost; the card gate, the Marker's 20 SP and a device's tile; all four levels to the end.
+- **Not checked:** nothing in game or in the browser.
+
 ## Left in chapter 17
 
-The Samples that feed on or remove Leak Sources (`mubrut`, `mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+The Samples that make or remove Leak Sources (`mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

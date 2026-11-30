@@ -385,3 +385,29 @@ export function leakThorns(p) {
     },
   };
 }
+
+// ----- 'Xixiga' -----
+// enemy_mubrut_t / enemy_mubrut_switch_back: its next attack is the three-hit one; when it ends it is itself again and
+// the attack's cooldown starts over.
+export function leakTripleHit(p) {
+  if (!(p?.gaps?.length === 2 && p.gaps[0] > 0 && p.gaps[1] > p.gaps[0] && p.rest >= p.gaps[1])) throw Error("Invalid 'Xixiga' parameters");
+  return {
+    spawn(b, e, a) { a.leaks = 0; a.triple = false; a.triples = 0; a.extraHits = 0; },
+    leak(b, e, a) { a.leaks += 1; a.triple = true; },
+    attack(c, b, e, a) {
+      if (!a.triple) return;
+      a.triple = false; a.triples += 1;
+      const targets = [...(c.targets ?? [])], attackId = b._attackSeq;
+      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `leakTripleHit:${e.id}:${a.triples}` };
+      // When the attack ends it is itself again and its interval starts over in full (PRTS). The engine sets the
+      // interval right after this hook, so the restart is done at the end of the clip.
+      b.after(p.rest, () => { if (!e.alive) return; if (e.mem.regularFormVisual?.clip === 'Skill') e.mem.regularFormVisual = null; e.atkCd = e.s.interval; }, { owner: e });
+      // The two later hits land on what the first was aimed at, if it can still act and they are still there.
+      for (const gap of p.gaps) b.after(gap, () => {
+        if (!e.alive || !e.canAct) return;
+        for (const t of targets) if (live(t)) { a.extraHits += 1; b.dealDamage(e, t, { amount: e.s.atk * (e.profile?.atkScale ?? 1), type: 'phys', isAttack: true, attackId, applyWay: 'melee' }); }
+      }, { owner: e });
+      e.atkStandUntil = Math.max(e.atkStandUntil ?? 0, b.time + p.rest); // it stands for the rest of the clip
+    },
+  };
+}

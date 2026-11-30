@@ -68,7 +68,7 @@ test('a level is accepted only with the enemies built so far', () => {
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10208_mucow'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_1007_slime'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [{ inst: { characterKey: 'trap_273_murift' } }] } })), false);
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenCards: [{ inst: { characterKey: 'trap_001_crate' } }] } })), false);
+  assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenCards: [{ inst: { characterKey: 'trap_002_emp' } }] } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { branches: { any: { phases: [] } } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { mapData: { tiles: [{ tileKey: 'tile_another' }] } })), false);
   // The stages still waiting keep their reason.

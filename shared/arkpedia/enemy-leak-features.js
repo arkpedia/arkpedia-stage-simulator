@@ -64,6 +64,10 @@
 //   that hurt it; while it holds `enemy_muveg_t[scale_up]`, `high_atk_value` (550) instead to up to `max_target` (5) of
 //   the players' units within 1.0 of the one that hurt it.
 // - `MuradPollut` gives it `enemy_muveg_t[scale_up]` for `duration` (5) s; again, it starts over.
+//
+// 'Xixiga' `enemy_10207_mubrut` (PRTS “希希加”; and `_2`; kind leakTripleHit): `MuradPollut` switches it to mode 1 (S1),
+// whose attack is the clip Skill with two more hits (`_additionalTimes` 2: three attack events, 0.433 s and 0.833 s
+// after the first); when that attack ends `enemy_mubrut_switch_back` puts it back and restarts the attack's cooldown.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
@@ -253,6 +257,31 @@ export function thornNative(r, n) {
 export const thornParams = r => ({ delay: .7, duration: r.talents.bb['MuradPollut.duration'], value: r.talents.bb['ReverseDamage.atk_value'], high: r.talents.bb['ReverseDamage.high_atk_value'],
   max: r.talents.bb['ReverseDamage.max_target'], radius: r.talents.bb['ReverseDamage.range_radius'] });
 
+// ----- 'Xixiga' -----
+export const TRIPLE_HITTERS = Object.freeze(['enemy_10207_mubrut', 'enemy_10207_mubrut_2']);
+const TRIPLE_TEXT = '受到<泄漏源>的影响后，下一次攻击变为三连击';
+export const isTripleHitter = r => TRIPLE_HITTERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+/** The two later hits of the triple attack, as seconds after its first. */
+const tripleGaps = (key, c = clocks) => {
+  const e = c.enemies?.[key], plain = e?.events?.Attack ?? [], three = e?.events?.Skill ?? [];
+  if (plain.length !== 1 || three.length !== 3 || [...plain, ...three].some(x => x.name !== 'OnAttack') || !(e.durations.Skill > three[2].time)) return null;
+  return { gaps: [three[1].time - three[0].time, three[2].time - three[0].time], rest: e.durations.Skill - three[0].time };
+};
+export function tripleHitterNative(r, n, c = clocks) {
+  if (!isTripleHitter(r) || r.applyWay !== 'MELEE' || r.stats.motion !== 'WALK' || r.stats.dmgType !== 'phys' || r.skills.length || Object.keys(r.talents.bb).length
+    || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), [TRIPLE_TEXT])) return false;
+  const ref = x => n?.$ref?.(x), root = n?.[r.prefabKey]?.find(x => '_modes' in x), [m0, m1] = (root?._modes ?? []).map(ref);
+  const plain = ref(m0?._combat), three = ref(m1?._combat), buffs = reaction(n);
+  const back = n?.$template?.('enemy_mubrut_switch_back')?.eventToActions, to = n?.$template?.('switch_mode_no_restore')?.eventToActions, t = tripleGaps(r.prefabKey, c);
+  return root?._modes?.length === 2 && root._sideTypeIndex === 1 && plain?._animKey === 'Attack' && !plain._additionalTimes && plain._damageType === 1
+    && three?._animKey === 'Skill' && three._additionalTimes === 2 && three._waitAttackEventForAllAttacks === 1 && three._damageType === 1 && three._atkScale === 1
+    && same(buffs.map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.blackboard.map(x => [x.key, x.value])]), [['enemy_mubrut_t', 'switch_mode_no_restore', 0, [['mode', 1]]]])
+    && types(to?.ON_BUFF_START) === 'SwitchMode' && to.ON_BUFF_START[0]._loadModeFromBlackboard === true
+    && same(Object.keys(back ?? {}), ['ON_BUFF_START']) && types(back.ON_BUFF_START) === 'SwitchMode,UpdateAbilityCoolDown'
+    && back.ON_BUFF_START[0]._restoreDefault === true && back.ON_BUFF_START[1]._abilityName === 'Combat' && back.ON_BUFF_START[1]._waitFirstPeriod === true
+    && !!t && t.gaps[0] > 0 && t.gaps[1] > t.gaps[0];
+}
+
 // ----- the Stonebreaker Grass -----
 export const SPLITTER = 'enemy_10204_mudia';
 const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
@@ -317,6 +346,8 @@ export const seekerParams = r => ({ search: 1, reach: .25, growths: seekerClock(
 const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, note });
 
 export const LEAK_FEATURES = Object.freeze({
+  [`ability:${TRIPLE_TEXT}`]: { matchesRecord: isTripleHitter, covers: tripleHitterNative, note: "'Xixiga': its next attack hits three times after a Leak Source affects it (kind leakTripleHit)",
+    nativeClaim: () => ({ active: 1 }), explains: text => text === TRIPLE_TEXT, ability: r => ({ kind: 'leakTripleHit', params: () => tripleGaps(r.prefabKey) }) },
   'talent:DefaultBoom': { ...seekerPart('Experimental Sample A-000: seeks Leak Sources, grows twice, bursts when killed (kind leakSeeker)'),
     // Its two Charge wrappers: one is claimed here, the other by the shared skill:Charge entry (which claims one for
     // every record that has the key).
