@@ -11,6 +11,7 @@ Built so far:
 - **Sixth batch:** the Fortbreaker Mk-II, two stage-rule forms, and the supplied Roadblock. Publishes six-star 16-6, H16-1 and H16-3 (1,247 available; main story 506 of 564; the H stages count as side stages).
 - **Seventh batch:** the system's record-time setting (16-17 only), a facility switched on by a wave action, and the two Imperial enemies of 16-17. Publishes 16-17 with its six-star variant, and 16-18 (1,250 available; main story 509 of 564). 16-13 does not open yet: its placed operator wears a module that is not reviewed.
 - **Eighth batch:** the boss of 16-12, the Rampaging Abnormal Manglerbeast. Publishes 16-12 with its six-star variant, and H16-2 (1,253 available; main story 511 of 564).
+- **Ninth batch:** the six-star rule that doubles the Abnormal Originium Slug's barrier. Publishes six-star 16-8 (1,254 available; main story 512 of 564). The Slug's and the Manglerbeast's barrier size is now a value a stage may scale, as long as it stays below the whole of max HP. In six-star 16-8 the Slug has 5,400 HP and a 1,080 barrier (a fifth), against 4,500 and 450 in 16-8; a test reads both off a spawned Slug, and the stage runs to the end (35 counted, 1 life). Not checked in game.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -320,6 +321,5 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 ## Left in chapter 16
 
 - 16-13: the module its placed operator Mantra wears (`uniequip_002_mantra`, stage 3) must be reviewed like Logos's for 14-11; then the 'Core of Stupor'. Its hidden facilities are built.
-- A six-star rule that scales the Slug's barrier (six-star 16-8).
 - Yurodstvo (16-16, H16-4), with hidden tunnels switched on by wave action, a moving camera and a 30-column map.
 - 16-9 (stage-local Miner Guerrilla variants, the 'Core of Stupor', an Emperor's Blade).

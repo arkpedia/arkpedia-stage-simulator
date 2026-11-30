@@ -711,11 +711,11 @@
     "stages": {
       "total": 3892,
       "public": 564,
-      "loadable": 1253,
-      "capabilityBlocked": 2639,
+      "loadable": 1254,
+      "capabilityBlocked": 2638,
       "testOnly": 341,
-      "ready": 396,
-      "blocked": 2591,
+      "ready": 397,
+      "blocked": 2590,
       "nonCombat": 316,
       "catalogue": 905,
       "embedded": 1
@@ -725,10 +725,10 @@
         "total": 564,
         "public": 318,
         "testOnly": 41,
-        "ready": 154,
-        "blocked": 51,
-        "loadable": 511,
-        "capabilityBlocked": 53
+        "ready": 155,
+        "blocked": 50,
+        "loadable": 512,
+        "capabilityBlocked": 52
       },
       "sub": {
         "total": 86,
@@ -16940,14 +16940,8 @@
       "name": "Nowhere to Find",
       "mode": "main",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "16-8_six_star",
-          "message": "Unsupported enemy talent multiplier: enemy_10126_rkbomb.Shield.init_shield_hp_ratio"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_10124_uashld",
@@ -322554,17 +322548,6 @@
         "16-16_six_star"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_10126_rkbomb.Shield.init_shield_hp_ratio",
-      "stages": [
-        "16-8_six_star"
-      ],
-      "soleReportedBlockerStages": [
-        "16-8_six_star"
-      ],
-      "id": "Unsupported enemy talent multiplier: enemy_10126_rkbomb.Shield.init_shield_hp_ratio"
     },
     {
       "kind": "enemy-alias",

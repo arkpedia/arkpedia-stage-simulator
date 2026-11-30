@@ -86,9 +86,13 @@ export function minerBarrierParams(r) {
     ...(isAbnormalSlug(r) ? { answer: bb['Shield.value'] } : { aspd: bb['M0Shield.attack_speed'], immune: ['fear', 'sleep'] }) };
 }
 
+const part = value => value > 0 && value < 1;
+export const BARRIER_SIZE = Object.freeze({ 'Shield.init_shield_hp_ratio': part, 'M0Shield.init_shield_hp_ratio': part });
 const TEXTS = r => [isAbnormalSlug(r) ? SLUG_TEXT : BEAST_TEXT, BREAK_TEXT];
 /** The barrier's feature entry, for the key each creature's talent carries ('talent:Shield' is shared: enemy-features.js). */
 export const abnormalBarrierFeature = engageNative => ({ matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative),
   note: 'Abnormal Originium Slug and Manglerbeast: a barrier only Miner Guerrillas break; while it holds, taunt +1 and half damage from everything else',
   explains: (text, r) => TEXTS(r).includes(text),
+  // A stage may scale the barrier's size (six-star 16-8 doubles the Slug's); it stays a part of max HP.
+  stageMultipliers: BARRIER_SIZE,
   ability: r => ({ kind: 'minerBarrier', params: () => minerBarrierParams(r) }) });

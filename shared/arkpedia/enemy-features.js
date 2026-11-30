@@ -1349,6 +1349,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       && r.abilities.some(a => a.text === 'Blocks 1 instance of Physical or Arts damage'),
     ability: r => isAbnormalSlug(r) ? SLUG_BARRIER.ability(r) : isManfred(r) ? null : { kind: 'hitShield', params: r => ({ count: r.talents.bb['Shield.max_block_damage_cnt'] }) },
     note: 'blocks max_block_damage_cnt Physical/Arts hits; the Abnormal Originium Slug: its barrier (enemy-abnormal-features.js)',
+    stageMultipliers: SLUG_BARRIER.stageMultipliers,
     explains: (text, r) => isAbnormalSlug(r) ? SLUG_BARRIER.explains(text, r) : /^Blocks 1 instance of Physical or Arts damage$/.test(text) },
   // Roar Knightclub: a timed flat DEF/RES buff declared by the record.
   'talent:buff': { covers: (r, nat) => cheeringDrone(r, nat) || sig(r, 'buff', ['def', 'duration', 'magic_resistance'])

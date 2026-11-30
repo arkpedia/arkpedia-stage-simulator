@@ -8,7 +8,7 @@ import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { nativeComponents } from '../shared/arkpedia/enemy-support.js';
 import { MINER_GUERRILLA } from '../shared/arkpedia/enemy-miner-guerrilla-features.js';
 import { engageNative, minerEngageParams } from '../shared/arkpedia/enemy-army-features.js';
-import { ABNORMAL_SLUGS, ABNORMAL_MANGLERBEASTS, abnormalNative, minerBarrierParams } from '../shared/arkpedia/enemy-abnormal-features.js';
+import { ABNORMAL_SLUGS, ABNORMAL_MANGLERBEASTS, BARRIER_SIZE, abnormalNative, minerBarrierParams } from '../shared/arkpedia/enemy-abnormal-features.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
@@ -69,8 +69,8 @@ test('both Abnormal creatures and their α forms are reviewed; other numbers are
   assert.deepEqual(minerBarrierParams(record(BEAST)), { ratio: .05, reduction: .5, taunt: 1, aspd: 100, immune: ['fear', 'sleep'] });
   assert.deepEqual(minerEngageParams(record(SLUG)), { mark: 'mark_neutral[effect]', neutralOnly: false, reach: 1, soldier: false, engage: { interval: .3, radius: .9, add: .1, count: 1 } });
   assert.equal(minerEngageParams(record(BEAST)).engage.count, 3);
-  // A six-star rule that scales the Slug's barrier is not built; 16-13 and 16-16 stay blocked.
-  for (const id of ['16-8_six_star', '16-13', '16-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  // 16-13 and 16-16 stay blocked.
+  for (const id of ['16-13', '16-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test("an Abnormal Originium Slug's barrier halves damage, answers its attacker with 200 Arts, and is broken only by Miner Guerrillas", async () => {
@@ -143,6 +143,20 @@ test('unblocked, an Abnormal Originium Slug strikes the Miner Guerrilla it holds
   assert.deepEqual([a.broken, !!miner.findBuff('ab:minerEngaged'), a.answers >= 2], [true, true, true]);
 });
 
+test("six-star 16-8 doubles the Slug's barrier: a fifth of its raised max HP, where the stage itself gives a tenth", async () => {
+  const pool = async id => {
+    const { b } = await open(id); let slug = null;
+    b.on('enemySpawn', ({ enemy }) => { if (enemy.def?.key === SLUG) slug ??= enemy; });
+    until(b, () => slug, 400);
+    return [slug.maxHp, barrier(slug).pool];
+  };
+  assert.deepEqual(await pool('16-8'), [4500, 450]);
+  assert.deepEqual(await pool('16-8_six_star'), [5400, 1080]);
+  // Only a size that stays a part of max HP is accepted.
+  assert.deepEqual(Object.keys(BARRIER_SIZE), ['Shield.init_shield_hp_ratio', 'M0Shield.init_shield_hp_ratio']);
+  for (const [value, ok] of [[.2, true], [.999, true], [1, false], [0, false], [-1, false], [2, false]]) assert.equal(BARRIER_SIZE['Shield.init_shield_hp_ratio'](value), ok, String(value));
+});
+
 test('16-8, 16-10, 16-11, 16-14 and 16-15 and their six-star variants run to the end; in 16-11 the stage\'s own Miner Guerrillas break barriers', async () => {
   const send = ({ m }) => { for (const t of m.tunnels) if (t.state === 'standby' && !m.error(t.id) && m.waiting(t).length >= 3) m.activate(t.id); };
   const run = async (id, drive) => {
@@ -152,7 +166,7 @@ test('16-8, 16-10, 16-11, 16-14 and 16-15 and their six-star variants run to the
     assert.deepEqual([(o.b.errors ?? []).length, o.b.finished], [0, true], id);
     return { ...o, seen };
   };
-  const totals = { '16-8': 35, '16-10': 27, '16-10_six_star': 27, '16-11_six_star': 32, '16-14': 28, '16-14_six_star': 31, '16-15': 27, '16-15_six_star': 28 };
+  const totals = { '16-8': 35, '16-8_six_star': 35, '16-10': 27, '16-10_six_star': 27, '16-11_six_star': 32, '16-14': 28, '16-14_six_star': 31, '16-15': 27, '16-15_six_star': 28 };
   for (const [id, total] of Object.entries(totals)) {
     const o = await run(id);
     assert.deepEqual([o.b.total, o.life], [total, id.endsWith('six_star') ? 1 : 3], id);

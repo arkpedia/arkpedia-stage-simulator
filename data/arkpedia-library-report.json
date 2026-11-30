@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1253,
-  "blocked": 2639,
-  "componentObjects": 8520,
-  "componentBytes": 20330687,
-  "manifestBytes": 1323771,
-  "inlineStageBytes": 27736688,
-  "referencedComponentBytes": 30535424,
+  "available": 1254,
+  "blocked": 2638,
+  "componentObjects": 8523,
+  "componentBytes": 20336545,
+  "manifestBytes": 1323696,
+  "inlineStageBytes": 27756454,
+  "referencedComponentBytes": 30557553,
   "priorities": [
     {
       "kind": "branch-program",
@@ -24554,16 +24554,6 @@
         "16-16_six_star"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_10126_rkbomb.Shield.init_shield_hp_ratio",
-      "stages": [
-        "16-8_six_star"
-      ],
-      "soleReportedBlockerStages": [
-        "16-8_six_star"
-      ]
     },
     {
       "kind": "enemy-alias",
