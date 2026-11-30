@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Skeleton clip durations and events of chapter 17's enemies whose skills run on an animation (the Stonebreaker Weed).
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=new URL('../../',import.meta.url);
+execFileSync(process.execPath,[fileURLToPath(new URL('tools/arkpedia/enemy-animation.mjs',root)),
+ '--enemies','enemy_10204_mudia=-8723405639207393497,enemy_10204_mudia_2=7652405210702750286','--bundle','refs/arts/enm_art_26.ab',
+ '--out',fileURLToPath(new URL('data/arkpedia-leak-animations.json',root)),
+ ...(process.argv.includes('--write')?[]:['--check'])],{stdio:'inherit'});

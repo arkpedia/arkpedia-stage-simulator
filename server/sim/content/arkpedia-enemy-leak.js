@@ -6,6 +6,7 @@
 // `affectedByLeakSource(b, unit)` is the one entry for "affected by a Leak Source": a ray calls it for the
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
+import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
 import { evadesGround, airBlockMode } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { segmentCircleEntry } from '../projectile-collision.js';
@@ -223,4 +224,45 @@ export function chargeRift(p) {
     },
     finish(b, e) { b.removeBuff(e, CHARGING); } }]);
   return casts;
+}
+
+// ----- the Stonebreaker Grass -----
+const SPLITTING = 'leakSplit:cast';
+export function leakSplit(p) {
+  if (!(typeof p?.child === 'string' && p.windup > 0 && p.duration > p.windup && p.offset >= 0)) throw Error('Invalid Stonebreaker Grass parameters');
+  const end = (b, e, a) => {
+    if (!a.cast) return;
+    e.profile.noAttack = a.cast.previousNoAttack; a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, SPLITTING); e.skillAnimUntil = b.time;
+  };
+  return {
+    spawn(b, e, a) { a.leaks = 0; a.split = false; a.cast = null; a.casts = 0; a.children = 0; },
+    // enemy_mudia_summon: only one that is neither splitting nor has split; whatever it was doing stops.
+    leak(b, e, a) {
+      a.leaks += 1;
+      if (a.split || a.cast || !e.canAct) return; // a stunned one does nothing; the next Leak Source can still split it [inference]
+      a.casts += 1;
+      a.cast = { t: 0, fired: false, previousNoAttack: e.profile.noAttack };
+      e.profile.noAttack = true; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
+      b.addBuff(e, { key: SPLITTING, flags: { noMove: true } });
+      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `leakSplit:${e.id}:${a.casts}` };
+      e.skillAnimUntil = b.time + p.duration;
+    },
+    tick(b, e, a, dt) {
+      const c = a.cast; if (!c) return;
+      if (!e.canAct) { end(b, e, a); return; } // cut short before the event, it has not split
+      c.t += dt;
+      if (!c.fired && c.t + 1e-9 >= p.windup) {
+        c.fired = true;
+        // enemy_mudia_summon_self: one copy on its own route, somewhere within `offset` of it; both then carry the flag.
+        const pos = [e.y + b.rng.range(-p.offset, p.offset), e.x + b.rng.range(-p.offset, p.offset)];
+        const [child] = spawnChildren(b, e, p.child, 1, { route: remainingRoute(e), pos });
+        if (child) {
+          const mark = child.mem.ab?.list.find(x => 'split' in x); if (mark) mark.split = true;
+          a.split = true; a.children += 1;
+        }
+      }
+      if (c.t + 1e-9 >= p.duration) end(b, e, a);
+    },
+    death(_c, b, e, a) { end(b, e, a); },
+  };
 }

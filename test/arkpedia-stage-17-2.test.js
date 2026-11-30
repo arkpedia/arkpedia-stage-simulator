@@ -72,7 +72,7 @@ test('a level is accepted only with the enemies built so far; none may be sent a
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { branches: { any: { phases: [] } } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { mapData: { tiles: [{ tileKey: 'tile_another' }] } })), false);
   // The stages still waiting keep their reason.
-  for (const id of ['17-4', '17-9', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-9', '17-18', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('both Experimental Samples and their stronger forms are reviewed; a changed number, attack or reaction is refused', () => {

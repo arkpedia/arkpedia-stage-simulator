@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1263,
-  "blocked": 2629,
-  "componentObjects": 8583,
-  "componentBytes": 20495540,
-  "manifestBytes": 1323313,
-  "inlineStageBytes": 28014147,
-  "referencedComponentBytes": 30844275,
+  "available": 1265,
+  "blocked": 2627,
+  "componentObjects": 8593,
+  "componentBytes": 20518339,
+  "manifestBytes": 1322998,
+  "inlineStageBytes": 28059725,
+  "referencedComponentBytes": 30893908,
   "priorities": [
     {
       "kind": "branch-program",
@@ -6627,42 +6627,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Emergency Aid Building",
       "stages": [
@@ -7198,6 +7162,40 @@
         "sl-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-11",
+        "17-11_six_star",
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "17-5",
+        "17-5_six_star",
+        "17-6",
+        "17-6_six_star",
+        "17-7",
+        "17-7_six_star",
+        "17-8",
+        "17-8_six_star",
+        "17-9",
+        "17-9_six_star",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "token",
@@ -14167,23 +14165,6 @@
         "vec-c_act2break_h03",
         "vec-d_act1break_h04",
         "vec-sp15_act1break_sp15"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10204_mudia",
-      "stages": [
-        "17-11",
-        "17-11_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star"
       ],
       "soleReportedBlockerStages": []
     },

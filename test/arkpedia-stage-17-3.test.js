@@ -81,12 +81,12 @@ test('the system picks a tile that can be built on and walked across; the gate t
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10203_mumag'])), true);
   assert.equal(mainline17Supported(level(['enemy_10203_mumag_2'], { predefines: { tokenInsts: [marker(), marker()] } })), true);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), false, 'a wave sends a Leak Source');
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10204_mudia'])), false, 'an enemy not built');
+  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10209_mubag'])), false, 'an enemy not built');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker({ hidden: true })] } })), false, 'a hidden Marker');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker(), { inst: { characterKey: 'trap_001_crate' } }] } })), false, 'another device');
   const rewritten = level(['enemy_10201_muinf']); rewritten.enemyDbRefs.at(-1).overwrittenData = { attributes: {} };
   assert.equal(mainline17Supported(rewritten), false, 'a rewritten Leak Source');
-  for (const id of ['17-4', '17-9', '17-18', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-9', '17-18', 'tr-28']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('the Leak Source and the Xenofungus are reviewed clause by clause; a changed number or reaction is refused', () => {

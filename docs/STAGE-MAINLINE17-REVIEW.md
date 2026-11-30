@@ -4,6 +4,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 
 - **First batch:** the chapter's system, and the two Experimental Samples that only react to a Leak Source. Publishes 17-2 and its six-star variant (1,261 available; main story 518 of 564).
 - **Second batch:** the Leak Source itself, the Leak Marker that makes one every 55 s, and the Xenofungus that charges a Marker. Publishes 17-3 and its six-star variant (1,263 available; main story 520 of 564).
+- **Third batch:** the Stonebreaker Grass, which splits once when a Leak Source affects it. Publishes 17-4 and its six-star variant (1,265 available; main story 522 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -67,6 +68,20 @@ Kind `chargeRift`; review `xenofungusNative`.
 - **Looked at in the browser:** the Marker and its panel, the Xenofungus beside it, the Marker's SP going back to 0 when its first Leak Source was placed, no console error. Not seen there: rays, pollution, the counter, the shown mode.
 - **Not checked:** nothing in game. Open owner checks: whether a Xenofungus's 10 s run from the end of its link, whether the counter's last second deals damage, and whether an unseen Leak Source should be drawn at all.
 
+## The Stonebreaker Grass `enemy_10204_mudia` (PRTS 破石草) and 17-4
+
+Kind `leakSplit`; review `splitterNative`; clocks in `data/arkpedia-leak-animations.json` (`tools/arkpedia/leak-animations.mjs`, from the art bundle `refs/arts/enm_art_26.ab`).
+- **What it does:** the first time a Leak Source affects it, it stops whatever it was doing and casts for 2 s. At 1.17 s one copy of itself appears within half a tile of it, on its own route. The copy and then the original are marked: neither splits again.
+- **Counting:** the copy is counted like a wave's enemy, so the stage's total grows by one for each split. 17-4 starts at PRTS's 31.
+- **Inferences:**
+  - A cast cut short before its event (a Stun) leaves it unmarked, so the next Leak Source can split it. A stunned one does not start.
+  - The half tile is taken around where it stands; PRTS says around its tile's centre.
+- **The stronger form `enemy_10204_mudia_2`:** its template names the base enemy as the copy. Not reviewed; stages with it stay blocked.
+- **Not kept by the native view:** the two components that attach the split to the cast's event and mark the cast as running; both are in the prefab dump.
+- **17-4:** three plants of a hidden group never come (no rule switches the group on); PRTS counts 7, as here.
+- **Tests** (`test/arkpedia-stage-17-4.test.js`, 5): the review and its refusals; the split (time, place, count, marks, once only); a cast cut short, and a death before the event; a real ray; both variants to the end.
+- **Not checked:** nothing in game or in the browser.
+
 ## Left in chapter 17
 
-The Samples that make, seek or feed on Leak Sources (`mudia`, `mufly`, `muveg`, `mubrut`, `mucow`, `mubag`, `muwiz`), TR-28 (a scripted tutorial), and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+The Samples that seek or feed on Leak Sources (`mufly`, `muveg`, `mubrut`, `mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, TR-28 (a scripted tutorial), and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

@@ -38,7 +38,15 @@
 // `cooldown` 10 s) needs a Leak Marker in its attack range that is not full (`trap_rift` without
 // `trap_rift[sp_full]`); it holds a link `projectile_enemy_mumag_charge` on it for `duration` (15) s, giving it `sp`
 // (1) SP a second, with DEF +`def` (200%) for as long.
+//
+// Stonebreaker Grass `enemy_10204_mudia` (PRTS 破石草; kind leakSplit): `MuradPollut` runs `enemy_mudia_summon`: unless
+// it is splitting (`enemy_mudia_summon_ing`) or has split (`enemy_mudia_casted_flag`), it is made to cast SummonSelf,
+// whatever it was doing. At the cast's attack event (clip Skill: 2 s, event at 1.1667 s; arkpedia-leak-animations.json)
+// `enemy_mudia_summon_self` summons one `enemy_10204_mudia` on its own route, within 0.5 of where it is on each axis,
+// counted by the wave, carrying the flag; then it takes the flag itself. The stronger form's template names the same
+// base enemy; it is not reviewed here.
 import { LEAK_SOURCE } from './stage-mainline17.js';
+import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
 const f32 = Math.fround;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -197,7 +205,36 @@ export function xenofungusNative(r, n) {
     && types(give?.ON_BUFF_START) === 'ModifySp' && give.ON_BUFF_START[0]._spString === 'sp' && give.ON_BUFF_START[0]._targetType === 'BUFF_OWNER';
 }
 
+// ----- the Stonebreaker Grass -----
+export const SPLITTER = 'enemy_10204_mudia';
+const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
+export const isSplitter = r => r?.prefabKey === SPLITTER && r.key === SPLITTER;
+const splitClock = (c = clocks) => { const e = c.enemies?.[SPLITTER], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
+export function splitterNative(r, n, c = clocks) {
+  const s = r?.skills?.[0];
+  if (!isSplitter(r) || r.applyWay !== 'MELEE' || r.stats.motion !== 'WALK' || r.skills.length !== 1 || s.prefabKey !== 'SummonSelf' || s.spCost !== 0
+    || s.cooldown < 99999 || Object.keys(s.bb).length || Object.keys(r.talents.bb).length || Object.keys(r.talents.bbStr ?? {}).length
+    || !same(r.abilities.map(a => a.text), [SPLIT_TEXT])) return false;
+  const root = n?.[SPLITTER]?.find(x => '_modes' in x), rows = n?.SummonSelf ?? [], wrap = rows.find(x => '_maxTriggerTime' in x), cast = rows.find(x => x._animKey === 'Skill');
+  // The native view keeps the skill's wrapper and cast, not the two components that attach its buffs (the split at the
+  // attack event, the busy flag for the cast's length); those are read in the prefab dump.
+  const react = n?.$template?.('enemy_mudia_summon')?.eventToActions?.ON_BUFF_START, split = n?.$template?.('enemy_mudia_summon_self')?.eventToActions?.ON_BUFF_START, node = split?.[0];
+  const clock = splitClock(c);
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1 && wrap?._maxTriggerTime === -1 && !!cast
+    && same(reaction(n).map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_mudia_summon', 'enemy_mudia_summon', 0]])
+    && types(react) === 'CheckContainsBuff,IfNot,CheckContainsBuff,IfNot,TriggerEnemySkill' && same(react[0]._buffKeys, ['enemy_mudia_summon_ing'])
+    && same(react[2]._buffKeys, ['enemy_mudia_casted_flag']) && react[4]._skillName === 'SummonSelf' && react[4]._interruptCurAbility === true
+    && types(split) === 'SummonEnemiesFollowMyRoute,CreateBuff' && node._enemyKey === SPLITTER && node._summonCount === 1 && node._delayTime === 0
+    && node._managedByScheduler === true && node._dontBlockWave === true && node._randomOffsetBound === .5 && node._useRandomDelay === false
+    && node._stopSummonIfHostDead === true && node._unharmful === false && node._addBuffToEnemy === true && node._buffToEnemy.buffKey === 'enemy_mudia_casted_flag'
+    && split[1]._buff.buffKey === 'enemy_mudia_casted_flag' && split[1]._buffOwner === 'BUFF_OWNER'
+    && clock.duration > 0 && clock.windup > 0 && clock.windup < clock.duration;
+}
+
 export const LEAK_FEATURES = Object.freeze({
+  'skill:SummonSelf': { matchesRecord: isSplitter, covers: splitterNative, note: 'Stonebreaker Grass: splits once when a Leak Source affects it (kind leakSplit)',
+    nativeClaim: () => ({ wrappers: 1 }), explains: text => text === SPLIT_TEXT, dependsOn: () => [SPLITTER],
+    ability: () => ({ kind: 'leakSplit', params: () => ({ child: SPLITTER, offset: .5, ...splitClock() }) }) },
   'talent:MuradPollut': { matchesRecord: isLeakHealer, covers: leakHealerNative, note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal)',
     explains: text => text === HEAL_TEXT, ability: r => ({ kind: 'leakHeal', params: () => ({ ratio: r.talents.bb['MuradPollut.hp_ratio'] }) }) },
   [`ability:${SHOT_TEXT}`]: { matchesRecord: isLeakShooter, covers: leakShooterNative, note: 'Experimental Sample R-044: its next attack is Arts after a Leak Source affects it (kind leakArtsShot)',
