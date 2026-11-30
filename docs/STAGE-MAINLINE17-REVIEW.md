@@ -9,6 +9,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Fifth batch:** the Three-Lives Flower, which strikes back at whoever hurts it. Publishes 17-7 and its six-star variant (1,271 available; main story 528 of 564).
 - **Sixth batch:** 'Xixiga', whose next attack hits three times after a Leak Source affects it, and the supplied Roadblock. Publishes 17-8, 17-11 and their six-star variants (1,275 available; main story 532 of 564).
 - **Seventh batch:** 'Lihuo', which leaves a Leak Source when it is killed. Publishes 17-9 and its six-star variant (1,277 available; main story 534 of 564).
+- **Eighth batch:** 'Rusalka', which flies to the nearest Leak Source, gains ATK on it and removes it; two hidden-group rule forms. Publishes 17-10, 17-12, 17-17 and their six-star variants (1,283 available; main story 540 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -144,6 +145,25 @@ Kind `leakOnDeath`; review `leakMakerNative`. "More likely to be attacked" is it
 - **Tests** (`test/arkpedia-stage-17-9.test.js`, 4): the review of both forms and its refusals; the Leak Source among the four free tiles around (4,5) over eight seeds, none on leaving; occupied tiles passed over and none when none is free; both variants to the end.
 - **Not checked:** nothing in game or in the browser. Worth the owner's eye: whether a 'Lihuo' really dies to the Active Originium on its own in 17-9.
 
+## 'Rusalka' `enemy_10209_mubag` (PRTS “鲁塞尔卡”), its stronger form, 17-10, 17-12 and 17-17
+
+Kind `leakDrinker`; review `leakDrinkerNative`.
+- **What it is:** a flyer that never attacks. Every second it deals its ATK as Arts damage to every unit of the players' side within 1.6 of it.
+- **Seeking:** every second it looks for the nearest Leak Source and flies to it; with none it keeps to its route. Unlike A-000 it does not mark them: it returns to Leak Sources for as long as there are any.
+- **Its skill (every 15 s, the first at once), only on a Leak Source (within 0.25):** it stays 11 s. Each second of the first 10.5 s it gains ATK +7% for good (40 times at most) if that Leak Source is still there; if it is gone the skill ends there. At 10.5 s the Leak Source is removed.
+- **Simplifications and inferences:**
+  - The 15 s run from the start of the skill (the engine's rule for timed casts; nothing in the levels says otherwise here, unlike the Xenofungus).
+  - On a Leak Source with its skill not ready it stays where it is.
+  - A Stun or a Silence ends the skill and a silenced one does not start it (the data marks the skill as an ordinary one, unlike A-000's growth); its ATK stays. Its aura is a buff of its own and goes on through both.
+- **Not kept by the native view:** the component that attaches the 10.5 s gain to the skill, and the selectors.
+- **Undefended runs are long:** several 'Rusalka' shuttle between the Leak Sources two Markers keep making. Six-star 17-17 with nobody deployed took between 900 s and 3,540 s over two seeds. This follows from the rules above; it is not a stall.
+- **Two rule forms** (`shared/arkpedia/stage-rules.js`):
+  - 17-10 puts a name tag (`rune_alias`) on the hidden-group rule of its normal difficulty; it is dropped there as on six-star rules.
+  - Six-star 17-17 switches a group off (`level_hidden_group_disable`): an active one keeps the group out whatever switches it on. Only that six-star form is taken; the challenge modes and other levels that name the rule stay refused.
+- **Totals:** PRTS's 29 for 17-10, 38 for 17-12, 60 for 17-17. PRTS gives no six-star counts: the 30 for six-star 17-10 (one more 'Rusalka') and 58 for six-star 17-17 (another group) are the simulator's own reading of the level's groups, where a normal-difficulty rule does not apply in six-star.
+- **Tests** (`test/arkpedia-stage-17-10.test.js`, 7): Silence and Stun on the skill; the review of both forms and its refusals; the aura; the skill's times, stacks, removal and cooldown; the skill cut short and the limit of 40; the hidden groups by difficulty; all six levels to the end.
+- **Not checked:** nothing in game or in the browser. Open owner checks: whether its 15 s run from the start of its skill, and the six-star counts above.
+
 ## Left in chapter 17
 
-The Samples that remove or use Leak Sources (`mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+`muwiz` (17-15), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

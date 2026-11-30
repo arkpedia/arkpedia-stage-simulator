@@ -72,6 +72,16 @@
 // 'Lihuo' `enemy_10208_mucow` (PRTS “里霍”; and `_2`; kind leakOnDeath): taunt level 1 ("more likely to be attacked").
 // DeadSummon `enemy_mucow_t` ON_OWNER_KILLED: SummonEnemyToTilesByMainline17 on `max_cnt` (1) tile of the range `x-4`
 // (its tile and the eight around it): the chapter's system puts a Leak Source there, by its own tile rule.
+//
+// 'Rusalka' `enemy_10209_mubag` (PRTS “鲁塞尔卡”; and `_2`; kind leakDrinker): a flyer with no attack.
+// - AoeDamage `enemy_mubag_aoe_damage`, every `interval` (1) s: `atk_scale` (1) x ATK as Arts damage to every unit of
+//   the players' side within `range_radius` (1.6).
+// - TraceTarget (a new search every 1 s): it flies to the nearest Leak Source.
+// - Skill AtkUp (every `cooldown` 15 s, first at once), only with a Leak Source within 0.25: it stays `anim_duration`
+//   (11) s. `enemy_mubag_atk_up` runs 10.5 s and each second gives it ATK +`atk` (7%) for good, up to `max_stack_cnt`
+//   (40), as long as that Leak Source is still there; if it is gone the skill is cut short. When the 10.5 s end the Leak
+//   Source is removed (`enemy_mubag_kill_murad`). The skill can be silenced and gives no immunity to Stun
+//   (`_ignoreSilence` 0, `_immuneStunWhenAffecting` 0), unlike A-000's growth.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import deviceTables from '../../data/arkpedia-device-source.json' with { type: 'json' };
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
@@ -287,6 +297,41 @@ export function tripleHitterNative(r, n, c = clocks) {
     && !!t && t.gaps[0] > 0 && t.gaps[1] > t.gaps[0];
 }
 
+// ----- 'Rusalka' -----
+export const LEAK_DRINKERS = Object.freeze(['enemy_10209_mubag', 'enemy_10209_mubag_2']);
+const DRINKER_TEXTS = ['飞行单位', '持续对周围造成法术伤害', '场上存在<泄漏源>时，前往距离最近的<泄漏源>所在位置，抵达时停留一段时间，期间逐渐提升攻击力，结束时消除该<泄漏源>'];
+const DRINKER_TALENTS = ['AoeDamage.atk_scale', 'AoeDamage.interval', 'AoeDamage.range_radius', 'ReachedAura.duration', 'ReachedAura.interval'];
+export const isLeakDrinker = r => LEAK_DRINKERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export function leakDrinkerNative(r, n) {
+  const s = r?.skills?.[0], bb = r?.talents?.bb ?? {};
+  if (!isLeakDrinker(r) || r.applyWay !== 'NONE' || r.stats.motion !== 'FLY' || r.stats.dmgType !== 'arts' || r.skills.length !== 1 || s.prefabKey !== 'AtkUp' || s.spCost !== 0
+    || !(s.cooldown > 0) || !(s.initCooldown >= 0) || !same(sorted(s.bb), ['anim_duration', 'atk', 'max_stack_cnt']) || !(s.bb.anim_duration > 0) || !(s.bb.atk > 0)
+    || !Number.isSafeInteger(s.bb.max_stack_cnt) || s.bb.max_stack_cnt < 1 || !same(sorted(bb), DRINKER_TALENTS) || !(bb['AoeDamage.interval'] > 0)
+    || !(bb['AoeDamage.range_radius'] > 0) || !(bb['AoeDamage.atk_scale'] > 0) || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), DRINKER_TEXTS)) return false;
+  const T = k => n?.$template?.(k)?.eventToActions, ref = x => n?.$ref?.(x), root = n?.[r.prefabKey]?.find(x => '_modes' in x), mode = ref(root?._modes?.[0]);
+  const buffs = name => (n?.[name] ?? []).find(x => x._buffs?.length)?._buffs ?? [], wrap = (n?.AtkUp ?? []).find(x => '_maxTriggerTime' in x), cast = (n?.AtkUp ?? []).find(x => x._cooldownKey === 'anim_duration');
+  const aoe = T('enemy_mubag_aoe_damage')?.ON_BUFF_TRIGGER, kill = T('enemy_mubag_kill_murad'), up = T('enemy_mubag_atk_up'), stack = up?.ON_BUFF_TRIGGER?.[0];
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1 && !!ref(mode?._combat) && !ref(mode._combat)._projectileKey
+    && same(buffs('AoeDamage').map(b => [b.buffKey, b.templateKey, b.lifeTimeType, b.triggerLifeType, b.triggerInterval]), [['enemy_mubag_aoe_damage', 'enemy_mubag_aoe_damage', 2, 2, 1]])
+    && types(aoe) === 'AOEDamage' && aoe[0]._damageType === 'MAGICAL' && aoe[0]._targetType === 'BUFF_OWNER' && aoe[0]._damageScale === 'atk_scale' && aoe[0]._targetOptions.targetSide === 'ENEMY'
+    && aoe[0]._targetOptions.targetMotion === 'ALL'
+    && (n?.TraceTarget ?? []).some(x => x._searchCoolDown === 1 && x._enableTraceTarget === 1)
+    && same(buffs('ReachedAura').map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_mubag_kill_murad', 'enemy_mubag_kill_murad', 2]])
+    && (n.ReachedAura ?? []).some(x => x._removeBuffWhenTargetLeave === 1)
+    && types(kill?.ON_BUFF_TRIGGER) === 'CheckEnemySkillAffecting,InstantKill' && kill.ON_BUFF_TRIGGER[1]._targetType === 'BUFF_OWNER'
+    && types(kill.ON_BUFF_START) === 'CreateBuff' && kill.ON_BUFF_START[0]._buff.buffKey === 'enemy_mubag_kill_murad[flag]' && kill.ON_BUFF_START[0]._buffOwner === 'BUFF_SOURCE'
+    && wrap?._maxTriggerTime === -1 && wrap._ignoreSilence === 0 && wrap._immuneStunWhenAffecting === 0 && cast?._timeMode === 3
+    && type(stack) === 'IfElse' && same(stack._conditionNode._buffKeys, ['enemy_mubag_kill_murad[flag]']) && types(stack._succeedNodes) === 'CreateBuff'
+    && stack._succeedNodes[0]._buff.buffKey === 'enemy_mubag_atk_up[atk]' && stack._succeedNodes[0]._buff.maxStackCnt === 99
+    && same(stack._succeedNodes[0]._buff.attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem, m.loadFromBlackboard]), [['ATK', 'MULTIPLIER', true]])
+    && types(stack._failNodes) === 'InterruptEnemyAbility' && types(up.ON_BUFF_FINISH) === 'TriggerBuffsByKeys' && same(up.ON_BUFF_FINISH[0]._buffKeys, ['enemy_mubag_kill_murad[flag]'])
+    && types(T('enemy_mubag_kill_murad[flag]')?.ON_BUFF_TRIGGER) === 'TriggerBuffsByKeys';
+}
+export const leakDrinkerParams = r => { const s = r.skills[0], bb = r.talents.bb; return { search: 1, reach: .25,
+  aura: { every: bb['AoeDamage.interval'], radius: bb['AoeDamage.range_radius'], scale: bb['AoeDamage.atk_scale'] },
+  drink: { cooldown: s.cooldown, init: s.initCooldown, duration: s.bb.anim_duration, gain: 10.5, every: 1, atk: s.bb.atk, max: s.bb.max_stack_cnt } }; };
+const drinkerPart = note => ({ matchesRecord: isLeakDrinker, covers: leakDrinkerNative, note });
+
 // ----- 'Lihuo' -----
 export const LEAK_MAKERS = Object.freeze(['enemy_10208_mucow', 'enemy_10208_mucow_2']);
 const MAKER_TEXTS = ['更容易受到攻击', '被击倒时在周围生成一个<泄漏源>'];
@@ -370,6 +415,10 @@ export const seekerParams = r => ({ search: 1, reach: .25, growths: seekerClock(
 const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, note });
 
 export const LEAK_FEATURES = Object.freeze({
+  'skill:AtkUp': { ...drinkerPart("'Rusalka': flies to the nearest Leak Source, gains ATK on it and removes it; hurts everything near it every second (kind leakDrinker)"),
+    nativeClaim: () => ({ wrappers: 1 }), explains: text => DRINKER_TEXTS.includes(text), ability: r => ({ kind: 'leakDrinker', params: () => leakDrinkerParams(r) }) },
+  'talent:AoeDamage': drinkerPart("'Rusalka': the Arts damage around it"),
+  'talent:ReachedAura': drinkerPart("'Rusalka': the Leak Source it has reached"),
   'talent:DeadSummon': { matchesRecord: isLeakMaker, covers: leakMakerNative, note: "'Lihuo': killed, it leaves a Leak Source on a tile around it (kind leakOnDeath); its taunt is the record's stat",
     explains: text => MAKER_TEXTS.includes(text), ability: r => ({ kind: 'leakOnDeath', params: () => leakMakerParams(r) }) },
   [`ability:${TRIPLE_TEXT}`]: { matchesRecord: isTripleHitter, covers: tripleHitterNative, note: "'Xixiga': its next attack hits three times after a Leak Source affects it (kind leakTripleHit)",

@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1277,
-  "blocked": 2615,
-  "componentObjects": 8657,
-  "componentBytes": 20658771,
-  "manifestBytes": 1319394,
-  "inlineStageBytes": 28283727,
-  "referencedComponentBytes": 31146978,
+  "available": 1283,
+  "blocked": 2609,
+  "componentObjects": 8703,
+  "componentBytes": 20771417,
+  "manifestBytes": 1318254,
+  "inlineStageBytes": 28438527,
+  "referencedComponentBytes": 31318049,
   "priorities": [
     {
       "kind": "branch-program",
@@ -8920,32 +8920,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
-      "stages": [
-        "17-17_six_star",
-        "cf-ex-7_challenge_mode",
-        "go-ex-5_challenge_mode",
-        "ig-df-1_act1multi_fortress_rm01",
-        "ig-df-4_act1multi_fortress_ex_rm01",
-        "is-ex-1_challenge_mode",
-        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1412_mmjump_2",
       "stages": [
@@ -9382,6 +9356,31 @@
         "sv-8",
         "sv-ex-1",
         "sv-ex-1_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
+      "stages": [
+        "cf-ex-7_challenge_mode",
+        "go-ex-5_challenge_mode",
+        "ig-df-1_act1multi_fortress_rm01",
+        "ig-df-4_act1multi_fortress_ex_rm01",
+        "is-ex-1_challenge_mode",
+        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
       ],
       "soleReportedBlockerStages": []
     },
@@ -12303,28 +12302,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10098_crhro_2",
       "stages": [
@@ -14765,6 +14742,24 @@
         "wr-ex-7_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-13",
+        "17-13_six_star",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",
@@ -18642,17 +18637,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10209_mubag",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-12",
-        "17-12_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10101_crgun",
       "stages": [
         "ad-7",
@@ -19941,16 +19925,6 @@
         "zt-ex-4_challenge_mode",
         "zt-ex-7",
         "zt-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10209_mubag_2",
-      "stages": [
-        "17-14",
-        "17-17",
-        "17-17_six_star"
       ],
       "soleReportedBlockerStages": []
     },
@@ -21468,15 +21442,6 @@
         "wr-2",
         "wr-3",
         "wr-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid hidden-group rune",
-      "stages": [
-        "17-10",
-        "17-10_six_star"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24215,7 +24180,9 @@
       "stages": [
         "17-14"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "17-14"
+      ]
     },
     {
       "kind": "enemy",

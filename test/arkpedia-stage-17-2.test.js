@@ -65,7 +65,7 @@ test('a level is accepted only with the enemies built so far', () => {
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10202_mubow'])), true);
   assert.equal(mainline17Supported(level(MAINLINE17_ENEMIES.filter(id => id !== LEAK_SOURCE))), true);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', LEAK_SOURCE])), true, 'a wave may send a Leak Source');
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10209_mubag'])), false);
+  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10210_muwiz'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_1007_slime'])), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [{ inst: { characterKey: 'trap_273_murift' } }] } })), false);
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenCards: [{ inst: { characterKey: 'trap_002_emp' } }] } })), false);

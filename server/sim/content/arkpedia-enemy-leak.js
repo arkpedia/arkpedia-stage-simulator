@@ -425,3 +425,80 @@ export function leakOnDeath(p) {
     },
   };
 }
+
+// ----- 'Rusalka' -----
+const DRINKING = 'leakDrinker:cast', DRUNK = 'leakDrinker:atk';
+export function leakDrinker(p) {
+  if (!(p?.search > 0 && p.reach > 0 && p.aura?.every > 0 && p.aura.radius > 0 && p.aura.scale > 0 && p.drink?.cooldown > 0 && p.drink.init >= 0
+    && p.drink.duration >= p.drink.gain && p.drink.gain > 0 && p.drink.every > 0 && p.drink.atk > 0 && p.drink.max >= 1)) throw Error("Invalid 'Rusalka' parameters");
+  const nearest = (b, e) => b.enemies.filter(u => u.alive && u.mem?.leakSource)
+    .sort((x, y) => Math.hypot(x.x - e.x, x.y - e.y) - Math.hypot(y.x - e.x, y.y - e.y) || x.id - y.id)[0] ?? null;
+  // As for Experimental Sample A-000: the way to a Leak Source is one more leg in front of its own route.
+  const drop = (e, a) => {
+    const R = e.route, i = R?.legs?.indexOf(a.leg) ?? -1;
+    if (i >= 0) { R.legs.splice(i, 1); if (i < R.legIdx) R.legIdx -= 1; else if (i === R.legIdx) { R.pts = null; R.waitLeft = null; } }
+    a.leg = null; a.target = null;
+  };
+  const trace = (e, a, target) => {
+    if (a.target === target && e.route?.legs?.[e.route.legIdx] === a.leg) return;
+    drop(e, a);
+    const R = e.route; if (!R?.legs) return;
+    const now = R.legs[R.legIdx];
+    if (now?.t === 'wait' && R.waitLeft != null) now.time = R.waitLeft;
+    a.leg = { t: 'move', r: target.y, c: target.x }; a.target = target;
+    R.legs.splice(R.legIdx, 0, a.leg); R.pts = null; R.waitLeft = null;
+  };
+  const end = (b, e, a) => {
+    if (!a.cast) return;
+    a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, DRINKING); e.skillAnimUntil = b.time;
+  };
+  return {
+    spawn(b, e, a) { a.auraT = 0; a.auras = 0; a.cd = p.drink.init; a.cast = null; a.stacks = 0; a.drunk = 0; a.searchT = 0; a.leg = null; a.target = null; e.profile.noAttack = true; },
+    tick(b, e, a, dt) {
+      if (!e.alive) return;
+      // enemy_mubag_aoe_damage: a buff with its own clock; neither the skill nor a Stun or Silence stops it.
+      a.auraT += dt;
+      while (a.auraT + 1e-9 >= p.aura.every) {
+        a.auraT -= p.aura.every;
+        if (e.hidden) continue;
+        a.auras += 1;
+        for (const u of b.alliesInRadius(e.x, e.y, p.aura.radius)) if (live(u) && !u.hidden && !u.s.flags.untargetable)
+          b.dealDamage(e, u, { amount: e.s.atk * p.aura.scale, type: 'arts', isAttack: false, applyWay: 'none', tags: ['leakDrinker', 'splash'] });
+      }
+      a.cd -= dt;
+      if (a.cast) {
+        const c = a.cast;
+        // Its skill is an ordinary one (`_ignoreSilence` 0, not immune to Stun while casting): either ends it.
+        if (!e.canAct || e.s.flags.silence) { end(b, e, a); return; }
+        c.t += dt;
+        // enemy_mubag_atk_up: each second of the first 10.5 s, a stack if its Leak Source is still there, else the end.
+        while (c.given < Math.floor((Math.min(c.t, p.drink.gain) + 1e-9) / p.drink.every)) {
+          c.given += 1;
+          if (!c.source.alive) { end(b, e, a); return; }
+          if (a.stacks < p.drink.max) { a.stacks += 1; b.addBuff(e, { key: DRUNK, persist: true, visible: true, refresh: 'replace', mods: { atkPct: p.drink.atk * a.stacks } }); }
+        }
+        if (!c.killed && c.t + 1e-9 >= p.drink.gain) { c.killed = true; if (c.source.alive) { a.drunk += 1; b.kill(c.source, null); } }
+        if (c.t + 1e-9 >= p.drink.duration) end(b, e, a);
+        return;
+      }
+      if (!e.canAct) return;
+      const source = nearest(b, e);
+      if (!source) { if (a.leg) drop(e, a); return; }
+      if (Math.hypot(source.x - e.x, source.y - e.y) <= p.reach + ENEMY_BODY + 1e-9) {
+        if (a.cd <= 1e-9 && !e.s.flags.silence) {
+          drop(e, a);
+          a.cd = p.drink.cooldown; a.cast = { t: 0, given: 0, killed: false, source };
+          b.addBuff(e, { key: DRINKING, flags: { noMove: true } });
+          e.mem.regularFormVisual = { clip: 'Skill_Loop', loop: true, speed: 1, playId: `leakDrinker:${e.id}:${b.time}` };
+          e.skillAnimUntil = b.time + p.drink.duration;
+        }
+        return; // on it and not ready: it stays there
+      }
+      a.searchT -= dt;
+      if (a.searchT > 1e-9 && a.target?.alive) return;
+      a.searchT = p.search;
+      trace(e, a, source);
+    },
+    death(_c, b, e, a) { end(b, e, a); },
+  };
+}

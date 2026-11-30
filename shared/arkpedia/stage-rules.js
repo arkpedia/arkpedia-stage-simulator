@@ -23,7 +23,8 @@ export const stageEnemyKey = (rules, id) => rules?.enemyReplacements?.[id] ?? id
 const SIX_STAR_RUNE_ALIASES = Object.freeze(['sixstar_basic_attribute', 'sixstar_basic_attribute_trap', 'enemy_skill_cd', 'sixstar_basic']);
 function withoutSixStarAlias(rune) {
   const tags = (rune.blackboard ?? []).filter(x => x.key === 'rune_alias');
-  if (!tags.length || rune.difficultyMask !== 'SIX_STAR') return rune;
+  // 17-10 also puts the name on the hidden-group rule of its normal difficulty; it is dropped there the same way.
+  if (!tags.length || rune.difficultyMask !== 'SIX_STAR' && !(rune.difficultyMask === 'NORMAL' && rune.key === 'level_hidden_group_enable')) return rune;
   if (tags.length !== 1 || tags[0].value !== 0 || !SIX_STAR_RUNE_ALIASES.includes(tags[0].valueStr))
     throw Error(`Invalid rune parameter: ${rune.key}.rune_alias`);
   return { ...rune, blackboard: rune.blackboard.filter(x => x.key !== 'rune_alias'), sixStarAlias: tags[0].valueStr };
@@ -69,6 +70,7 @@ export function compileStageRules(source, receipt) {
   let deploymentExcludedProfessionMask = 0;
   let excludePredefinedTraps = false, predefinedDeckCards = false;
   const enemyExcluding = [];
+  const hiddenGroupsOff = new Set();
   const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
   if (receipt.options != null) {
     if (Object.keys(receipt.options).join() !== 'maxPlayTime' || !Number.isFinite(receipt.options.maxPlayTime)
@@ -412,6 +414,19 @@ export function compileStageRules(source, receipt) {
       hiddenGroups[entry.valueStr] = (hiddenGroups[entry.valueStr] ?? false) || active;
       continue;
     }
+    // The opposite rule (six-star 17-17 switches off the group its normal difficulty switches on): an active one
+    // keeps the group out whatever switches it on. Only that six-star form is reviewed; the challenge-mode and other
+    // levels that name the rule keep their refusal.
+    if (rune.key === 'level_hidden_group_disable') {
+      const [entry] = rune.blackboard ?? [];
+      if (rune.difficultyMask !== 'SIX_STAR' || !sixStar) throw Error('Invalid rune parameter: level_hidden_group_disable.key');
+      if (rune.blackboard?.length !== 1 || entry.key !== 'key' || entry.value !== 0
+        || typeof entry.valueStr !== 'string' || !/^[a-z0-9_-]+$/i.test(entry.valueStr))
+        throw Error('Invalid hidden-group rune');
+      hiddenGroups[entry.valueStr] ??= false;
+      if (active) hiddenGroupsOff.add(entry.valueStr);
+      continue;
+    }
     if (rune.key === 'enemy_skill_blackb_mul') {
       const values = {}, selectors = {};
       for (const entry of rune.blackboard ?? []) {
@@ -557,6 +572,7 @@ export function compileStageRules(source, receipt) {
     } else throw Error(`Unsupported stage rune: ${rune.key}`);
   }
   if (mainline16.system !== mainline16.hide) throw Error('Unsupported chapter 16 pollution rule');
+  for (const name of hiddenGroupsOff) hiddenGroups[name] = false;
   return { variant: source.variant?.kind ?? null, source: receipt.source, battle, enemies, enemyAdd, hiddenGroups,
     ...(sightSystem ? { sightSystem } : {}),
     ...(revenantBeams ? { revenantBeams } : {}),
