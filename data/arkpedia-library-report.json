@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1259,
-  "blocked": 2633,
-  "componentObjects": 8557,
-  "componentBytes": 20463834,
-  "manifestBytes": 1320821,
-  "inlineStageBytes": 27965225,
-  "referencedComponentBytes": 30789395,
+  "available": 1261,
+  "blocked": 2631,
+  "componentObjects": 8570,
+  "componentBytes": 20477104,
+  "manifestBytes": 1323939,
+  "inlineStageBytes": 27984270,
+  "referencedComponentBytes": 30810385,
   "priorities": [
     {
       "kind": "branch-program",
@@ -5512,49 +5512,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_v073_mainline17_ctrl",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-11",
-        "17-11_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-17_six_star",
-        "17-18",
-        "17-2",
-        "17-2_six_star",
-        "17-3",
-        "17-3_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "h17-4",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "Testaceous Vinecreeps",
       "stages": [
@@ -6385,6 +6342,42 @@
         "level_act2multi_raft_start-r-3",
         "level_act2multi_raft_start-r-4",
         "level_act2multi_raft_tr_end-l"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-11",
+        "17-11_six_star",
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "17-3",
+        "17-3_six_star",
+        "17-4",
+        "17-4_six_star",
+        "17-5",
+        "17-5_six_star",
+        "17-6",
+        "17-6_six_star",
+        "17-7",
+        "17-7_six_star",
+        "17-8",
+        "17-8_six_star",
+        "17-9",
+        "17-9_six_star",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
       ],
       "soleReportedBlockerStages": []
     },
@@ -9001,28 +8994,28 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10201_muinf",
+      "kind": "stage-rules",
+      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
       "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-11",
-        "17-11_six_star",
-        "17-2",
-        "17-2_six_star",
-        "17-3",
-        "17-3_six_star",
-        "17-4",
-        "17-4_six_star",
-        "17-5",
-        "17-5_six_star",
-        "17-6",
-        "17-6_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "tr-28"
+        "17-17_six_star",
+        "cf-ex-7_challenge_mode",
+        "go-ex-5_challenge_mode",
+        "ig-df-1_act1multi_fortress_rm01",
+        "ig-df-4_act1multi_fortress_ex_rm01",
+        "is-ex-1_challenge_mode",
+        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
       ],
       "soleReportedBlockerStages": []
     },
@@ -9463,31 +9456,6 @@
         "sv-8",
         "sv-ex-1",
         "sv-ex-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
-      "stages": [
-        "cf-ex-7_challenge_mode",
-        "go-ex-5_challenge_mode",
-        "ig-df-1_act1multi_fortress_rm01",
-        "ig-df-4_act1multi_fortress_ex_rm01",
-        "is-ex-1_challenge_mode",
-        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
       ],
       "soleReportedBlockerStages": []
     },
@@ -12992,25 +12960,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10201_muinf_2",
-      "stages": [
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-17",
-        "17-17_six_star",
-        "17-18",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "h17-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10207_mubrut_2",
       "stages": [
         "17-13",
@@ -13576,24 +13525,6 @@
         "ur-ex-7_challenge_mode",
         "ur-ex-8",
         "ur-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10202_mubow",
-      "stages": [
-        "17-2",
-        "17-2_six_star",
-        "17-3",
-        "17-3_six_star",
-        "17-7",
-        "17-7_six_star",
-        "17-8",
-        "17-8_six_star",
-        "17-9",
-        "17-9_six_star",
-        "tr-28"
       ],
       "soleReportedBlockerStages": []
     },
@@ -21769,6 +21700,24 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Invalid hidden-group rune",
+      "stages": [
+        "17-10",
+        "17-10_six_star"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "enemy",
+      "id": "enemy_10210_muwiz",
+      "stages": [
+        "17-15",
+        "17-15_six_star"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_1590_muama",
       "stages": [
@@ -24489,10 +24438,34 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "wave-program",
+      "reason": "Unsupported predefined operator override: char_4228_closur",
+      "stages": [
+        "17-14"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10210_muwiz_2",
       "stages": [
         "17-16"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "wave-program",
+      "reason": "Unsupported predefined operator override: char_488_buildr",
+      "stages": [
+        "17-16"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Unsupported chapter 17 leak rule",
+      "stages": [
+        "17-18"
       ],
       "soleReportedBlockerStages": []
     },
@@ -26121,10 +26094,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10202_mubow_2",
+      "kind": "stage-rules",
+      "reason": "Unsupported stage environment controller: env_v073_mainline17_boss_ctrl",
       "stages": [
-        "h17-3"
+        "h17-4"
       ],
       "soleReportedBlockerStages": []
     },

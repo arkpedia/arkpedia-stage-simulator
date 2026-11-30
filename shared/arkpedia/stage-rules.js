@@ -8,6 +8,7 @@ import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
 import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './stage-mainline16.js';
 import { levelRelocation } from './stage-relocation.js';
+import { MAINLINE17_SYSTEM, compileMainline17Rule } from './stage-mainline17.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
@@ -57,7 +58,7 @@ export function compileStageRules(source, receipt) {
     throw Error('Invalid or incompatible variant rule receipt');
   const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
-  const mainline16 = { system: false, hide: false };
+  const mainline16 = { system: false, hide: false }; let mainline17 = false;
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
@@ -137,6 +138,10 @@ export function compileStageRules(source, receipt) {
       // Six-star 15-14: Originium crystal bursts (stage-originium-bursts.js).
       if (keys[0].valueStr === ORIGINIUM_BURST_SYSTEM && !originiumBursts && ['ALL', 3].includes(rune.buildableMask)
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { originiumBursts = compileOriginiumBurstRule(rune); continue; }
+      // Chapter 17: the system that places Leak Sources (stage-mainline17.js); the level must be one in which nothing
+      // makes or uses one yet (stage-environments.mjs).
+      if (keys[0].valueStr === MAINLINE17_SYSTEM && !mainline17 && ['ALL', 3].includes(rune.buildableMask)
+        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline17 = compileMainline17Rule(rune); continue; }
       throw Error(`Unsupported stage environment controller: ${keys[0].valueStr}`);
     }
     // 11-14 adverse: every operator's redeployment time +value s (no `char` target; other forms stay refused).
@@ -558,6 +563,7 @@ export function compileStageRules(source, receipt) {
     ...(prtsControl ? { prtsControl } : {}),
     ...(originiumBursts ? { originiumBursts } : {}),
     ...(mainline16.system ? { mainline16: true } : {}),
+    ...(mainline17 ? { mainline17: true } : {}),
     ...(Object.keys(reedTileParameters).length ? { reedTileParameters } : {}),
     ...(reedIgnitions.length ? { reedIgnitions } : {}),
     ...(deploymentExcludedProfessionMask ? { deploymentExcludedProfessionMask } : {}),

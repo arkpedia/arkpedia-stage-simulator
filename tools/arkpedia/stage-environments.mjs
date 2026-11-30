@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { PARASITIC_ENVIRONMENT, parasiticHostParameters } from '../../shared/arkpedia/stage-parasitic.js';
 import { prtsControlInert, prtsDragTile } from '../../shared/arkpedia/stage-prts-control.js';
 import { mainline16Supported } from '../../shared/arkpedia/stage-mainline16.js';
+import { mainline17Supported } from '../../shared/arkpedia/stage-mainline17.js';
 export async function prepareStageEnvironments({ root, rules, compiledRules }) {
   const { level, source } = await readOriginalLevel(root, rules);
   const environment = compileStageEnvironments(level.globalBuffs);
@@ -26,6 +27,7 @@ export async function prepareStageEnvironments({ root, rules, compiledRules }) {
   if (compiledRules?.prtsControl && !prtsControlInert(level)) prtsDragTile(level);
   // Chapter 16: only a level whose every device and enemy has its part in the pollution built is accepted.
   if (compiledRules?.mainline16 && !mainline16Supported(level)) throw Error('Unsupported chapter 16 pollution sources');
+  if (compiledRules?.mainline17 && !mainline17Supported(level)) throw Error('Unsupported chapter 17 Leak Sources');
   const danger = environment.find(e => e.kind === 'legion_mode_enemy_boost');
   if (danger?.limits.length && danger.limits.length !== level.waves?.length)
     throw Error('Unsupported danger-limit wave mapping');

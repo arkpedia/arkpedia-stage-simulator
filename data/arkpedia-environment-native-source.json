@@ -729,6 +729,89 @@
     },
     "sha256": "48bf5c8414bb5e7bfdcf6920f4e71fc37834df7cf99366ac71e251af410758db"
    }
+  ],
+  "env_v073_mainline17_ctrl": [
+   {
+    "object": "env_v073_mainline17_ctrl",
+    "pathId": "-1924765843539328967",
+    "data": {
+     "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": "-1388585166392688583"
+     },
+     "m_Enabled": 1,
+     "m_Script": {
+      "m_FileID": 1,
+      "m_PathID": "-2081027859263501444"
+     },
+     "m_Name": "",
+     "_sideType": 2,
+     "_blackboard": [
+      {
+       "key": "value",
+       "value": 0.0,
+       "valueStr": ""
+      }
+     ],
+     "_lifeTimeSetting": {
+      "allowAutoLoad": 0,
+      "autoReleaseBehaviour": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     }
+    },
+    "sha256": "1ba8a7c6e9264627a6c4d6f280cafb248205eba27d0000b571e5456cd99fd160"
+   },
+   {
+    "object": "env_v073_mainline17_ctrl",
+    "pathId": "2527588093920772153",
+    "data": {
+     "m_GameObject": {
+      "m_FileID": 0,
+      "m_PathID": "-1388585166392688583"
+     },
+     "m_Enabled": 1,
+     "m_Script": {
+      "m_FileID": 1,
+      "m_PathID": "-7326753944269892439"
+     },
+     "m_Name": "",
+     "_enemyKey": "enemy_10211_murad",
+     "_maxTileNum": 1,
+     "_tileOptions": {
+      "buildableType": 3,
+      "allowNoneBuildableType": 0,
+      "passableMask": 1,
+      "allowNonePassableMask": 0,
+      "checkBuildableOrPassable": 0,
+      "checkExtraBuildableCheckers": 0,
+      "advancedBuildableMask": 1,
+      "advancedBuildableMaskExcept": 0,
+      "allowAllAdvancedBuildableMask": 0,
+      "heightType": 0,
+      "checkHeightType": 0,
+      "checkTileMode": 0,
+      "modeIndex": -1,
+      "checkTileMoveCost": 0,
+      "moveCostCompareType": 0,
+      "moveCostThreshold": 0,
+      "allowedTileBlackboardKey": "",
+      "excludeTileBlackboardKey": "",
+      "checkTileTypes": 0,
+      "exceptTileTypes": 0,
+      "tileTypesMask": 1,
+      "checkTileHidden": 0
+     },
+     "_motionMode": 1,
+     "_unharmful": 1,
+     "_alwaysCountAsKilled": 0,
+     "_waitTime": 0.0,
+     "_offset": 0.0,
+     "_buffsToEnemy": []
+    },
+    "sha256": "9c7f1849a11c00ef178c2aece251d1ae1006d71613da64c7ca0946607a1ccbe1"
+   }
   ]
  },
  "prefabs": {

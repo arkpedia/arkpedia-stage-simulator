@@ -34,6 +34,7 @@ import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-feature
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
 import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
+import { LEAK_FEATURES } from './enemy-leak-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -1575,6 +1576,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...RAMPAGING_BEAST_FEATURES,
   ...STUPOR_FEATURES,
   ...YURODSTVO_FEATURES,
+  ...LEAK_FEATURES,
 }, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
