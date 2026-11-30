@@ -7,10 +7,12 @@
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
-import { evadesGround, airBlockMode } from '../targeting.js';
+import { evadesGround, airBlockMode, sortAllyTargets } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { segmentCircleEntry } from '../projectile-collision.js';
 
+// An ability's object is also its state, so no state field may take the name of a hook (`blocked`, `taken`, ...) or
+// of the engine's skill clock (`cd`, `left`, `fire`).
 const live = u => !!u && u.alive && u.deployed !== false;
 const ENEMY_BODY = .1; // the chapter's enemies' own CircleCollider2D
 const BODY = 'leakSource:body', UNSEEN = 'leakSource:unseen', SHOWN = 'leakSource:shown', HELD = 'leakSource:counter', POLLUTED = 'leakSource:pollution';
@@ -417,11 +419,11 @@ export function leakTripleHit(p) {
 export function leakOnDeath(p) {
   if (!(Number.isSafeInteger(p?.count) && p.count >= 1 && Array.isArray(p.tiles) && p.tiles.length)) throw Error("Invalid 'Lihuo' parameters");
   return {
-    spawn(b, e, a) { a.left = 0; },
+    spawn(b, e, a) { a.made = 0; },
     death(c, b, e, a) {
       if (c.reason !== 'killed' || !b.stageMainline17) return;
       const row = Math.round(e.y), col = Math.round(e.x);
-      a.left += b.stageMainline17.summonLeakSources(p.tiles.map(([r, k]) => [row + r, col + k]), p.count).length;
+      a.made += b.stageMainline17.summonLeakSources(p.tiles.map(([r, k]) => [row + r, col + k]), p.count).length;
     },
   };
 }
@@ -453,7 +455,7 @@ export function leakDrinker(p) {
     a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, DRINKING); e.skillAnimUntil = b.time;
   };
   return {
-    spawn(b, e, a) { a.auraT = 0; a.auras = 0; a.cd = p.drink.init; a.cast = null; a.stacks = 0; a.drunk = 0; a.searchT = 0; a.leg = null; a.target = null; e.profile.noAttack = true; },
+    spawn(b, e, a) { a.auraT = 0; a.auras = 0; a.wait = p.drink.init; a.cast = null; a.stacks = 0; a.drunk = 0; a.searchT = 0; a.leg = null; a.target = null; e.profile.noAttack = true; },
     tick(b, e, a, dt) {
       if (!e.alive) return;
       // enemy_mubag_aoe_damage: a buff with its own clock; neither the skill nor a Stun or Silence stops it.
@@ -465,7 +467,7 @@ export function leakDrinker(p) {
         for (const u of b.alliesInRadius(e.x, e.y, p.aura.radius)) if (live(u) && !u.hidden && !u.s.flags.untargetable)
           b.dealDamage(e, u, { amount: e.s.atk * p.aura.scale, type: 'arts', isAttack: false, applyWay: 'none', tags: ['leakDrinker', 'splash'] });
       }
-      a.cd -= dt;
+      a.wait -= dt;
       if (a.cast) {
         const c = a.cast;
         // Its skill is an ordinary one (`_ignoreSilence` 0, not immune to Stun while casting): either ends it.
@@ -485,9 +487,9 @@ export function leakDrinker(p) {
       const source = nearest(b, e);
       if (!source) { if (a.leg) drop(e, a); return; }
       if (Math.hypot(source.x - e.x, source.y - e.y) <= p.reach + ENEMY_BODY + 1e-9) {
-        if (a.cd <= 1e-9 && !e.s.flags.silence) {
+        if (a.wait <= 1e-9 && !e.s.flags.silence) {
           drop(e, a);
-          a.cd = p.drink.cooldown; a.cast = { t: 0, given: 0, killed: false, source };
+          a.wait = p.drink.cooldown; a.cast = { t: 0, given: 0, killed: false, source };
           b.addBuff(e, { key: DRINKING, flags: { noMove: true } });
           e.mem.regularFormVisual = { clip: 'Skill_Loop', loop: true, speed: 1, playId: `leakDrinker:${e.id}:${b.time}` };
           e.skillAnimUntil = b.time + p.drink.duration;
@@ -500,5 +502,98 @@ export function leakDrinker(p) {
       trace(e, a, source);
     },
     death(_c, b, e, a) { end(b, e, a); },
+  };
+}
+
+// ----- the Ursus War Sorcerer -----
+const WAR_SHIELD = 'warSorcerer:shield', RENEWING = 'warSorcerer:cast', STOLEN = 'warSorcerer:stolen', TAKEN = 'warSorcerer:taken';
+export function warSorcerer(p) {
+  if (!(p?.attack?.speed > 0 && p.attack.radius > 0 && p.shield?.threshold > 0 && p.renew?.windup > 0 && p.renew.duration > p.renew.windup
+    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal))
+    throw Error('Invalid Ursus War Sorcerer parameters');
+  const shieldOn = (b, e, a) => { a.shield = true; b.addBuff(e, { key: WAR_SHIELD, persist: true, visible: true, mods: { defPct: p.shield.def, resFlat: p.shield.res } }); };
+  const shieldOff = (b, e, a) => { a.shield = false; a.broken += 1; b.removeBuff(e, WAR_SHIELD); };
+  const endRenew = (b, e, a) => {
+    if (!a.renew) return;
+    e.profile.noAttack = a.renew.previousNoAttack; a.renew = null; e.mem.regularFormVisual = null; b.removeBuff(e, RENEWING); e.skillAnimUntil = b.time;
+  };
+  /** StealAtk: what it has taken stays its own until it falls; a target that leaves the field has its ATK back. */
+  const steal = (b, e, a, t) => {
+    const amount = Math.max(0, Math.min(p.lock.steal, t.s.atk - 1, p.lock.max - a.stolen));
+    if (!(amount > 0)) return;
+    a.stolen += amount;
+    const had = a.from.get(t) ?? { life: t.deploySeq, amount: 0 };
+    if (had.life !== t.deploySeq) had.amount = 0;
+    had.life = t.deploySeq; had.amount += amount; a.from.set(t, had);
+    b.addBuff(t, { key: `${TAKEN}:${e.id}`, visible: true, refresh: 'replace', mods: { atkFinalFlat: -had.amount }, source: e });
+    b.addBuff(e, { key: STOLEN, persist: true, visible: true, refresh: 'replace', mods: { atkFinalFlat: a.stolen } });
+  };
+  // LockDamage: one ground unit of the players' side in its attack range, blocked or not; not once it has its limit.
+  const select = (b, e, a) => a.stolen + 1e-9 >= p.lock.max || a.renew ? []
+    : sortAllyTargets(e, b.alliesInRadius(e.x, e.y, p.lock.range + ALLY_COLLIDER_RADIUS).filter(u => live(u) && !u.hidden && !u.s.flags.untargetable && !airBlockMode(u) && !evadesGround(e, u))).slice(0, 1);
+  const casts = timedEnemyCasts([{ initial: p.lock.init, cooldown: p.lock.cooldown, cooldownFromEnd: true, clip: 'Skill_2_Loop', duration: p.lock.duration, release: 0,
+    select: (b, e) => select(b, e, e.mem.ab.list.find(x => 'stolen' in x)), fire() {},
+    start(b, e, c, a) { c.given = 0; a.locks += 1; if (e.mem.regularFormVisual) e.mem.regularFormVisual.loop = true; },
+    visual(b, e, c, a) {
+      const t = c.targets[0];
+      if (!live(t) || t.hidden) { c.elapsed = p.lock.duration; return; }
+      while (c.given < Math.floor((c.elapsed + 1e-9) / p.lock.every)) {
+        c.given += 1;
+        const dealt = b.dealDamage(e, t, { amount: e.s.atk * p.lock.scale, type: 'arts', isAttack: false, applyWay: 'none', tags: ['warSorcerer:lock', 'dot'] });
+        if (dealt > 0 && live(t)) steal(b, e, a, t);
+        if (!live(t)) { c.elapsed = p.lock.duration; return; }
+      }
+    } }]);
+  return {
+    spawn(b, e, a) {
+      casts.spawn(b, e, a);
+      a.broken = 0; a.cancelled = 0; a.renew = null; a.renews = 0; a.stolen = 0; a.locks = 0; a.leaks = 0; a.from = new Map(); a.splashes = 0;
+      shieldOn(b, e, a);
+      e.profile.deferHit = true; e.profile.shot = 'enemy';
+      // enemy_muwiz_t[shield] ON_TAKE_DAMAGE, on the damage as it would land: below the threshold it is cancelled; at or
+      // above it the hit goes through and the shield is off.
+      a.offShield = b.on('damageFinal', ctx => {
+        if (ctx.target !== e || !a.shield || !['phys', 'arts'].includes(ctx.dmg?.type)) return;
+        if (ctx.amount + 1e-9 >= p.shield.threshold) shieldOff(b, e, a); else { ctx.cancel = true; a.cancelled += 1; }
+      }, { owner: e });
+    },
+    // enemy_muwiz_t: with the shield off and no skill running, it is made to cast GetShield.
+    leak(b, e, a) {
+      a.leaks += 1;
+      if (a.shield || a.renew || a.cast || !e.canAct) return;
+      a.renews += 1;
+      a.renew = { t: 0, fired: false, previousNoAttack: e.profile.noAttack };
+      e.profile.noAttack = true; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
+      b.addBuff(e, { key: RENEWING, flags: { noMove: true } });
+      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `warSorcerer:${e.id}:${a.renews}` };
+      e.skillAnimUntil = b.time + p.renew.duration;
+    },
+    // Its attack: a shot to the target; where it lands, everyone of the players' side within the radius.
+    attack(c, b, e, a) {
+      const amount = e.s.atk * (e.profile?.atkScale ?? 1), attackId = b._attackSeq;
+      for (const t of c.targets ?? []) b.addProjectile({ from: e, target: t, speed: p.attack.speed, visual: 'orb', source: e, hitDead: true, onHit: ({ x, y, target }) => {
+        const at = target?.alive ? target : { x, y };
+        a.splashes += 1;
+        for (const u of b.alliesInRadius(at.x, at.y, p.attack.radius)) if (live(u) && !u.hidden && !u.s.flags.untargetable)
+          b.dealDamage(e.alive ? e : null, u, { amount, type: 'arts', isAttack: true, attackId, applyWay: 'ranged', ...(u === target ? {} : { isSplash: true }), ...(e.alive ? {} : { sourceless: true }), tags: ['warSorcerer:attack'] });
+      } });
+    },
+    tick(b, e, a, dt) {
+      for (const [t, had] of a.from) if (!live(t) || t.deploySeq !== had.life) a.from.delete(t);
+      if (a.renew) {
+        if (!e.canAct) { endRenew(b, e, a); return; }
+        a.renew.t += dt;
+        if (!a.renew.fired && a.renew.t + 1e-9 >= p.renew.windup) { a.renew.fired = true; shieldOn(b, e, a); }
+        if (a.renew.t + 1e-9 >= p.renew.duration) endRenew(b, e, a);
+        return;
+      }
+      casts.tick(b, e, a, dt);
+    },
+    status(c, b, e, a) { casts.status(c, b, e, a); },
+    death(c, b, e, a) {
+      endRenew(b, e, a); casts.death(c, b, e, a); b.off(a.offShield);
+      for (const [t] of a.from) if (t.alive) b.removeBuff(t, `${TAKEN}:${e.id}`);
+      a.from.clear();
+    },
   };
 }

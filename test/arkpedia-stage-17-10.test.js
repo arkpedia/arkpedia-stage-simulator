@@ -112,7 +112,7 @@ test('the skill is cut short when its Leak Source goes; the stacks stay and stop
   wait(b, 1);
   assert.deepEqual([a.cast, a.stacks, a.drunk], [null, 3, 0]);
   near(e.s.atk, atk * 1.21, 'kept', 1e-6);
-  a.stacks = 38; a.cd = 0;
+  a.stacks = 38; a.wait = 0;
   source(b, 4, 4);
   assert.ok(until(b, () => a.cast, b.time + 5));
   wait(b, 10.7);
@@ -143,7 +143,7 @@ test('silenced it does not start its skill and a running one ends; a Stun ends i
   b.applyStatus(e, 'silence', { duration: 1 });
   wait(b, .2);
   assert.deepEqual([a.cast, a.stacks, first.alive], [null, 2, true]);
-  a.cd = 0;
+  a.wait = 0;
   wait(b, 1);
   assert.ok(until(b, () => a.cast, b.time + 2));
   const auras = a.auras;

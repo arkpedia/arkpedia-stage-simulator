@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1288,
-  "blocked": 2604,
-  "componentObjects": 8740,
-  "componentBytes": 20874088,
-  "manifestBytes": 1317882,
-  "inlineStageBytes": 28578352,
-  "referencedComponentBytes": 31472240,
+  "available": 1290,
+  "blocked": 2602,
+  "componentObjects": 8752,
+  "componentBytes": 20894339,
+  "manifestBytes": 1317257,
+  "inlineStageBytes": 28621479,
+  "referencedComponentBytes": 31523052,
   "priorities": [
     {
       "kind": "branch-program",
@@ -18602,19 +18602,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10101_crgun",
       "stages": [
@@ -21425,13 +21412,15 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10210_muwiz",
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
       "stages": [
-        "17-15",
-        "17-15_six_star"
+        "17-16",
+        "tr-28"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",

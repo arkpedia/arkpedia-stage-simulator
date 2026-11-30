@@ -82,6 +82,20 @@
 //   (40), as long as that Leak Source is still there; if it is gone the skill is cut short. When the 10.5 s end the Leak
 //   Source is removed (`enemy_mubag_kill_murad`). The skill can be silenced and gives no immunity to Stun
 //   (`_ignoreSilence` 0, `_immuneStunWhenAffecting` 0), unlike A-000's growth.
+//
+// Ursus War Sorcerer `enemy_10210_muwiz` (PRTS 乌萨斯战争术师; kind warSorcerer). Its stronger record `_2` is another,
+// scripted enemy (17-16) and is not reviewed here.
+// - Attack: `projectile_enemy_muwiz` (speed 8); where it lands, every unit of the players' side within 1.0 of the
+//   target takes ATK as Arts damage, camouflaged or not.
+// - Shiled `enemy_muwiz_t[shield]` (the War Shield, on from the start): Physical or Arts damage below `max_damage`
+//   (1200) is cancelled; one hit of that much or more goes through and switches the shield off. While it is on:
+//   DEF +`def` (20%), RES `magic_resistance` (-20).
+// - GetShield (never by itself; clip Skill, at its event): the shield is on again. `MuradPollut` (`enemy_muwiz_t`)
+//   makes it cast GetShield when the shield is off and no skill is running.
+// - LockDamage (first after 15 s, then every 15 s; a ground unit of the players' side in its attack range; not while
+//   it has stolen its limit): a link `projectile_enemy_muwiz_line` for `hit_duration` (7) s, each second `atk_scale`
+//   (0.4) x ATK as Arts damage; when that dealt damage StealAtk takes up to `steal_atk` (50) ATK from the target (it
+//   keeps at least 1) and adds it to its own, up to `steal_atk_max` (2050) in all.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import deviceTables from '../../data/arkpedia-device-source.json' with { type: 'json' };
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
@@ -297,6 +311,53 @@ export function tripleHitterNative(r, n, c = clocks) {
     && !!t && t.gaps[0] > 0 && t.gaps[1] > t.gaps[0];
 }
 
+// ----- the Ursus War Sorcerer -----
+export const WAR_SORCERER = 'enemy_10210_muwiz';
+const SORCERER_TEXTS = ['攻击造成法术溅射伤害', '拥有可以抵挡物理和法术伤害的护盾，护盾在受到单次超过一定值的伤害时破碎；护盾生效时，自身防御力大幅提升，法术抗性降低；受到<泄漏源>的影响时，生成该护盾',
+  '会锁定我方单位持续造成法术伤害，期间偷取目标一定攻击力'];
+const SORCERER_TALENTS = ['Shiled.def', 'Shiled.hp_ratio', 'Shiled.magic_resistance', 'Shiled.max_damage', 'StealAtk.steal_atk', 'StealAtk.steal_atk_max'];
+export const isWarSorcerer = r => r?.prefabKey === WAR_SORCERER && r.key === WAR_SORCERER;
+const sorcererClock = (c = clocks) => { const e = c.enemies?.[WAR_SORCERER], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
+export function warSorcererNative(r, n, c = clocks) {
+  const bb = r?.talents?.bb ?? {}, skill = k => r.skills.find(s => s.prefabKey === k), lock = r?.skills && skill('LockDamage'), get = r?.skills && skill('GetShield');
+  if (!isWarSorcerer(r) || r.applyWay !== 'RANGED' || r.stats.motion !== 'WALK' || r.stats.dmgType !== 'arts' || !(r.stats.rangeRadius > 0)
+    || !same(r.skills.map(s => s.prefabKey), ['GetShield', 'LockDamage']) || !same(sorted(bb), SORCERER_TALENTS) || !(bb['Shiled.max_damage'] > 0) || !(bb['Shiled.hp_ratio'] > 0)
+    || !(bb['StealAtk.steal_atk'] > 0) || !(bb['StealAtk.steal_atk_max'] >= bb['StealAtk.steal_atk']) || !same(sorted(get.bb), ['dynamic_add']) || !(get.bb.dynamic_add > 0)
+    || !same(sorted(lock.bb), ['atk_scale', 'hit_duration', 'projectile_life_time']) || !(lock.bb.atk_scale > 0) || !(lock.bb.hit_duration > 0) || lock.bb.projectile_life_time !== lock.bb.hit_duration
+    || !(lock.cooldown > 0) || !(lock.initCooldown >= 0) || lock.spCost !== 0 || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), SORCERER_TEXTS)) return false;
+  const T = k => n?.$template?.(k)?.eventToActions, ref = x => n?.$ref?.(x), root = n?.[WAR_SORCERER]?.find(x => '_modes' in x), attack = ref(ref(root?._modes?.[0])?._combat);
+  const buffs = name => (n?.[name] ?? []).find(x => x._buffs?.length)?._buffs ?? [], wraps = name => (n?.[name] ?? []).find(x => '_maxTriggerTime' in x);
+  const shot = n?.$projectile?.('projectile_enemy_muwiz') ?? [], line = n?.$projectile?.('projectile_enemy_muwiz_line') ?? [];
+  const shield = T('enemy_muwiz_t[shield]'), taken = shield?.ON_TAKE_DAMAGE, hit = taken?.[1], on = shield?.ON_BUFF_TRIGGER?.[0]?._succeedNodes?.[0]?._buff;
+  const react = T('enemy_muwiz_t')?.ON_BUFF_START, again = T('enemy_muwiz_get_shield')?.ON_BUFF_START, cast = (n?.LockDamage ?? []).find(x => x._projectileKey);
+  const steal = (n?.StealAtk ?? []).find(x => '_stealOnceBBKey' in x), clock = sorcererClock(c);
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1 && attack?._projectileKey === 'projectile_enemy_muwiz' && attack._damageType === 2
+    && shot.some(x => x.m_Radius === 1) && shot.some(x => x._speed === 8) && shot.some(x => x._onlyCheckHitWhenReachTarget === 1 && x._ignoreCamouflage === 1 && x._targetOptions?.targetSide === 2)
+    && same(buffs('Shiled').map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_muwiz_t[shield]', 'enemy_muwiz_t[shield]', 2]])
+    && types(taken) === 'FilterDamageModifer,IfElse' && taken[0]._filterDamageType === true && taken[0]._damageMask === 'PHYSICAL_AND_MAGICAL'
+    && hit._conditionNode._blackboardKey === 'dynamic' && hit._conditionNode._condType === 'GT' && types(hit._succeedNodes) === 'AssignModifierValueIntoBlackboard,IfElse'
+    && hit._succeedNodes[1]._conditionNode._anotherKeyToCompare === 'max_damage' && hit._succeedNodes[1]._conditionNode._condType === 'GE'
+    && types(hit._succeedNodes[1]._succeedNodes) === 'AssignValueToBB' && hit._succeedNodes[1]._succeedNodes[0]._blackboardKey === 'dynamic'
+    && types(hit._succeedNodes[1]._failNodes) === 'CancelModifier'
+    && types(shield.ON_BUFF_START) === 'AssignAttributeAsDynamicVarToBB' && shield.ON_BUFF_START[0]._attributeType === 'MAX_HP' && shield.ON_BUFF_START[0]._scaleVar === 'hp_ratio'
+    && on?.buffKey === 'enemy_muwiz_shield_fx' && same(on.attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem, m.loadFromBlackboard]), [['DEF', 'MULTIPLIER', true], ['MAGIC_RESISTANCE', 'ADDITION', true]])
+    && same(reaction(n).map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_muwiz_t', 'enemy_muwiz_t', 0]])
+    && types(react) === 'CheckContainsBuff,IfNot,CheckEnemySkillAffecting,IfNot,TriggerEnemySkill' && same(react[0]._buffKeys, ['enemy_muwiz_shield_fx']) && react[4]._skillName === 'GetShield'
+    && types(again) === 'AddBuffBlackboard,CreateEffect' && again[0]._blackboardKey === 'dynamic' && again[0]._buffKey === 'enemy_muwiz_t[shield]' && again[0]._additionKey === 'dynamic_add'
+    && wraps('GetShield')?._maxTriggerTime === -1 && wraps('LockDamage')?._maxTriggerTime === -1
+    && cast?._projectileKey === 'projectile_enemy_muwiz_line' && cast._damageType === 2 && cast._selectTargetSource === 1 && cast._waitForProjectileInvalid === 1
+    && line.some(x => x._keepHitTarget === 1 && x._lifeTimeType === 2 && x._getLifeTimeFromBB === 1)
+    // (The component that attaches `enemy_muwiz_steal[atk]` to the lock is not kept by the native view; its template is.)
+    && types(T('enemy_muwiz_steal[atk]')?.ON_BEFORE_TARGET_APPLY_MODIFIER) === 'TriggerAbility' && T('enemy_muwiz_steal[atk]').ON_BEFORE_TARGET_APPLY_MODIFIER[0]._abilityName === 'StealAtk'
+    && steal?._attributeType === 1 && steal._stealOnceBBKey === 'steal_atk' && steal._stealMaxBBKey === 'steal_atk_max' && steal._keepTargetAttributeAtLeastOneAfterSteal === 1
+    && clock.duration > 0 && clock.windup > 0 && clock.windup < clock.duration;
+}
+export const warSorcererParams = r => { const bb = r.talents.bb, lock = r.skills.find(s => s.prefabKey === 'LockDamage'); return {
+  attack: { speed: 8, radius: 1 }, shield: { threshold: bb['Shiled.max_damage'], def: bb['Shiled.def'], res: bb['Shiled.magic_resistance'] }, renew: sorcererClock(),
+  lock: { cooldown: lock.cooldown, init: lock.initCooldown, duration: lock.bb.hit_duration, every: 1, scale: lock.bb.atk_scale, range: r.stats.rangeRadius,
+    steal: bb['StealAtk.steal_atk'], max: bb['StealAtk.steal_atk_max'] } }; };
+const sorcererPart = note => ({ matchesRecord: isWarSorcerer, covers: warSorcererNative, note });
+
 // ----- 'Rusalka' -----
 export const LEAK_DRINKERS = Object.freeze(['enemy_10209_mubag', 'enemy_10209_mubag_2']);
 const DRINKER_TEXTS = ['飞行单位', '持续对周围造成法术伤害', '场上存在<泄漏源>时，前往距离最近的<泄漏源>所在位置，抵达时停留一段时间，期间逐渐提升攻击力，结束时消除该<泄漏源>'];
@@ -418,6 +479,11 @@ export const seekerParams = r => ({ search: 1, reach: .25, growths: seekerClock(
 const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, note });
 
 export const LEAK_FEATURES = Object.freeze({
+  'talent:Shiled': { ...sorcererPart('Ursus War Sorcerer: the War Shield, its splash attack, the lock that steals ATK (kind warSorcerer)'),
+    nativeClaim: () => ({ wrappers: 2 }), explains: text => SORCERER_TEXTS.includes(text), ability: r => ({ kind: 'warSorcerer', params: () => warSorcererParams(r) }) },
+  'talent:StealAtk': sorcererPart('Ursus War Sorcerer: the ATK it steals'),
+  'skill:GetShield': sorcererPart('Ursus War Sorcerer: the War Shield renewed'),
+  'skill:LockDamage': sorcererPart('Ursus War Sorcerer: the lock'),
   'skill:AtkUp': { ...drinkerPart("'Rusalka': flies to the nearest Leak Source, gains ATK on it and removes it; hurts everything near it every second (kind leakDrinker)"),
     nativeClaim: () => ({ wrappers: 1 }), explains: text => DRINKER_TEXTS.includes(text), ability: r => ({ kind: 'leakDrinker', params: () => leakDrinkerParams(r) }) },
   'talent:AoeDamage': drinkerPart("'Rusalka': the Arts damage around it"),

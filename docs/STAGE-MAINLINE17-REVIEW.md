@@ -11,6 +11,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Seventh batch:** 'Lihuo', which leaves a Leak Source when it is killed. Publishes 17-9 and its six-star variant (1,277 available; main story 534 of 564).
 - **Eighth batch:** 'Rusalka', which flies to the nearest Leak Source, gains ATK on it and removes it; two hidden-group rule forms. Publishes 17-10, 17-12, 17-17 and their six-star variants (1,283 available; main story 540 of 564).
 - **Ninth batch:** the Crimson Stonebreaker Grass, and a hidden Leak Marker that never appears. Publishes 17-13, its six-star variant, and H17-1 to H17-3 (1,288 available; main story 542 of 564).
+- **Tenth batch:** the Ursus War Sorcerer. Publishes 17-15 and its six-star variant (1,290 available; main story 544 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -172,6 +173,24 @@ Kind `leakDrinker`; review `leakDrinkerNative`.
 - **Tests** (`test/arkpedia-stage-17-13.test.js`, 3): the stronger form's review and its plain copy in a battle; the hidden Marker in the gate and in 17-13; all five levels to the end.
 - **Not checked:** nothing in game or in the browser.
 
+## The Ursus War Sorcerer `enemy_10210_muwiz` (PRTS 乌萨斯战争术师) and 17-15
+
+Kind `warSorcerer`; review `warSorcererNative`; clocks in `data/arkpedia-leak-animations.json`. Its stronger record `enemy_10210_muwiz_2` is another, scripted enemy (17-16) and is not reviewed.
+- **Its attack:** a shot (speed 8); where it lands, its target and everyone of the players' side within 1.0 of the target take its ATK as Arts damage.
+- **The War Shield (on from the start):** every Physical or Arts hit that would land for less than 1200 is cancelled. A hit of 1200 or more lands and switches the shield off. While it is on: DEF +20%, RES -20. True damage is not affected either way.
+- **A Leak Source** renews a shield that is off: it stops and casts (1.73 s), and the shield is on again at 0.53 s.
+- **Its lock (first after 15 s, then every 15 s):** on a ground unit of the players' side in its attack range (2.8), blocked or not, for 7 s. Each second it deals 40% of its ATK as Arts damage; when that dealt damage it takes up to 50 ATK from the target and adds it to its own. The target always keeps 1 ATK; it takes 2050 in all at most, and at that limit it no longer locks.
+- **Simplifications and inferences:**
+  - The amount compared with 1200 is the damage after DEF and RES, as it would land.
+  - The renewed shield is on at the cast's event (the data's "run on event"); PRTS words it as "when the skill ends".
+  - It never casts the renewal by itself: PRTS gives that skill no cooldown of its own, though its record has numbers.
+  - The lock's 15 s run from its end, like the Xenofungus's link (the same kind of cast).
+  - What it stole stays its own until it falls, then goes back; a target that leaves the field has its ATK back.
+- **Not kept by the native view:** the component that attaches the theft to the lock; its template is.
+- **17-15:** PRTS's 38 enemies with each enemy's count, and one more for each split.
+- **Tests** (`test/arkpedia-stage-17-15.test.js`, 6): the review and its refusals; the shield's threshold, breaking hit and stats; the renewal; the splash and the lock with its thefts and their return; the 1 ATK left and the limit; both variants to the end.
+- **Not checked:** nothing in game or in the browser.
+
 ## Left in chapter 17
 
-17-14 (a preset operator with an override), 17-15 (`muwiz`), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (a preset operator, Closure, wearing a module that is not reviewed), and the bosses (17-16, 17-18, H17-4). PRTS lists stages beyond 17-18 that the stage data here does not have yet.

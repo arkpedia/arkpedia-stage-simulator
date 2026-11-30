@@ -80,7 +80,7 @@ test('the system picks a tile that can be built on and walked across; the gate t
     predefines: { tokenInsts: [marker()], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }, { tileKey: 'tile_fence_bound' }] }, ...extra });
   assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10203_mumag'])), true);
   assert.equal(mainline17Supported(level(['enemy_10203_mumag_2'], { predefines: { tokenInsts: [marker(), marker()] } })), true);
-  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10210_muwiz'])), false, 'an enemy not built');
+  assert.equal(mainline17Supported(level(['enemy_10201_muinf', 'enemy_10210_muwiz_2'])), false, 'an enemy not built');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker({ hidden: true })] } })), false, 'a hidden Marker');
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker(), { inst: { characterKey: 'trap_001_crate' } }] } })), false, 'another device');
   const rewritten = level(['enemy_10201_muinf']); rewritten.enemyDbRefs.at(-1).overwrittenData = { attributes: {} };

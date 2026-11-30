@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
-    "data/arkpedia-enemy-native-abilities.json": "09708b06966e4011cda88b462f4faec7c3f92b498c39712d15b960725a596854",
-    "data/arkpedia-enemy-support.json": "7fb7a63d5abe84eab689e33077d2e35f150541514d0eb9e6e4724cfd449d3fc4",
+    "data/arkpedia-enemy-native-abilities.json": "2df576eac93a0c7b152a0cab30815d0ae82ee910297b7e8835fd661193662099",
+    "data/arkpedia-enemy-support.json": "338b68cc69570de45c11982aac8bbae3ddc2fa24d95f8d13041b1b6eb6922db4",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
     "shared/arkpedia/environment-conditions.js": "acaeb57a0a36b3128be852a565f1cf3a82fdf89130ed349bc9b69467834778a7"
   },
-  "retainedPrefabs": 573,
-  "templates": 636,
+  "retainedPrefabs": 574,
+  "templates": 641,
   "compiled": 30,
-  "refused": 606,
+  "refused": 611,
   "results": [
     {
       "key": "Dark_Effect_x_4",
@@ -652,6 +652,7 @@
         "enemy_10207_mubrut_2",
         "enemy_10209_mubag",
         "enemy_10209_mubag_2",
+        "enemy_10210_muwiz",
         "enemy_10211_murad",
         "enemy_1022_dmage",
         "enemy_1022_dmage_2",
@@ -4450,6 +4451,51 @@
       "reason": "Unsupported native behaviour: event ON_TAKE_DAMAGE"
     },
     {
+      "key": "enemy_muwiz_check_steal_max",
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignBuffBlackboardFromOthers"
+    },
+    {
+      "key": "enemy_muwiz_get_shield",
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AddBuffBlackboard"
+    },
+    {
+      "key": "enemy_muwiz_steal[atk]",
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BEFORE_TARGET_APPLY_MODIFIER"
+    },
+    {
+      "key": "enemy_muwiz_t",
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action CheckEnemySkillAffecting"
+    },
+    {
+      "key": "enemy_muwiz_t[shield]",
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_TAKE_DAMAGE"
+    },
+    {
       "key": "enemy_ncrmcr_arson_trigger",
       "consumers": [
         "enemy_1536_ncrmcr"
@@ -7373,6 +7419,7 @@
         "enemy_mmelee_physical_evade",
         "enemy_murino_t",
         "enemy_muveg_t",
+        "enemy_muwiz_t[shield]",
         "enemy_ncrmcr_shield",
         "enemy_sgmum[hit_ad]",
         "enemy_sgmum[hit_ap]",
@@ -7401,6 +7448,7 @@
         "enemy_10124_uashld_2",
         "enemy_10206_muveg",
         "enemy_10206_muveg_2",
+        "enemy_10210_muwiz",
         "enemy_1060_emouse",
         "enemy_1060_emouse_2",
         "enemy_1091_mdhmmr",
@@ -8400,6 +8448,25 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action AssignBuffBlackboardFromOthers",
+      "templates": [
+        "enemy_bigstorm[dmg]",
+        "enemy_lrcmra[originum][dmg]",
+        "enemy_lrking[finish_invin]",
+        "enemy_lrmm[ctrl_radius]",
+        "enemy_muwiz_check_steal_max",
+        "tile_originum_t_1[dmg]"
+      ],
+      "consumers": [
+        "enemy_10210_muwiz",
+        "enemy_1420_lrmm",
+        "enemy_1425_lrcmra",
+        "enemy_1425_lrcmra_2",
+        "enemy_1553_lrdead_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: limited override",
       "templates": [
         "enemy_bbrain[blink_eff]",
@@ -8421,23 +8488,6 @@
         "enemy_1088_ltsmer",
         "enemy_1088_ltsmer_2",
         "enemy_1531_bbrain"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: action AssignBuffBlackboardFromOthers",
-      "templates": [
-        "enemy_bigstorm[dmg]",
-        "enemy_lrcmra[originum][dmg]",
-        "enemy_lrking[finish_invin]",
-        "enemy_lrmm[ctrl_radius]",
-        "tile_originum_t_1[dmg]"
-      ],
-      "consumers": [
-        "enemy_1420_lrmm",
-        "enemy_1425_lrcmra",
-        "enemy_1425_lrcmra_2",
-        "enemy_1553_lrdead_2"
       ],
       "unsupportedConsumers": []
     },
@@ -8885,6 +8935,19 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action CheckEnemySkillAffecting",
+      "templates": [
+        "enemy_mubag_kill_murad",
+        "enemy_muwiz_t"
+      ],
+      "consumers": [
+        "enemy_10209_mubag",
+        "enemy_10209_mubag_2",
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action CreateBuffInCircleRange",
       "templates": [
         "enemy_egun_s_1",
@@ -9243,6 +9306,16 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action AddBuffBlackboard",
+      "templates": [
+        "enemy_muwiz_get_shield"
+      ],
+      "consumers": [
+        "enemy_10210_muwiz"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action AddFearTargetTiles",
       "templates": [
         "fear_buff"
@@ -9353,17 +9426,6 @@
       ],
       "consumers": [
         "enemy_10211_murad"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: action CheckEnemySkillAffecting",
-      "templates": [
-        "enemy_mubag_kill_murad"
-      ],
-      "consumers": [
-        "enemy_10209_mubag",
-        "enemy_10209_mubag_2"
       ],
       "unsupportedConsumers": []
     },
@@ -9843,6 +9905,16 @@
         "enemy_1542_wdslm",
         "enemy_1542_wdslm_2",
         "enemy_1542_wdslm_3"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: event ON_BEFORE_TARGET_APPLY_MODIFIER",
+      "templates": [
+        "enemy_muwiz_steal[atk]"
+      ],
+      "consumers": [
+        "enemy_10210_muwiz"
       ],
       "unsupportedConsumers": []
     },
