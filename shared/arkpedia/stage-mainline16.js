@@ -32,11 +32,16 @@ export function mainline16NativeReviewed(e = environments) {
 /** The level's two runes carry their identities. The system's may add `is_record_time`: only 16-17 has it, the
  * endurance stage that ends after 7 minutes (the level's own `maxPlayTime`, with the remaining time shown). What the
  * system does with it is compiled game code; it is read as keeping that clock, with no other effect on the battle. */
-export function compileMainline16Rule(rune, key) {
+// 16-16 and H16-4 name the plugins that move the camera between their two arenas. The simulator shows both arenas at
+// once instead (stage-relocation.js), so the pair is accepted only for a level that is relocated (`twoArenas`).
+const CAMERA_PLUGINS = [['ui_plugin_name', 'common_camera_move_ui_plugin'], ['camera_plugin_name', 'common_camera_move_half_second_plugin']];
+export function compileMainline16Rule(rune, key, { twoArenas = false } = {}) {
   const [id, ...rest] = rune?.blackboard ?? [];
+  const camera = twoArenas && key === MAINLINE16_SYSTEM && rest.length === 2
+    && rest.every((x, i) => x.key === CAMERA_PLUGINS[i][0] && x.valueStr === CAMERA_PLUGINS[i][1] && x.value === 0);
   if (!mainline16NativeReviewed() || id?.key !== 'key' || id.valueStr !== key || id.value !== 0
-    || rest.length > (key === MAINLINE16_SYSTEM ? 1 : 0)
-    || rest.some(x => x.key !== 'is_record_time' || ![0, 1].includes(x.value) || x.valueStr)) throw Error('Unsupported chapter 16 pollution rule');
+    || (!camera && (rest.length > (key === MAINLINE16_SYSTEM ? 1 : 0)
+      || rest.some(x => x.key !== 'is_record_time' || ![0, 1].includes(x.value) || x.valueStr)))) throw Error('Unsupported chapter 16 pollution rule');
   return true;
 }
 

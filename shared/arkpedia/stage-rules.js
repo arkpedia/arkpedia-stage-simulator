@@ -7,6 +7,7 @@ import { nativeStageRuleReviewed, STAGE_DYNAMIC_ABILITIES } from './stage-native
 import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
 import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './stage-mainline16.js';
+import { levelRelocation } from './stage-relocation.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
@@ -132,7 +133,7 @@ export function compileStageRules(source, receipt) {
       // Chapter 16: the pollution system (stage-mainline16.js); it must come with its global buff, and the level must
       // give both nothing to act on (stage-environments.mjs checks the original level).
       if (keys[0].valueStr === MAINLINE16_SYSTEM && !mainline16.system && ['ALL', 3].includes(rune.buildableMask)
-        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline16.system = compileMainline16Rule(rune, MAINLINE16_SYSTEM); continue; }
+        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline16.system = compileMainline16Rule(rune, MAINLINE16_SYSTEM, { twoArenas: !!levelRelocation(receipt.source?.gitBlob) }); continue; }
       // Six-star 15-14: Originium crystal bursts (stage-originium-bursts.js).
       if (keys[0].valueStr === ORIGINIUM_BURST_SYSTEM && !originiumBursts && ['ALL', 3].includes(rune.buildableMask)
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { originiumBursts = compileOriginiumBurstRule(rune); continue; }

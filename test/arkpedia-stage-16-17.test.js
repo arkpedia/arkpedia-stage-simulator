@@ -31,6 +31,13 @@ test("the pollution system's rule may carry is_record_time; nothing else, and no
     [rune('another_system'), MAINLINE16_SYSTEM],
   ];
   for (const [r, key] of refused) assert.throws(() => compileMainline16Rule(r, key), /Unsupported chapter 16 pollution rule/);
+  // The camera plugins of the two-arena levels: only that exact pair, and only for a relocated level.
+  const ui = { key: 'ui_plugin_name', value: 0, valueStr: 'common_camera_move_ui_plugin' }, cam = { key: 'camera_plugin_name', value: 0, valueStr: 'common_camera_move_half_second_plugin' };
+  assert.equal(compileMainline16Rule(rune(MAINLINE16_SYSTEM, ui, cam), MAINLINE16_SYSTEM, { twoArenas: true }), true);
+  for (const [r, key, options] of [[rune(MAINLINE16_SYSTEM, ui, cam), MAINLINE16_SYSTEM, {}], [rune(MAINLINE16_SYSTEM, ui), MAINLINE16_SYSTEM, { twoArenas: true }],
+    [rune(MAINLINE16_SYSTEM, cam, ui), MAINLINE16_SYSTEM, { twoArenas: true }], [rune(MAINLINE16_SYSTEM, ui, { ...cam, valueStr: 'another_plugin' }), MAINLINE16_SYSTEM, { twoArenas: true }],
+    [rune(MAINLINE16_HIDE, ui, cam), MAINLINE16_HIDE, { twoArenas: true }]])
+    assert.throws(() => compileMainline16Rule(r, key, options), /Unsupported chapter 16 pollution rule/);
 });
 
 test('a hidden facility or tunnel is accepted only with a wave action on its alias; a hidden Rock Wall is not', () => {

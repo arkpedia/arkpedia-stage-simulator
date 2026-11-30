@@ -16038,9 +16038,9 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "stage-rules",
-          "id": "level",
-          "message": "Unsupported chapter 16 pollution rule"
+          "kind": "environment",
+          "id": "16-16",
+          "message": "Unsupported chapter 16 pollution sources"
         },
         {
           "kind": "branch-program",
@@ -16126,9 +16126,9 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "stage-rules",
-          "id": "six_star",
-          "message": "Unsupported chapter 16 pollution rule"
+          "kind": "environment",
+          "id": "16-16_six_star",
+          "message": "Unsupported chapter 16 pollution sources"
         },
         {
           "kind": "branch-program",
@@ -16194,6 +16194,10 @@
         {
           "path": "data/stage-rules/levels/288ecb0802499c9d67d457dde668fa407ac44f1bb39317cf6345fcf753138d4d.json",
           "sha256": "288ecb0802499c9d67d457dde668fa407ac44f1bb39317cf6345fcf753138d4d"
+        },
+        {
+          "path": "data/arkpedia-native-stage-rules.json",
+          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/8f0fd655377a32e9ee90b177aff6d20a85ab15b1.json",
@@ -80167,9 +80171,9 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "stage-rules",
-          "id": "level",
-          "message": "Unsupported chapter 16 pollution rule"
+          "kind": "environment",
+          "id": "h16-4",
+          "message": "Unsupported chapter 16 pollution sources"
         },
         {
           "kind": "branch-program",
@@ -316612,6 +316616,18 @@
       "id": "Invalid stage environment controller identity"
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-16",
+        "16-16_six_star",
+        "16-9",
+        "h16-4"
+      ],
+      "soleReportedBlockerStages": [],
+      "id": "Unsupported chapter 16 pollution sources"
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10209_mubag",
       "stages": [
@@ -317957,17 +317973,6 @@
         "zt-ex-7_challenge_mode"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported chapter 16 pollution rule",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
-      ],
-      "soleReportedBlockerStages": [],
-      "id": "Unsupported chapter 16 pollution rule"
     },
     {
       "kind": "enemy",
@@ -322377,15 +322382,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3010_mcreep"
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": [],
-      "id": "Unsupported chapter 16 pollution sources"
     },
     {
       "kind": "enemy-parameters",

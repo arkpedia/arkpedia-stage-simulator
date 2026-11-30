@@ -4,7 +4,7 @@
   "blocked": 2636,
   "componentObjects": 8533,
   "componentBytes": 20382940,
-  "manifestBytes": 1322692,
+  "manifestBytes": 1322795,
   "inlineStageBytes": 27842616,
   "referencedComponentBytes": 30650450,
   "priorities": [
@@ -18920,6 +18920,17 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
+      "stages": [
+        "16-16",
+        "16-16_six_star",
+        "16-9",
+        "h16-4"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10209_mubag",
       "stages": [
@@ -20231,16 +20242,6 @@
         "zt-ex-4_challenge_mode",
         "zt-ex-7",
         "zt-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported chapter 16 pollution rule",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-4"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24490,14 +24491,6 @@
     {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3010_mcreep",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
       "stages": [
         "16-9"
       ],
