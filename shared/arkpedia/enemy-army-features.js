@@ -57,6 +57,7 @@
 //   Each (`projectile_enemy_uareap_skill`) deals Physical damage of `atk_scale` (0.7) x ATK to every ground unit
 //   within 1.1 of where it lands.
 import { NEUTRAL_MARK } from './enemy-miner-guerrilla-features.js';
+import { isAbnormal, abnormalNative, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 
 export const ARMY_INFILTRATOR = 'enemy_10120_uaghst', ARMY_PHANTOM = 'enemy_10120_uaghst_2';
 export const ARMY_SHIELDGUARDS = Object.freeze(['enemy_10124_uashld', 'enemy_10124_uashld_2']);
@@ -82,7 +83,7 @@ export const isArmyCrossbowman = r => own(r, ARMY_CROSSBOWMEN);
 export const isArmyCommander = r => own(r, ARMY_COMMANDERS);
 export const isArmyArtillery = r => own(r, ARMY_ARTILLERY);
 export const isFortbreaker = r => own(r, [FORTBREAKER]);
-const isEngager = r => isArmyInfiltrator(r) || isArmyShieldguard(r) || isArmyCommander(r) || isFortbreaker(r);
+const isEngager = r => isArmyInfiltrator(r) || isArmyShieldguard(r) || isArmyCommander(r) || isFortbreaker(r) || isAbnormal(r);
 const buffKeys = (n, name) => (n?.[name] ?? []).flatMap(c => c._buffs ?? []).map(b => b.buffKey).sort();
 const root = (r, n) => { const o = n?.[r.key]?.[0]; return !!o && o._sideTypeIndex === 1 && o._modes?.length === 1; };
 const physical = (a, anim, scaleKey = 'atk_scale') => a?._animKey === anim && a._damageType === 1 && a._atkScaleKey === scaleKey && a._atkScale === 1;
@@ -97,7 +98,7 @@ const attackSelector = (n, mark) => {
 const areaRadius = (n, key) => { const rows = (n?.$projectile?.(key) ?? []).filter(c => c.m_Radius > .01); return rows.length === 1 ? rows[0].m_Radius : NaN; };
 
 // mainline16_g[block_mcreep] and block_mcreep[to_mcreep], shared by every soldier that engages Miner Guerrillas.
-function engageNative(r, n) {
+export function engageNative(r, n) {
   const bb = r?.talents?.bb ?? {};
   if (!(Number.isSafeInteger(bb['BlockMcreep.block_mcreep_cnt']) && bb['BlockMcreep.block_mcreep_cnt'] >= 1)
     || !(bb['BlockMcreep.range_radius'] > 0) || !(bb['BlockMcreep.range_radius_add'] >= 0)) return false;
@@ -271,6 +272,8 @@ export function minerEngageParams(r) {
   // marked neutral unit within `reach`.
   // The Fortbreaker's attacks are its own (kind missileBarrage); it only engages.
   return isFortbreaker(r) ? { mark: NEUTRAL_MARK, neutralOnly: false, engage: engageOf(r) }
+    // The Abnormal creatures are no army soldiers; their Attack's circle is 1.0 whatever the record's radius.
+    : isAbnormal(r) ? { mark: NEUTRAL_MARK, neutralOnly: false, reach: 1, soldier: false, engage: engageOf(r) }
     // A Commander carries no army mark: its own order never reaches it.
     : isArmyCommander(r) ? { mark: NEUTRAL_MARK, neutralOnly: false, reach: r.stats.rawRangeRadius, soldier: false, engage: engageOf(r) }
     : isArmyShieldguard(r) ? { mark: NEUTRAL_MARK, neutralOnly: false, reach: r.stats.rawRangeRadius, engage: engageOf(r) }
@@ -293,14 +296,15 @@ export function interferedShotParams(r) {
 }
 
 const engagerNative = (r, n) => isArmyInfiltrator(r) ? armyInfiltratorNative(r, n) : isArmyShieldguard(r) ? armyShieldguardNative(r, n)
-  : isArmyCommander(r) ? armyCommanderNative(r, n) : fortbreakerNative(r, n);
+  : isArmyCommander(r) ? armyCommanderNative(r, n) : isFortbreaker(r) ? fortbreakerNative(r, n) : abnormalNative(r, n, engageNative);
 const engageText = r => { const n = r.talents.bb['BlockMcreep.block_mcreep_cnt']; return isArmyShieldguard(r) ? SHIELD_TEXT(n) : isFortbreaker(r) ? FORT_TEXT(n) : ENGAGE_TEXT(n); };
 export const ARMY_FEATURES = Object.freeze({
   // The Infiltrator's unblockable handbook line is the shared key 'ability:无法被阻挡' (enemy-reactive-features.js).
   'talent:BlockMcreep': { matchesRecord: isEngager, covers: engagerNative,
-    note: 'Army Infiltrator, Phantom, Shieldguards, Commanders and the Fortbreaker: engage Miner Guerrillas in reach (both stand); the Infiltrators attack only neutral units',
-    nativeClaim: () => ({ active: 1 }),
-    explains: (text, r) => text === engageText(r),
+    note: 'Army Infiltrator, Phantom, Shieldguards, Commanders, the Fortbreaker and the Abnormal creatures: engage Miner Guerrillas in reach (both stand); the Infiltrators attack only neutral units',
+    // The army soldiers' engagement rides on a general ability of theirs; the Abnormal creatures' does not.
+    nativeClaim: p => ({ active: /^enemy_1012[67]_rk/.test(p?.rootName ?? '') ? 0 : 1 }),
+    explains: (text, r) => !isAbnormal(r) && text === engageText(r),
     ability: r => ({ kind: 'minerEngage', params: () => minerEngageParams(r) }) },
   'talent:ExtraPower': { matchesRecord: isArmyShieldguard, covers: armyShieldguardNative,
     note: 'Army Shieldguards: Physical and Arts damage taken is reduced while they hold the commander\'s order',
@@ -317,6 +321,10 @@ export const ARMY_FEATURES = Object.freeze({
     note: 'Army Artillery: its shell leaves a burning area; under the commander\'s order it prefers Miner Guerrillas',
     nativeClaim: () => ({ active: 1 }), explains: text => text === SHELL_TEXT || text === SHELL_ORDER_TEXT,
     ability: r => ({ kind: 'burningShell', params: () => burningShellParams(r) }) },
+  // The Slug's barrier is the shared key 'talent:Shield' (enemy-features.js).
+  'talent:M0Shield': { ...abnormalBarrierFeature(engageNative), nativeClaim: () => ({ active: 1 }) },
+  'skill:M1Start': { matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative), nativeClaim: () => ({ wrappers: 1 }),
+    note: 'Abnormal creatures: the change of mode when the barrier breaks (kind minerBarrier)' },
   'skill:SkyProjectile': { matchesRecord: isFortbreaker, covers: fortbreakerNative,
     note: 'Fortbreaker: takes three block; fires 3 area missiles (6 under the commander\'s order)',
     nativeClaim: () => ({ wrappers: 1, active: 1 }), explains: text => text === MISSILE_TEXT || text === MISSILE_ORDER_TEXT,

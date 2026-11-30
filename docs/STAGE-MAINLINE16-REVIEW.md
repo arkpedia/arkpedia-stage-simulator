@@ -7,6 +7,7 @@ Built so far:
 - **Second batch:** the pollution itself, the Heavily Polluted Facility, the Rock Wall, the Hidden Tunnel and the Army Infiltrator. Publishes 16-3 and its six-star variant (1,226 available; main story 488 of 564).
 - **Third batch:** the Army Shieldguards, the Army Crossbowmen and the Army Phantom. Publishes TR-27, 16-4 and its six-star variant, and the event stage CG-S-2, whose only missing piece was the Shieldguard (1,230 available; main story 491 of 564).
 - **Fourth batch:** the Army Commanders and their order, the Army Artillery, the Fortbreaker, and the Hidden Tunnel's closed tile. Publishes 16-5 and 16-7 with their six-star variants, and 16-6 (1,235 available; main story 496 of 564). Six-star 16-6 stays blocked: it has the Fortbreaker Mk-II.
+- **Fifth batch:** the Abnormal Originium Slug and the Abnormal Manglerbeast, with their α forms. Publishes 16-8, and 16-10, 16-11, 16-14 and 16-15 with their six-star variants (1,244 available; main story 505 of 564). 16-14 and 16-15 opened because every enemy in them is now built. Six-star 16-8 stays blocked: its rule scales the Slug's barrier, which is not built.
 
 ## Toxic Pollution (PRTS 高危污染)
 
@@ -20,7 +21,7 @@ Built so far:
 A level is accepted only when everything in it that touches the pollution is built (`mainline16Supported`):
 - only the three devices below, none of them hidden (16-13 switches facilities on by wave action; not built);
 - no supplied card;
-- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces and the Fortbreaker;
+- only these enemies: both Patrol Captains, the Ursus Mangler, the Ursus Assault Crossbowman, the Ursus Armored Caster, the Miner Guerrilla, the Army Infiltrator and Phantom, both Shieldguards, both Crossbowmen, both Commanders, both Artillery pieces, the Fortbreaker, and both Abnormal creatures with their α forms;
 - only ordinary tiles.
 
 Every other chapter 16 level is refused ("Unsupported chapter 16 pollution sources").
@@ -102,6 +103,24 @@ What the order changes:
 - **Bombard** (every 10 s, first after 5 s; only with a ground unit in range): 3 missiles 0.2 s apart, at different units first. Each deals 70% ATK Physical to every ground unit within 1.1 of where it lands. 6 missiles under the order.
 - The Fortbreaker Mk-II `enemy_10123_uareap_2` has two more talents and is not reviewed.
 
+## Abnormal Originium Slug and Abnormal Manglerbeast
+
+Review: `shared/arkpedia/enemy-abnormal-features.js`; runtime: `server/sim/content/arkpedia-enemy-abnormal.js`.
+
+**Abnormal Originium Slug** `enemy_10126_rkbomb` (PRTS 异质源石虫). 4,500 HP, 300 ATK, 100 DEF, 20 RES, speed 0.5, attack interval 2 s. The α `enemy_10126_rkbomb_2` has 6,000 HP and 400 ATK.
+
+**Abnormal Manglerbeast** `enemy_10127_rkmbst` (PRTS 异质裂兽). 20,000 HP, 1,000 ATK, 100 DEF, 20 RES, speed 0.5, attack interval 3 s. The α `enemy_10127_rkmbst_2` has 27,500 HP and 1,250 ATK.
+
+**Both**
+- **Barrier:** it appears with a barrier of 10% of its max HP (Slug: 450) or 5% (Manglerbeast: 1,000). Only a Miner Guerrilla's Physical damage is taken from it. A Miner Guerrilla deals 400 a hit, so the Slug's breaks on the second hit and the Manglerbeast's on the third. It does not come back.
+- **While the barrier holds:** taunt +1, and Physical and Arts damage from anything but a Miner Guerrilla is halved.
+- **Attacks:** blocked, it strikes its blocker; not blocked, one Miner Guerrilla within 1 tile.
+- **Engages** one Miner Guerrilla (Slug) or three (Manglerbeast).
+
+**Slug only, while the barrier holds:** every hit from a unit is answered with 200 Arts damage to that unit, a Miner Guerrilla included. A placed device is not answered. An attacker that cannot be targeted or is invulnerable is not answered, and its hit is then not reduced.
+
+**Manglerbeast only, while the barrier holds:** attack speed +100, and immune to Fear and Sleep.
+
 ## Miner Guerrilla
 
 3,000 HP, 500 ATK, 150 DEF, speed 0.7, attack interval 3 s. Review: `shared/arkpedia/enemy-miner-guerrilla-features.js`; runtime: `server/sim/content/arkpedia-enemy-miner-guerrilla.js`.
@@ -143,6 +162,11 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 | The Fortbreaker while it fires | It keeps walking and attacking | Its skill animation is not modelled. [simplification] |
 | Missiles with fewer units than missiles | They go round the units in range in turn | PRTS: "at different targets first". [inference] |
 | A Commander hidden by pollution | It still commands | The aura covers the whole field. [inference] |
+| What a Miner Guerrilla's hit takes from a barrier | Its amount less this unit's DEF (at least 5%), worked out before the hit | The simulator's shields take every source's damage; this one takes only a Miner Guerrilla's. Other changes to that hit (a debuff on the creature) are not counted. [simplification] |
+| The hit that breaks a barrier | What the barrier cannot take goes through, in full | The barrier's reduction is for other sources. [inference] |
+| The change when a barrier breaks | At once; the creature keeps walking and attacking | The game plays a change animation (the skill M1Start), during which it cannot be stunned. Not modelled. [simplification] |
+| The Slug's answer to damage over time | Every damage with a unit as its source is answered | The template answers each damage it takes. [inference] |
+| The Slug's answer to a Miner Guerrilla | Answered like any unit: 200 Arts a hit | PRTS lists no exception, and the template's side mask names allies and enemies without naming neutral units. Two hits break a barrier, so each barrier costs a Miner Guerrilla 400 of its 3,000 HP. [inference] |
 | Who the hide buff covers | Every enemy-side unit, the facility included | Its target options: enemy side, default category, ground and air. |
 | The Hidden Tunnel's switch back | Any time while sending out; it then charges from 0 | The skill has no duration and switches the mode; PRTS says the modes switch "by triggering the skill". When it may be triggered again is not stated. [inference] |
 | The Hidden Tunnel as a target | Nothing attacks it | An obstacle-category ally trap with taunt −1; its 3,000 HP are not used. [simplification] |
@@ -187,10 +211,20 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **Tunnel tile:** the tunnel's tile in 16-3 is closed. No route in a published stage needed that tile, so no walk around it was tested.
 - **Whole runs:** 16-5 (26 counted, two tunnels), 16-6 (21), 16-7 (26, with and without the tunnel's skill) and six-star 16-5 and 16-7 (1 life point) run to the end without errors. In those runs, with the pollution standing, a gun left burning areas in 16-5, the Fortbreaker fired in 16-6, and soldiers held the order in 16-7.
 
+`test/arkpedia-stage-16-11.test.js`:
+- **Reviews:** both creatures and their α forms pass. A barrier of 100%, no answer damage, no attack speed, a skill with a cooldown are refused. Six-star 16-8, 16-12, 16-13 and 16-16 stay blocked.
+- **Slug:** barrier 450, taunt 1. 1,000 Physical, Arts and true damage with no source take 450, 400 and 1,000 HP. An operator's 1,000 takes 450 and costs the operator 200 Arts. A Miner Guerrilla's first hit takes nothing (barrier 50 left) and costs it 200; the second takes 350 and breaks the barrier. After that: taunt 0, 900 from 1,000, no answer, 400 from a Miner Guerrilla.
+- **An untargetable attacker:** not answered, and its 1,000 takes 900.
+- **Manglerbeast:** barrier 1,000, taunt 1, attack speed 200; it holds three of four Miner Guerrillas. Fear does not take. 1,100 Physical takes 500. Three Miner Guerrilla hits take 0, 0 and 200 and break it; the Miner Guerrilla is not hurt. After that: taunt 0, attack speed 100, 1,000 from 1,100, and Fear takes.
+- **In play:** an unblocked Slug hits the Miner Guerrilla it holds for 150, and that Miner Guerrilla breaks its barrier.
+- **Whole runs:** 16-8 (35 counted), 16-10 (27), 16-11 (28), 16-14 (28), 16-15 (27) and the six-star 16-10 (27), 16-11 (32), 16-14 (31) and 16-15 (28) run to the end without errors. In 16-11, with its tunnel on a road tile, the stage's own Miner Guerrillas break barriers.
+
 - **In the browser:** 16-4 opens with 0/17, 3 life points, the polluted tiles tinted and its two facilities and tunnel as markers, and plays to the end with no squad ("Defence breached"). The first run froze the view when an Army Infiltrator, drawn as a marker, attacked a Miner Guerrilla: a marker had no attack call. That is fixed (it also affected 16-3), and `test/arkpedia-renderer-actors.test.js` checks every stand-in actor against the renderer's calls. After the fix the same moment passed and the run went on.
 - **In the browser, TR-27:** it opens with its three placed operators, the tunnel, the three waiting Miner Guerrillas, both walls and the facility. A real click on the tunnel's "Send out" sent the miners off; an Infiltrator fought one while the view kept moving, and the miners reached the facility and its pollution shrank. Watched to 4 of 13 enemies; no new console error.
 
 - **In the browser, 16-6:** it opens with 0/21 and 3 life points and plays with the Fortbreaker on the field: a facility fell to the stage's own Miner Guerrillas, a soldier killed one of them, and the view kept moving to 1 of 21 with no console error in a fresh tab. Which hits were missiles could not be told on screen.
+
+- **In the browser, 16-11:** it opens with 0/28 and no pollution. A real click on "Send out" at 15 SP sent the Miner Guerrillas out; they met two Slugs and fought them past the time a barrier breaks (about 40 s), with the Slugs' HP bars going down, the view moving and no console error in a fresh tab. The barrier itself is not shown: a marker has no barrier bar, and clicking an enemy opens no panel.
 
 ## Not checked
 
@@ -201,7 +235,9 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **TR-27's and 16-4's enemy counts against the wiki.** 13 and 17 are the levels' own counts.
 - **CG-S-2 against a wiki page.** It became available because its only missing piece was the Shieldguard.
 - **16-5's, 16-6's and 16-7's enemy counts against the wiki.** 26, 21 and 26 are the levels' own counts.
-- **In the browser, this batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
+- **16-8's, 16-10's, 16-11's, 16-14's and 16-15's enemy counts against the wiki.**
+- **16-14 and 16-15 beyond a run to the end.** They opened because their enemies were all built; nothing in them was looked at by hand.
+- **In the browser, the fourth batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
 - **The burning area is not drawn.** The shell's blast shows; the 3 s area does not.
 - **A run won with a squad.** The whole-stage runs have no operators or are driven by the test.
 - **In the browser, this batch:** a Shieldguard or a Crossbowman on screen (the watched runs ended before either appeared), and CG-S-2.
@@ -210,7 +246,8 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 
 ## Left in chapter 16
 
-- The Fortbreaker Mk-II (six-star 16-6 and later stages).
-- The Abnormal Originium Slug and Abnormal Manglerbeast (16-8, 16-10, 16-11); the 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
+- The Fortbreaker Mk-II (six-star 16-6, 16-17, 16-18 and the H stages).
+- A six-star rule that scales the Slug's barrier (six-star 16-8).
+- The 'Core of Stupor'; the bosses (Rampaging Abnormal Manglerbeast in 16-12, Yurodstvo in 16-16).
 - A facility switched on by a wave action (16-13).
-- 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue).
+- 16-9 and 16-18 (stage-local Miner Guerrilla variants, placed operators, dialogue), 16-17 (Imperial enemies), H16-1 to H16-4.

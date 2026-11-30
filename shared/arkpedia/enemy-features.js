@@ -29,7 +29,9 @@ import { BLOOD_LORD_FEATURES, isBloodLord, bloodLordNative, isBloodLordTwo, bloo
 import { REVENANT_FEATURES, REVENANT_SHARED_FEATURES, isRevenant, isRevenantSecond, revenantSecondNative } from './enemy-kindling-revenant-features.js';
 import { REVENANT_FIRST, REVENANT_SECOND } from './stage-kindling-revenant-beams.js';
 import { MINER_GUERRILLA_FEATURES } from './enemy-miner-guerrilla-features.js';
-import { ARMY_FEATURES } from './enemy-army-features.js';
+import { ARMY_FEATURES, engageNative } from './enemy-army-features.js';
+import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-features.js';
+const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
 import {FROSTNOVA_FEATURES,isFrostNova,frostNovaNative} from './enemy-frostnova-features.js';
@@ -1342,10 +1344,11 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       || text === 'Initially has 100% Physical Dodge for a period of time'
       || text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time' },
   // Rhine Defense: a one-hit Physical/Arts shield.
-  'talent:Shield': { covers: (r, n) => isManfred(r) ? manfredNative(r, n) : sig(r, 'Shield', ['block_damage_cnt', 'max_block_damage_cnt'])
+  'talent:Shield': { covers: (r, n) => isAbnormalSlug(r) ? SLUG_BARRIER.covers(r, n) : isManfred(r) ? manfredNative(r, n) : sig(r, 'Shield', ['block_damage_cnt', 'max_block_damage_cnt'])
       && r.abilities.some(a => a.text === 'Blocks 1 instance of Physical or Arts damage'),
-    ability: r => isManfred(r) ? null : { kind: 'hitShield', params: r => ({ count: r.talents.bb['Shield.max_block_damage_cnt'] }) },
-    note: 'blocks max_block_damage_cnt Physical/Arts hits', explains: /^Blocks 1 instance of Physical or Arts damage$/ },
+    ability: r => isAbnormalSlug(r) ? SLUG_BARRIER.ability(r) : isManfred(r) ? null : { kind: 'hitShield', params: r => ({ count: r.talents.bb['Shield.max_block_damage_cnt'] }) },
+    note: 'blocks max_block_damage_cnt Physical/Arts hits; the Abnormal Originium Slug: its barrier (enemy-abnormal-features.js)',
+    explains: (text, r) => isAbnormalSlug(r) ? SLUG_BARRIER.explains(text, r) : /^Blocks 1 instance of Physical or Arts damage$/.test(text) },
   // Roar Knightclub: a timed flat DEF/RES buff declared by the record.
   'talent:buff': { covers: (r, nat) => cheeringDrone(r, nat) || sig(r, 'buff', ['def', 'duration', 'magic_resistance'])
       && r.abilities.some(a => /^(Has significantly increased DEF and RES for a period of time|Starts with significantly increased DEF and RES, persists for a long period\.)$/.test(a.text)),

@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1235,
-  "blocked": 2657,
-  "componentObjects": 8390,
-  "componentBytes": 19937604,
-  "manifestBytes": 1328539,
-  "inlineStageBytes": 27213043,
-  "referencedComponentBytes": 29957756,
+  "available": 1244,
+  "blocked": 2648,
+  "componentObjects": 8450,
+  "componentBytes": 20072073,
+  "manifestBytes": 1326751,
+  "inlineStageBytes": 27376359,
+  "referencedComponentBytes": 30143622,
   "priorities": [
     {
       "kind": "branch-program",
@@ -11252,28 +11252,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-11",
-        "16-11_six_star",
-        "16-12",
-        "16-12_six_star",
-        "16-13",
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "16-18",
-        "16-8",
-        "16-8_six_star",
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10211_murad",
       "stages": [
@@ -16322,20 +16300,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10126_rkbomb",
-      "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-11",
-        "16-11_six_star",
-        "16-8",
-        "16-8_six_star",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_3-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10203_mumag_2",
       "stages": [
         "17-14",
@@ -17892,14 +17856,14 @@
       ]
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10127_rkmbst",
+      "kind": "environment",
+      "reason": "Unsupported chapter 16 pollution sources",
       "stages": [
-        "16-10",
-        "16-10_six_star",
-        "16-11",
-        "16-11_six_star",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
+        "16-12",
+        "16-12_six_star",
+        "16-13",
+        "16-18",
+        "16-9"
       ],
       "soleReportedBlockerStages": []
     },
@@ -17924,18 +17888,6 @@
         "h16-2",
         "h16-4",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_5-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10127_rkmbst_2",
-      "stages": [
-        "16-14",
-        "16-14_six_star",
-        "16-15",
-        "16-15_six_star",
-        "h16-2"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20421,16 +20373,6 @@
         "16-16",
         "16-16_six_star",
         "h16-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10126_rkbomb_2",
-      "stages": [
-        "16-16",
-        "16-16_six_star",
-        "h16-3"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24762,6 +24704,16 @@
       ],
       "soleReportedBlockerStages": [
         "16-6_six_star"
+      ]
+    },
+    {
+      "kind": "compile",
+      "reason": "Unsupported enemy talent multiplier: enemy_10126_rkbomb.Shield.init_shield_hp_ratio",
+      "stages": [
+        "16-8_six_star"
+      ],
+      "soleReportedBlockerStages": [
+        "16-8_six_star"
       ]
     },
     {

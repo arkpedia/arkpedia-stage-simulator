@@ -80,7 +80,6 @@ test('both Commanders, both Artillery pieces and the Fortbreaker are reviewed; o
   assert.equal(burningShellParams(record(HEAVY)).zone.damage, 150);
   assert.deepEqual(missileBarrageParams(record(FORTBREAKER)),
     { order: 'enemy_uacomd_extra_power', blockWeight: 3, cooldown: 10, init: 5, scale: .7, radius: 1.1, count: 3, orderedCount: 6, delta: .2 });
-  for (const id of ['16-8', '16-10', '16-11', '16-13']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('while a Commander is alive every army soldier holds its order; it engages one Miner Guerrilla and strikes only it', async () => {
