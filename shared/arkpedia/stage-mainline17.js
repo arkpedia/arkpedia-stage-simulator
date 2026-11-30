@@ -13,11 +13,13 @@ export const MAINLINE17_SYSTEM = 'env_v073_mainline17_ctrl', LEAK_SOURCE = 'enem
 /** Enemies whose part in the chapter is built: they do nothing until a Leak Source reaches them. */
 export const MAINLINE17_ENEMIES = Object.freeze(['enemy_10201_muinf', 'enemy_10201_muinf_2', 'enemy_10202_mubow', 'enemy_10202_mubow_2',
   'enemy_10203_mumag', 'enemy_10203_mumag_2', 'enemy_10204_mudia', 'enemy_10205_mufly', 'enemy_10205_mufly_2',
-  'enemy_10206_muveg', 'enemy_10206_muveg_2', 'enemy_10207_mubrut', 'enemy_10207_mubrut_2', LEAK_SOURCE]);
+  'enemy_10206_muveg', 'enemy_10206_muveg_2', 'enemy_10207_mubrut', 'enemy_10207_mubrut_2', 'enemy_10208_mucow', 'enemy_10208_mucow_2', LEAK_SOURCE]);
 /** A supplied Roadblock is an ordinary device: a Leak Source is never put on its tile, and no ray stops at it. */
 export const MAINLINE17_CARDS = Object.freeze(['trap_001_crate']);
 const LEAK_MARKER = 'trap_329_rift';
-const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty', 'tile_flystart'];
+const ORDINARY_TILES = ['tile_forbidden', 'tile_start', 'tile_road', 'tile_floor', 'tile_wall', 'tile_end', 'tile_telin', 'tile_telout', 'tile_fence', 'tile_fence_bound', 'tile_hole', 'tile_empty', 'tile_flystart',
+  // Active Originium (17-9): an ordinary tile here; no operator can be deployed on it, so the system never picks it.
+  'tile_infection'];
 
 export function mainline17NativeReviewed(e = environments) {
   const rows = (e.envSystems?.[MAINLINE17_SYSTEM] ?? []).map(r => r.data), [system, summon] = rows;

@@ -68,7 +68,12 @@
 // 'Xixiga' `enemy_10207_mubrut` (PRTS “希希加”; and `_2`; kind leakTripleHit): `MuradPollut` switches it to mode 1 (S1),
 // whose attack is the clip Skill with two more hits (`_additionalTimes` 2: three attack events, 0.433 s and 0.833 s
 // after the first); when that attack ends `enemy_mubrut_switch_back` puts it back and restarts the attack's cooldown.
+//
+// 'Lihuo' `enemy_10208_mucow` (PRTS “里霍”; and `_2`; kind leakOnDeath): taunt level 1 ("more likely to be attacked").
+// DeadSummon `enemy_mucow_t` ON_OWNER_KILLED: SummonEnemyToTilesByMainline17 on `max_cnt` (1) tile of the range `x-4`
+// (its tile and the eight around it): the chapter's system puts a Leak Source there, by its own tile rule.
 import { LEAK_SOURCE } from './stage-mainline17.js';
+import deviceTables from '../../data/arkpedia-device-source.json' with { type: 'json' };
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
 const f32 = Math.fround;
@@ -282,6 +287,25 @@ export function tripleHitterNative(r, n, c = clocks) {
     && !!t && t.gaps[0] > 0 && t.gaps[1] > t.gaps[0];
 }
 
+// ----- 'Lihuo' -----
+export const LEAK_MAKERS = Object.freeze(['enemy_10208_mucow', 'enemy_10208_mucow_2']);
+const MAKER_TEXTS = ['更容易受到攻击', '被击倒时在周围生成一个<泄漏源>'];
+const MAKER_RANGE = 'x-4';
+export const isLeakMaker = r => LEAK_MAKERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export function leakMakerNative(r, n, t = deviceTables) {
+  if (!isLeakMaker(r) || r.applyWay !== 'MELEE' || r.stats.motion !== 'WALK' || r.stats.tauntLevel !== 1 || r.skills.length
+    || !same(Object.keys(r.talents.bb), ['DeadSummon.max_cnt']) || !Number.isSafeInteger(r.talents.bb['DeadSummon.max_cnt']) || r.talents.bb['DeadSummon.max_cnt'] < 1
+    || Object.keys(r.talents.bbStr ?? {}).length || !same(r.abilities.map(a => a.text), MAKER_TEXTS)) return false;
+  const root = n?.[r.prefabKey]?.find(x => '_modes' in x), buffs = (n?.DeadSummon ?? []).find(x => x._buffs?.length)?._buffs ?? [];
+  const killed = n?.$template?.('enemy_mucow_t')?.eventToActions, summon = killed?.ON_OWNER_KILLED?.[0];
+  return root?._modes?.length === 1 && root._sideTypeIndex === 1
+    && same(buffs.map(b => [b.buffKey, b.templateKey, b.lifeTimeType]), [['enemy_mucow_t', 'enemy_mucow_t', 2]])
+    && same(Object.keys(killed ?? {}), ['ON_OWNER_KILLED']) && types(killed.ON_OWNER_KILLED) === 'SummonEnemyToTilesByMainline17,CreateEffect'
+    && summon._sourceType === 'BUFF_OWNER' && summon._rangeId === MAKER_RANGE && summon._loadTileCntFromBlackboard === true && summon._tileCntKey === 'max_cnt'
+    && t.ranges?.[MAKER_RANGE]?.grids?.length === 9;
+}
+export const leakMakerParams = (r, t = deviceTables) => ({ count: r.talents.bb['DeadSummon.max_cnt'], tiles: t.ranges[MAKER_RANGE].grids.map(g => [g.row, g.col]) });
+
 // ----- the Stonebreaker Grass -----
 export const SPLITTER = 'enemy_10204_mudia';
 const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
@@ -346,6 +370,8 @@ export const seekerParams = r => ({ search: 1, reach: .25, growths: seekerClock(
 const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, note });
 
 export const LEAK_FEATURES = Object.freeze({
+  'talent:DeadSummon': { matchesRecord: isLeakMaker, covers: leakMakerNative, note: "'Lihuo': killed, it leaves a Leak Source on a tile around it (kind leakOnDeath); its taunt is the record's stat",
+    explains: text => MAKER_TEXTS.includes(text), ability: r => ({ kind: 'leakOnDeath', params: () => leakMakerParams(r) }) },
   [`ability:${TRIPLE_TEXT}`]: { matchesRecord: isTripleHitter, covers: tripleHitterNative, note: "'Xixiga': its next attack hits three times after a Leak Source affects it (kind leakTripleHit)",
     nativeClaim: () => ({ active: 1 }), explains: text => text === TRIPLE_TEXT, ability: r => ({ kind: 'leakTripleHit', params: () => tripleGaps(r.prefabKey) }) },
   'talent:DefaultBoom': { ...seekerPart('Experimental Sample A-000: seeks Leak Sources, grows twice, bursts when killed (kind leakSeeker)'),

@@ -69,6 +69,18 @@ export class StageMainline17 {
     const [row, col] = b.rng.pick(tiles);
     return this.placeLeakSource(row, col);
   }
+  /** The same on up to `count` of the given tiles (an enemy's own summon: the tiles around where it fell). */
+  summonLeakSources(tiles, count = 1) {
+    const b = this.battle, wanted = new Set(tiles.map(([r, c]) => key(r, c))), out = [];
+    for (let i = 0; i < count; i++) {
+      const free = this.candidateTiles().filter(([r, c]) => wanted.has(key(r, c)));
+      if (!free.length) break;
+      const e = this.placeLeakSource(...b.rng.pick(free));
+      if (!e) break;
+      out.push(e);
+    }
+    return out;
+  }
   placeLeakSource(row, col) {
     const b = this.battle;
     const e = b.spawnEnemy(stageEnemyKey(this.rules, LEAK_SOURCE), { pos: [row, col], countInTotal: false, tag: `stage-leak-source:${++this.placed}`,

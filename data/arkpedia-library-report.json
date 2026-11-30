@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1275,
-  "blocked": 2617,
-  "componentObjects": 8644,
-  "componentBytes": 20624124,
-  "manifestBytes": 1319826,
-  "inlineStageBytes": 28241090,
-  "referencedComponentBytes": 31099370,
+  "available": 1277,
+  "blocked": 2615,
+  "componentObjects": 8657,
+  "componentBytes": 20658771,
+  "manifestBytes": 1319394,
+  "inlineStageBytes": 28283727,
+  "referencedComponentBytes": 31146978,
   "priorities": [
     {
       "kind": "branch-program",
@@ -11099,30 +11099,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-12",
-        "17-12_six_star",
-        "17-13",
-        "17-13_six_star",
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-16",
-        "17-17",
-        "17-9",
-        "17-9_six_star",
-        "h17-1",
-        "h17-2",
-        "h17-3",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Lighting Prop",
       "stages": [
@@ -12325,6 +12301,28 @@
         "zt-tr-2"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-12",
+        "17-12_six_star",
+        "17-13",
+        "17-13_six_star",
+        "17-14",
+        "17-15",
+        "17-15_six_star",
+        "17-16",
+        "17-17",
+        "h17-1",
+        "h17-2",
+        "h17-3",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",
@@ -16855,19 +16853,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10208_mucow",
-      "stages": [
-        "17-10",
-        "17-10_six_star",
-        "17-12",
-        "17-12_six_star",
-        "17-9",
-        "17-9_six_star"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10096_crprp",
       "stages": [
         "ad-2",
@@ -17526,18 +17511,6 @@
         "ur-ex-7_challenge_mode",
         "ur-ex-8",
         "ur-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10208_mucow_2",
-      "stages": [
-        "17-14",
-        "17-15",
-        "17-15_six_star",
-        "17-18",
-        "h17-2"
       ],
       "soleReportedBlockerStages": []
     },

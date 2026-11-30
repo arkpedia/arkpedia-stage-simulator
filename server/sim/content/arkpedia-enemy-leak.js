@@ -411,3 +411,17 @@ export function leakTripleHit(p) {
     },
   };
 }
+
+// ----- 'Lihuo' -----
+// enemy_mucow_t ON_OWNER_KILLED: the chapter's system puts Leak Sources on `count` of the tiles around where it fell.
+export function leakOnDeath(p) {
+  if (!(Number.isSafeInteger(p?.count) && p.count >= 1 && Array.isArray(p.tiles) && p.tiles.length)) throw Error("Invalid 'Lihuo' parameters");
+  return {
+    spawn(b, e, a) { a.left = 0; },
+    death(c, b, e, a) {
+      if (c.reason !== 'killed' || !b.stageMainline17) return;
+      const row = Math.round(e.y), col = Math.round(e.x);
+      a.left += b.stageMainline17.summonLeakSources(p.tiles.map(([r, k]) => [row + r, col + k]), p.count).length;
+    },
+  };
+}

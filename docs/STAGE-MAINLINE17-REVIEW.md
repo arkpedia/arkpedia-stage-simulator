@@ -8,6 +8,7 @@ Chapter 17 turns on the Leak Source (PRTS 泄漏源, `enemy_10211_murad`): an un
 - **Fourth batch:** Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed; a Leak Marker's starting SP; Leak Sources sent by a wave. Publishes 17-5, 17-6 and their six-star variants (1,269 available; main story 526 of 564). TR-28 opened with them and was then skipped by the owner's decision (2026-11-30).
 - **Fifth batch:** the Three-Lives Flower, which strikes back at whoever hurts it. Publishes 17-7 and its six-star variant (1,271 available; main story 528 of 564).
 - **Sixth batch:** 'Xixiga', whose next attack hits three times after a Leak Source affects it, and the supplied Roadblock. Publishes 17-8, 17-11 and their six-star variants (1,275 available; main story 532 of 564).
+- **Seventh batch:** 'Lihuo', which leaves a Leak Source when it is killed. Publishes 17-9 and its six-star variant (1,277 available; main story 534 of 564).
 
 ## The system `env_v073_mainline17_ctrl`
 
@@ -134,6 +135,15 @@ Kind `leakTripleHit`; review `tripleHitterNative`; clocks in `data/arkpedia-leak
 - **Tests** (`test/arkpedia-stage-17-8.test.js`, 5): the review of both forms and its refusals; the three hits, their times and the interval after; the later hits lost; the card gate, the Marker's 20 SP and a device's tile; all four levels to the end.
 - **Not checked:** nothing in game or in the browser.
 
+## 'Lihuo' `enemy_10208_mucow` (PRTS “里霍”), its stronger form, and 17-9
+
+Kind `leakOnDeath`; review `leakMakerNative`. "More likely to be attacked" is its taunt level of 1, which the engine already uses.
+- **What it does:** killed, it has the chapter's system put one Leak Source on its tile or one of the eight around it, by the system's own rule (a tile that can be built on and walked across, holding no placed unit and no Leak Source). With no such tile nothing appears. Leaving through the exit is not being killed.
+- **`StageMainline17.summonLeakSources(tiles, count)`** is the system's summon limited to given tiles; 17-9 has no Leak Marker, and the runtime is there because the level names the system.
+- **17-9:** PRTS's 22 enemies (23 with the six-star group), and one Leak Source sent by the first wave. Its top entrance leads over Active Originium, which the simulator already had: the slow 'Lihuo' (75,000 HP) takes its damage all the way and some fall without anyone deployed, each leaving a Leak Source. That is the engine's existing Originium rule, not something of this batch.
+- **Tests** (`test/arkpedia-stage-17-9.test.js`, 4): the review of both forms and its refusals; the Leak Source among the four free tiles around (4,5) over eight seeds, none on leaving; occupied tiles passed over and none when none is free; both variants to the end.
+- **Not checked:** nothing in game or in the browser. Worth the owner's eye: whether a 'Lihuo' really dies to the Active Originium on its own in 17-9.
+
 ## Left in chapter 17
 
-The Samples that make or remove Leak Sources (`mucow`, `mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+The Samples that remove or use Leak Sources (`mubag`, `muwiz`), the stronger Stonebreaker Grass, and the bosses. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
