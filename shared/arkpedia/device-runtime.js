@@ -53,6 +53,7 @@ export const bloodAltarDefinition = single('bloodAltarDefinition');
 export const bombLoaderDefinition = single('bombLoaderDefinition');
 export const bloodThroneDefinition = single('bloodThroneDefinition');
 export const lightOfGloryDefinition = single('lightOfGloryDefinition');
+export const heatVentDefinition = single('heatVentDefinition');
 export const charlesLynchDefinition = single('charlesLynchDefinition');
 export const revenantGunDefinition = single('revenantGunDefinition');
 export const pollutedFacilityDefinition = single('pollutedFacilityDefinition');

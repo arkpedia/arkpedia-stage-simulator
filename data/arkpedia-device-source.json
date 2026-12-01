@@ -25,6 +25,181 @@
   }
  },
  "devices": {
+  "trap_124_eradio": {
+   "name": "废热喷口",
+   "description": null,
+   "sortIndex": 271,
+   "spTargetType": "NONE",
+   "spTargetId": null,
+   "canUseGeneralPotentialItem": true,
+   "canUseActivityPotentialItem": false,
+   "potentialItemId": null,
+   "activityPotentialItemId": null,
+   "classicPotentialItemId": null,
+   "nationId": null,
+   "groupId": null,
+   "teamId": null,
+   "mainPower": {
+    "nationId": null,
+    "groupId": null,
+    "teamId": null
+   },
+   "subPower": null,
+   "displayNumber": null,
+   "appellation": "Waste Heat Spout",
+   "position": "NONE",
+   "tagList": null,
+   "itemUsage": null,
+   "itemDesc": null,
+   "itemObtainApproach": null,
+   "isNotObtainable": false,
+   "isSpChar": false,
+   "maxPotentialLevel": 0,
+   "rarity": "TIER_1",
+   "profession": "TRAP",
+   "subProfessionId": "notchar2",
+   "trait": null,
+   "phases": [
+    {
+     "characterPrefabKey": "trap_124_eradio",
+     "rangeId": "5-1",
+     "maxLevel": 30,
+     "attributesKeyFrames": [
+      {
+       "level": 1,
+       "data": {
+        "maxHp": 4000,
+        "atk": 200,
+        "def": 3000,
+        "magicResistance": 0,
+        "cost": 5,
+        "blockCnt": 0,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 15,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 1,
+        "maxDeckStackCnt": 0,
+        "tauntLevel": -1,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      },
+      {
+       "level": 30,
+       "data": {
+        "maxHp": 4000,
+        "atk": 200,
+        "def": 3000,
+        "magicResistance": 0,
+        "cost": 5,
+        "blockCnt": 0,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 15,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 1,
+        "maxDeckStackCnt": 0,
+        "tauntLevel": -1,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      }
+     ],
+     "evolveCost": null
+    }
+   ],
+   "skills": [
+    {
+     "skillId": "sktok_eradio",
+     "overridePrefabKey": null,
+     "overrideTokenKey": null,
+     "levelUpCostCond": [],
+     "unlockCond": {
+      "phase": "PHASE_0",
+      "level": 1
+     }
+    }
+   ],
+   "displayTokenDict": null,
+   "talents": [
+    {
+     "candidates": [
+      {
+       "unlockCondition": {
+        "phase": "PHASE_0",
+        "level": 1
+       },
+       "requiredPotentialRank": 0,
+       "prefabKey": "1",
+       "name": null,
+       "description": null,
+       "rangeId": null,
+       "blackboard": [
+        {
+         "key": "taunt_level",
+         "value": -1,
+         "valueStr": null
+        }
+       ],
+       "tokenKey": null,
+       "isHideTalent": true
+      }
+     ]
+    }
+   ],
+   "potentialRanks": [],
+   "favorKeyFrames": null,
+   "allSkillLvlup": [
+    {
+     "unlockCond": {
+      "phase": "PHASE_0",
+      "level": 1
+     },
+     "lvlUpCost": null
+    },
+    {
+     "unlockCond": {
+      "phase": "PHASE_0",
+      "level": 1
+     },
+     "lvlUpCost": null
+    },
+    {
+     "unlockCond": {
+      "phase": "PHASE_0",
+      "level": 1
+     },
+     "lvlUpCost": null
+    }
+   ]
+  },
   "trap_329_rift": {
    "name": "泄漏标记",
    "description": null,
@@ -8978,6 +9153,209 @@
   }
  },
  "skills": {
+  "sktok_eradio": {
+   "skillId": "sktok_eradio",
+   "iconId": "sktok_eradio",
+   "hidden": false,
+   "levels": [
+    {
+     "name": "喷气散热",
+     "rangeId": "5-1",
+     "description": "被动：受到攻击时回复<@ba.vup>{sp}</>点技力\\n开启后<@ba.vup>{duration}</>秒内每秒对攻击范围内所有地面敌人和我方单位造成<@ba.vdown>{value}</>点法术伤害，额外使敌人移动速度<@ba.vup>-{-move_speed:0%}</>并获得<@ba.vdown>{energy}</>点能量",
+     "skillType": "AUTO",
+     "durationType": "NONE",
+     "spData": {
+      "spType": "INCREASE_WITH_TIME",
+      "levelUpCost": null,
+      "maxChargeTime": 1,
+      "spCost": 50,
+      "initSp": 25,
+      "increment": 1
+     },
+     "prefabId": "sktok_eradio",
+     "duration": 10,
+     "blackboard": [
+      {
+       "key": "duration",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "buff_time",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": -0.7,
+       "valueStr": null
+      },
+      {
+       "key": "value",
+       "value": 200,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "energy",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "name": "喷气散热",
+     "rangeId": "5-1",
+     "description": "被动：受到攻击时回复<@ba.vup>{sp}</>点技力\\n开启后<@ba.vup>{duration}</>秒内每秒对攻击范围内所有地面敌人和我方单位造成<@ba.vdown>{value}</>点法术伤害，额外使敌人移动速度<@ba.vup>-{-move_speed:0%}</>并获得<@ba.vdown>{energy}</>点能量",
+     "skillType": "AUTO",
+     "durationType": "NONE",
+     "spData": {
+      "spType": "INCREASE_WITH_TIME",
+      "levelUpCost": null,
+      "maxChargeTime": 1,
+      "spCost": 50,
+      "initSp": 0,
+      "increment": 1
+     },
+     "prefabId": "sktok_eradio",
+     "duration": 10,
+     "blackboard": [
+      {
+       "key": "duration",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "buff_time",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": -0.7,
+       "valueStr": null
+      },
+      {
+       "key": "value",
+       "value": 200,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "energy",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "name": "喷气散热",
+     "rangeId": "5-1",
+     "description": "被动：受到攻击时回复<@ba.vup>{sp}</>点技力\\n开启后<@ba.vup>{duration}</>秒内每秒对攻击范围内所有地面敌人和我方单位造成<@ba.vdown>{value}</>点法术伤害，额外使敌人移动速度<@ba.vup>-{-move_speed:0%}</>并获得<@ba.vdown>{energy}</>点能量",
+     "skillType": "AUTO",
+     "durationType": "NONE",
+     "spData": {
+      "spType": "INCREASE_WITH_TIME",
+      "levelUpCost": null,
+      "maxChargeTime": 1,
+      "spCost": 50,
+      "initSp": 50,
+      "increment": 1
+     },
+     "prefabId": "sktok_eradio",
+     "duration": 10,
+     "blackboard": [
+      {
+       "key": "duration",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "buff_time",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": -0.7,
+       "valueStr": null
+      },
+      {
+       "key": "value",
+       "value": 200,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "energy",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "name": "喷气散热",
+     "rangeId": "5-1",
+     "description": "被动：受到攻击时回复<@ba.vup>{sp}</>点技力\\n开启后<@ba.vup>{duration}</>秒内每秒对攻击范围内所有地面敌人和我方单位造成<@ba.vdown>{value}</>点法术伤害，额外使敌人移动速度<@ba.vup>-{-move_speed:0%}</>并获得<@ba.vdown>{energy}</>点能量",
+     "skillType": "AUTO",
+     "durationType": "NONE",
+     "spData": {
+      "spType": "INCREASE_WITH_TIME",
+      "levelUpCost": null,
+      "maxChargeTime": 1,
+      "spCost": 50,
+      "initSp": 0,
+      "increment": 1
+     },
+     "prefabId": "sktok_eradio",
+     "duration": 10,
+     "blackboard": [
+      {
+       "key": "duration",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "buff_time",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": -0.7,
+       "valueStr": null
+      },
+      {
+       "key": "value",
+       "value": 200,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "energy",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
   "sktok_rift": {
    "skillId": "sktok_rift",
    "iconId": null,
@@ -11039,6 +11417,36 @@
   }
  },
  "ranges": {
+  "5-1": {
+   "id": "5-1",
+   "direction": 1,
+   "grids": [
+    {
+     "row": 0,
+     "col": 0
+    },
+    {
+     "row": 0,
+     "col": 1
+    },
+    {
+     "row": 0,
+     "col": 2
+    },
+    {
+     "row": 0,
+     "col": 3
+    },
+    {
+     "row": 0,
+     "col": 4
+    },
+    {
+     "row": 0,
+     "col": 5
+    }
+   ]
+  },
   "0-1": {
    "id": "0-1",
    "direction": 1,

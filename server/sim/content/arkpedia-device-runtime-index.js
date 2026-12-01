@@ -12,6 +12,7 @@ export const DEVICE_RUNTIME_INDEX=Object.freeze([
     selected:stage=>has(stage,'electricCoil')||token(stage,'electric-coil')},
   ordinary('turrets','turret','StageTurrets',()=>import('./arkpedia-stage-turrets.js')),
   ordinary('flames','flame','StageFlames',()=>import('./arkpedia-stage-flames.js')),
+  ordinary('heatVents','heatVent','StageHeatVents',()=>import('./arkpedia-stage-heat-vents.js')),
   ordinary('shieldguards','shieldguard','StageShieldguards',()=>import('./arkpedia-stage-shieldguards.js')),
   {...ordinary('bloodAltars','bloodAltar','StageBloodAltars',()=>import('./arkpedia-stage-blood-altars.js')),
     create:(m,b,stage)=>new m.StageBloodAltars(b,devices(stage),stage.geometry,stage)},

@@ -25,6 +25,7 @@ import { revenantCoreNativeReviewed, revenantGunNativeReviewed } from './stage-k
 import { weakeningNodeNativeReviewed } from './stage-weakening-node.js';
 import { pollutedFacilityNativeReviewed, rockWallNativeReviewed, hiddenTunnelNativeReviewed } from './stage-mainline16-devices.js';
 import { leakMarkerNativeReviewed } from './stage-mainline17-devices.js';
+import { heatVentNativeReviewed } from './stage-heat-vent.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
@@ -111,6 +112,13 @@ export const STAGE_DEVICES = Object.freeze({
     // one appear; skill index 0 is the barrier, 1 the protection-point mode (stage-allerdale.js). The card itself is
     // STAGE_TOKEN_UNITS.trap_087_allady.
     keys: Object.freeze(['trap_087_allady']), staticLevelReview: true, guard: true, activatable: true, skillIndices: Object.freeze([0, 1]),
+  }),
+  'Waste Heat Vent': Object.freeze({
+    // PRTS 废热喷口: an enemy-side device operators charge by hitting it; full, it blows down its line for 10 s, hurting
+    // both sides, slowing enemies and giving them Energy (stage-heat-vent.js; runtime arkpedia-stage-heat-vents.js).
+    // Its skill level is its starting state. A hidden one is switched on by a wave action.
+    keys: Object.freeze(['trap_124_eradio']), staticLevelReview: true, activatable: true, heatVent: true, directional: true, maxLevel: 30,
+    skillLevels: Object.freeze([1, 2, 3, 4]),
   }),
   'Energy Aggregate': Object.freeze({
     // PRTS 能量聚合体: the Black Snake's summon. Hidden instances appear when his SummonFlame advances the level branch
@@ -244,6 +252,7 @@ export function stageDeviceSpec(device) {
     || spec.rockWall && !rockWallNativeReviewed()
     || spec.hiddenTunnel && !hiddenTunnelNativeReviewed()
     || spec.leakMarker && !leakMarkerNativeReviewed()
+    || spec.heatVent && !heatVentNativeReviewed()
     || spec.revenantGun && !revenantGunNativeReviewed()
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()

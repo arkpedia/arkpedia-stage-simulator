@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1292,
-  "blocked": 2600,
-  "componentObjects": 8782,
-  "componentBytes": 20961402,
-  "manifestBytes": 1311081,
-  "inlineStageBytes": 28695410,
-  "referencedComponentBytes": 31609528,
+  "available": 1311,
+  "blocked": 2581,
+  "componentObjects": 8890,
+  "componentBytes": 21237042,
+  "manifestBytes": 1311645,
+  "inlineStageBytes": 29108786,
+  "referencedComponentBytes": 32093627,
   "priorities": [
     {
       "kind": "branch-program",
@@ -1101,11 +1101,13 @@
         "lt-3_lt_12_03",
         "lt-3_lt_13_03",
         "lt-3_lt_14_03",
+        "lt-3_lt_19_03",
         "lt-4_lt_05_04",
         "lt-4_lt_06_04",
         "lt-4_lt_07_04",
         "lt-4_lt_09_04",
         "lt-4_lt_11_04",
+        "lt-4_lt_12_04",
         "lt-4_lt_15_04",
         "lt-4_lt_18_04",
         "lt-5_lt_02_05",
@@ -1628,10 +1630,12 @@
         "isw-sp_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-8_r1"
       ],
       "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-2",
         "isw-no_level_obt_roguelike_ro4_level_rogue4_1-4",
         "isw-no_level_obt_roguelike_ro4_level_rogue4_5-2",
         "isw-no_level_obt_roguelike_ro4_level_rogue4_5-5",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-1_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r1",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-4_r1",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-2_r1",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-5_r1",
@@ -5725,64 +5729,6 @@
         "ta-tr-1"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Waste Heat Vent",
-      "stages": [
-        "cg-4",
-        "cg-4_challenge_mode",
-        "columbia_camp_r_25",
-        "cv-2",
-        "cv-3",
-        "cv-4",
-        "cv-5",
-        "cv-7",
-        "cv-8",
-        "cv-ex-1",
-        "cv-ex-1_challenge_mode",
-        "cv-ex-2",
-        "cv-ex-2_challenge_mode",
-        "cv-ex-3",
-        "cv-ex-3_challenge_mode",
-        "cv-ex-4",
-        "cv-ex-4_challenge_mode",
-        "cv-ex-5",
-        "cv-ex-5_challenge_mode",
-        "cv-ex-7",
-        "cv-ex-7_challenge_mode",
-        "cv-ex-8",
-        "cv-ex-8_challenge_mode",
-        "cv-tr-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r2",
-        "lt-3_lt_19_03",
-        "lt-3_lt_19_03_ex",
-        "lt-4_lt_12_04",
-        "lt-4_lt_12_04_ex",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_86",
-        "tn-1_act4bossrush_01",
-        "tn-1_orientation_trial_act4bossrush_tm01",
-        "tn-1_spectacular_trial_act4bossrush_ex01"
-      ],
-      "soleReportedBlockerStages": [
-        "cg-4",
-        "cg-4_challenge_mode",
-        "columbia_camp_r_25",
-        "cv-2",
-        "cv-3",
-        "cv-4",
-        "cv-5",
-        "cv-7",
-        "cv-ex-1",
-        "cv-ex-2",
-        "cv-ex-3",
-        "cv-ex-4",
-        "cv-ex-5",
-        "cv-ex-7",
-        "cv-tr-1"
-      ]
     },
     {
       "kind": "device",
@@ -13033,25 +12979,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device-instance",
-      "reason": "Unknown predefined-device aliases",
-      "stages": [
-        "cr-ex-2_challenge_mode",
-        "cv-ex-1_challenge_mode",
-        "cv-ex-4_challenge_mode",
-        "cv-ex-5_challenge_mode",
-        "cv-ex-7_challenge_mode",
-        "he-ex-4_challenge_mode",
-        "he-ex-7_challenge_mode",
-        "od-ex-5_challenge_mode",
-        "tc-3_challenge_mode",
-        "wb-ex-2_challenge_mode",
-        "wd-ex-1_challenge_mode",
-        "wd-ex-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10065_ftzlc",
       "stages": [
@@ -15411,6 +15338,21 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "device-instance",
+      "reason": "Unknown predefined-device aliases",
+      "stages": [
+        "cr-ex-2_challenge_mode",
+        "he-ex-4_challenge_mode",
+        "he-ex-7_challenge_mode",
+        "od-ex-5_challenge_mode",
+        "tc-3_challenge_mode",
+        "wb-ex-2_challenge_mode",
+        "wd-ex-1_challenge_mode",
+        "wd-ex-6_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "token",
       "id": "trap_120_rdblock",
       "stages": [
@@ -16953,7 +16895,10 @@
         "tn-1_orientation_trial_act4bossrush_tm01",
         "tn-1_spectacular_trial_act4bossrush_ex01"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "cv-8",
+        "cv-ex-8"
+      ]
     },
     {
       "kind": "enemy",
@@ -20045,6 +19990,7 @@
         "tb-9"
       ],
       "soleReportedBlockerStages": [
+        "cv-ex-2_challenge_mode",
         "tb-9"
       ]
     },
@@ -24963,14 +24909,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_124_eradio#2",
-      "stages": [
-        "cv-ex-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "compile",
       "reason": "Unsupported enemy talent addition: enemy_1352_eslime_2.Boom.add_count",
       "stages": [
@@ -24978,6 +24916,16 @@
       ],
       "soleReportedBlockerStages": [
         "cv-ex-6_challenge_mode"
+      ]
+    },
+    {
+      "kind": "device-instance",
+      "reason": "Scripted Waste Heat Vent lesson is not built",
+      "stages": [
+        "cv-tr-1"
+      ],
+      "soleReportedBlockerStages": [
+        "cv-tr-1"
       ]
     },
     {

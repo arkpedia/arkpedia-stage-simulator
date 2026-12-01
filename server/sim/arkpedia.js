@@ -351,6 +351,7 @@ export class StandardBattle extends Battle {
     this.stageBloodAltars = deviceRuntime.create('bloodAltars', this, data.stage);
     this.stageBloodThrone = deviceRuntime.create('bloodThrone', this, data.stage);
     this.stageLightOfGlory = deviceRuntime.create('lightOfGlory', this, data.stage);
+    this.stageHeatVents = deviceRuntime.create('heatVents', this, data.stage);
     this.stageCharlesLynch = deviceRuntime.create('charlesLynch', this, data.stage);
     this.stageRevenant = deviceRuntime.create('kindlingRevenant', this, data.stage);
     this.stageWeakeningNodes = deviceRuntime.create('weakeningNodes', this, data.stage);
@@ -426,6 +427,7 @@ export class StandardBattle extends Battle {
     }
     if (this.stageRewardDevices?.activate(key)) return;
     if (this.stageLightOfGlory?.activate(key)) return;
+    if (this.stageHeatVents?.activate(key)) return;
     if (this.stageMainline16?.reveal(key)) return;
     if (this.stageCharlesLynch?.activate(key)) return;
     // A hidden supply card: its stock arrives once, when the wave action reveals it (TR-8's crates).
