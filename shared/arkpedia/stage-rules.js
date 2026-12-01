@@ -10,6 +10,7 @@ import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './sta
 import { MAINLINE17_BOSS_SYSTEM, compileMainline17BossRule, mainline17BossRoom } from './stage-mainline17-boss.js';
 import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
+import { INK_SYSTEM, compileInkRule } from './stage-ink.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
@@ -60,7 +61,7 @@ export function compileStageRules(source, receipt) {
     throw Error('Invalid or incompatible variant rule receipt');
   const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
-  const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false;
+  const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false, inkPrint = null;
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
@@ -148,6 +149,9 @@ export function compileStageRules(source, receipt) {
       // Chapter 17's bosses: their firewalls (stage-mainline17-boss.js).
       if (keys[0].valueStr === MAINLINE17_BOSS_SYSTEM && !mainline17Boss && ['ALL', 3].includes(rune.buildableMask)
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline17Boss = compileMainline17BossRule(rune); mainline17Room = mainline17BossRoom(rune); continue; }
+      // The ink event's printing (stage-ink.js).
+      if (keys[0].valueStr === INK_SYSTEM && !inkPrint && ['ALL', 3].includes(rune.buildableMask)
+        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { inkPrint = compileInkRule(rune); continue; }
       throw Error(`Unsupported stage environment controller: ${keys[0].valueStr}`);
     }
     // 11-14 adverse: every operator's redeployment time +value s (no `char` target; other forms stay refused).
@@ -588,6 +592,7 @@ export function compileStageRules(source, receipt) {
     ...(mainline16.system ? { mainline16: true } : {}),
     ...(mainline17 ? { mainline17: true } : {}),
     ...(mainline17Boss ? { mainline17Boss: true } : {}),
+    ...(inkPrint ? { inkPrint } : {}),
     ...(mainline17Room ? { mainline17BossRoom: true, mainline17Areas } : {}),
     ...(Object.keys(reedTileParameters).length ? { reedTileParameters } : {}),
     ...(reedIgnitions.length ? { reedIgnitions } : {}),

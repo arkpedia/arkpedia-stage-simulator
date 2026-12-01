@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The movable-type printing of the ink event (PRTS 辞岁行, stages TA): the system
+// `env_037_act49side_print_manager` and its character tiles `tile_character` / `tile_characterf` (PRTS 字格).
+// Runtime: server/sim/content/arkpedia-stage-ink.js.
+//
+// The system's serialized data is configuration only: which tile and which rune keys it reads, what each character
+// summons, and who can stop a print. Its rules are compiled code, so they are taken from PRTS (the event page, the
+// tile's page and the units' pages) and marked [PRTS]; the simulator's own readings are marked [inference].
+//
+// - A character tile is low ground a melee unit can be deployed on and everything can cross. The level gives each one
+//   a character (`zi_tile_type`), or none (`Empty`).
+// - The stamp [PRTS]: the system gains 1 SP a second from `print_initial_sp`; at `print_sp` the stamps drop. Every
+//   unit standing on a character tile takes True damage: `print_dmg_to_enemy` for an enemy, `print_dmg_to_ally` for a
+//   unit of the players' side. Then each tile's character is printed and takes effect (`_printFuncDelay` 0.3 s later).
+// - Characters built so far:
+//   - `Fortune` (PRTS 财): one `enemy_3012_tjgcb`, a friendly unit that walks to an objective and gives DP there.
+//   - `Camp` (PRTS 兵): `camp_tile_summon_cnt` (2) of the rune's `camp_tile_summon_enemy_id`, 0.3 s apart.
+// - What stops a print [PRTS]: a unit of the players' side, or a 拔山 (`_enemyAbleToBlockPrintingKeys`), standing on a
+//   character tile stops the characters of that tile and of every character tile joined to it (up, down, left, right)
+//   from being printed. The damage still falls. A friendly walker (饷事) takes the allied damage and stops nothing.
+// Readings [inference]:
+// - What a character summons appears on that tile and walks to the nearest objective.
+// - A summoned unit is not counted among the level's enemies.
+// - The stamp's damage falls at the moment the SP is full; the characters take effect 0.3 s later, if nothing stops
+//   them at that later moment.
+import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
+
+export const INK_SYSTEM = 'env_037_act49side_print_manager';
+export const CHARACTER_TILES = Object.freeze(['tile_character', 'tile_characterf']);
+export const INK_FRIEND = 'enemy_3012_tjgcb';
+export const INK_SOLDIERS = Object.freeze(['enemy_10164_tjgxb', 'enemy_10164_tjgxb_2']);
+export const PRINT_BLOCKERS = Object.freeze(['enemy_10166_tjgdlb', 'enemy_10166_tjgdlb_2']);
+/** The characters a level may write on its tiles, as far as they are built. */
+export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp']);
+/** Enemies whose part in the printing is built (enemy-ink-features.js). */
+export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND]);
+const UI = ['act49side_battle_ui_plugin'];
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function inkNativeReviewed(e = environments) {
+  const rows = (e.envSystems?.[INK_SYSTEM] ?? []).map(r => r.data), [system, c] = rows;
+  return rows.length === 2 && system?._sideType === 1 && c?._printFuncDelay === Math.fround(.3)
+    && c._characterTileKey === 'tile_character' && c._characterTileTypeKey === 'zi_tile_type'
+    && same([c._printDmgToEnemyKey, c._printDmgToAllyKey, c._printSpKey, c._printInitialSpKey], ['print_dmg_to_enemy', 'print_dmg_to_ally', 'print_sp', 'print_initial_sp'])
+    && same(c._enemyAbleToBlockPrintingKeys, PRINT_BLOCKERS) && same(c._entityAbleToBlockPrintDmgKeys, ['trap_285_tjggt', 'trap_287_baizi'])
+    && c._enemyCampTileRuneKey === 'camp_tile_summon_enemy_id' && c._enemyCampTileKey === INK_SOLDIERS[0] && c._enemyCampTileSummonCountKey === 'camp_tile_summon_cnt'
+    && c._enemyCampTileSummonCount === 2 && c._enemyCampTileSummonInterval === Math.fround(.3)
+    && c._enemyFortuneTileKey === INK_FRIEND && c._enemyFortuneTileSummonCountKey === 'fortune_tile_summon_cnt' && c._enemyFortuneTileSummonCount === 1
+    && c._enemyFoodTileKey === 'enemy_3013_tjglb' && c._trapHighlandKey === 'trap_285_tjggt'
+    && c._charYinInitialSPKey === 'char_yin_initial_sp' && c._charYinSPKey === 'char_yin_sp';
+}
+
+/** The level's rune: the stamp's clock and damage, the soldier a `Camp` tile summons, and the Stamp character's own
+ * clock (kept for when that character is built). Exactly these keys, as every level of the event writes them. */
+export function compileInkRule(rune) {
+  const [id, ...rest] = rune?.blackboard ?? [], at = Object.fromEntries(rest.map(x => [x.key, x]));
+  const keys = ['ui_plugin_name', 'print_initial_sp', 'print_sp', 'print_dmg_to_enemy', 'print_dmg_to_ally', 'camp_tile_summon_enemy_id', 'char_yin_initial_sp', 'char_yin_sp'];
+  const number = k => (at[k].valueStr == null || at[k].valueStr === '') && Number.isFinite(at[k].value) ? at[k].value : NaN;
+  if (!inkNativeReviewed() || id?.key !== 'key' || id.valueStr !== INK_SYSTEM || id.value !== 0 || !same(rest.map(x => x.key), keys)
+    || !UI.includes(at.ui_plugin_name.valueStr) || at.ui_plugin_name.value !== 0 || !INK_SOLDIERS.includes(at.camp_tile_summon_enemy_id.valueStr) || at.camp_tile_summon_enemy_id.value !== 0)
+    throw Error('Unsupported ink printing rule');
+  const out = { initialSp: number('print_initial_sp'), sp: number('print_sp'), enemyDamage: number('print_dmg_to_enemy'), allyDamage: number('print_dmg_to_ally'),
+    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3,
+    stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp') };
+  if (!(out.sp > 0 && out.initialSp >= 0 && out.initialSp < out.sp && out.enemyDamage > 0 && out.allyDamage > 0 && out.stampSp > 0 && out.stampInitialSp >= 0))
+    throw Error('Unsupported ink printing rule');
+  return out;
+}
+
+/** True when everything in the original level that takes part in the printing is built: only the built characters on
+ * its tiles, only the built enemies of the event, no card that is handed out, no placed device and no branch. */
+export function inkSupported(level) {
+  const tiles = (level.mapData?.tiles ?? []).filter(t => CHARACTER_TILES.includes(t.tileKey));
+  const typed = t => { const bb = t.blackboard ?? []; return bb.length === 1 && bb[0].key === 'zi_tile_type' && bb[0].value === 0 && INK_CHARACTERS.includes(bb[0].valueStr); };
+  const shaped = t => t.heightType === 'LOWLAND' && t.buildableType === 'MELEE' && t.passableMask === 'ALL' && !(t.effects ?? []).length;
+  const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []), insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
+  const ids = (level.enemyDbRefs ?? []).map(r => r.id).filter(id => /tjg/.test(id));
+  return tiles.length > 0 && tiles.every(t => typed(t) && shaped(t))
+    // A card with no copies (the Ridge every level lists) is never in the hand.
+    && cards.every(c => c.initialCnt === 0) && !insts.length && !Object.keys(level.branches ?? {}).length
+    && ids.every(id => INK_ENEMIES.includes(id))
+    && !(level.enemyDbRefs ?? []).some(r => INK_ENEMIES.includes(r.id) && r.overwrittenData != null && Object.values(r.overwrittenData).some(v => v?.m_defined));
+}
+
+/** The character tiles of a compiled stage's geometry, as { row, col, character, special }. */
+export function inkTiles(geometry) {
+  const out = [];
+  for (const [row, cells] of (geometry?.tileGrid ?? []).entries()) for (const [col, type] of cells.entries()) {
+    const tile = geometry.tileLegend[type];
+    if (!CHARACTER_TILES.includes(tile?.key)) continue;
+    const character = tile.blackboard?.zi_tile_type;
+    if (!INK_CHARACTERS.includes(character)) throw Error(`Unsupported character tile: ${character}`);
+    out.push({ row, col, character, special: tile.key === 'tile_characterf' });
+  }
+  return out;
+}
+
+/** The enemies the stage's own characters can summon: their records must be in the stage. */
+export function inkSummons(rule, geometry) {
+  const written = new Set(inkTiles(geometry).map(t => t.character));
+  return [...(written.has('Fortune') ? [rule.fortuneEnemy] : []), ...(written.has('Camp') ? [rule.campEnemy] : [])];
+}

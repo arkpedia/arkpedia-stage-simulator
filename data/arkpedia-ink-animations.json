@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "enemies": {
+    "enemy_10165_tjggb": {
+      "schemaVersion": 1,
+      "enemy": "enemy_10165_tjggb",
+      "source": {
+        "repository": "Kengxxiao/ArknightsGameData",
+        "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+        "clientVersion": "2.7.71",
+        "resourceVersion": "26-09-22-07-47-20_6c71fa",
+        "baseURL": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/",
+        "manifestBytes": 3241788,
+        "manifestSha256": "d1ac02a61d98e6e4c772335bb85dc44da4794a0a8bc915354b6f9ffbc7ec1f35",
+        "bundle": {
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745"
+        },
+        "skeletonDataPathId": "5007805614898087080",
+        "skeletonPathId": "-3274446813496392794",
+        "bytes": 43877,
+        "sha256": "e36607c76351df482cbcd722491bb6dd482ec02d5af28696ca9da9d426a01d69"
+      },
+      "scope": "Exact original skeleton event payloads and durations; no claim of compiled controller or client-frame parity.",
+      "version": "3.8.99",
+      "durations": {
+        "Attack": 1.1666666269302368,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.3333333730697632,
+        "Move": 1
+      },
+      "events": {
+        "Attack": [
+          {
+            "time": 0.7333333492279053,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          },
+          {
+            "time": 0.7666666507720947,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          },
+          {
+            "time": 0.800000011920929,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ]
+      }
+    },
+    "enemy_10165_tjggb_2": {
+      "schemaVersion": 1,
+      "enemy": "enemy_10165_tjggb_2",
+      "source": {
+        "repository": "Kengxxiao/ArknightsGameData",
+        "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+        "clientVersion": "2.7.71",
+        "resourceVersion": "26-09-22-07-47-20_6c71fa",
+        "baseURL": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/",
+        "manifestBytes": 3241788,
+        "manifestSha256": "d1ac02a61d98e6e4c772335bb85dc44da4794a0a8bc915354b6f9ffbc7ec1f35",
+        "bundle": {
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745"
+        },
+        "skeletonDataPathId": "-8933671232932374407",
+        "skeletonPathId": "-8723951162038220018",
+        "bytes": 43877,
+        "sha256": "3d2a00c287f3b8cc4083f5413def43cb1b64fb32393678d268af477755933db0"
+      },
+      "scope": "Exact original skeleton event payloads and durations; no claim of compiled controller or client-frame parity.",
+      "version": "3.8.99",
+      "durations": {
+        "Attack": 1.1666666269302368,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.3333333730697632,
+        "Move": 1
+      },
+      "events": {
+        "Attack": [
+          {
+            "time": 0.7333333492279053,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          },
+          {
+            "time": 0.7666666507720947,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          },
+          {
+            "time": 0.800000011920929,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ]
+      }
+    }
+  }
+}

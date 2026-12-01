@@ -3,7 +3,7 @@
   "scope": "Compiled execution plans for already-admitted records; source admission remains separate. Plans belong in shared enemy-definition components, not a duplicated global payload.",
   "source": {
     "data/arkpedia-enemy-records.json": "b75ba11f79473268f8408b28df67165101997fbf8ec8bdcfaa6f68354111b3a8",
-    "data/arkpedia-enemy-support.json": "83049aa6fcf04ad5ab53933308e4ba6785c04803cc2f35818da17888826cc1c9",
+    "data/arkpedia-enemy-support.json": "43d4dab7d6988f17a52d16e2d77399cc291b00540b9c510a246f51a36ce101bf",
     "shared/arkpedia/enemy-runtime-compiler.js": "277cdbe67612b39a03bc0ea0cf9dc57a96a05c877e85b3083d5dd2ac67e34bf6",
     "shared/arkpedia/enemy-runtime-plan.js": "854942a6ddfceb1af2a6dba4ba19a9c3fb2db65122e1789e3ebe8186c908471f",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
@@ -163,13 +163,13 @@
     "data/arkpedia-famiglia-basics-animations.json": "1566c50c15e3b31c0eea77ed4788ea9a6178dc7b2cfe7ff2f8ab7d06aad11c71"
   },
   "summary": {
-    "records": 1026,
-    "entries": 1047,
-    "abilities": 981,
+    "records": 1033,
+    "entries": 1054,
+    "abilities": 988,
     "traits": 71,
-    "properties": 4,
-    "serializedBytes": 319375,
-    "plansSha256": "faace1e7db1e4703fddc4644c2d490c42ee7654d9fe028b3bde301d3d8c60263",
+    "properties": 5,
+    "serializedBytes": 321026,
+    "plansSha256": "02e252cc17dc3909ca62553b1fb04bc17334d2ee13159d8c2e184775a155b128",
     "kinds": [
       {
         "kind": "abandonedSplash",
@@ -721,6 +721,22 @@
       },
       {
         "kind": "imperialShell",
+        "instances": 2
+      },
+      {
+        "kind": "inkArcher",
+        "instances": 2
+      },
+      {
+        "kind": "inkCarrier",
+        "instances": 1
+      },
+      {
+        "kind": "inkGiver",
+        "instances": 2
+      },
+      {
+        "kind": "inkWarden",
         "instances": 2
       },
       {

@@ -47,6 +47,7 @@ import { bloodAltarDefinition } from '../../shared/arkpedia/stage-blood-altar.js
 import { bloodThroneDefinition } from '../../shared/arkpedia/stage-blood-throne.js';
 import { lightOfGloryDefinition } from '../../shared/arkpedia/stage-light-of-glory.js';
 import { heatVentDefinition } from '../../shared/arkpedia/stage-heat-vent.js';
+import { inkSummons } from '../../shared/arkpedia/stage-ink.js';
 import { cartLaunchpointDefinition, cartRoadDefinition } from '../../shared/arkpedia/stage-carts.js';
 import { charlesLynchDefinition } from '../../shared/arkpedia/stage-charles-lynch.js';
 import { revenantCoreDefinition, revenantGunDefinition } from '../../shared/arkpedia/stage-kindling-revenant.js';
@@ -321,6 +322,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   for (const token of tokens) for (const child of STAGE_TOKEN_UNITS[token.unitId]?.spawns ?? []) addEnemy(child);
   for (const child of stageEnvironmentEnemyDependencies(environment)) addEnemy(child);
   for (const device of devices) for (const child of stageDeviceSpec(device)?.spawns ?? []) addEnemy(child);
+  // The ink event: what a character tile summons when it is printed (stage-ink.js).
+  if (compiledRules?.inkPrint) for (const child of inkSummons(compiledRules.inkPrint, inputGeometry)) addEnemy(child);
   stage.enemies = Object.fromEntries([...enemyIds].map(id => [id, enemyRuntimeRecord(configured(id))]));
   for (const id of [...Object.keys(compiledRules?.enemyScoped ?? {}), ...(compiledRules?.enemyExcluding ?? []).flatMap(rule => rule.exclude)])
     if (!records.enemies[id]) throw Error(`Unknown enemy in stage rule: ${id}`);

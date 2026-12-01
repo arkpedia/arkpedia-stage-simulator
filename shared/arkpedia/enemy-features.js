@@ -37,6 +37,7 @@ import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
 import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
 import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10, isTwin, ama10Native } from './enemy-firewall-features.js';
 import { LAST_BOSS_FEATURES, LAST_BOSS_WALL, isLastBoss } from './enemy-last-boss-features.js';
+import { INK_FEATURES, isInkEnemy, inkEnemyNative, inkTalentAbility } from './enemy-ink-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -1206,8 +1207,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ability: { kind: 'dpDrain', params: r => ({ cost: r.talents.bb['1.attack@cost'] ?? 0, sp: r.talents.bb['1.attack@sp'] ?? 0 }) },
     note: 'three ammo: each attack drains DP/SP', explains: /^Attacks reduce DP when carrying ammo\. Ammo capacity: 3$/ },
   'talent:Apoptosis': EPOCH_MARK_FEATURE,
-  'talent:1': { covers: (r, n) => sig(r, '1', ['attack@cost', 'attack@sp']) || windowNative(r, n) || portalNative(r, n) || lostHovercraftNative(r, n) || dreadkazNative(r, n),
-    ability: r => isDreadkaz(r) ? DREADKAZ_ABILITY : null,
+  'talent:1': { covers: (r, n) => isInkEnemy(r) ? inkEnemyNative(r, n) : sig(r, '1', ['attack@cost', 'attack@sp']) || windowNative(r, n) || portalNative(r, n) || lostHovercraftNative(r, n) || dreadkazNative(r, n),
+    // The ink event's enemies name their one talent `1` too (enemy-ink-features.js).
+    ability: r => isInkEnemy(r) ? inkTalentAbility(r) : isDreadkaz(r) ? DREADKAZ_ABILITY : null,
     dependsOn: r => isDreadkaz(r) ? [EPOCH_MARK] : [], explains: DREADKAZ_TEXT,
     note: 'dpDrain reads attack@cost/attack@sp. Window and Portal each require their complete native contract; effect_duration is visual only.' },
   // Instigator: while unblocked, unrevealed civilians/spies cannot be blocked.
@@ -1582,6 +1584,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...LEAK_FEATURES,
   ...FIREWALL_FEATURES,
   ...LAST_BOSS_FEATURES,
+  ...INK_FEATURES,
   // One key, two reviews: AMa-10 and its copies, and the chapter's last boss, whose wall is the same template's.
   'talent:DamageResistance': ((wall, last) => ({ ...wall, matchesRecord: r => isLastBoss(r) || wall.matchesRecord(r),
     covers: (r, n, ...rest) => isLastBoss(r) ? last.covers(r, n, ...rest) : wall.covers(r, n, ...rest),

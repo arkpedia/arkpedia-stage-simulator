@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1338,
-  "blocked": 2554,
-  "componentObjects": 9044,
-  "componentBytes": 21840390,
-  "manifestBytes": 1313387,
-  "inlineStageBytes": 29904751,
-  "referencedComponentBytes": 32942036,
+  "available": 1340,
+  "blocked": 2552,
+  "componentObjects": 9062,
+  "componentBytes": 21866344,
+  "manifestBytes": 1314421,
+  "inlineStageBytes": 29930739,
+  "referencedComponentBytes": 32971197,
   "priorities": [
     {
       "kind": "branch-program",
@@ -5688,49 +5688,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_037_act49side_print_manager",
-      "stages": [
-        "ta-1",
-        "ta-10",
-        "ta-2",
-        "ta-3",
-        "ta-4",
-        "ta-5",
-        "ta-6",
-        "ta-7",
-        "ta-8",
-        "ta-9",
-        "ta-ex-1",
-        "ta-ex-1_challenge_mode",
-        "ta-ex-2",
-        "ta-ex-2_challenge_mode",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-5",
-        "ta-ex-5_challenge_mode",
-        "ta-ex-6",
-        "ta-ex-6_challenge_mode",
-        "ta-ex-7",
-        "ta-ex-7_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-2",
-        "ta-s-2_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode",
-        "ta-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10054_cjhot_2",
       "stages": [
@@ -7028,6 +6985,39 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported ink printing content",
+      "stages": [
+        "ta-3",
+        "ta-4",
+        "ta-5",
+        "ta-6",
+        "ta-7",
+        "ta-8",
+        "ta-9",
+        "ta-ex-1",
+        "ta-ex-1_challenge_mode",
+        "ta-ex-2",
+        "ta-ex-2_challenge_mode",
+        "ta-ex-3",
+        "ta-ex-3_challenge_mode",
+        "ta-ex-4",
+        "ta-ex-5",
+        "ta-ex-6",
+        "ta-ex-6_challenge_mode",
+        "ta-ex-7",
+        "ta-mo-1",
+        "ta-s-1",
+        "ta-s-1_challenge_mode",
+        "ta-s-2",
+        "ta-s-3",
+        "ta-s-3_challenge_mode",
+        "ta-s-4",
+        "ta-tr-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "token",
       "id": "trap_143_rnfcar",
       "stages": [
@@ -7990,36 +7980,6 @@
         "sl-s-1_challenge_mode",
         "sl-s-3",
         "sl-s-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10166_tjgdlb_2",
-      "stages": [
-        "ta-ex-1",
-        "ta-ex-1_challenge_mode",
-        "ta-ex-2",
-        "ta-ex-2_challenge_mode",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-6",
-        "ta-ex-6_challenge_mode",
-        "ta-ex-7",
-        "ta-ex-7_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-2",
-        "ta-s-2_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -9118,58 +9078,6 @@
         "zt-s-4_challenge_mode",
         "zt-s-5",
         "zt-s-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10164_tjgxb_2",
-      "stages": [
-        "ta-ex-1",
-        "ta-ex-1_challenge_mode",
-        "ta-ex-2",
-        "ta-ex-2_challenge_mode",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-5",
-        "ta-ex-5_challenge_mode",
-        "ta-ex-6",
-        "ta-ex-6_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10165_tjggb_2",
-      "stages": [
-        "ta-ex-1",
-        "ta-ex-1_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-6",
-        "ta-ex-6_challenge_mode",
-        "ta-ex-7",
-        "ta-ex-7_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-2",
-        "ta-s-2_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -13889,24 +13797,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10164_tjgxb",
-      "stages": [
-        "ta-1",
-        "ta-10",
-        "ta-2",
-        "ta-3",
-        "ta-4",
-        "ta-5",
-        "ta-6",
-        "ta-7",
-        "ta-9",
-        "ta-mo-1",
-        "ta-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10168_tjgly_2",
       "stages": [
         "ta-ex-4",
@@ -15118,22 +15008,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10166_tjgdlb",
-      "stages": [
-        "ta-10",
-        "ta-2",
-        "ta-4",
-        "ta-6",
-        "ta-7",
-        "ta-8",
-        "ta-9",
-        "ta-mo-1",
-        "ta-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_10153_nsblon",
       "stages": [
         "ur-1",
@@ -15842,6 +15716,23 @@
         "zt-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Unsupported device skill-cost rule",
+      "stages": [
+        "14-22",
+        "aw-6_challenge_mode",
+        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
+        "or-ex-8_challenge_mode",
+        "sv-2_challenge_mode",
+        "ta-s-2_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "aw-6_challenge_mode",
+        "sv-2_challenge_mode"
+      ]
     },
     {
       "kind": "enemy",
@@ -16644,22 +16535,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported device skill-cost rule",
-      "stages": [
-        "14-22",
-        "aw-6_challenge_mode",
-        "isw-no_level_obt_roguelike_ro5_dlc1_level_rogue5_sv-10_dlc1",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
-        "or-ex-8_challenge_mode",
-        "sv-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "aw-6_challenge_mode",
-        "sv-2_challenge_mode"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Shadows of the Lord",
       "stages": [
@@ -17296,19 +17171,6 @@
         "ss-ex-7_challenge_mode",
         "ss-ex-8",
         "ss-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10165_tjggb",
-      "stages": [
-        "ta-1",
-        "ta-2",
-        "ta-3",
-        "ta-5",
-        "ta-9",
-        "ta-mo-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20998,6 +20860,16 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Unsupported ink printing rule",
+      "stages": [
+        "ta-10",
+        "ta-ex-8",
+        "ta-ex-8_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "device",
       "id": "Suppression Pillar",
       "stages": [
@@ -21356,6 +21228,15 @@
       "stages": [
         "bb-10",
         "bb-6"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid card-rule scale: char_cost_mul",
+      "stages": [
+        "bb-ex-8_challenge_mode",
+        "ta-ex-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23517,6 +23398,15 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Unsupported Reeds rule parameter",
+      "stages": [
+        "ta-ex-5_challenge_mode",
+        "ta-ex-7_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10170_wangz_2",
       "stages": [
@@ -24571,14 +24461,6 @@
       "id": "enemy_1419_mmcike_b",
       "stages": [
         "bb-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid card-rule scale: char_cost_mul",
-      "stages": [
-        "bb-ex-8_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -34525,6 +34407,22 @@
       "id": "ta-ex-8_challenge_mode",
       "stages": [
         "ta-ex-8_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid rune parameter: enemy_skill_sp_cost_add.enemy",
+      "stages": [
+        "ta-s-4_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "wave-program",
+      "reason": "Unknown or duplicate predefined operator: char_2015_dusk",
+      "stages": [
+        "ta-tr-1"
       ],
       "soleReportedBlockerStages": []
     },

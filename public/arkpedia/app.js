@@ -407,7 +407,7 @@ async function start() {
         <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)} <span id="battle-time" aria-label="Battle time"></span></p><button id="routes" aria-pressed="false">Paths</button><button id="restart">Restart</button><button id="exit">Back to squad</button></div>
         <div class="battle-controls"><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
       </header>
-      ${battleReadouts()}<span class="simulation-label">Simulation · ${escape(data.stage.code)}<span id="objective-clock" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
+      ${battleReadouts()}<span class="simulation-label">Simulation · ${escape(data.stage.code)}<span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
       <aside class="command" id="command" aria-label="Selected operator" hidden></aside>
       <div class="field-command" id="field-command" aria-label="Operator actions" hidden></div>
       <button class="facing-cancel" id="facing-cancel" hidden><span aria-hidden="true">×</span>Cancel</button>
@@ -800,6 +800,10 @@ function drawHud() {
   objectiveClock.hidden = reading.deadline == null;
   objectiveClock.textContent = reading.deadline == null ? '' : ` · ${reading.deadline} left`;
   objectiveClock.setAttribute('aria-label', reading.deadline == null ? '' : `Defeat all enemies: ${reading.deadline} remaining`);
+  // The ink event's printing: how long until the stamps drop.
+  const stageNote = workspace.querySelector('#stage-note'), note = battle.stageInk?.status ?? null;
+  stageNote.hidden = note == null;
+  stageNote.textContent = note == null ? '' : ` · ${note}`;
   for (const [id, value] of Object.entries({
     "enemy-count": reading.enemies,
     "life-count": reading.life,
