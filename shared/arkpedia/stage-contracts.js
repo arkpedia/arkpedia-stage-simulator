@@ -44,8 +44,27 @@ export const contractRunes = contract => contract.effects.map(contractRune);
  *   also scales a device token's numbers by `characterAttributes`; the Knife and the cards have no body, so nothing
  *   of this level is built from it. A level with a device token that has a body would need that redone here.)
  * - `tokenCostAdd`: the build writes it into each token's cost, so applying a contract rewrites those costs.
+ * - `enemyAdd`, `enemyScopedAdd`, `enemyAdditiveScale`: enemy numbers; the build writes the level's own into the
+ *   records, a contract's are written onto the compiled records here (`enemyWithNumbers`).
  * A contract that changes any other key is not built yet. */
-const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes']);
+const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale']]);
+/** The rule keys that write enemy numbers. The build writes the level's own into each record: scale first, then add.
+ * A contract's are written the same way onto the compiled records, which is the same sum only while the level itself
+ * has none of them (checked when the contracts are compiled). */
+const ENEMY_NUMBERS = Object.freeze(['enemies', 'enemyScoped', 'enemyExcluding', 'enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale']);
+const empty = v => v == null || (Array.isArray(v) ? !v.length : !Object.keys(v).length);
+/** An enemy record with the chosen contracts' numbers: each attribute x (1 + the sum of its additive scales, for all
+ * enemies and for this one), then + the additions. */
+function enemyWithNumbers(record, id, rules) {
+  const scale = { ...rules.enemyAdditiveScale?.['*'] }, add = { ...rules.enemyAdd };
+  for (const [k, v] of Object.entries(rules.enemyAdditiveScale?.[id] ?? {})) scale[k] = (scale[k] ?? 0) + v;
+  for (const [k, v] of Object.entries(rules.enemyScopedAdd?.[id] ?? {})) add[k] = (add[k] ?? 0) + v;
+  if (!Object.keys(scale).length && !Object.keys(add).length) return record;
+  const stats = { ...record.stats };
+  for (const [k, v] of Object.entries(scale)) { if (!Number.isFinite(stats[k]) || !(1 + v > 0)) throw Error(`Invalid enemy scale: ${id}.${k}`); stats[k] *= 1 + v; }
+  for (const [k, v] of Object.entries(add)) { if (!Number.isFinite(stats[k])) throw Error(`Invalid enemy addition: ${id}.${k}`); stats[k] += v; }
+  return { ...record, stats };
+}
 const changedKeys = (a, b) => Object.keys({ ...a, ...b }).filter(k => !same(a?.[k], b?.[k]));
 const TRAP_BIT = 256;
 
@@ -68,6 +87,7 @@ function planContract(compile, source, receipt, base, contract) {
  * data/arkpedia-ccb-contracts.json; `stage` the compiled base stage; `receipt` the level's own rules. */
 export function compileStageContracts({ compile, source, receipt, stage, data, origin }) {
   const base = stage.rules, seen = new Set();
+  if (ENEMY_NUMBERS.some(k => !empty(base[k]))) throw Error('The level writes enemy numbers itself: contracts cannot be added onto its records');
   const add = base.tokenCostAdd ?? {}, tokenBase = {};
   for (const t of stage.tokens ?? []) {
     const before = t.cost - (add[t.unitId] ?? 0);
@@ -113,6 +133,7 @@ export function applyStageContracts(stage, ids, compile) {
   if (other.length) throw Error(`Contracts change rules that are not built: ${other.join(', ')}`);
   const add = rules.tokenCostAdd ?? {};
   return { ...stage, rules, battle: { ...K.source.battle, ...rules.battle },
+    enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, enemyWithNumbers(record, id, rules)])),
     tokens: (stage.tokens ?? []).map(t => ({ ...t, cost: Math.max(0, K.tokenBase[t.unitId] + (add[t.unitId] ?? 0)) })),
     contractsChosen: { ids: [...ids], score: chosen.reduce((n, c) => n + c.score, 0) } };
 }

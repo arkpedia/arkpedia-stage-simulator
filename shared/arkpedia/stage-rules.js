@@ -65,7 +65,7 @@ export function compileStageRules(source, receipt) {
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
-  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {};
+  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {};
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {};
@@ -498,7 +498,7 @@ export function compileStageRules(source, receipt) {
         if (new Set(excluded).size !== excluded.length) throw Error(`Duplicate enemy targeting: ${rune.key}`);
         continue;
       }
-      if (entry.key === 'enemy' && ['ebuff_attribute', 'enemy_attribute_mul', 'enemy_attribute_add', 'enemy_weight_add', 'ebuff_talent_blackb_mul', 'enemy_talent_blackb_mul', 'enemy_talent_blackb_add', 'enemy_skill_radius_mul', 'enemy_attackradius_mul'].includes(rune.key)) {
+      if (entry.key === 'enemy' && ['ebuff_attribute', 'enemy_attribute_mul', 'enemy_attribute_additive_mul', 'enemy_attribute_add', 'enemy_weight_add', 'ebuff_talent_blackb_mul', 'enemy_talent_blackb_mul', 'enemy_talent_blackb_add', 'enemy_skill_radius_mul', 'enemy_attackradius_mul'].includes(rune.key)) {
         if (targets || entry.value !== 0 || typeof entry.valueStr !== 'string'
           || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(entry.valueStr))
           throw Error(`Invalid enemy targeting: ${rune.key}`);
@@ -589,6 +589,14 @@ export function compileStageRules(source, receipt) {
         values[ATTRIBUTES[key]] = value;
       }
       enemyExcluding.push({ exclude: excluded, values });
+    } else if (rune.key === 'enemy_attribute_additive_mul' && Object.keys(bb).length) {
+      // Contingency Contract: an attribute scaled by 1 + value, for every enemy or for the named ones. Runes of this
+      // kind add their values before the scale is taken ("同类效果叠加"): the sums are kept, the scale is taken where
+      // the enemies' records are written (stage-contracts.js; the stage build refuses the key).
+      for (const [key, value] of Object.entries(bb)) {
+        if (!ATTRIBUTES[key]) throw Error(`Unsupported enemy rune attribute: ${key}`);
+        for (const id of targets ?? ['*']) { const set = enemyAdditiveScale[id] ??= {}; set[ATTRIBUTES[key]] = (set[ATTRIBUTES[key]] ?? 0) + value; }
+      }
     } else if (['ebuff_attribute', 'enemy_attribute_mul'].includes(rune.key) && Object.keys(bb).length) {
       for (const [key, value] of Object.entries(bb)) {
         // The original 4-4 challenge contains this neutral legacy typo.
@@ -634,6 +642,7 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(enemyTalentScoped).length ? { enemyTalentScoped } : {}),
     ...(Object.keys(tokenCountAdd).length ? { tokenCountAdd } : {}),
     ...(Object.keys(tokenCostAdd).length ? { tokenCostAdd } : {}),
+    ...(Object.keys(enemyAdditiveScale).length ? { enemyAdditiveScale } : {}),
     ...(allyCards.length ? { allyCards } : {}),
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),

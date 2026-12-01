@@ -21,8 +21,9 @@ const ARCHIVE = 'level_crisis_v2_05-01', OPS = ['char_123_fang', 'char_208_melan
 const base = await loader.load(manifest.stages.find(s => s.id === ARCHIVE));
 const withContracts = ids => applyStageContracts(base, ids, compileStageRules);
 const battle = stage => { const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 }); b.autoFinish = false; return b; };
-const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'forbid_location_1', 'forbid_location_2', 'global_costrecovery_1', 'global_costrecovery_2',
-  'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'tjgsd_cost_1'];
+const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'enemy_atk_1', 'enemy_atk_2', 'enemy_def_1', 'enemy_hp_1', 'forbid_location_1', 'forbid_location_2',
+  'global_costrecovery_1', 'global_costrecovery_2', 'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'ly_defres_1', 'ly_weight_1',
+  'lyfrog_atk_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hp_1'];
 
 test('the contract source is a copy of one level\'s slice, with its origin and its own digest', () => {
   assert.deepEqual(Object.keys(source.levels), Object.keys(CCB_LEVELS));
@@ -64,7 +65,7 @@ test('a selection is refused unless every contract is known, built, and compatib
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_1']), /chosen twice/);
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_2']), /Contracts of one group: char_hp_1, char_hp_2/);
   assert.throws(() => withContracts(['global_squadnum_2', 'global_pcharnum_2']), /exclude each other/);
-  assert.throws(() => withContracts(['enemy_atk_1']), /Contract not built: enemy_atk_1/);
+  assert.throws(() => withContracts(['enemy_element_res_1']), /Contract not built: enemy_element_res_1/);
   assert.throws(() => withContracts(['char_hp_1', 'frog_hidden_1']), /Contract not built: frog_hidden_1/);
   assert.throws(() => applyStageContracts(base, 'char_hp_1', compileStageRules), /Invalid contract selection/);
   assert.throws(() => applyStageContracts(base, ['char_hp_1']), /need the rule compiler/);
@@ -105,6 +106,33 @@ test('each battle-rule contract does what its text says', () => {
   const [hp, atk] = stats([]);
   assert.deepEqual(stats(['char_hp_1']).map(Math.round), [Math.round(hp * .8), Math.round(atk)]); assert.deepEqual(stats(['char_hp_2', 'char_atk_2']).map(Math.round), [Math.round(hp * .7), Math.round(atk * .7)]);
   assert.deepEqual(stats(['char_atk_1']).map(Math.round), [Math.round(hp), Math.round(atk * .8)]);
+});
+
+test('the enemy-number contracts scale and add onto the level\'s own records; scales of one kind add up', () => {
+  const stat = (ids, id, key) => withContracts(ids).enemies[id].stats[key], S = (id, key) => base.enemies[id].stats[key];
+  const DLB = 'enemy_10166_tjgdlb', XB = 'enemy_10164_tjgxb', TSZ = 'enemy_10169_tjgtsz_2', LY = 'enemy_10168_tjgly', SFJ = 'enemy_10167_tjgsfj_2', CB = 'enemy_3012_tjgcb';
+  const near = (a, b, text) => assert.ok(Math.abs(a - b) < 1e-6, `${text}: ${a} vs ${b}`);
+  // Every enemy.
+  for (const id of Object.keys(base.enemies)) { near(stat(['enemy_atk_1'], id, 'atk'), S(id, 'atk') * 1.4, id); near(stat(['enemy_atk_2'], id, 'atk'), S(id, 'atk') * 1.6, id);
+    near(stat(['enemy_hp_1'], id, 'maxHp'), S(id, 'maxHp') * 1.6, id); near(stat(['enemy_def_1'], id, 'def'), S(id, 'def') + 200, id); near(stat(['enemy_hp_1'], id, 'atk'), S(id, 'atk'), id); }
+  // The named ones, and nobody else.
+  near(stat(['tjgdlb_atkhp_1'], DLB, 'atk'), S(DLB, 'atk') * 1.9, '拔山 ATK'); near(stat(['tjgdlb_atkhp_1'], DLB, 'maxHp'), S(DLB, 'maxHp') * 1.7, '拔山 HP'); near(stat(['tjgdlb_atkhp_1'], XB, 'atk'), S(XB, 'atk'), 'others');
+  near(stat(['tjgxb_atkdef_1'], XB, 'atk'), S(XB, 'atk') * 2, '操戈 ATK'); near(stat(['tjgxb_atkdef_1'], XB, 'def'), S(XB, 'def') * 2, '操戈 DEF'); near(stat(['tjgxb_hp_1'], XB, 'maxHp'), S(XB, 'maxHp') * 2.2, '操戈 HP');
+  near(stat(['tsz_atk_1'], TSZ, 'atk'), S(TSZ, 'atk') * 2, '云中墨贼 ATK'); near(stat(['tsz_hp_1'], TSZ, 'maxHp'), S(TSZ, 'maxHp') * 2, '云中墨贼 HP');
+  near(stat(['tsz_defres_1'], TSZ, 'def'), S(TSZ, 'def') * 1.7, '云中墨贼 DEF'); near(stat(['tsz_defres_1'], TSZ, 'res'), S(TSZ, 'res') + 50, '云中墨贼 RES');
+  near(stat(['tjgsfj_hpatk_1'], SFJ, 'maxHp'), S(SFJ, 'maxHp') * 2, '挟潮 HP'); near(stat(['tjgsfj_hpatk_1'], SFJ, 'atk'), S(SFJ, 'atk') * 2, '挟潮 ATK');
+  near(stat(['lyfrog_atk_1'], LY, 'atk'), S(LY, 'atk') * 2, '浪里玄条 ATK'); near(stat(['ly_defres_1'], LY, 'def'), S(LY, 'def') + 200, '浪里玄条 DEF'); near(stat(['ly_defres_1'], LY, 'res'), S(LY, 'res') + 30, '浪里玄条 RES');
+  near(stat(['ly_weight_1'], LY, 'massLevel'), S(LY, 'massLevel') + 3, '浪里玄条 weight'); near(stat(['lyfrog_defweight_1'], LY, 'def'), S(LY, 'def') + 300, 'DEF'); near(stat(['lyfrog_defweight_1'], LY, 'massLevel'), S(LY, 'massLevel') + 2, 'weight');
+  // Same-kind scales add, then the additions: +60% and +100% is x2.6, not x3.2; DEF x1.7 then +200.
+  near(stat(['enemy_atk_2', 'tsz_atk_1'], TSZ, 'atk'), S(TSZ, 'atk') * 2.6, 'sum of scales'); near(stat(['enemy_atk_2', 'tsz_atk_1'], XB, 'atk'), S(XB, 'atk') * 1.6, 'the global one alone');
+  near(stat(['tsz_defres_1', 'enemy_def_1'], TSZ, 'def'), S(TSZ, 'def') * 1.7 + 200, 'scale, then add');
+  // In a battle: the spawned unit has the numbers. A 饷事 is an enemy record like any other: with +60% HP it has 4,800
+  // and the stamps' 3,000 no longer remove it. [inference: "all enemies" is every enemy record of the level]
+  const b = battle(withContracts(['enemy_hp_1', 'tjgxb_atkdef_1'])); b.life = 99;
+  const e = b.spawnEnemy(XB, { pos: [6, 2], countInTotal: false, route: { start: [6, 2], steps: [{ t: 'wait', s: 1e9 }], end: [6, 2] } });
+  near(e.s.maxHp, 3500 * 1.6, 'spawned HP'); near(e.s.atk, 300 * 2, 'spawned ATK'); near(e.s.def, 180 * 2, 'spawned DEF');
+  assert.equal(withContracts(['enemy_hp_1']).enemies[CB].stats.maxHp, 4800);
+  assert.equal(base.enemies[XB].stats.atk, 300, 'the base stage is left as it was');
 });
 
 test('the heaviest set of built contracts runs the level to its end', () => {

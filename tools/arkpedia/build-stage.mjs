@@ -102,6 +102,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   for (const key of ['code', 'name']) if (typeof source[key] !== 'string' || !source[key].trim())
     throw Error(`Missing stage ${key}`);
   const compiledRules = compileStageRules(source, rules);
+  // A contract's additive enemy scale is applied where a chosen contract set is (stage-contracts.js), never by this build.
+  if (compiledRules?.enemyAdditiveScale) throw Error('Unsupported level rule: enemy_attribute_additive_mul');
   if (Object.keys(compiledRules?.predefinedOperators ?? {}).length && !waveProgram?.predefined)
     throw Error('Predefined-operator rules require the original actor/card program');
   if (inputGeometry.tileLegend.some(t => REED_TILE_KEYS.includes(t.key)) && !reeds) throw Error('Missing original Reeds terrain program');
