@@ -15,7 +15,7 @@ const manifest = await read('../data/arkpedia-library.json'), environments = awa
 const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
 const clone = v => JSON.parse(JSON.stringify(v));
 const OPS = ['char_123_fang', 'char_208_melan', 'char_122_beagle'];
-const GIVER = 'enemy_10164_tjgxb', ARCHER = 'enemy_10165_tjggb', WARDEN = 'enemy_10166_tjgdlb';
+const GIVER = 'enemy_10164_tjgxb', ARCHER = 'enemy_10165_tjggb', WARDEN = 'enemy_10166_tjgdlb', WRITER = 'enemy_10167_tjgsfj';
 const until = (b, pred, limit) => { while (!b.finished && b.time < limit && !pred()) b.step(); return pred(); };
 const wait = (b, s) => { const t = b.time + s; until(b, () => b.time >= t, t + 1); };
 const near = (a, b, text, eps = .06) => assert.ok(Math.abs(a - b) < eps, `${text ?? ''} ${a} vs ${b}`);
@@ -44,10 +44,10 @@ const dp = b => b.getPlayer('arkpedia').dp;
 
 test('the printing system is reviewed from its pinned source, and a level\'s rune compiles to its clock', async () => {
   assert.equal(inkNativeReviewed(), true);
-  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp']);
+  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp', 'Trigger']);
   const { stage } = await field('ta-1');
   assert.deepEqual(stage.rules.inkPrint, { initialSp: 35, sp: 40, enemyDamage: 3000, allyDamage: 1000, campEnemy: GIVER, campCount: 2, campInterval: .3,
-    fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3, stampInitialSp: 5, stampSp: 10 });
+    fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3, stampInitialSp: 5, stampSp: 10, triggerCharge: 999 });
   const bb = (o = {}) => [{ key: 'key', value: 0, valueStr: INK_SYSTEM }, { key: 'ui_plugin_name', value: 0, valueStr: 'act49side_battle_ui_plugin' }, { key: 'print_initial_sp', value: 35 }, { key: 'print_sp', value: 40 },
     { key: 'print_dmg_to_enemy', value: 3000 }, { key: 'print_dmg_to_ally', value: 1000 }, { key: 'camp_tile_summon_enemy_id', value: 0, valueStr: GIVER }, { key: 'char_yin_initial_sp', value: 5 }, { key: 'char_yin_sp', value: 10 }]
     .map(x => ({ valueStr: null, ...x, ...(o[x.key] ?? {}) }));
@@ -60,29 +60,34 @@ test('the printing system is reviewed from its pinned source, and a level\'s run
   // A changed source closes it.
   const changed = clone(environments); changed.envSystems[INK_SYSTEM][1].data._printFuncDelay = .5;
   assert.equal(inkNativeReviewed(changed), false);
+  const charge = clone(environments); charge.envSystems[INK_SYSTEM][1].data._charYinChargeValue = 10;
+  assert.equal(inkNativeReviewed(charge), false);
 });
 
 test('only levels whose characters, enemies and cards are all built are opened', async () => {
   const tile = (valueStr, o = {}) => ({ tileKey: 'tile_character', heightType: 'LOWLAND', buildableType: 'MELEE', passableMask: 'ALL', effects: [], blackboard: [{ key: 'zi_tile_type', value: 0, valueStr }], ...o });
   const level = (o = {}) => ({ mapData: { tiles: [tile('Fortune'), tile('Camp'), tile('Empty')] }, predefines: { tokenCards: [{ initialCnt: 0 }], tokenInsts: [] }, enemyDbRefs: [{ id: GIVER }, { id: 'enemy_1007_slime' }], branches: {}, ...o });
   assert.equal(inkSupported(level()), true);
-  // A character that is not built (Trigger, Highland, Food, Anchor), a card in the hand, a placed device, a branch,
+  assert.equal(inkSupported(level({ mapData: { tiles: [tile('Trigger')] }, enemyDbRefs: [{ id: WRITER }] })), true);
+  // A character that is not built (Highland, Food, Anchor), a card in the hand, a placed device, a branch,
   // another enemy of the event, a rewritten record.
-  for (const c of ['Trigger', 'Highland', 'Food', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
+  for (const c of ['Highland', 'Food', 'Anchor', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
   assert.equal(inkSupported(level({ mapData: { tiles: [] } })), false);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Fortune', { buildableType: 'NONE' })] } })), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [{ initialCnt: 1 }], tokenInsts: [] } })), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [], tokenInsts: [{}] } })), false);
   assert.equal(inkSupported(level({ branches: { a: {} } })), false);
-  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10167_tjgsfj' }] })), false);
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
-  // The library: TA-1 and TA-2 are open, every other level of the event waits for what it needs.
+  // The library: TA-1 to TA-3 are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);
   assert.ok(stage.enemies[INK_FRIEND]);
+  // A writer can make a Soldier tile where the level wrote none: the soldier's record comes with it.
+  assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry, [WRITER]), [INK_FRIEND, GIVER]);
   assert.deepEqual(inkTiles(stage.geometry).map(t => [t.row, t.col, t.character]), [[4, 1, 'Fortune'], [5, 2, 'Fortune'], [5, 3, 'Fortune']]);
 });
 
@@ -95,7 +100,11 @@ test('the stamps drop when the clock is full: True damage to whoever stands on a
   assert.equal(ink.onTile(on), true); assert.equal(ink.onTile(off), false); assert.equal(ink.onTile(op), true);
   toStamp(b); near(b.time, 5, 'first stamp');
   assert.deepEqual(hits.map(h => [h.target === on ? 'enemy' : h.target === op ? 'operator' : 'other', h.amount, h.type]).sort(), [['enemy', 3000, 'true'], ['operator', 1000, 'true']]);
+  // A friendly walker is a neutral unit: it takes the enemies' 3,000, which is all its HP.
+  wait(b, .35); const [carrier] = summoned(b).filter(e => e.alive && Math.round(e.y) === 4);
+  assert.equal(carrier.s.maxHp, 3000); carrier.profile.noMove = true; b.addBuff(carrier, { key: 'test:hold', persist: true, flags: { noMove: true } });
   toStamp(b, 2); near(b.time, 45, 'second stamp');
+  assert.equal(carrier.alive, false); assert.notEqual(carrier.removeReason, 'leak');
 });
 
 test('Wealth: a friendly carrier appears 0.3 s after the stamp, walks to the objective and gives DP there', async () => {
@@ -164,6 +173,62 @@ test('Soldier: two 操戈 appear 0.3 s apart and walk to the objective as enemie
   assert.ok(soldiers.every(e => e.removeReason === 'leak'));
   assert.equal(b.total, total, 'not counted among the level\'s enemies');
   assert.equal(b.life, life - 2, 'but each costs a Life Point');
+});
+
+test('every Soldier tile of the field summons in one line: tile by tile, 0.3 s between each soldier', async () => {
+  const { b, ink } = await field('ta-2');
+  // A second Soldier tile left of the level's own: (1,2) comes before (1,3).
+  assert.equal(ink.write(1, 2, 'Camp'), true); assert.equal(ink.write(1, 2, 'Camp'), false, 'only an empty tile takes a character');
+  assert.equal(ink.write(3, 3, 'Camp'), false); assert.equal(ink.write(0, 0, 'Camp'), false);
+  const seen = []; b.on('enemySpawn', ({ enemy }) => { if (/^stage-ink:/.test(enemy.tag ?? '') && enemy.defId === GIVER) seen.push([Math.round(enemy.x), b.time]); });
+  toStamp(b); const at = b.time; wait(b, 2);
+  assert.deepEqual(seen.map(x => x[0]), [2, 2, 3, 3]);
+  seen.forEach(([, t], i) => near(t, at + .3 + i * .3, `soldier ${i + 1}`));
+});
+
+test('Stamp (the Trigger character): a unit on it sets the stamps off at once, on its own clock of 5 of 10', async () => {
+  // TA-3: the print starts at 25 of 40 (15 s); the Trigger tile is (6,4).
+  const quiet = await field('ta-3');
+  assert.equal(quiet.ink.tileName(6, 4), 'Stamp');
+  toStamp(quiet.b); near(quiet.b.time, 15, 'nobody on the tile');
+  const { b, ink } = await field('ta-3');
+  const e = enemy(b, ARCHER, [6, 4]); e.profile.cannotDie = true;
+  const keep = b.on('damaged', c => { if (c.target === e) e.hp = e.s.maxHp; });
+  assert.equal(ink.triggered(), true);
+  toStamp(b); near(b.time, 5, 'the Trigger is ready at 5 s');
+  // Its clock starts again: 10 s later the unit, still there, sets the next one off; the print's own 40 s never run out.
+  toStamp(b, 2); near(b.time, 15, 'second'); toStamp(b, 3); near(b.time, 25, 'third');
+  // With nobody on it the Trigger stays full and the print's clock runs: 40 s after the last stamp.
+  b.off(keep); b._remove(e, 'withdraw', null, true);
+  toStamp(b, 4); near(b.time, 65, 'the print\'s own clock');
+  // It was waiting, full: an operator stepping on sets it off at once. A device does not.
+  const op = deploy(b, 'char_123_fang', [6, 4]); wait(b, .1);
+  assert.equal(ink.prints, 5);
+  assert.deepEqual(b.errors, []);
+});
+
+test('挟潮 stops on the first empty character tile and writes the Soldier character there, once', async () => {
+  const { b, ink } = await field('ta-3');
+  // (2,2) is empty. The check runs each second; the cast is the 1.167 s clip and writes at its event (0.667 s).
+  const w = enemy(b, WRITER, [2, 2]);
+  assert.equal(ink.character(2, 2), 'Empty');
+  until(b, () => ink.character(2, 2) === 'Camp', 5);
+  near(b.time, 1 + .6667, 'check at 1 s, written at the event', .08);
+  assert.equal(ink.tileName(2, 2), 'Soldier');
+  // Written: it never writes again, wherever it stands.
+  wait(b, 1.5); w.x = 3; w.y = 2; wait(b, 4);
+  assert.equal(ink.character(2, 3), 'Empty');
+  // One standing on a tile that already has a character writes nothing and keeps its chance.
+  const other = enemy(b, WRITER, [6, 6]); wait(b, 4);
+  assert.equal(ink.character(6, 6), 'Fortune');
+  other.x = 4; other.y = 2; until(b, () => ink.character(2, 4) === 'Camp', b.time + 4);
+  assert.equal(ink.character(2, 4), 'Camp');
+  // The new Soldier tiles are printed like any other.
+  const seen = []; b.on('enemySpawn', ({ enemy: x }) => { if (/^stage-ink:/.test(x.tag ?? '') && x.defId === GIVER) seen.push(Math.round(x.x)); });
+  b._remove(w, 'withdraw', null, true); b._remove(other, 'withdraw', null, true);
+  const n = ink.prints; toStamp(b, n + 1); wait(b, 2);
+  assert.deepEqual(seen, [2, 2, 4, 4]);
+  assert.deepEqual(b.errors, []);
 });
 
 test('操戈 gives a layer of its ATK, DEF and RES to another enemy near it and dies; three layers at most, never to a 操戈', async () => {

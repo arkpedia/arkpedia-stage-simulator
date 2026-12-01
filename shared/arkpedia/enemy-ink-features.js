@@ -13,11 +13,16 @@
 // - 拔山 `enemy_10166_tjgdlb` (and `_2`; kind inkWarden). Talent `1` (`enemy_tjgdlb_print_dmg_scale`): the stamp's
 //   damage to it is multiplied by `damage_scale`. Standing on a character tile it stops that tile's patch from being
 //   printed: that is the system's own list (`_enemyAbleToBlockPrintingKeys`).
+// - 挟潮 `enemy_10167_tjgsfj` (and `_2`; kind inkWriter). Talent `1` holds `enemy_tjgsfj_writable` and a check every
+//   second (`enemy_tjgsfj_trigger_write`): standing on an empty character tile with the mark still on, it is made to
+//   cast `write` (TriggerEnemySkill, interrupting what it does). The cast is its Skill clip; at the clip's event
+//   (`enemy_tjgsfj_write`) the tile, if still empty, takes the character `Camp` and the mark is removed for good.
+//   [PRTS: an elite, Arts, ranged, never an air target.]
 // - 饷事 `enemy_3012_tjgcb` (kind inkCarrier): a unit of the players' side (`_sideTypeIndex` 2) that attacks nothing;
 //   reaching its route's end it adds `cost` DP (`enemy_tjgcb_charge_cost`, ON_OWNER_REACH_EXIT). It costs no Life
 //   Point and is not counted.
 import clocks from '../../data/arkpedia-ink-animations.json' with { type: 'json' };
-import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND } from './stage-ink.js';
+import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND, INK_WRITERS } from './stage-ink.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
@@ -28,11 +33,13 @@ export const isInkGiver = r => own(r) && INK_SOLDIERS.includes(r.key);
 export const isInkArcher = r => own(r) && INK_ARCHERS.includes(r.key);
 export const isInkWarden = r => own(r) && PRINT_BLOCKERS.includes(r.key);
 export const isInkCarrier = r => own(r) && r.key === INK_FRIEND;
+export const isInkWriter = r => own(r) && INK_WRITERS.includes(r.key);
 export const isInkEnemy = r => isInkGiver(r) || isInkArcher(r) || isInkWarden(r) || isInkCarrier(r);
 const GIVER_TEXT = '靠近敌方单位后，自身消失并使其获得自身部分攻击力、防御力与法术抗性，每个单位最多生效三次';
 const ARCHER_TEXTS = ['三连击', '优先攻击字格上的友方单位'];
 const WARDEN_TEXTS = ['受到活字印章拓印的伤害减少', '站在字格上时，使所在字格以及相连的所有字格上的字不被拓印生效'];
 const CARRIER_TEXTS = ['友好单位', '进入目标点后提供部署费用'];
+const WRITER_TEXT = '进入第一个空字格时，写下一个兵字';
 const texts = r => r.abilities.map(a => a.text);
 const talentBuffs = n => (n?.['1'] ?? []).find(c => c._buffs?.length)?._buffs ?? [];
 const root = (r, n) => n?.[r.prefabKey]?.find(x => '_modes' in x);
@@ -75,7 +82,24 @@ export function inkCarrierNative(r, n) {
     && root(r, n)?._sideTypeIndex === 2 && talentBuffs(n).some(b => b.templateKey === 'enemy_tjgcb_charge_cost')
     && types(T) === 'ModifyCost' && T[0]._blackboardKey === 'cost' && T[0]._sourceType === 'BUFF_OWNER';
 }
-export const inkEnemyNative = (r, n) => isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : false;
+// The prefab plays the animation key `Skill` as the clip `Black_Skill`.
+const writerClock = (key, c = clocks) => { const e = c.enemies?.[key], at = (e?.events?.Black_Skill ?? []).filter(x => x.name === 'OnAttack'); return { duration: e?.durations?.Black_Skill, at: at.length === 1 ? at[0].time : NaN }; };
+export function inkWriterNative(r, n, c = clocks) {
+  const check = n?.$template?.('enemy_tjgsfj_trigger_write')?.eventToActions?.ON_BUFF_TRIGGER, made = n?.$template?.('enemy_tjgsfj_write')?.eventToActions?.ON_BUFF_START;
+  const cast = (n?.write ?? []).find(x => '_animKey' in x), marks = talentBuffs(n), clock = writerClock(r?.prefabKey, c);
+  return isInkWriter(r) && r.applyWay === 'RANGED' && r.stats.motion === 'WALK' && r.stats.rangeRadius > 0 && !Object.keys(r.talents.bb).length && same(texts(r), [WRITER_TEXT])
+    && same(r.skills.map(x => [x.prefabKey, x.cooldown, x.initCooldown, Object.keys(x.bb).length]), [['write', 99999, 99999, 0]])
+    && root(r, n)?._sideTypeIndex === 1 && root(r, n)._modes.length === 1
+    && same(marks.map(b => [b.buffKey, b.templateKey, b.triggerInterval > 0 ? b.triggerInterval : 0]), [['enemy_tjgsfj_writable', 'empty', 0], ['enemy_tjgsfj_trigger_write', 'enemy_tjgsfj_trigger_write', 1]])
+    && types(check) === 'Act49SideCheckCharacterTileType,CheckContainsBuff,CheckContainsBuff,IfNot,TriggerEnemySkill'
+    && check[0]._tileType === 'Empty' && same(check[1]._buffKeys, ['enemy_tjgsfj_writable']) && same(check[2]._buffKeys, ['enemy_tjgsfj_unmovable'])
+    && check[4]._skillName === 'write' && check[4]._interruptCurAbility === true
+    && types(made) === 'Act49SideCheckCharacterTileType,Act49SideWriteCharacter,FinishBuffsById'
+    && made[0]._tileType === 'Empty' && made[1]._tileType === 'Camp' && made[2]._buffKey === 'enemy_tjgsfj_writable'
+    && cast?._animKey === 'Skill' && cast._waitForAttackEvent === 1 && cast._allowNoTarget === 1
+    && clock.duration > clock.at && clock.at > 0;
+}
+export const inkEnemyNative = (r, n) => isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : isInkWriter(r) ? inkWriterNative(r, n) : false;
 /** The ability a record's talent `1` carries (enemy-features.js sends each record of that shared key to its review). */
 export function inkTalentAbility(r) {
   const bb = r.talents.bb;
@@ -95,4 +119,7 @@ export const INK_FEATURES = Object.freeze({
   [`ability:${CARRIER_TEXTS[0]}`]: { ...part(isInkCarrier, inkCarrierNative, '饷事: a friendly unit that gives DP at its route\'s end (kind inkCarrier, on its talent)'), explains: text => CARRIER_TEXTS.includes(text),
     unitProperties: { side: 'neutral' } },
   [`ability:${CARRIER_TEXTS[1]}`]: part(isInkCarrier, inkCarrierNative, '饷事: the DP'),
+  [`ability:${WRITER_TEXT}`]: { ...part(isInkWriter, inkWriterNative, '挟潮: writes the Soldier character on the first empty character tile it stands on (kind inkWriter, on its skill)'), explains: text => text === WRITER_TEXT },
+  'skill:write': { ...part(isInkWriter, inkWriterNative, '挟潮: the cast that writes'), nativeClaim: () => ({ wrappers: 1 }),
+    ability: r => ({ kind: 'inkWriter', params: () => ({ interval: 1, clip: 'Skill', ...writerClock(r.prefabKey), from: 'Empty', to: 'Camp' }) }) },
 });

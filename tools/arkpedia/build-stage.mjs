@@ -323,7 +323,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   for (const child of stageEnvironmentEnemyDependencies(environment)) addEnemy(child);
   for (const device of devices) for (const child of stageDeviceSpec(device)?.spawns ?? []) addEnemy(child);
   // The ink event: what a character tile summons when it is printed (stage-ink.js).
-  if (compiledRules?.inkPrint) for (const child of inkSummons(compiledRules.inkPrint, inputGeometry)) addEnemy(child);
+  if (compiledRules?.inkPrint) for (const child of inkSummons(compiledRules.inkPrint, inputGeometry, [...enemyIds])) addEnemy(child);
   stage.enemies = Object.fromEntries([...enemyIds].map(id => [id, enemyRuntimeRecord(configured(id))]));
   for (const id of [...Object.keys(compiledRules?.enemyScoped ?? {}), ...(compiledRules?.enemyExcluding ?? []).flatMap(rule => rule.exclude)])
     if (!records.enemies[id]) throw Error(`Unknown enemy in stage rule: ${id}`);

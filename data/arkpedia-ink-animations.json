@@ -114,6 +114,112 @@
           }
         ]
       }
+    },
+    "enemy_10167_tjgsfj": {
+      "schemaVersion": 1,
+      "enemy": "enemy_10167_tjgsfj",
+      "source": {
+        "repository": "Kengxxiao/ArknightsGameData",
+        "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+        "clientVersion": "2.7.71",
+        "resourceVersion": "26-09-22-07-47-20_6c71fa",
+        "baseURL": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/",
+        "manifestBytes": 3241788,
+        "manifestSha256": "d1ac02a61d98e6e4c772335bb85dc44da4794a0a8bc915354b6f9ffbc7ec1f35",
+        "bundle": {
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745"
+        },
+        "skeletonDataPathId": "-3460691850225594866",
+        "skeletonPathId": "8088262542322305673",
+        "bytes": 108524,
+        "sha256": "ce9af707509b2966bf03896627ae913c01a77bbf0f184c7a1e212b81c3aae922"
+      },
+      "scope": "Exact original skeleton event payloads and durations; no claim of compiled controller or client-frame parity.",
+      "version": "3.8.99",
+      "durations": {
+        "Black_Attack": 1.1666666269302368,
+        "Black_Default": 0,
+        "Black_Die": 1,
+        "Black_Idle": 1.3333333730697632,
+        "Black_Move": 1,
+        "Black_Skill": 1.1666666269302368
+      },
+      "events": {
+        "Black_Attack": [
+          {
+            "time": 0.6666666865348816,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ],
+        "Black_Skill": [
+          {
+            "time": 0.6666666865348816,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ]
+      }
+    },
+    "enemy_10167_tjgsfj_2": {
+      "schemaVersion": 1,
+      "enemy": "enemy_10167_tjgsfj_2",
+      "source": {
+        "repository": "Kengxxiao/ArknightsGameData",
+        "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+        "clientVersion": "2.7.71",
+        "resourceVersion": "26-09-22-07-47-20_6c71fa",
+        "baseURL": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/",
+        "manifestBytes": 3241788,
+        "manifestSha256": "d1ac02a61d98e6e4c772335bb85dc44da4794a0a8bc915354b6f9ffbc7ec1f35",
+        "bundle": {
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745"
+        },
+        "skeletonDataPathId": "-1270376751118078989",
+        "skeletonPathId": "858282928413022273",
+        "bytes": 118427,
+        "sha256": "105f1abf9d68166f4c516671205576c4e96f88a5134b8f6476d594d7feb4703a"
+      },
+      "scope": "Exact original skeleton event payloads and durations; no claim of compiled controller or client-frame parity.",
+      "version": "3.8.99",
+      "durations": {
+        "Black_Attack": 1.1666666269302368,
+        "Black_Default": 0,
+        "Black_Die": 1,
+        "Black_Idle": 1.3333333730697632,
+        "Black_Move": 1,
+        "Black_Skill": 1.1666666269302368
+      },
+      "events": {
+        "Black_Attack": [
+          {
+            "time": 0.6666666865348816,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ],
+        "Black_Skill": [
+          {
+            "time": 0.6666666865348816,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ]
+      }
     }
   }
 }

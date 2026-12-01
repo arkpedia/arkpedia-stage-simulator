@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The ink event's enemies, first group (kinds inkGiver, inkArcher, inkWarden, inkCarrier).
+// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter).
 // Reviewed in shared/arkpedia/enemy-ink-features.js. The printing itself is arkpedia-stage-ink.js.
 //
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
@@ -65,5 +65,32 @@ export function inkCarrier(p) {
       a.off = b.on('enemyLeak', ({ enemy }) => { if (enemy !== e || a.paid) return; a.paid = true; b.addDp('arkpedia', p.dp); b.off(a.off); });
     },
     death(c, b, e, a) { if (e.removeReason !== 'leak') b.off(a.off); },
+  };
+}
+
+/** 挟潮: on the first empty character tile it stands on, it stops and writes the Soldier character there. Once. */
+export function inkWriter(p) {
+  if (!(p?.interval > 0 && p.duration > p.at && p.at > 0 && p.from === 'Empty' && p.to === 'Camp')) throw Error('Invalid ink writer parameters');
+  const CAST = 'enemy_tjgsfj[write]';
+  const here = (b, e) => { const row = Math.round(e.y), col = Math.round(e.x); return b.stageInk?.character(row, col) === p.from ? [row, col] : null; };
+  return {
+    spawn(b, e, a) { a.writable = true; a.wait = p.interval; a.cast = null; },
+    tick(b, e, a, dt) {
+      if (!e.alive || !a.writable) return;
+      if (a.cast) {
+        const before = a.cast.t; a.cast.t += dt;
+        // The clip's event: the tile takes the character if it is still empty, and the writer is done for good.
+        if (before < p.at - 1e-9 && a.cast.t >= p.at - 1e-9) { const at = here(b, e); if (at && b.stageInk.write(at[0], at[1], p.to)) a.writable = false; }
+        if (a.cast.t >= p.duration - 1e-9) a.cast = null;
+        return;
+      }
+      a.wait -= dt;
+      if (a.wait > 1e-9) return;
+      a.wait += p.interval;
+      if (!here(b, e)) return;
+      a.cast = { t: 0 };
+      b.addBuff(e, { key: CAST, duration: p.duration, persist: true, flags: { noMove: true, disarm: true } });
+      e.mem.regularFormVisual = { clip: p.clip, loop: false };
+    },
   };
 }

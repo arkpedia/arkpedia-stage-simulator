@@ -9,20 +9,26 @@
 //
 // - A character tile is low ground a melee unit can be deployed on and everything can cross. The level gives each one
 //   a character (`zi_tile_type`), or none (`Empty`).
-// - The stamp [PRTS]: the system gains 1 SP a second from `print_initial_sp`; at `print_sp` the stamps drop. Every
-//   unit standing on a character tile takes True damage: `print_dmg_to_enemy` for an enemy, `print_dmg_to_ally` for a
-//   unit of the players' side. Then each tile's character is printed and takes effect (`_printFuncDelay` 0.3 s later).
+// - The stamp [PRTS, the levels' pages]: the system gains 1 SP a second from `print_initial_sp`; at `print_sp` the stamps
+//   drop on every character tile, bottom row first and then leftmost column. A unit of the players' side standing on
+//   one takes `print_dmg_to_ally` True damage; a neutral or enemy unit takes `print_dmg_to_enemy`. Then, 0.3 s later
+//   (`_printFuncDelay`), each tile's character is printed and takes effect.
 // - Characters built so far:
 //   - `Fortune` (PRTS 财): one `enemy_3012_tjgcb`, a friendly unit that walks to an objective and gives DP there.
-//   - `Camp` (PRTS 兵): `camp_tile_summon_cnt` (2) of the rune's `camp_tile_summon_enemy_id`, 0.3 s apart.
-// - What stops a print [PRTS]: a unit of the players' side, or a 拔山 (`_enemyAbleToBlockPrintingKeys`), standing on a
-//   character tile stops the characters of that tile and of every character tile joined to it (up, down, left, right)
-//   from being printed. The damage still falls. A friendly walker (饷事) takes the allied damage and stops nothing.
+//   - `Camp` (PRTS 兵): `camp_tile_summon_cnt` (2) of the rune's `camp_tile_summon_enemy_id`. Every Soldier tile of the
+//     field summons one after another, in the tiles' order, 0.3 s between each soldier.
+//   - `Trigger` (PRTS 印): being printed does nothing. While a unit that is no device stands on it and its own clock
+//     is full (`char_yin_initial_sp` of `char_yin_sp`, 1 SP a second, one clock for the whole field), the print's SP
+//     is filled (`_charYinChargeValue` 999): the stamps drop at once and the print's clock starts again.
+// - What stops a print [PRTS]: an operator or summon of the players' side (no device), or a 拔山
+//   (`_enemyAbleToBlockPrintingKeys`), standing on a character tile stops the characters of that tile and of every
+//   character tile joined to it (up, down, left, right) from being printed. The damage still falls.
+// - A writer (挟潮) changes an empty tile's character to `Camp` during the battle (enemy-ink-features.js).
 // Readings [inference]:
 // - What a character summons appears on that tile and walks to the nearest objective.
 // - A summoned unit is not counted among the level's enemies.
-// - The stamp's damage falls at the moment the SP is full; the characters take effect 0.3 s later, if nothing stops
-//   them at that later moment.
+// - The characters take effect 0.3 s after the stamp, if nothing stops them at that later moment.
+// - The Trigger's clock stops at full and waits for a unit; a friendly walker sets it off like any other unit.
 import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
 
 export const INK_SYSTEM = 'env_037_act49side_print_manager';
@@ -31,9 +37,11 @@ export const INK_FRIEND = 'enemy_3012_tjgcb';
 export const INK_SOLDIERS = Object.freeze(['enemy_10164_tjgxb', 'enemy_10164_tjgxb_2']);
 export const PRINT_BLOCKERS = Object.freeze(['enemy_10166_tjgdlb', 'enemy_10166_tjgdlb_2']);
 /** The characters a level may write on its tiles, as far as they are built. */
-export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp']);
+export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger']);
+/** 挟潮: writes `Camp` on an empty tile. */
+export const INK_WRITERS = Object.freeze(['enemy_10167_tjgsfj', 'enemy_10167_tjgsfj_2']);
 /** Enemies whose part in the printing is built (enemy-ink-features.js). */
-export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND]);
+export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS]);
 const UI = ['act49side_battle_ui_plugin'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -47,7 +55,7 @@ export function inkNativeReviewed(e = environments) {
     && c._enemyCampTileSummonCount === 2 && c._enemyCampTileSummonInterval === Math.fround(.3)
     && c._enemyFortuneTileKey === INK_FRIEND && c._enemyFortuneTileSummonCountKey === 'fortune_tile_summon_cnt' && c._enemyFortuneTileSummonCount === 1
     && c._enemyFoodTileKey === 'enemy_3013_tjglb' && c._trapHighlandKey === 'trap_285_tjggt'
-    && c._charYinInitialSPKey === 'char_yin_initial_sp' && c._charYinSPKey === 'char_yin_sp';
+    && c._charYinInitialSPKey === 'char_yin_initial_sp' && c._charYinSPKey === 'char_yin_sp' && c._charYinChargeValueKey === 'char_yin_charge_value' && c._charYinChargeValue === 999;
 }
 
 /** The level's rune: the stamp's clock and damage, the soldier a `Camp` tile summons, and the Stamp character's own
@@ -61,7 +69,7 @@ export function compileInkRule(rune) {
     throw Error('Unsupported ink printing rule');
   const out = { initialSp: number('print_initial_sp'), sp: number('print_sp'), enemyDamage: number('print_dmg_to_enemy'), allyDamage: number('print_dmg_to_ally'),
     campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3,
-    stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp') };
+    stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp'), triggerCharge: 999 };
   if (!(out.sp > 0 && out.initialSp >= 0 && out.initialSp < out.sp && out.enemyDamage > 0 && out.allyDamage > 0 && out.stampSp > 0 && out.stampInitialSp >= 0))
     throw Error('Unsupported ink printing rule');
   return out;
@@ -95,8 +103,9 @@ export function inkTiles(geometry) {
   return out;
 }
 
-/** The enemies the stage's own characters can summon: their records must be in the stage. */
-export function inkSummons(rule, geometry) {
+/** The enemies the stage's characters can summon: their records must be in the stage. A writer among the stage's
+ * enemies can make a Soldier tile where the level wrote none. */
+export function inkSummons(rule, geometry, enemies = []) {
   const written = new Set(inkTiles(geometry).map(t => t.character));
-  return [...(written.has('Fortune') ? [rule.fortuneEnemy] : []), ...(written.has('Camp') ? [rule.campEnemy] : [])];
+  return [...(written.has('Fortune') ? [rule.fortuneEnemy] : []), ...(written.has('Camp') || enemies.some(id => INK_WRITERS.includes(id)) ? [rule.campEnemy] : [])];
 }
