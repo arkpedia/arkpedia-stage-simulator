@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1311,
-  "blocked": 2581,
-  "componentObjects": 8890,
-  "componentBytes": 21237042,
-  "manifestBytes": 1311645,
-  "inlineStageBytes": 29108786,
-  "referencedComponentBytes": 32093627,
+  "available": 1338,
+  "blocked": 2554,
+  "componentObjects": 9044,
+  "componentBytes": 21840390,
+  "manifestBytes": 1313387,
+  "inlineStageBytes": 29904751,
+  "referencedComponentBytes": 32942036,
   "priorities": [
     {
       "kind": "branch-program",
@@ -5731,53 +5731,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Self-Driving Cart Launchpoint",
-      "stages": [
-        "ic-3",
-        "ic-4",
-        "ic-5",
-        "ic-6",
-        "ic-7",
-        "ic-8",
-        "ic-9",
-        "ic-ex-1",
-        "ic-ex-1_challenge_mode",
-        "ic-ex-2",
-        "ic-ex-2_challenge_mode",
-        "ic-ex-3",
-        "ic-ex-3_challenge_mode",
-        "ic-ex-4",
-        "ic-ex-4_challenge_mode",
-        "ic-ex-5",
-        "ic-ex-5_challenge_mode",
-        "ic-ex-6",
-        "ic-ex-6_challenge_mode",
-        "ic-ex-7",
-        "ic-ex-7_challenge_mode",
-        "ic-ex-8",
-        "ic-ex-8_challenge_mode",
-        "ic-mo-1",
-        "ic-p-1",
-        "ic-p-2",
-        "ic-s-1",
-        "ic-s-1_challenge_mode",
-        "ic-s-2",
-        "ic-s-2_challenge_mode",
-        "ic-s-3",
-        "ic-s-3_challenge_mode",
-        "ic-s-4",
-        "ic-s-4_challenge_mode",
-        "ic-tr-1"
-      ],
-      "soleReportedBlockerStages": [
-        "ic-ex-3",
-        "ic-ex-3_challenge_mode",
-        "ic-ex-5",
-        "ic-ex-5_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10054_cjhot_2",
       "stages": [
@@ -6464,41 +6417,6 @@
         "tn-3_act6bossrush_03",
         "tn-3_orientation_trial_act6bossrush_tm03",
         "tn-3_spectacular_trial_act6bossrush_ex03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "token",
-      "id": "trap_081_turngear",
-      "stages": [
-        "ic-3",
-        "ic-4",
-        "ic-5",
-        "ic-7",
-        "ic-8",
-        "ic-9",
-        "ic-ex-1",
-        "ic-ex-1_challenge_mode",
-        "ic-ex-2",
-        "ic-ex-2_challenge_mode",
-        "ic-ex-4",
-        "ic-ex-4_challenge_mode",
-        "ic-ex-6",
-        "ic-ex-6_challenge_mode",
-        "ic-ex-7",
-        "ic-ex-7_challenge_mode",
-        "ic-ex-8",
-        "ic-ex-8_challenge_mode",
-        "ic-mo-1",
-        "ic-p-1",
-        "ic-p-2",
-        "ic-s-1",
-        "ic-s-1_challenge_mode",
-        "ic-s-3",
-        "ic-s-3_challenge_mode",
-        "ic-s-4",
-        "ic-s-4_challenge_mode",
-        "ic-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20205,16 +20123,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Self-Driving Cart One-Way Road",
-      "stages": [
-        "ic-6",
-        "ic-s-2",
-        "ic-s-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_3001_upeopl.dead.value",
       "stages": [
@@ -25815,6 +25723,34 @@
       "id": "iberia_camp_r_29",
       "stages": [
         "iberia_camp_r_29"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "compile",
+      "reason": "Unsupported enemy talent multiplier: enemy_1264_durgrd_2.Rage.duration",
+      "stages": [
+        "ic-ex-7_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "ic-ex-7_challenge_mode"
+      ]
+    },
+    {
+      "kind": "compile",
+      "reason": "Unsupported enemy talent multiplier: enemy_1258_durman_2.Evade.duration",
+      "stages": [
+        "ic-s-1_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "ic-s-1_challenge_mode"
+      ]
+    },
+    {
+      "kind": "device-instance",
+      "reason": "Scripted Self-Driving Cart lesson is not built",
+      "stages": [
+        "ic-tr-1"
       ],
       "soleReportedBlockerStages": []
     },

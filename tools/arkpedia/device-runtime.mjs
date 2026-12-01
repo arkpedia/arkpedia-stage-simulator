@@ -50,6 +50,8 @@ export const DEVICE_FAMILIES = {
   bombLoaderDefinition: { module: 'stage-bomb-loader', variants: keySet([''], { ...standard, direction }, ['branchId']) },
   bloodThroneDefinition: { module: 'stage-blood-throne', variants: keySet([''], { ...standard, direction }, ['branchId']) },
   lightOfGloryDefinition: { module: 'stage-light-of-glory', variants: keySet([''], { ...standard, direction }) },
+  cartLaunchpointDefinition: { module: 'stage-carts', variants: keySet([''], { level: levels(30), skillLevel: [1], direction }) },
+  cartRoadDefinition: { module: 'stage-carts', variants: keySet([''], { level: levels(30), skillLevel: [1], direction }) },
   heatVentDefinition: { module: 'stage-heat-vent', variants: keySet([''], { level: levels(30), skillLevel: [1, 2, 3, 4], direction }) },
   charlesLynchDefinition: { module: 'stage-charles-lynch', variants: keySet([''], { level: [1], skillLevel: [1], direction }) },
   weakeningNodeDefinition: { module: 'stage-weakening-node', variants: keySet([''], { level: [1], skillLevel: [1] }) },

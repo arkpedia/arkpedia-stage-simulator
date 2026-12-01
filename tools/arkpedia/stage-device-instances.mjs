@@ -114,7 +114,7 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       && (!stageDeviceSpec(d)?.guard || p.alias === d.alias));
     if (matching.length !== 1) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = matching[0];
-    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17;
+    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17;
     if (spec.twigs) {
       instances[`${d.key}:${d.row}:${d.col}`] = compileTwigsInstance(p, level);
       continue;
@@ -122,6 +122,8 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
     // A training level with Waste Heat Vents (CV-TR-1) is a scripted lesson: its waves place its own operators and it
     // allows one deployment. Left closed, as the owner decided for TR-28 (2026-11-30).
     if (spec.heatVent && level.options?.isTrainingLevel) throw Error('Scripted Waste Heat Vent lesson is not built');
+    // The same for the Self-Driving Carts' lesson (IC-TR-1).
+    if ((spec.cartLaunchpoint || spec.cartRoad) && level.options?.isTrainingLevel) throw Error('Scripted Self-Driving Cart lesson is not built');
     const bb = p.overrideSkillBlackboard;
     const branchRow=Array.isArray(bb)?bb.find(row=>row.key==='branch_id'):null;
     const altar=spec.bloodAltar?compileAltarBlackboard(bb,p,level,all):null;

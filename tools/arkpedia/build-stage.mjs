@@ -47,6 +47,7 @@ import { bloodAltarDefinition } from '../../shared/arkpedia/stage-blood-altar.js
 import { bloodThroneDefinition } from '../../shared/arkpedia/stage-blood-throne.js';
 import { lightOfGloryDefinition } from '../../shared/arkpedia/stage-light-of-glory.js';
 import { heatVentDefinition } from '../../shared/arkpedia/stage-heat-vent.js';
+import { cartLaunchpointDefinition, cartRoadDefinition } from '../../shared/arkpedia/stage-carts.js';
 import { charlesLynchDefinition } from '../../shared/arkpedia/stage-charles-lynch.js';
 import { revenantCoreDefinition, revenantGunDefinition } from '../../shared/arkpedia/stage-kindling-revenant.js';
 import { weakeningNodeDefinition } from '../../shared/arkpedia/stage-weakening-node.js';
@@ -164,7 +165,10 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       : spec.behavior === 'mushroom-worker' ? workerDefinition(t)
       : spec.behavior === 'range-supply' ? rangeSupplyDefinition(t.unit_id, t)
       // Allerdale's Guard aims at the ally on the tile it faces (stage-allerdale.js), so the card asks for a facing.
-      : spec.behavior === 'barrier' ? (alladyDefinition({ level: 1, skillLevel: 1, skillIndex: 0 }), { chooseFacing: true }) : {};
+      : spec.behavior === 'barrier' ? (alladyDefinition({ level: 1, skillLevel: 1, skillIndex: 0 }), { chooseFacing: true })
+      // A One-way Traffic turns carts the way it faces (stage-carts.js): on a ground tile, withdrawable, nothing given back.
+      : spec.behavior === 'cart-road' ? (cartRoadDefinition({ level: 1, skillLevel: 1, direction: 'UP' }), { chooseFacing: true, groundBuildOnly: true, refundRatio: 0, range: [[0, 0]],
+        description: 'A Self-Driving Cart that passes over it turns the way it faces and is faster for a moment.' }) : {};
     // A hidden supply card (validated as revealed by one wave action) starts empty and holds its stock until then.
     return { unitId: t.unit_id, name: token.name, count: t.hidden === true ? 0 : t.count, ...(t.hidden === true ? { hiddenCount: t.count } : {}), ...behavior,
       cost: Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { profession: 'TRAP', position: token.position }, 'cost')),
@@ -203,7 +207,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       // paired enemy as its fixed form when the wave action switches it on.
       if (spec?.prtsStatic) return { ...d, staticForm: prtsStaticForm(spec.prtsStatic) };
       // Excrescent Carapaces carry their original instance too (StageCarapaces reads d.instance).
-      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17) return d;
+      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17) return d;
       const instance = deviceInstances[spec.guard ? `${d.key}:${d.alias}` : `${d.key}:${d.row}:${d.col}`];
       if (spec.carapace) carapaceDefinition(instance);
       else if (spec.twigs) twigsDefinition(instance);
@@ -222,6 +226,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       else if (spec.bloodThrone) bloodThroneDefinition(instance);
       else if (spec.lightOfGlory) lightOfGloryDefinition(instance);
       else if (spec.heatVent) heatVentDefinition(instance);
+      else if (spec.cartLaunchpoint) cartLaunchpointDefinition(instance);
+      else if (spec.cartRoad) cartRoadDefinition(instance);
       else if (spec.charlesLynch) charlesLynchDefinition(instance);
       else if (spec.revenantGun) revenantGunDefinition(instance);
       else if (spec.weakeningNode) weakeningNodeDefinition(instance);

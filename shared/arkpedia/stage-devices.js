@@ -26,6 +26,7 @@ import { weakeningNodeNativeReviewed } from './stage-weakening-node.js';
 import { pollutedFacilityNativeReviewed, rockWallNativeReviewed, hiddenTunnelNativeReviewed } from './stage-mainline16-devices.js';
 import { leakMarkerNativeReviewed } from './stage-mainline17-devices.js';
 import { heatVentNativeReviewed } from './stage-heat-vent.js';
+import { cartsNativeReviewed } from './stage-carts.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
@@ -113,6 +114,11 @@ export const STAGE_DEVICES = Object.freeze({
     // STAGE_TOKEN_UNITS.trap_087_allady.
     keys: Object.freeze(['trap_087_allady']), staticLevelReview: true, guard: true, activatable: true, skillIndices: Object.freeze([0, 1]),
   }),
+  // Ideal City's Self-Driving Carts (stage-carts.js; runtime arkpedia-stage-carts.js). PRTS 自走车出发点: its button sends
+  // a cart the way it faces. PRTS 自走车单行道 placed by a level: a cart passing over it turns its way. (The same device
+  // as a card is STAGE_TOKEN_UNITS.trap_081_turngear.)
+  'Self-Driving Cart Launchpoint': Object.freeze({ keys: Object.freeze(['trap_080_garage']), staticLevelReview: true, cartLaunchpoint: true, directional: true, maxLevel: 30 }),
+  'Self-Driving Cart One-Way Road': Object.freeze({ keys: Object.freeze(['trap_081_turngear']), staticLevelReview: true, cartRoad: true, directional: true, maxLevel: 30 }),
   'Waste Heat Vent': Object.freeze({
     // PRTS 废热喷口: an enemy-side device operators charge by hitting it; full, it blows down its line for 10 s, hurting
     // both sides, slowing enemies and giving them Energy (stage-heat-vent.js; runtime arkpedia-stage-heat-vents.js).
@@ -253,6 +259,7 @@ export function stageDeviceSpec(device) {
     || spec.hiddenTunnel && !hiddenTunnelNativeReviewed()
     || spec.leakMarker && !leakMarkerNativeReviewed()
     || spec.heatVent && !heatVentNativeReviewed()
+    || (spec.cartLaunchpoint || spec.cartRoad) && !cartsNativeReviewed()
     || spec.revenantGun && !revenantGunNativeReviewed()
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()
@@ -279,5 +286,7 @@ export const STAGE_TOKEN_UNITS = Object.freeze({
   trap_018_bomb: Object.freeze({ behavior: 'stun-pulse', supplyCard: true }),
   trap_001_crate: Object.freeze({ behavior: 'roadblock', obstacle: 'crate', supplyCard: true }),
   trap_087_allady: Object.freeze({ behavior: 'barrier' }),
+  // One-way Traffic (stage-carts.js): on a ground tile, with a facing; nothing walks around it.
+  trap_081_turngear: Object.freeze({ behavior: 'cart-road', obstacle: false, groundBuildOnly: true }),
   trap_040_canoe: Object.freeze({ behavior: 'platform', water: true, platform: true }),
 });

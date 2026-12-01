@@ -352,6 +352,7 @@ export class StandardBattle extends Battle {
     this.stageBloodThrone = deviceRuntime.create('bloodThrone', this, data.stage);
     this.stageLightOfGlory = deviceRuntime.create('lightOfGlory', this, data.stage);
     this.stageHeatVents = deviceRuntime.create('heatVents', this, data.stage);
+    this.stageCarts = deviceRuntime.create('carts', this, data.stage);
     this.stageCharlesLynch = deviceRuntime.create('charlesLynch', this, data.stage);
     this.stageRevenant = deviceRuntime.create('kindlingRevenant', this, data.stage);
     this.stageWeakeningNodes = deviceRuntime.create('weakeningNodes', this, data.stage);
@@ -658,6 +659,7 @@ export class StandardBattle extends Battle {
     if (token.behavior === 'interference-mine') installStageMine(this, unit, token);
     if (token.behavior === 'demolition') this.stageDemolition.install(unit, token, dir);
     if (token.behavior === 'roadblock') configureStageObstacle(this, unit, token);
+    if (token.behavior === 'cart-road') this.stageCarts.install(unit, dir, token);
     if (token.behavior === 'range-supply') installRangeSupply(this, unit, token, dir);
     if (token.cooldown) this.stageTokenReadyAt.set(unitId, this.time + token.cooldown);
     spendDp(this, 'arkpedia', token.cost);

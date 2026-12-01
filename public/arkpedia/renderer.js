@@ -766,6 +766,12 @@ export class StageRenderer {
       ...(battle?.civilightParticles ?? []),
       ...(battle?.reedFireballs ?? []),
     ]) {
+      // A Self-Driving Cart (arkpedia-stage-carts.js) has no model here: a marker on the ground, the players' colour.
+      if (projectile.data?.stageCart != null) {
+        const at = this.projection.project(projectile.x, projectile.y, this.heightAt(Math.round(projectile.y), Math.round(projectile.x)) + .05), r = at.s * .2;
+        this.fx.lineStyle(2, 0xe8f6ff, .95).beginFill(0x4aa3d8, .9).drawEllipse(at.x, at.y, r, r * .55).endFill().lineStyle(0);
+        continue;
+      }
       const point = this.projection.project(projectile.x, projectile.y,
         this.heightAt(Math.round(projectile.y), Math.round(projectile.x)) + 0.5);
       this.fx.beginFill(projectile.color ?? 0xfbd29a, 0.85).drawCircle(point.x, point.y, 3).endFill();

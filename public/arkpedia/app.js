@@ -116,7 +116,7 @@ const summonIcon = id => {
   throw Error('Missing original summon avatar: ' + id);
 };
 function selectedEntry(id = selected) {
-  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id) ?? battle?.stageMainline17?.entries?.get(id) ?? battle?.stageHeatVents?.entries?.get(id);
+  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id) ?? battle?.stageMainline17?.entries?.get(id) ?? battle?.stageHeatVents?.entries?.get(id) ?? battle?.stageCarts?.entries?.get(id);
   if (device && !device.supplied) return { ...device, kind: 'stage-device', record: { rangeGrid: device.spec.range } };
   const supply = typeof id === 'string' && id.startsWith('stage-supply:')
     ? battle?.units.find(u => u.mem.stageSupplyId === id) : null;
@@ -1029,6 +1029,8 @@ function drawHud() {
   if (unit?.mem.firewall) highlights = b.spec.range.map(([r, c]) => [b.row + r, b.col + c]).filter(([r, c]) => battle.noDeployTiles?.has(`${r},${c}`)).map(([r, c]) => r * 21 + c);
   // A Waste Heat Vent shows the line it blows down.
   else if (b?.spec?.kind === 'heat-vent') highlights = b.tiles.map(([r, c]) => r * 21 + c);
+  // A cart launchpoint shows the line its carts take with nothing to turn them.
+  else if (b?.spec?.kind === 'cart-launchpoint') highlights = b.spec.range.map(([r, c]) => (b.row + r) * 21 + b.col + c);
   else if (unit) highlights = [...unit.rangeKeys];
   else if (b) for (let r = 0; r < data.stage.geometry.rows; r++)
     for (let c = 0; c < data.stage.geometry.cols; c++)
@@ -1052,6 +1054,7 @@ function drawHud() {
           else if (selectedEntry()?.spec.kind === 'weakening-node') battle.stageWeakeningNodes.activate(selected);
           else if (selectedEntry()?.spec.kind === 'hidden-tunnel') battle.stageMainline16.activate(selected);
           else if (selectedEntry()?.spec.kind === 'firewall') battle.stageMainline17.activate(selected);
+          else if (selectedEntry()?.spec.kind === 'cart-launchpoint') battle.stageCarts.activate(selected);
           else battle.manualStageDevices.activate(selected);
           battleError = '';
         } catch (e) { battleError = e.message; }
@@ -1060,7 +1063,7 @@ function drawHud() {
     }
     command.querySelector('.device-description').textContent = b.spec.description;
     const supply = b.kind === 'stage-supply';
-    const status = supply ? b.state === 'spent' ? 'Used' : b.spec.destructible ? `${Math.ceil(b.unit.hp)} HP` : b.spec.kind === 'obstacle' ? `${Math.ceil(b.unit.hp)} HP · Blocks ${b.unit.s.blockCnt} enemies` : b.spec.kind === 'electric-coil' ? (battle.electricCoils.entries.get(b.id)?.linked ? 'Linked · firing every 2.3s' : 'Needs another coil in range') : b.spec.kind === 'jammer' ? 'Drone interference active' : b.spec.kind === 'battery' ? `Supplies SP · Facing ${b.unit.dir.toLowerCase()}` : b.spec.spCost ? `${Math.floor(b.unit.skill.sp)} / ${b.spec.spCost} SP · ${b.unit.skill.ready ? 'Armed' : 'Charging'}` : `Releases in ${Math.max(0, b.unit.mem.stageSupplyReleaseAt - battle.time).toFixed(1)}s` : b.spec.passive ? b.state === 'spent' ? 'Unavailable' : b.state === 'rebooting'
+    const status = supply ? b.state === 'spent' ? 'Used' : b.spec.destructible ? `${Math.ceil(b.unit.hp)} HP` : b.spec.kind === 'obstacle' ? `${Math.ceil(b.unit.hp)} HP · Blocks ${b.unit.s.blockCnt} enemies` : b.spec.kind === 'electric-coil' ? (battle.electricCoils.entries.get(b.id)?.linked ? 'Linked · firing every 2.3s' : 'Needs another coil in range') : b.spec.kind === 'jammer' ? 'Drone interference active' : b.spec.kind === 'battery' ? `Supplies SP · Facing ${b.unit.dir.toLowerCase()}` : b.spec.spCost ? `${Math.floor(b.unit.skill.sp)} / ${b.spec.spCost} SP · ${b.unit.skill.ready ? 'Armed' : 'Charging'}` : b.spec.behavior === 'cart-road' ? `Faces ${b.unit.mem.cartRoad.toLowerCase()}` : `Releases in ${Math.max(0, b.unit.mem.stageSupplyReleaseAt - battle.time).toFixed(1)}s` : b.spec.passive ? b.state === 'spent' ? 'Unavailable' : b.state === 'rebooting'
       ? `Rebooting · ${Math.max(0, Math.ceil(b.spec.duration - (battle.time - b.activeAt)))}s`
       : b.spec.statusLabel ? b.spec.statusLabel : b.spec.kind === 'gramophone' ? `${Math.floor(b.sp)} / ${b.spec.spCost} SP · ${b.control === 'neutral' ? 'Neutral' : b.control === 'ally' ? 'Allied control' : 'Enemy control'}${b.switching > 0 ? ' · Switching' : ''}`
       : b.spec.resonator ? b.activated ? 'Activated · deploy an ally here to emit Flux' : `${Math.floor(b.sp)} / ${b.spec.spCost} SP · ${b.state === 'charging' ? 'Charging' : 'Needs Realigned Flux'}`
@@ -1074,7 +1077,7 @@ function drawHud() {
       : `${Math.floor(b.sp)} / ${b.spec.spCost} SP`;
     command.querySelector('.device-status').textContent = status;
     const retreat = supply ? b.spec.retreatable !== false : b.spec.retreatable;
-    const button = command.querySelector('#device-activate'), error = retreat ? b.unit.alive ? null : 'Used' : b.spec.passive ? 'Passive device' : b.spec.kind === 'loader' ? battle.stageBombLoaders.error(selected) : b.spec.kind === 'core-amplifier' ? battle.stageRevenant.error(selected) : b.spec.kind === 'weakening-node' ? battle.stageWeakeningNodes.error(selected) : b.spec.kind === 'hidden-tunnel' ? battle.stageMainline16.error(selected) : b.spec.kind === 'firewall' ? battle.stageMainline17.error(selected) : battle.manualStageDevices.error(selected);
+    const button = command.querySelector('#device-activate'), error = retreat ? b.unit.alive ? null : 'Used' : b.spec.passive ? 'Passive device' : b.spec.kind === 'loader' ? battle.stageBombLoaders.error(selected) : b.spec.kind === 'core-amplifier' ? battle.stageRevenant.error(selected) : b.spec.kind === 'weakening-node' ? battle.stageWeakeningNodes.error(selected) : b.spec.kind === 'hidden-tunnel' ? battle.stageMainline16.error(selected) : b.spec.kind === 'firewall' ? battle.stageMainline17.error(selected) : b.spec.kind === 'cart-launchpoint' ? battle.stageCarts.error(selected) : battle.manualStageDevices.error(selected);
     button.hidden = !retreat && !!b.spec.passive;
     button.disabled = !!error; button.title = error ?? 'Activate device';
     button.textContent = b.state === 'spent' ? 'Used' : retreat ? 'Retreat' : b.spec.dpCost ? `Activate · ${b.spec.dpCost} DP` : b.spec.actionLabel ?? 'Activate';
