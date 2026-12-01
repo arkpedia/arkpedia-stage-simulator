@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { REGULAR_OPERATORS, assertRegularOperator } from '../../shared/arkpedia/operators.js';
 import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-devices.js';
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
-import { compileStage, STANDARD_STAGE_MODES } from './build-stage.mjs';
+import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource } from './build-stage.mjs';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
@@ -67,12 +67,14 @@ export async function planStage(context, id, { compile = true, waves = false } =
     receipts.push({ path: path.slice(sourceRoot.length + 1), sha256: digest(bytes) });
     return JSON.parse(bytes);
   };
-  const source = await readSource(join(sourceRoot, 'stages', `${id}.json`));
+  let source = await readSource(join(sourceRoot, 'stages', `${id}.json`));
   if (source.slug !== id) throw Error(`Stage identity mismatch: ${id} != ${source.slug}`);
+  // An opened Contingency Contract level takes its code (and name) from the mode's own table.
+  if (source.stage_type === 'contingency_contract' && stageModeOpen(source)) source = contractStageSource(source, (await readSource(join(sourceRoot, 'cc-stages.json')))[id]);
   const entry = index.stages.find(entry => entry.id === id);
   const blockers = [];
   if (!source.battle) blockers.push({ kind: 'non-combat', id });
-  if (source.battle && !STANDARD_STAGE_MODES.has(source.stage_type)) blockers.push({ kind: 'mode', id: source.stage_type });
+  if (source.battle && !stageModeOpen(source)) blockers.push({ kind: 'mode', id: source.stage_type });
   let rules = null, compiledRules = null;
   const localSources = [];
   {

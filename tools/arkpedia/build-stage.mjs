@@ -82,6 +82,18 @@ import { rewardDeviceDefinition } from '../../shared/arkpedia/stage-reward-devic
 import { resolveStageRandomWaves } from '../../server/sim/content/arkpedia-stage-random.js';
 
 export const STANDARD_STAGE_MODES = new Set(['main', 'sub', 'activity', 'event', 'daily', 'campaign', 'guide', 'integrated_strategies']);
+/** Contingency Contract levels opened one by one as their base level (no contract chosen): the mode itself stays closed. */
+// A level's record has no code or name: the code is the data's `cc-stages.json` row; the name is that row's, or, while
+// the row has none, the one written here (Ink-Stained Archive: the name on the site's Battleplan page).
+export const CONTRACT_BASE_LEVELS = new Map([['level_crisis_v2_05-01', { name: 'Ink-Stained Archive' }]]);
+export const stageModeOpen = source => STANDARD_STAGE_MODES.has(source.stage_type) || source.stage_type === 'contingency_contract' && CONTRACT_BASE_LEVELS.has(source.slug);
+/** The level's record with its code and name filled from the Contingency Contract table's row. */
+export function contractStageSource(source, row) {
+  if (!CONTRACT_BASE_LEVELS.has(source.slug) || source.stage_type !== 'contingency_contract') return source;
+  const code = source.code ?? row?.code, name = source.name ?? row?.name ?? CONTRACT_BASE_LEVELS.get(source.slug).name;
+  if (typeof code !== 'string' || !/^CCB#\d+-\d+$/.test(code)) throw Error(`Missing Contingency Contract stage code: ${source.slug}`);
+  return { ...source, code, name };
+}
 
 /** Compile one stage without mutating inputs or writing files. Unsupported content
  * fails before an addition can reach the catalogue. */
@@ -110,7 +122,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       // Chapter 15: the static forms the Intrusive Call deploys (stage-prts-static-forms.js).
       && !(Object.values(PRTS_STATIC_FORMS).includes(id) && prtsStaticFormReviewed(Object.keys(PRTS_STATIC_FORMS).find(k => PRTS_STATIC_FORMS[k] === id))))
       throw Error(`Unknown character attribute target: ${id}`);
-  if (source.stage_type && !STANDARD_STAGE_MODES.has(source.stage_type))
+  if (source.stage_type && !stageModeOpen(source))
     throw Error(`Unsupported stage mode: ${source.stage_type}`);
   if (source.stage_type === 'integrated_strategies' && (!waveProgram || mode?.kind !== source.stage_type || mode.scope !== 'individual-stage'))
     throw Error('Missing original individual-stage mode rules');
@@ -129,6 +141,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   if (compiledRules?.excludePredefinedTraps && (devices.length || cards.length))
     throw Error('Predefined trap exclusion requires prepared device removal and no supplied trap cards');
   for (const id of Object.keys(tokenRules).filter(id => id !== '*'))
+    if (cards.filter(t => t.unit_id === id).length !== 1 || !STAGE_TOKEN_UNITS[id]) throw Error(`Missing or ambiguous stage token rule target: ${id}`);
+  for (const id of Object.keys(compiledRules?.tokenCostAdd ?? {}))
     if (cards.filter(t => t.unit_id === id).length !== 1 || !STAGE_TOKEN_UNITS[id]) throw Error(`Missing or ambiguous stage token rule target: ${id}`);
   for (const card of cards) {
     const amount = (tokenRules['*'] ?? 0) + (tokenRules[card.unit_id] ?? 0);
@@ -176,7 +190,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         description: 'A Self-Driving Cart that passes over it turns the way it faces and is faster for a moment.' }) : {};
     // A hidden supply card (validated as revealed by one wave action) starts empty and holds its stock until then.
     return { unitId: t.unit_id, name: token.name, count: t.hidden === true ? 0 : t.count, ...(t.hidden === true ? { hiddenCount: t.count } : {}), ...behavior,
-      cost: Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { profession: 'TRAP', position: token.position }, 'cost')),
+      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)),
       ...stageDeviceAttributes(compiledRules, t.unit_id, { hp: behavior.hp ?? stats.maxHp, def: stats.def ?? 0, block: stats.block,
         ...(behavior.atk != null ? { atk: behavior.atk } : {}) }, token.position),
       position: token.position, behavior: spec.behavior, obstacle: spec.obstacle,

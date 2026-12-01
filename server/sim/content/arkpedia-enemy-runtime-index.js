@@ -22,6 +22,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-folchr',load:()=>import('./arkpedia-enemy-folchr.js'),exports:{yurodstvo:'yurodstvo'}},
   {key:'arkpedia-enemy-firewall',load:()=>import('./arkpedia-enemy-firewall.js'),exports:{firewallBoss:'firewallBoss'}},
   {key:'arkpedia-enemy-last-boss',load:()=>import('./arkpedia-enemy-last-boss.js'),exports:{lastBoss:'lastBoss'}},
+  {key:'arkpedia-enemy-wealth',load:()=>import('./arkpedia-enemy-wealth.js'),exports:{wealthFrog:'wealthFrog'}},
   {key:'arkpedia-enemy-ink',load:()=>import('./arkpedia-enemy-ink.js'),exports:{inkGiver:'inkGiver',inkArcher:'inkArcher',inkWarden:'inkWarden',inkCarrier:'inkCarrier',inkWriter:'inkWriter',inkCook:'inkCook',inkThief:'inkThief',inkFish:'inkFish'}},
   {key:'arkpedia-enemy-leak',load:()=>import('./arkpedia-enemy-leak.js'),exports:{leakHeal:'leakHeal',leakArtsShot:'leakArtsShot',leakSource:'leakSource',chargeRift:'chargeRift',leakSplit:'leakSplit',leakSeeker:'leakSeeker',leakThorns:'leakThorns',leakTripleHit:'leakTripleHit',leakOnDeath:'leakOnDeath',leakDrinker:'leakDrinker',warSorcerer:'warSorcerer'}},
   {key:'arkpedia-enemy-army',load:()=>import('./arkpedia-enemy-army.js'),exports:{minerEngage:'minerEngage',orderedProtection:'orderedProtection',interferedShot:'interferedShot',armyCommand:'armyCommand',burningShell:'burningShell',missileBarrage:'missileBarrage'}},

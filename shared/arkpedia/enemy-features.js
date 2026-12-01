@@ -38,6 +38,7 @@ import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js
 import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10, isTwin, ama10Native } from './enemy-firewall-features.js';
 import { LAST_BOSS_FEATURES, LAST_BOSS_WALL, isLastBoss } from './enemy-last-boss-features.js';
 import { INK_FEATURES, isInkEnemy, inkEnemyNative, inkTalentAbility } from './enemy-ink-features.js';
+import { WEALTH_FEATURES, isWealth, wealthNative } from './enemy-wealth-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -547,6 +548,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...FATHER_AGENIR_FEATURES,
   // Hui-Ming (yin/yang): start-only attribute choice and same/opposite output scales through the shared account.
   'talent:yinyang': { matchesRecord: isHuiMingRecord, covers: huiMingNative, ability: HUI_MING_ABILITY, note: 'shared Hui-Ming attribute account',
+    // A level may fix or free the attribute (Ink-Stained Archive writes -1): the three values the native choice reads.
+    stageOverrides: { 'yinyang.dynamic': v => [-1, 0, 1].includes(v) },
     explains: (text, r) => isHuiMingArcher(r) && text === HUI_MING_ARCHER_DESCRIPTION },
   // 'Blindey': same-attribute block admission plus the blocker-side release check; claims the checker toggle and the visual passive.
   [`ability:${HUI_MING_BLOCK_DESCRIPTION}`]: { matchesRecord: r => isHuiMingBlockee(r) || isHuiMingBlaster(r), covers: huiMingNative, nativeClaim: (_p, n) => n.BlockableTick ? { active: 2 } : {},
@@ -814,14 +817,14 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     note: 'Punisher: every third attack stuns the target area; Lost Colossus: a stunning rock every 13 s', nativeClaim: () => ({ wrappers: 1 }),
     explains: (text, r) => isLostColossus(r) ? LOST_COLOSSUS_EXPLAINS(text) : /^After several attacks, <\$ba\.stun>Stuns<\/> friendly units in an area\.$/.test(text) },
   // The Nethersea Spewers' Attack (max_target) is covered by their contract (enemy-nethersea-features.js).
-  'talent:Attack': { covers: (r, n) => isBloodLordTwo(r)?bloodLordTwoNative(r,n):isSpewer(r)?netherseaNative(r,n):isFlayer(r)?flayerNative(r,n):r.prefabKey==='enemy_1245_ltseal' ? crimsonFormationNative(r,n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan' || (
+  'talent:Attack': { covers: (r, n) => isWealth(r) ? wealthNative(r, n) : isBloodLordTwo(r)?bloodLordTwoNative(r,n):isSpewer(r)?netherseaNative(r,n):isFlayer(r)?flayerNative(r,n):r.prefabKey==='enemy_1245_ltseal' ? crimsonFormationNative(r,n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan' || (
       ((sig(r, 'Attack', ['enemy_key'])
         || sig(r, 'Attack', ['attack@projectile_delay_time', 'attack@projectile_radius', 'delay', 'enemy_key']))
         && r.abilities.some(a => /^Will be reborn as a <[^>]+> after falling in battle for the first time$/.test(a.text)))
       || (sig(r, 'Attack', ['atk', 'attack@ranged_atk_scale', 'hp_ratio', 'max_stack_cnt', 'range_radius']) && r.abilities.some(a => a.text.startsWith('Recovers a portion of HP')))),
     // Attack is also a descriptive group on unrelated families. Only its
     // reviewed enemy-key form owns a child-spawning component.
-    ability: r => isBloodLordTwo(r)?null:isFlayer(r)?FLAYER_DEPARTURE_ABILITY:r.talents.bbStr['Attack.enemy_key'] ? { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Attack.enemy_key'], cnt: 1 }) } : null,
+    ability: r => isWealth(r) || isBloodLordTwo(r)?null:isFlayer(r)?FLAYER_DEPARTURE_ABILITY:r.talents.bbStr['Attack.enemy_key'] ? { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Attack.enemy_key'], cnt: 1 }) } : null,
     note: 'reborn as its reviewed child on death', dependsOn: r => [r.talents.bbStr['Attack.enemy_key']].filter(Boolean),
     explains: (text, r) => isSpewer(r) ? NETHERSEA_EXPLAINS(text, r) : /^Will be reborn as a <[^>]+> after falling in battle for the first time$/.test(text) },
   // Technical Scout: reveals camouflaged/stealthed allies within range to its own targeting.
@@ -1210,6 +1213,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   'talent:1': { covers: (r, n) => isInkEnemy(r) ? inkEnemyNative(r, n) : sig(r, '1', ['attack@cost', 'attack@sp']) || windowNative(r, n) || portalNative(r, n) || lostHovercraftNative(r, n) || dreadkazNative(r, n),
     // The ink event's enemies name their one talent `1` too (enemy-ink-features.js).
     ability: r => isInkEnemy(r) ? inkTalentAbility(r) : isDreadkaz(r) ? DREADKAZ_ABILITY : null,
+    // 饷事's DP may be rewritten by a level (Ink-Stained Archive: 5).
+    stageOverrides: { '1.cost': v => Number.isSafeInteger(v) && v > 0 && v <= 99 },
     dependsOn: r => isDreadkaz(r) ? [EPOCH_MARK] : [], explains: DREADKAZ_TEXT,
     note: 'dpDrain reads attack@cost/attack@sp. Window and Portal each require their complete native contract; effect_duration is visual only.' },
   // Instigator: while unblocked, unrevealed civilians/spies cannot be blocked.
@@ -1585,6 +1590,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...FIREWALL_FEATURES,
   ...LAST_BOSS_FEATURES,
   ...INK_FEATURES,
+  ...WEALTH_FEATURES,
   // One key, two reviews: AMa-10 and its copies, and the chapter's last boss, whose wall is the same template's.
   'talent:DamageResistance': ((wall, last) => ({ ...wall, matchesRecord: r => isLastBoss(r) || wall.matchesRecord(r),
     covers: (r, n, ...rest) => isLastBoss(r) ? last.covers(r, n, ...rest) : wall.covers(r, n, ...rest),

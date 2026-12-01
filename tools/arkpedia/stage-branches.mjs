@@ -12,6 +12,7 @@ import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-fea
 import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
 import { yurodstvoBranchBindings } from '../../shared/arkpedia/enemy-folchr-features.js';
 import { mainline17BranchBindings } from '../../shared/arkpedia/stage-mainline17.js';
+import { inkContractBranch } from '../../shared/arkpedia/stage-ink.js';
 // The Throne's branch ids are fixed by sktok_bldore, not by the instance.
 const THRONE = bloodThroneDefinition({ level: 1, skillLevel: 1, direction: 'UP', branchId: 'bldore' });
 
@@ -151,6 +152,11 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     if (!(level.enemyDbRefs ?? []).some(r => r.id === TWIGS_PAYLOAD) && inert.enemyConfigurations)
       inert.enemyConfigurations = inert.enemyConfigurations.filter(c => c.enemy_id !== TWIGS_PAYLOAD);
     return { geometry: inert, branches: Object.fromEntries(Object.keys(level.branches).map(key => [key, { spawns: [] }])), sources: [source] };
+  }
+  // Ink-Stained Archive: the branch a contract runs (stage-ink.js checks its whole shape; its action is not the
+  // scheduler's, so the general compiler does not take it). Without the contract it is a no-op.
+  if (!bindings.length && inkContractBranch(level)) {
+    return { geometry: structuredClone(geometry), branches: Object.fromEntries(Object.keys(level.branches).map(key => [key, { spawns: [] }])), sources: [source] };
   }
   // Bloodcalling Altars run a random phase of their branch for each Blood Amber (PickRandomBranchPhase).
   const randomKeys=new Set(devices.filter(d=>d.key==='trap_125_bonore').flatMap(d=>{const i=instances[`${d.key}:${d.row}:${d.col}`];

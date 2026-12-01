@@ -90,16 +90,23 @@ export function inkNativeReviewed(e = environments) {
 }
 
 /** The level's rune: the stamp's clock and damage, the soldier a `Camp` tile summons, and the Stamp character's own
- * clock (kept for when that character is built). Exactly these keys, as every level of the event writes them. */
+ * clock. Exactly these keys, as every level of the event writes them, and the Contingency Contract level's three more. */
 export function compileInkRule(rune) {
   const [id, ...rest] = rune?.blackboard ?? [], at = Object.fromEntries(rest.map(x => [x.key, x]));
   const keys = ['ui_plugin_name', 'print_initial_sp', 'print_sp', 'print_dmg_to_enemy', 'print_dmg_to_ally', 'camp_tile_summon_enemy_id', 'char_yin_initial_sp', 'char_yin_sp'];
   const number = k => (at[k].valueStr == null || at[k].valueStr === '') && Number.isFinite(at[k].value) ? at[k].value : NaN;
-  if (!inkNativeReviewed() || id?.key !== 'key' || id.valueStr !== INK_SYSTEM || id.value !== 0 || !same(rest.map(x => x.key), keys)
+  // The Contingency Contract level writes three more keys after these: the name its contracts call the rule by, the
+  // Soldier tiles' count (the system's `_enemyCampTileSummonCountKey`), and a mark that is a comment. [inference: the
+  // last one changes nothing.]
+  const extra = rest.slice(keys.length).map(x => x.key), EXTRA = ['rune_alias', 'camp_tile_summon_cnt', 'crisis_v2_comment'];
+  const extraOk = !extra.length || same(extra, EXTRA) && at.rune_alias.valueStr === 'env_rune' && at.rune_alias.value === 0
+    && at.camp_tile_summon_cnt.valueStr == null && Number.isSafeInteger(at.camp_tile_summon_cnt.value) && at.camp_tile_summon_cnt.value >= 1 && at.camp_tile_summon_cnt.value <= 9
+    && at.crisis_v2_comment.valueStr == null && at.crisis_v2_comment.value === 1;
+  if (!inkNativeReviewed() || id?.key !== 'key' || id.valueStr !== INK_SYSTEM || id.value !== 0 || !same(rest.slice(0, keys.length).map(x => x.key), keys) || !extraOk
     || !UI.includes(at.ui_plugin_name.valueStr) || at.ui_plugin_name.value !== 0 || !INK_SOLDIERS.includes(at.camp_tile_summon_enemy_id.valueStr) || at.camp_tile_summon_enemy_id.value !== 0)
     throw Error('Unsupported ink printing rule');
   const out = { initialSp: number('print_initial_sp'), sp: number('print_sp'), enemyDamage: number('print_dmg_to_enemy'), allyDamage: number('print_dmg_to_ally'),
-    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3,
+    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: extra.length ? at.camp_tile_summon_cnt.value : 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3,
     stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp'), triggerCharge: 999 };
   if (!(out.sp > 0 && out.initialSp >= 0 && out.initialSp < out.sp && out.enemyDamage > 0 && out.allyDamage > 0 && out.stampSp > 0 && out.stampInitialSp >= 0))
     throw Error('Unsupported ink printing rule');
@@ -107,8 +114,8 @@ export function compileInkRule(rune) {
 }
 
 /** True when everything in the original level that takes part in the printing is built: only the built characters on
- * its tiles, only the built enemies of the event, no card handed out but the Writing Knife, no placed device and no
- * branch. */
+ * its tiles, only the built enemies of the event, no card handed out but the Writing Knife, no placed device, and no
+ * branch but a contract's. */
 export function inkSupported(level) {
   const tiles = (level.mapData?.tiles ?? []).filter(t => CHARACTER_TILES.includes(t.tileKey));
   const typed = t => { const bb = t.blackboard ?? []; return bb.length === 1 && bb[0].key === 'zi_tile_type' && bb[0].value === 0 && INK_CHARACTERS.includes(bb[0].valueStr); };
@@ -118,9 +125,22 @@ export function inkSupported(level) {
   return tiles.length > 0 && tiles.every(t => typed(t) && shaped(t))
     // A card with no copies (the Ridge every level lists; a character card until the Knife takes its character) is not
     // in the hand. The one card a level hands out is the Writing Knife.
-    && cards.every(c => c.initialCnt === 0 || c.initialCnt === 1 && c.inst?.characterKey === INK_KNIFE && c.hidden !== true) && !insts.length && !Object.keys(level.branches ?? {}).length
-    && ids.every(id => INK_ENEMIES.includes(id))
-    && !(level.enemyDbRefs ?? []).some(r => INK_ENEMIES.includes(r.id) && r.overwrittenData != null && Object.values(r.overwrittenData).some(v => v?.m_defined));
+    && cards.every(c => c.initialCnt === 0 || c.initialCnt === 1 && c.inst?.characterKey === INK_KNIFE && c.hidden !== true) && !insts.length
+    // No branch, or the Contingency Contract level's one (a contract's; inkContractBranch).
+    && (!Object.keys(level.branches ?? {}).length || inkContractBranch(level))
+    // (A record a level rewrites is checked like any other enemy's: stage-enemy-talents.js.)
+    && ids.every(id => INK_ENEMIES.includes(id));
+}
+
+/** Ink-Stained Archive's branch `cai_fish`: one 浪里玄条. Nothing in the level, the system or the pinned templates runs
+ * it, so it is one of the level's contracts' [inference]; without that contract it never runs. */
+export const INK_CONTRACT_BRANCH = 'cai_fish';
+export function inkContractBranch(level) {
+  const names = Object.keys(level?.branches ?? {}), phases = level?.branches?.[INK_CONTRACT_BRANCH]?.phases, actions = phases?.[0]?.actions;
+  return names.length === 1 && names[0] === INK_CONTRACT_BRANCH && phases.length === 1 && actions?.length === 1
+    && ['SPAWN', 0].includes(actions[0].actionType) && INK_FISH.includes(actions[0].key) && actions[0].count === 1 && actions[0].managedByScheduler === false
+    && !actions[0].hiddenGroup && !actions[0].randomSpawnGroupKey && Number.isSafeInteger(actions[0].routeIndex) && !!level.extraRoutes?.[actions[0].routeIndex]
+    && (level.runes ?? []).some(r => r.key === 'env_system_new' && r.blackboard?.[0]?.valueStr === INK_SYSTEM);
 }
 
 /** The character tiles of a compiled stage's geometry, as { row, col, character, special }. */

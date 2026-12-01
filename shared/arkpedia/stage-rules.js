@@ -73,7 +73,7 @@ export function compileStageRules(source, receipt) {
   let excludePredefinedTraps = false, predefinedDeckCards = false;
   const enemyExcluding = [];
   const hiddenGroupsOff = new Set();
-  const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
+  const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, tokenCostAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
   if (receipt.options != null) {
     if (Object.keys(receipt.options).join() !== 'maxPlayTime' || !Number.isFinite(receipt.options.maxPlayTime)
       || (receipt.options.maxPlayTime !== -1 && receipt.options.maxPlayTime <= 0))
@@ -278,6 +278,15 @@ export function compileStageRules(source, receipt) {
         throw Error('Invalid stage token count rune');
       const key = target?.valueStr ?? '*';
       tokenCountAdd[key] = (tokenCountAdd[key] ?? 0) + amount.value;
+      continue;
+    }
+    // Ink-Stained Archive (CC): the Writing Knife's DP cost + value. The rune names the TRAP profession and one card.
+    if (rune.key === 'char_cost_add') {
+      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), amount = entries.find(x => x.key === 'value');
+      if (rune.professionMask !== 'TRAP' || !['NONE', 0].includes(rune.buildableMask) || entries.length !== 2
+        || !Number.isSafeInteger(amount?.value) || amount.valueStr || target?.value !== 0 || !/^trap_[a-z0-9_]+$/.test(target.valueStr ?? ''))
+        throw Error('Invalid stage token cost rune');
+      tokenCostAdd[target.valueStr] = (tokenCostAdd[target.valueStr] ?? 0) + amount.value;
       continue;
     }
     // JT8-3 Challenge: the Energy Aggregate's skill `damage` + value. The rune names the TRAP profession and its
@@ -608,6 +617,7 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(enemyTalentAddScoped).length ? { enemyTalentAddScoped } : {}),
     ...(Object.keys(enemyTalentScoped).length ? { enemyTalentScoped } : {}),
     ...(Object.keys(tokenCountAdd).length ? { tokenCountAdd } : {}),
+    ...(Object.keys(tokenCostAdd).length ? { tokenCostAdd } : {}),
     ...(allyCards.length ? { allyCards } : {}),
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),

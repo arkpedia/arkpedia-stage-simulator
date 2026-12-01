@@ -74,7 +74,7 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Trigger')] }, enemyDbRefs: [{ id: WRITER }] })), true);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Highland'), tile('Food')] } })), true);
   // A character that is not built (Anchor), a card in the hand, a placed device, a branch,
-  // another enemy of the event, a rewritten record.
+  // another enemy of the event.
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Anchor')] } })), true);
   for (const c of ['Carp', 'Pure', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
   assert.equal(inkSupported(level({ mapData: { tiles: [] } })), false);
@@ -88,7 +88,8 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), true);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10168_tjgly' }] })), true);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10999_tjgzz' }] })), false);
-  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
+  // A rewritten record is not this check's any more: the general enemy-parameter check takes or refuses it.
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), true);
   // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
   assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-ex-4', 'ta-ex-5', 'ta-mo-1', 'ta-s-1', 'ta-s-1_challenge_mode', 'ta-s-2', 'ta-s-3', 'ta-s-3_challenge_mode']);

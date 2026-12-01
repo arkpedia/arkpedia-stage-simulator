@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1357,
-  "blocked": 2579,
-  "componentObjects": 9181,
-  "componentBytes": 22229319,
-  "manifestBytes": 1338801,
-  "inlineStageBytes": 30390961,
-  "referencedComponentBytes": 33471840,
+  "available": 1358,
+  "blocked": 2578,
+  "componentObjects": 9192,
+  "componentBytes": 22256310,
+  "manifestBytes": 1336720,
+  "inlineStageBytes": 30420291,
+  "referencedComponentBytes": 33503948,
   "priorities": [
     {
       "kind": "branch-program",
@@ -4297,57 +4297,6 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Missing original level rule receipt",
-      "stages": [
-        "level_crisis_v2_05-01",
-        "level_crisis_v2_05-03",
-        "level_crisis_v2_05-05",
-        "pf-1",
-        "pf-2",
-        "pf-3",
-        "pf-4",
-        "pf-5",
-        "pf-6",
-        "pf-7",
-        "pf-ex-1",
-        "pf-ex-2",
-        "pf-ex-3",
-        "pf-ex-4",
-        "pf-s-1",
-        "pf-s-2",
-        "pf-tr-1",
-        "td-1",
-        "td-2",
-        "td-3",
-        "td-4",
-        "td-5",
-        "td-6",
-        "td-7",
-        "td-8",
-        "td-ex-1",
-        "td-ex-1_challenge_mode",
-        "td-ex-2",
-        "td-ex-2_challenge_mode",
-        "td-ex-3",
-        "td-ex-3_challenge_mode",
-        "td-ex-4",
-        "td-ex-4_challenge_mode",
-        "td-ex-5",
-        "td-ex-5_challenge_mode",
-        "td-ex-6",
-        "td-ex-6_challenge_mode",
-        "td-ex-7",
-        "td-ex-7_challenge_mode",
-        "td-ex-8",
-        "td-ex-8_challenge_mode",
-        "td-p-1",
-        "td-s-1",
-        "td-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
       "reason": "Unsupported stage environment controller: env_026_act41side",
       "stages": [
         "ea-1",
@@ -4493,6 +4442,56 @@
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-2_r2",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-1_r1",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-2_r1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Missing original level rule receipt",
+      "stages": [
+        "level_crisis_v2_05-03",
+        "level_crisis_v2_05-05",
+        "pf-1",
+        "pf-2",
+        "pf-3",
+        "pf-4",
+        "pf-5",
+        "pf-6",
+        "pf-7",
+        "pf-ex-1",
+        "pf-ex-2",
+        "pf-ex-3",
+        "pf-ex-4",
+        "pf-s-1",
+        "pf-s-2",
+        "pf-tr-1",
+        "td-1",
+        "td-2",
+        "td-3",
+        "td-4",
+        "td-5",
+        "td-6",
+        "td-7",
+        "td-8",
+        "td-ex-1",
+        "td-ex-1_challenge_mode",
+        "td-ex-2",
+        "td-ex-2_challenge_mode",
+        "td-ex-3",
+        "td-ex-3_challenge_mode",
+        "td-ex-4",
+        "td-ex-4_challenge_mode",
+        "td-ex-5",
+        "td-ex-5_challenge_mode",
+        "td-ex-6",
+        "td-ex-6_challenge_mode",
+        "td-ex-7",
+        "td-ex-7_challenge_mode",
+        "td-ex-8",
+        "td-ex-8_challenge_mode",
+        "td-p-1",
+        "td-s-1",
+        "td-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -7304,38 +7303,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10058_cjfrog_2",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-4_dlc2",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-10",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-10-b",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-4",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-a",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-b",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-c",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-d",
-        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_5-6_dlc2",
-        "isw-no_level_obt_roguelike_ro5_dlc2_level_rogue5_7-2_dlc2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_7-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-b",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-c",
-        "or-ex-6",
-        "or-ex-6_challenge_mode",
-        "or-ex-7",
-        "or-ex-7_challenge_mode",
-        "or-s-2",
-        "or-s-2_challenge_mode",
-        "or-s-3",
-        "or-s-3_challenge_mode",
-        "or-s-4",
-        "or-s-4_challenge_mode",
-        "yan_camp_r_32"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1372_ltntpt_2",
       "stages": [
         "leithanien_camp_r_27",
@@ -9349,37 +9316,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "mode",
-      "id": "contingency_contract",
-      "stages": [
-        "level_crisis_v2_01-01",
-        "level_crisis_v2_01-02",
-        "level_crisis_v2_01-03",
-        "level_crisis_v2_01-04",
-        "level_crisis_v2_01-05",
-        "level_crisis_v2_01-06",
-        "level_crisis_v2_01-07",
-        "level_crisis_v2_02-01",
-        "level_crisis_v2_02-02",
-        "level_crisis_v2_02-03",
-        "level_crisis_v2_03-01",
-        "level_crisis_v2_03-02",
-        "level_crisis_v2_03-03",
-        "level_crisis_v2_04-01",
-        "level_crisis_v2_04-03",
-        "level_crisis_v2_04-05",
-        "level_crisis_v2_05-01",
-        "level_crisis_v2_05-03",
-        "level_crisis_v2_05-05"
-      ],
-      "soleReportedBlockerStages": [
-        "level_crisis_v2_01-01",
-        "level_crisis_v2_01-03",
-        "level_crisis_v2_01-06",
-        "level_crisis_v2_03-03"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10144_xdelk_2",
       "stages": [
@@ -9706,6 +9642,36 @@
         "yan_camp_r_32"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "mode",
+      "id": "contingency_contract",
+      "stages": [
+        "level_crisis_v2_01-01",
+        "level_crisis_v2_01-02",
+        "level_crisis_v2_01-03",
+        "level_crisis_v2_01-04",
+        "level_crisis_v2_01-05",
+        "level_crisis_v2_01-06",
+        "level_crisis_v2_01-07",
+        "level_crisis_v2_02-01",
+        "level_crisis_v2_02-02",
+        "level_crisis_v2_02-03",
+        "level_crisis_v2_03-01",
+        "level_crisis_v2_03-02",
+        "level_crisis_v2_03-03",
+        "level_crisis_v2_04-01",
+        "level_crisis_v2_04-03",
+        "level_crisis_v2_04-05",
+        "level_crisis_v2_05-03",
+        "level_crisis_v2_05-05"
+      ],
+      "soleReportedBlockerStages": [
+        "level_crisis_v2_01-01",
+        "level_crisis_v2_01-03",
+        "level_crisis_v2_01-06",
+        "level_crisis_v2_03-03"
+      ]
     },
     {
       "kind": "enemy",
@@ -17497,19 +17463,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10058_cjfrog",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_b-1-b",
-        "level_crisis_v2_05-01",
-        "or-8",
-        "or-9",
-        "or-mo-1",
-        "yan_camp_r_32"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_4048_mubarn_2",
       "stages": [
         "level_act2multi_raft_hard_mid-dr-b-2",
@@ -20373,16 +20326,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1124_spbow_2.yinyang.dynamic",
-      "stages": [
-        "dt-ex-5",
-        "dt-ex-5_challenge_mode",
-        "vec-09_act2break_09"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "Temporary Rhodes Island Employee",
       "stages": [
@@ -22036,15 +21979,6 @@
     },
     {
       "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1129_spklr.yinyang.dynamic",
-      "stages": [
-        "dt-5",
-        "ta-10"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_10002_trtrsl_2.Shine.enemy_trtrsl_shine.move_speed",
       "stages": [
         "dt-ex-1",
@@ -22058,24 +21992,6 @@
       "stages": [
         "dt-ex-2",
         "dt-ex-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1123_spsbr_2.yinyang.dynamic",
-      "stages": [
-        "dt-ex-5",
-        "dt-ex-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1129_spklr_2.yinyang.dynamic",
-      "stages": [
-        "dt-ex-5",
-        "dt-ex-5_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23027,15 +22943,6 @@
       "stages": [
         "level_crisis_v2_03-01",
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "branch-program",
-      "reason": "Missing verified original level definitions",
-      "stages": [
-        "level_crisis_v2_05-01",
-        "level_crisis_v2_05-05"
       ],
       "soleReportedBlockerStages": []
     },
@@ -25395,14 +25302,6 @@
       "id": "enemy_10005_trsmsb",
       "stages": [
         "dt-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1123_spsbr.yinyang.dynamic",
-      "stages": [
-        "dt-5"
       ],
       "soleReportedBlockerStages": []
     },
@@ -31927,16 +31826,16 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "level_crisis_v2_05-01",
+      "kind": "device",
+      "id": "Rock Wall",
       "stages": [
-        "level_crisis_v2_05-01"
+        "level_crisis_v2_05-05"
       ],
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Rock Wall",
+      "kind": "branch-program",
+      "reason": "Missing verified original level definitions",
       "stages": [
         "level_crisis_v2_05-05"
       ],
@@ -34928,7 +34827,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported rune targeting: char_cost_add",
+      "reason": "Invalid stage token cost rune",
       "stages": [
         "rs-ex-8_challenge_mode"
       ],
@@ -36111,22 +36010,6 @@
       "reason": "Unsupported original enemy parameter: enemy_8016_misery_2.Reborn.location",
       "stages": [
         "vec-08_act2break_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1125_spshld_2.yinyang.dynamic",
-      "stages": [
-        "vec-09_act2break_09"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1128_spmage_2.yinyang.dynamic",
-      "stages": [
-        "vec-09_act2break_09"
       ],
       "soleReportedBlockerStages": []
     },
