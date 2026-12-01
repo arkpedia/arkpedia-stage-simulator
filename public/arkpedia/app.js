@@ -860,6 +860,8 @@ function drawHud() {
       if (cooldown > 0) button.querySelector('b').textContent += ` · ${Math.ceil(cooldown)}s`;
       const active = card.maxActive && battle.allyUnits.filter(u => u.alive && u.mem.stageSupplyToken === card.unitId).length >= card.maxActive;
       if (active) button.querySelector('b').textContent += ' · Deployed';
+      // A character card of the ink event is shown only while the Writing Knife's character is in the hand.
+      button.hidden = card.behavior === 'ink-card' && remaining <= 0;
       button.disabled = remaining <= 0 || battle.finished || cooldown > 0 || active;
       button.setAttribute("aria-pressed", String(selectedToken === card.unitId));
     }

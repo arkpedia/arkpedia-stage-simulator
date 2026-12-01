@@ -289,4 +289,8 @@ export const STAGE_TOKEN_UNITS = Object.freeze({
   // One-way Traffic (stage-carts.js): on a ground tile, with a facing; nothing walks around it.
   trap_081_turngear: Object.freeze({ behavior: 'cart-road', obstacle: false, groundBuildOnly: true }),
   trap_040_canoe: Object.freeze({ behavior: 'platform', water: true, platform: true }),
+  // The ink event's Writing Knife and character cards (stage-ink-cards.js; runtime arkpedia-stage-ink.js). Neither is a
+  // body on the field: the Knife goes where a Ridge stands, so the printing keeps them as marks on their tiles.
+  trap_286_tjgsd: Object.freeze({ behavior: 'ink-knife', obstacle: false }),
+  ...Object.fromEntries(['trap_289_zicai', 'trap_290_zishi', 'trap_291_zibin', 'trap_292_zishan', 'trap_294_ziyou', 'trap_295_ziyin'].map(id => [id, Object.freeze({ behavior: 'ink-card', obstacle: false })])),
 });

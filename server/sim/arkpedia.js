@@ -628,9 +628,19 @@ export class StandardBattle extends Battle {
     const token = { ...(unitId === 'trap_001_crate' ? sceneryDefinition(unitId, { level: 1, skillLevel: 1 }) : {}),
       ...(STAGE_TOKEN_UNITS[unitId] ?? {}), ...found };
     if (this.finished) throw new Error('The battle has ended.');
+    // The ink event's Writing Knife is out of the hand while the character it took waits to be placed.
+    if (token.behavior === 'ink-knife' && this.stageInk?.held) throw new Error('Place the character you hold first.');
     if ((this.stageTokenReadyAt.get(unitId) ?? 0) > this.time + 1e-9) throw new Error('Token is recharging.');
     if (token.maxActive && this.allyUnits.filter(u => u.alive && u.mem.stageSupplyToken === unitId).length >= token.maxActive)
       throw new Error('This token is already deployed.');
+    // The ink event's Writing Knife and character cards: the printing's own tiles and rules (arkpedia-stage-ink.js).
+    if (token.behavior === 'ink-knife' || token.behavior === 'ink-card') {
+      if ((this.mvpStageTokens.get(unitId) ?? 0) <= 0) throw new Error('No tokens remaining.');
+      const error = this.stageInk?.rule ? this.stageInk.cardError(token, row, col) : 'This stage has no character tiles.';
+      if (error) throw new Error(error);
+      if (!canSpendDp(this, 'arkpedia', token.cost)) throw new Error('Not enough DP.');
+      return token;
+    }
     if (this.stageForbiddenTiles.has(`${row},${col}`)) throw new Error('Tile is unavailable for deployment.');
     // Chapter 16: nothing is deployed on a polluted tile, a supplied device no more than an operator.
     if (this.stageMainline16?.polluted(row, col)) throw new Error('Toxic Pollution covers this tile.');
@@ -648,6 +658,12 @@ export class StandardBattle extends Battle {
   deployToken(unitId, row, col, dir = 'RIGHT') {
     const token = this._stageTokenForPlacement(unitId, row, col);
     if (!['UP', 'RIGHT', 'DOWN', 'LEFT'].includes(dir)) throw Error('Choose a facing direction.');
+    if (token.behavior === 'ink-knife' || token.behavior === 'ink-card') {
+      const mark = this.stageInk.useCard(token, row, col);
+      spendDp(this, 'arkpedia', token.cost);
+      this.mvpStageTokens.set(unitId, this.mvpStageTokens.get(unitId) - 1);
+      return mark;
+    }
     const unit = token.behavior === 'withered-altar' ? spawnWitheredAltar(this, token, row, col) : this.spawnDevice(`token:${unitId}`, row, col, { hp: token.hp, def: token.def ?? 0, blockCnt: token.block,
       obstacle: token.obstacle ?? !token.supplyCard, obstacleKind: token.obstacle, name: token.name });
     if (!unit) throw new Error('Token cannot be placed here.');

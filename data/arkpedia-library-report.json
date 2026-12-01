@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1343,
-  "blocked": 2549,
-  "componentObjects": 9090,
-  "componentBytes": 21904775,
-  "manifestBytes": 1313527,
-  "inlineStageBytes": 29984119,
-  "referencedComponentBytes": 33031278,
+  "available": 1347,
+  "blocked": 2545,
+  "componentObjects": 9114,
+  "componentBytes": 21980195,
+  "manifestBytes": 1313176,
+  "inlineStageBytes": 30082716,
+  "referencedComponentBytes": 33136858,
   "priorities": [
     {
       "kind": "branch-program",
@@ -7305,38 +7305,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "token",
-      "id": "trap_286_tjgsd",
-      "stages": [
-        "ta-10",
-        "ta-5",
-        "ta-7",
-        "ta-9",
-        "ta-ex-2",
-        "ta-ex-2_challenge_mode",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-5",
-        "ta-ex-5_challenge_mode",
-        "ta-ex-7",
-        "ta-ex-7_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-2",
-        "ta-s-2_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "stage-rules",
       "reason": "Unsupported stage environment controller: env_038_act47side",
       "stages": [
@@ -9045,32 +9013,6 @@
         "zt-s-4_challenge_mode",
         "zt-s-5",
         "zt-s-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported ink printing content",
-      "stages": [
-        "ta-5",
-        "ta-6",
-        "ta-7",
-        "ta-9",
-        "ta-ex-2",
-        "ta-ex-2_challenge_mode",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-5",
-        "ta-ex-7",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-2",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -12018,6 +11960,27 @@
         "ss-ex-7_challenge_mode",
         "ss-ex-8",
         "ss-ex-8_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported ink printing content",
+      "stages": [
+        "ta-5",
+        "ta-6",
+        "ta-7",
+        "ta-ex-3",
+        "ta-ex-3_challenge_mode",
+        "ta-ex-4",
+        "ta-ex-5",
+        "ta-mo-1",
+        "ta-s-1",
+        "ta-s-1_challenge_mode",
+        "ta-s-3",
+        "ta-s-3_challenge_mode",
+        "ta-s-4",
+        "ta-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -15700,7 +15663,8 @@
       ],
       "soleReportedBlockerStages": [
         "aw-6_challenge_mode",
-        "sv-2_challenge_mode"
+        "sv-2_challenge_mode",
+        "ta-s-2_challenge_mode"
       ]
     },
     {
@@ -18280,7 +18244,8 @@
         "ta-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": [
-        "ta-8"
+        "ta-8",
+        "ta-ex-7"
       ]
     },
     {

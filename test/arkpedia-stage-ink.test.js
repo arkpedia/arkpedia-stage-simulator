@@ -5,9 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
-import { INK_SYSTEM, INK_CHARACTERS, INK_FRIEND, INK_COOK, INK_RIDGE, compileInkRule, inkNativeReviewed, inkSupported, inkSummons, inkTiles } from '../shared/arkpedia/stage-ink.js';
+import { INK_SYSTEM, INK_CHARACTERS, INK_FRIEND, INK_COOK, INK_RIDGE, INK_KNIFE, INK_CARD_OF, compileInkRule, inkNativeReviewed, inkSupported, inkSummons, inkTiles } from '../shared/arkpedia/stage-ink.js';
 import { ridgeChecks, ridgeDefinition as ridgeSource } from '../shared/arkpedia/stage-ink-ridge.js';
 import { ridgeDefinition } from '../shared/arkpedia/device-runtime.js';
+import { knifeChecks, cardChecks, inkKnifeDefinition, inkCardDefinition, INK_CARDS } from '../shared/arkpedia/stage-ink-cards.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
@@ -24,8 +25,8 @@ const near = (a, b, text, eps = .06) => assert.ok(Math.abs(a - b) < eps, `${text
 const entryOf = id => manifest.stages.find(s => s.id === id);
 let placing = false;
 /** An ink stage with everything its waves send removed as it appears. What the test or the printing places stays. */
-const field = async id => {
-  const stage = await loader.load(entryOf(id));
+const field = async (id, change = null) => {
+  const stage = clone(await loader.load(entryOf(id))); change?.(stage);
   const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 });
   b.life = 999; b.autoFinish = false; b.setViewport?.('fullscreen-workspace');
   b.on('enemySpawn', ({ enemy }) => { if (!placing && !enemy.mem.inkSummon && !/^stage-ink:/.test(enemy.tag ?? '')) { enemy.profile.holdsBattle = false; b.after(0, () => enemy.alive && !enemy.mem.inkSummon && b._remove(enemy, 'withdraw', null, true)); } });
@@ -78,13 +79,16 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ mapData: { tiles: [] } })), false);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Fortune', { buildableType: 'NONE' })] } })), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [{ initialCnt: 1 }], tokenInsts: [] } })), false);
+  // The one card a level hands out is the Writing Knife, one of it.
+  const knife = n => ({ predefines: { tokenCards: [{ initialCnt: n, inst: { characterKey: INK_KNIFE } }, { initialCnt: 0, inst: { characterKey: 'trap_289_zicai' } }], tokenInsts: [] } });
+  assert.equal(inkSupported(level(knife(1))), true); assert.equal(inkSupported(level(knife(2))), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [], tokenInsts: [{}] } })), false);
   assert.equal(inkSupported(level({ branches: { a: {} } })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
   // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-ex-1', 'ta-ex-1_challenge_mode']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-s-2']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);
@@ -190,13 +194,14 @@ test('every Soldier tile of the field summons in one line: tile by tile, 0.3 s b
 });
 
 test('Soldier tiles on several rows summon bottom row first', async () => {
-  // TA-EX-1: the level's Soldier tile is (3,1); (1,1) and (5,1) are empty tiles of the same column. Row 5 is the bottom.
+  // TA-EX-1: the level's Soldier tile is (3,1); (1,1) and (5,1) are empty tiles of the same column. Row 0 is the bottom
+  // row of the field (the game's numbering), so row 1 goes first.
   const { b, ink } = await field('ta-ex-1');
   assert.equal(ink.write(1, 1, 'Camp'), true); assert.equal(ink.write(5, 1, 'Camp'), true);
-  assert.deepEqual([...ink.tiles.keys()].slice(0, 3), ['5,1', '5,3', '5,8']);
+  assert.deepEqual([...ink.tiles.keys()].slice(0, 3), ['1,1', '1,3', '1,8']);
   const seen = []; b.on('enemySpawn', ({ enemy }) => { if (/^stage-ink:/.test(enemy.tag ?? '') && enemy.defId === GIVER + '_2') seen.push([Math.round(enemy.y), b.time]); });
   toStamp(b); const at = b.time; wait(b, 2.5);
-  assert.deepEqual(seen.map(x => x[0]), [5, 5, 3, 3, 1, 1]);
+  assert.deepEqual(seen.map(x => x[0]), [1, 1, 3, 3, 5, 5]);
   seen.forEach(([, t], i) => near(t, at + .3 + i * .3, `soldier ${i + 1}`));
 });
 
@@ -305,7 +310,7 @@ test('the Ridge is reviewed from its pinned prefab and table', async () => {
 test('Highland: the print puts a Ridge on the tile; its tile then is no character tile until the Ridge is gone', async () => {
   // TA-EX-1 (30 of 40: 10 s): Highland tiles on (1,8), (3,8), (5,8), each alone (no character tile beside it).
   const { b, ink } = await field('ta-ex-1');
-  assert.equal(ink.tileName(3, 8), 'Highland');
+  assert.equal(ink.tileName(3, 8), 'Mountain');
   assert.deepEqual([...ink.blocked()], []);
   // The level's Soldier tile is in the same lane: its 操戈 would break this Ridge. Kept out of this test.
   b.on('enemySpawn', ({ enemy: x }) => { if (x.mem.inkSummon === 'Camp' || /^stage-ink:/.test(x.tag ?? '')) b.after(0, () => x.alive && x.defId !== INK_COOK && x.defId !== INK_FRIEND && b._remove(x, 'withdraw', null, true)); });
@@ -383,4 +388,130 @@ test('Food: a friendly 炊事 appears; the first operator within 1.0 of it gains
   until(b, () => rest.every(e => !e.alive), 45);
   assert.ok(rest.every(e => e.removeReason === 'leak')); assert.equal(b.life, life);
   assert.deepEqual(b.errors, []);
+});
+
+const CARD = c => INK_CARD_OF[c];
+const stock = (b, id) => b.mvpStageTokens.get(id) ?? 0;
+const rich = b => { b.getPlayer('arkpedia').dp = 99; b.flags.dpRegenMult = 0; };
+
+test('the Writing Knife and the six cards are reviewed from their pinned prefabs, templates and table', async () => {
+  assert.deepEqual(knifeChecks(), { body: true, marks: true, skill: true, order: true, record: true });
+  assert.deepEqual(Object.keys(INK_CARDS).map(id => [id, Object.values(cardChecks(id)).every(Boolean)]), Object.keys(INK_CARDS).map(id => [id, true]));
+  assert.deepEqual(Object.fromEntries(Object.entries(INK_CARD_OF).map(([c, id]) => [id, c])), { ...INK_CARDS });
+  const { delay, cooldown } = inkKnifeDefinition(); assert.deepEqual([delay, cooldown], [1, 5]);
+  const card = inkCardDefinition('trap_292_zishan'); assert.deepEqual([card.character, card.delay, card.cooldown], ['Highland', .5, 1]);
+  const native = await read('../data/arkpedia-device-native-source.json'), tables = await read('../data/arkpedia-device-source.json');
+  // The order of the Knife's leaving is part of the review: Ridge, fish, character.
+  const n = clone(native); n.templates['trap_tjgsd_skill[core]'].eventToActions.ON_BUFF_FINISH[0]._trapId = 'trap_287_baizi';
+  assert.equal(knifeChecks(n, tables).order, false);
+  const t = clone(tables); t.devices[INK_KNIFE].phases[0].attributesKeyFrames[0].data.respawnTime = 9;
+  assert.equal(knifeChecks(native, t).record, false);
+  const c = clone(native); c.templates['trap_zishan[write]'].eventToActions.ON_BUFF_START[0]._tileType = 'Camp';
+  assert.equal(cardChecks('trap_292_zishan', c, tables).write, false);
+  // The stage carries them: the Knife once, each card at none.
+  const { stage } = await field('ta-9');
+  assert.deepEqual(stage.tokens.map(x => [x.unitId, x.count, x.cost, x.behavior, x.character ?? null, x.delay, x.cooldown]).sort(), [
+    [INK_KNIFE, 1, 20, 'ink-knife', null, 1, 5], ...Object.entries(INK_CARDS).map(([id, ch]) => [id, 0, 0, 'ink-card', ch, .5, 1])].sort());
+  // A stage without the Knife carries no card.
+  assert.deepEqual((await field('ta-ex-1')).stage.tokens, []);
+});
+
+test('the Knife takes a tile\'s character into the hand after 1 s; its card writes it on an empty tile and gives the Knife back', async () => {
+  // TA-9 (30 of 40: 10 s): Wealth on (2,3); empty tiles on (1,1), (1,4); Mountain on (3,4); plain road on (1,2).
+  const { b, ink } = await field('ta-9'); rich(b);
+  assert.match(b.tokenPlacementError(INK_KNIFE, 1, 2), /character tile/); assert.match(b.tokenPlacementError(INK_KNIFE, 0, 0), /character tile/);
+  assert.equal(b.tokenPlacementError(INK_KNIFE, 2, 3), '');
+  assert.match(b.tokenPlacementError(CARD('Fortune'), 1, 1), /No tokens remaining/);
+  const t0 = b.time, mark = b.deployToken(INK_KNIFE, 2, 3);
+  assert.equal(dp(b), 79); assert.equal(stock(b, INK_KNIFE), 0); assert.deepEqual(ink.marks, [mark]);
+  assert.equal(b.allyUnits.filter(u => u.alive).length, 0, 'no body on the field');
+  until(b, () => ink.character(2, 3) === 'Empty', t0 + 3); near(b.time, t0 + 1, 'the Knife leaves after 1 s');
+  assert.equal(ink.held, 'Fortune'); assert.equal(stock(b, CARD('Fortune')), 1); assert.equal(stock(b, INK_KNIFE), 0); assert.deepEqual(ink.marks, []);
+  assert.match(ink.status, /holding Wealth/);
+  // No second character while one is held.
+  assert.match(b.tokenPlacementError(INK_KNIFE, 3, 4), /Place the character you hold first/);
+  // The card: an empty character tile only.
+  assert.match(b.tokenPlacementError(CARD('Fortune'), 3, 4), /empty character tile/); assert.match(b.tokenPlacementError(CARD('Fortune'), 1, 2), /character tile/);
+  const t1 = b.time, d1 = dp(b); b.deployToken(CARD('Fortune'), 1, 1);
+  assert.equal(ink.character(1, 1), 'Fortune', 'written as it enters'); assert.equal(dp(b), d1, 'a card costs nothing'); assert.equal(stock(b, CARD('Fortune')), 0);
+  assert.equal(stock(b, INK_KNIFE), 0);
+  until(b, () => stock(b, INK_KNIFE) === 1, t1 + 2); near(b.time, t1 + .5, 'the card leaves after 0.5 s');
+  assert.equal(ink.held, null); assert.doesNotMatch(ink.status, /holding/);
+  // The Knife's own 5 s run from its leaving.
+  assert.match(b.tokenPlacementError(INK_KNIFE, 3, 4), /recharging/);
+  until(b, () => b.tokenPlacementError(INK_KNIFE, 3, 4) === '', t0 + 10); near(b.time, t0 + 1 + 5, 'ready 5 s after it left');
+  // The print follows the characters where they are now.
+  toStamp(b); wait(b, .35);
+  assert.deepEqual(summoned(b).filter(e => e.defId === INK_FRIEND).map(e => [Math.round(e.y), Math.round(e.x)]), [[1, 1]]);
+  assert.deepEqual(b.errors, []);
+});
+
+test('the Knife on an empty tile takes nothing and comes back; nothing of it is stamped or stops a print', async () => {
+  const { b, ink } = await field('ta-9'); rich(b);
+  // (4,3) is empty and joined to nothing with a character; (2,3) Wealth is alone.
+  while (b.time < 9.5) b.step();
+  b.deployToken(INK_KNIFE, 2, 3);
+  assert.deepEqual([...ink.blocked()], [], 'the Knife stops no print');
+  toStamp(b); near(b.time, 10, 'stamp');
+  wait(b, .35);
+  assert.equal(summoned(b).filter(e => e.defId === INK_FRIEND).length, 1, 'the tile it stands on is printed');
+  wait(b, .3); assert.equal(ink.held, 'Fortune');
+  b.deployToken(CARD('Fortune'), 2, 3); wait(b, .6);
+  until(b, () => b.tokenPlacementError(INK_KNIFE, 4, 3) === '', 30);
+  const before = dp(b); b.deployToken(INK_KNIFE, 4, 3); assert.equal(dp(b), before - 20, 'it still costs its DP');
+  wait(b, 1.1);
+  assert.equal(ink.held, null); assert.equal(stock(b, INK_KNIFE), 1);
+  assert.equal(ink.character(4, 3), 'Empty');
+  assert.deepEqual(b.errors, []);
+});
+
+test('the Knife breaks the Ridge on its tile and takes the Mountain character in the same use', async () => {
+  // TA-9: Mountain on (1,6), (3,4), (3,6), (5,1). After the first print each has its Ridge.
+  const { b, ink } = await field('ta-9'); rich(b);
+  b.on('enemySpawn', ({ enemy: x }) => { if (/^stage-ink:/.test(x.tag ?? '') && x.defId !== INK_FRIEND) b.after(0, () => x.alive && b._remove(x, 'withdraw', null, true)); });
+  toStamp(b); wait(b, .35);
+  assert.deepEqual([...ink.ridges.keys()].sort(), ['1,6', '3,4', '3,6', '5,1']);
+  // An operator on a Ridge: the Knife does not go where a unit of the players' side stands, nor does a card.
+  const kroos = b._deployOperator('char_124_kroos', 3, 6, 'LEFT', { fromSkill: true });
+  assert.match(b.tokenPlacementError(INK_KNIFE, 3, 6), /occupied/);
+  const fang = deploy(b, 'char_123_fang', [1, 4]);
+  assert.match(b.tokenPlacementError(INK_KNIFE, 1, 4), /occupied/);
+  // On a Ridge with nobody on it: allowed, though the tile is the Ridge's.
+  const ridge = ink.ridges.get('3,4');
+  assert.equal(b.tokenPlacementError(INK_KNIFE, 3, 4), '');
+  b.deployToken(INK_KNIFE, 3, 4);
+  assert.match(b.tokenPlacementError(INK_KNIFE, 5, 1), /No tokens remaining/);
+  wait(b, .5); assert.ok(ridge.alive, 'not before its second is over');
+  wait(b, .6);
+  assert.equal(ridge.alive, false); assert.equal(ink.held, 'Highland'); assert.equal(ink.character(3, 4), 'Empty'); assert.equal(stock(b, CARD('Highland')), 1);
+  assert.ok(kroos.alive && fang.alive);
+  // The card on another empty tile: the next print puts the Ridge there, and none where it was.
+  b.deployToken(CARD('Highland'), 4, 3); wait(b, .6);
+  assert.equal(ink.tileName(4, 3), 'Mountain');
+  toStamp(b, 2); wait(b, .35);
+  assert.ok(ink.ridges.get('4,3')?.alive); assert.equal(ink.ridges.get('3,4').alive, false);
+  // An operator may be deployed where the Knife is; the Knife's second runs on.
+  until(b, () => b.tokenPlacementError(INK_KNIFE, 5, 4) === '', b.time + 10);
+  b.deployToken(INK_KNIFE, 5, 4);
+  assert.equal(b._placementError('char_208_melan', 5, 4, { fromSkill: true }), null);
+  deploy(b, 'char_208_melan', [5, 4]); wait(b, 1.1);
+  assert.equal(stock(b, INK_KNIFE), 1); assert.equal(ink.held, null);
+  assert.deepEqual(b.errors, []);
+});
+
+test('a special character tile takes the Knife and the cards, and no operator', async () => {
+  // No level open so far has one: TA-9 with its empty tiles made special.
+  const { b, ink } = await field('ta-9', stage => { for (const l of stage.geometry.tileLegend) if (l.key === 'tile_character' && l.blackboard?.zi_tile_type === 'Empty') l.key = 'tile_characterf'; }); rich(b);
+  assert.equal(ink.tiles.get('1,1').special, true); assert.equal(ink.tiles.get('2,3').special, false);
+  assert.match(String(b._placementError('char_123_fang', 1, 1, { fromSkill: true })), /unavailable/);
+  assert.equal(b._placementError('char_123_fang', 2, 3, { fromSkill: true }), null);
+  b.deployToken(INK_KNIFE, 2, 3); wait(b, 1.1);
+  assert.equal(b.tokenPlacementError(CARD('Fortune'), 1, 1), '');
+  b.deployToken(CARD('Fortune'), 1, 1); wait(b, .6);
+  assert.equal(ink.character(1, 1), 'Fortune');
+  until(b, () => b.tokenPlacementError(INK_KNIFE, 1, 1) === '', 20);
+  assert.equal(b.tokenPlacementError(INK_KNIFE, 1, 1), '');
+  // It is stamped and printed like any other.
+  toStamp(b); wait(b, .35);
+  assert.deepEqual(summoned(b).filter(e => e.defId === INK_FRIEND).map(e => [Math.round(e.y), Math.round(e.x)]), [[1, 1]]);
 });

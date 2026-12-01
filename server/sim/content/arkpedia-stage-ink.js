@@ -3,7 +3,9 @@
 // The system gains 1 SP a second; full, the stamps drop on every character tile: each unit standing on one takes True
 // damage, and 0.3 s later each tile's character takes effect, unless a unit of the players' side or a 拔山 stands on
 // that tile or on a character tile joined to it. A Trigger tile with a unit on it fills the SP at once.
-import { inkTiles, PRINT_BLOCKERS } from '../../../shared/arkpedia/stage-ink.js';
+// The Writing Knife and the character cards are marks on their tiles (`marks`), not bodies: the Knife goes where a
+// Ridge stands, an operator may be deployed where the Knife is, and neither is stamped or stops a print.
+import { inkTiles, PRINT_BLOCKERS, INK_KNIFE, INK_CARD_OF, INK_CHARACTERS } from '../../../shared/arkpedia/stage-ink.js';
 import { ridgeDefinition } from '../../../shared/arkpedia/device-runtime.js';
 import { attachRangedPlatform } from './arkpedia-platforms.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
@@ -11,17 +13,21 @@ import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
 const key = (row, col) => `${row},${col}`;
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
 const tileOf = u => key(Math.round(u.y), Math.round(u.x));
-const NAMES = { Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp', Food: 'Food', Highland: 'Highland' };
+const NAMES = { Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp', Food: 'Food', Highland: 'Mountain', Anchor: 'Friend' };
 
 export class StageInk {
   constructor(b, devices, geometry, stage = null) {
-    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0; this.ridges = new Map();
+    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0; this.ridges = new Map(); this.marks = []; this.held = null;
     if (!this.rule) return;
-    // [PRTS] the tiles' order: bottom row first (the last row here: row 0 is the top of the field), then leftmost column.
-    for (const t of inkTiles(stage.geometry).sort((m, n) => n.row - m.row || m.col - n.col)) this.tiles.set(key(t.row, t.col), { ...t });
+    // [PRTS] the tiles' order: bottom row first, then leftmost column. Row 0 is the bottom row of the field, as in the
+    // game's own numbering (the level file lists its rows from the top; the stage's grid is indexed from the bottom).
+    for (const t of inkTiles(stage.geometry).sort((m, n) => m.row - n.row || m.col - n.col)) this.tiles.set(key(t.row, t.col), { ...t });
     if (!this.tiles.size) throw Error('The ink printing needs character tiles');
     this.rules = stage.rules; this.sp = this.rule.initialSp; this.trigger = this.rule.stampInitialSp; this.exits = (stage.geometry.objectiveTiles ?? []).map(t => [t.row, t.col]);
     if (!this.exits.length) throw Error('The ink printing needs an objective');
+    // [PRTS] a special character tile takes only what goes on character tiles alone: the Knife and the cards.
+    for (const [k, t] of this.tiles) if (t.special) (b.noDeployTiles ??= new Set()).add(k);
+    this.cards = new Set((stage.tokens ?? []).map(t => t.unitId));
     b.on('tick', ({ dt }) => this.tick(dt));
   }
   /** A character tile counts while no Ridge stands on it: a Ridge's tile is not stamped, printed or joined. */
@@ -29,12 +35,45 @@ export class StageInk {
   /** True for a unit standing on a character tile (act49side_on_char_tile). */
   onTile(u) { return !!this.rule && live(u) && this.valid(tileOf(u)); }
   character(row, col) { return this.valid(key(row, col)) ? this.tiles.get(key(row, col)).character : null; }
-  /** A writer's character: only an empty tile takes one. */
+  /** A writer's or a card's character: only an empty tile takes one, and only a character that is built. */
   write(row, col, character) {
     const t = this.tiles.get(key(row, col));
-    if (!t || t.character !== 'Empty' || !['Camp'].includes(character)) return false;
+    if (!t || !this.valid(key(row, col)) || t.character !== 'Empty' || character === 'Empty' || !INK_CHARACTERS.includes(character)) return false;
     t.character = character;
     return true;
+  }
+  /** Why the Knife or a card cannot be put on this tile ('' when it can). The Knife goes on any character tile, a
+   * Ridge's too; a card on an empty one. Neither goes where a unit of the players' side stands. */
+  cardError(token, row, col) {
+    const b = this.battle, k = key(row, col), t = this.tiles.get(k), ridge = this.ridges.get(k)?.alive ? this.ridges.get(k) : null;
+    if (!t) return 'Choose a character tile.';
+    if (this.marks.some(m => m.row === row && m.col === col) || b.downOn(row, col) || b.tileReservation(row, col)
+      || b.allyUnits.some(u => live(u) && u !== ridge && u.tileR === row && u.tileC === col)) return 'Tile is occupied.';
+    if (token.behavior === 'ink-card' && (ridge || t.character !== 'Empty')) return 'Choose an empty character tile.';
+    return '';
+  }
+  /** The Knife or a card goes down. A card writes its character at once; either leaves after its own delay. */
+  useCard(token, row, col) {
+    const knife = token.behavior === 'ink-knife';
+    if (!(token.delay > 0 && token.cooldown >= 0) || !knife && !this.write(row, col, token.character)) throw Error('Invalid character card');
+    const mark = { kind: knife ? 'knife' : 'card', unitId: token.unitId, row, col, left: token.delay, cooldown: token.cooldown, mem: {} };
+    this.marks.push(mark);
+    this.battle.fx?.('pulse', { x: col, y: row, kind: knife ? 'inkKnife' : 'inkCard' });
+    return mark;
+  }
+  /** The mark leaves. A card gives the Knife back. The Knife, in the source's order: breaks the Ridge on its tile, then
+   * takes the tile's character into the hand as its card (and stays out of the hand until that card is placed). */
+  leave(mark) {
+    const b = this.battle, k = key(mark.row, mark.col), t = this.tiles.get(k), back = () => b.mvpStageTokens.set(INK_KNIFE, (b.mvpStageTokens.get(INK_KNIFE) ?? 0) + 1);
+    b.stageTokenReadyAt.set(mark.unitId, b.time + mark.cooldown);
+    if (mark.kind === 'card') { this.held = null; back(); return; }
+    const ridge = this.ridges.get(k);
+    if (ridge?.alive) b.kill(ridge, null);
+    const card = INK_CARD_OF[t.character];
+    // [inference] a character whose card the level does not list stays where it is.
+    if (!card || !this.cards.has(card)) { back(); return; }
+    this.held = t.character; t.character = 'Empty';
+    b.grantStageToken(card, 1);
   }
   /** True while a unit that is no device stands on a Trigger tile. */
   triggered() {
@@ -105,6 +144,7 @@ export class StageInk {
     const b = this.battle, r = this.rule;
     if (b.finished) return;
     for (const p of [...this.pending]) { p.left -= dt; if (p.left <= 1e-9) { this.pending.splice(this.pending.indexOf(p), 1); this.print(); } }
+    for (const m of [...this.marks]) { m.left -= dt; if (m.left <= 1e-9) { this.marks.splice(this.marks.indexOf(m), 1); this.leave(m); } }
     this.lineWait = Math.max(0, this.lineWait - dt);
     if (this.line.length && this.lineWait <= 1e-9) { const next = this.line.shift(); this.summon({ ...next.tile, summonedAs: 'Camp' }, next.enemy); this.lineWait = r.campInterval; }
     // The Trigger's own clock, one for the field: full, it waits for a unit, then fills the print's SP.
@@ -114,6 +154,6 @@ export class StageInk {
     if (this.sp + 1e-9 >= r.sp) { this.sp = 0; this.stamp(); }
   }
   /** For the HUD: how long until the stamps drop. */
-  get status() { return this.rule ? `Stamp in ${Math.max(0, this.rule.sp - this.sp).toFixed(0)} s` : null; }
+  get status() { return this.rule ? `Stamp in ${Math.max(0, this.rule.sp - this.sp).toFixed(0)} s${this.held ? ` · holding ${NAMES[this.held]}` : ''}` : null; }
   tileName(row, col) { const c = this.character(row, col); return c ? NAMES[c] ?? c : null; }
 }

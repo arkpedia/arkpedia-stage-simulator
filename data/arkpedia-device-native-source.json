@@ -52034,6 +52034,4818 @@
     }
    ]
   },
+  "trap_286_tjgsd": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_286_tjgsd.prefab",
+   "components": [
+    {
+     "pathId": "-6800116582579294392",
+     "object": "SpecialPoint0",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6656871730770227016"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "8665825331570267470"
+      },
+      "m_Name": "",
+      "skeletonRenderer": {
+       "m_FileID": 0,
+       "m_PathID": "6493496057663467336"
+      },
+      "boneName": "F_EX",
+      "followXYPosition": 1,
+      "followZPosition": 1,
+      "followBoneRotation": 1,
+      "followSkeletonFlip": 1,
+      "followLocalScale": 0,
+      "useAppliedLocalScale": 0,
+      "maintainedAxisOrientation": 1,
+      "initializeOnAwake": 1
+     },
+     "sha256": "2e4ee0e1b3e047179adc6749d6cacfe4dea58b134b55a7bf4012a1e4af0b68b3"
+    },
+    {
+     "pathId": "6493496057663467336",
+     "object": "Front",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "121279481674936136"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "-8772175560718970088"
+      },
+      "initialSkinName": "default",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "Default",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "78a5e3992e894af37cdb5f635caf5e37b82dea24cff196a51de49a3e8191f997"
+    },
+    {
+     "pathId": "-3604758659842494648",
+     "object": "FaceSwitcher",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5418362229082411192"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-8154061065964361586"
+      },
+      "m_Name": "",
+      "_switchTime": 0.15000000596046448,
+      "_defaultLOrR": 3
+     },
+     "sha256": "143c43dc087913cae09129e9a30bec37117b65890e6bc6bdbbb744854934144c"
+    },
+    {
+     "pathId": "-5155433837839962296",
+     "object": "DefaultSkin",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "272920369839484744"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Born",
+        "animName": "Start",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Die",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Die",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Attack",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Stun",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "6493496057663467336"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "-3604758659842494648"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "3988626889047879496"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "8882674669516566344"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "-5853421410685669560"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "c47ce453671b76a148712ccb06443d89f8435ad0aa0dc7fde339ac6117c7feb5"
+    },
+    {
+     "pathId": "-7330756692939165880",
+     "object": "Trigger",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4174923989783597240"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "ba602614f6348dd7907c2173f37b85a24ecaec0454895970db6038d1b753a66e"
+    },
+    {
+     "pathId": "-5488017176783737016",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5205793055215071048"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 0,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 1,
+      "_animKey": "Idle",
+      "_endAnimKey": "Idle",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0.5,
+      "_escapeTime": 0.5,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": 1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 2,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "e9ca6ce40290e627348c216586d151d413be80473ea68b4935bc49d1f200b11f"
+    },
+    {
+     "pathId": "4071846618667364168",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-3918289699904737464"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-4460612017216576867"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "7147084858951020360"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "-5488017176783737016"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "-7330756692939165880"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 0,
+      "_includeIndexZero": 0,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_tileOptions": {
+       "buildableType": 0,
+       "passableMask": 3,
+       "overrideObstacleLikeMoveCost": 0,
+       "advancedBuildMask": 1,
+       "heightType": 0,
+       "forceSetHeightType": 0
+      },
+      "_keepCurrentPassableMask": 1,
+      "_keepCurrentBuildableType": 0,
+      "_rewriteTileHeightType": 0,
+      "_rewriteTileHeight": 0,
+      "_rewriteHeight": 0.4000000059604645,
+      "_rewriteTileAdvancedBuildMask": 0,
+      "_doCategoryChangedOperation": 0
+     },
+     "sha256": "78d7f78014849c0985fb0fd736ae8e966071da47de223ea0cef8fcc5b0ebc9e1"
+    },
+    {
+     "pathId": "-7107775357050474680",
+     "object": "Passive",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5949589927011233608"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5,
+          3
+         ],
+         "abnormalImmunes": [
+          0,
+          23,
+          16,
+          11
+         ],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_tjgsd[mark]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_tjgsd[mark]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "20ebb0408abdb3b89d2dfcc3d441e75a1563f4e984f415552b2f8ddb3ee61fe1"
+    },
+    {
+     "pathId": "6222132662270111560",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "983228690177535816"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "dfefe90eebb288086062b44f3597056fad9e2deb9c5ff8f0abaf31ba3c06930b"
+    },
+    {
+     "pathId": "2761999979382583112",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "983228690177535816"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5,
+          3
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_tjgsd[passive]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "empty",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "f17d8a7edc65c02188f3720c2445ab747d73bcf00f258de723a6947a6d668cf5"
+    },
+    {
+     "pathId": "1098673875422490440",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7619720038686576824"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "07ba6c0cb7efdc5bb5f3cc38c465042913498cc3afd7fda4edbb5ecb1a98015f"
+    },
+    {
+     "pathId": "-7299746573539594424",
+     "object": "trap_286_tjgsd",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-9161221898645721272"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "-5155433837839962296"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "4071846618667364168"
+       }
+      ],
+      "_commonAbilities": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "-7107775357050474680"
+       }
+      ],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-2832132691223433400"
+      },
+      "_shadow": {
+       "m_FileID": 14,
+       "m_PathID": "-8463216380206801184"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 1,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 639,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": -1000,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "1744691236897697608"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_startEffect": "trap_tjgsd_start_01",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 1,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 0,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 1,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 1,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 0,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.5,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 0,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "9d5d4896241ddecc41a8b700febc2fff0caacbf86d61ab533f1d3cadf57e215d"
+    }
+   ]
+  },
+  "trap_289_zicai": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_289_zicai.prefab",
+   "components": [
+    {
+     "pathId": "-8417208402685342846",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5164152331864913022"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "10183774ee8df4d68087a1549ef6900a7d36f19538679b44edde2ded315f52ad"
+    },
+    {
+     "pathId": "9058467406236666754",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4454969519311697022"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "-8417208402685342846"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "5174255922833640322"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-2111373201214289022"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "2fe66a54e86184016411795e3e3e9d570d9615e505d5161d4726a0c7ff65bdde"
+    },
+    {
+     "pathId": "-8651200221793498238",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6343553623454332030"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "9266b6368e87351fd1c6e386406e2837eb777c6d5bcaa3c4b289c081d61ac193"
+    },
+    {
+     "pathId": "-2550289451066995838",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6343553623454332030"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "bf53f8ed5b0e05c54c4e023840f8971c21092418e4d8324bb13b589b6ecfa8e5"
+    },
+    {
+     "pathId": "537581986427292546",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "2016644725290421122"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "3991343489792330626"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "-8651200221793498238"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "-2550289451066995838"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "18190cfcf40b566fa39ab63c801311403f0be99eb419a95b9fbe3ded9c4802d7"
+    },
+    {
+     "pathId": "1932434229366541186",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6423158907277069186"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "6b0e9f1e5ce5dd389b84f7498b4734d361a320b0fad0d88ceaa1c45a46c124ee"
+    },
+    {
+     "pathId": "2845333717266254722",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6423158907277069186"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_zicai[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_zicai[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "139d54812a9bf4d1b5107bf55da136d222e8f4c3cf498a7bb81113cf9889d2a2"
+    },
+    {
+     "pathId": "644776711138691970",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "3361164960732662658"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "f4fcbb036d9b2551d318d6b560e697f6704131f04a04c2b323f8264a545587b7"
+    },
+    {
+     "pathId": "5917474144988023682",
+     "object": "trap_289_zicai",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6050767401269971842"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "537581986427292546"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-714288210066158718"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "644776711138691970"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "-4534693658036221054"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-3469989949461509246"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "-121139823632069758"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 1,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "bebcf4a31fe4ed9ef852df5d704f409993d8dcf2045871b91aeca4dc5a610d8e"
+    }
+   ]
+  },
+  "trap_290_zishi": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_290_zishi.prefab",
+   "components": [
+    {
+     "pathId": "36504152021228655",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "201990437618474095"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "ccab0fd9b1917e6b82718b8e9d38654e034b69ee3121512caf9d2fc87afb94c8"
+    },
+    {
+     "pathId": "2371118541511416943",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7051903577783837585"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "36504152021228655"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-6704403101791986577"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "8637043634268560495"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "f85e5e1acc7be2cd6a15eea03a42aecdaf515d62ab11f0eaa8fe2b52074ae4a7"
+    },
+    {
+     "pathId": "3173246403341147247",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2372933597634274193"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "d8792a524527a51265d34704311934d540219dc361cd79ca5e9932a41112d41a"
+    },
+    {
+     "pathId": "-3641369350444327825",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2372933597634274193"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "a275c4cfd590bf28dfe716b578ddcb37294498a80f97352d959a81af19d24bfe"
+    },
+    {
+     "pathId": "4123080178677537903",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-8823015218065613713"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "6936017144649571439"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "3173246403341147247"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "-3641369350444327825"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "97e8ecab2e635bfc9f49c91231795b313ef7af1151b8fbf8869a912d0c37f222"
+    },
+    {
+     "pathId": "-1294593916052546449",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "4285280077973314671"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "a429b8c6c25ce47396c531777bd6dbf0d9c2e6c3d4d6540a93e1e7d9eb2e62cc"
+    },
+    {
+     "pathId": "-6462031303451190161",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "4285280077973314671"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_zishi[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_zishi[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "deaf03a53866c4ce3a4c1a68a0f4458d06dcece054365a6eca1382ad47593a0b"
+    },
+    {
+     "pathId": "-3759236567981532049",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7853174552312980369"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "a4c426b65c2b30fab4193dcb453b0bb5d7676486f641cf3a72577b3b2e4938e6"
+    },
+    {
+     "pathId": "-5034759168694920081",
+     "object": "trap_290_zishi",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6551011089689893999"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "2371118541511416943"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "4123080178677537903"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "7255033192010112111"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "-3759236567981532049"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "576552387576880239"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "5669302371841301615"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "-8502592923774591889"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 1,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "ba2266c6eb8a0e8cc90c0d98b612a728c08384ba4d627705a1e3351e466c1985"
+    }
+   ]
+  },
+  "trap_291_zibin": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_291_zibin.prefab",
+   "components": [
+    {
+     "pathId": "-3805613683857181481",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "534692487423702231"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "f4894bd8a504230d650cf2ef67c288210b0e3d4bee791399f9134cafcd0c703f"
+    },
+    {
+     "pathId": "7697411257195214039",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4431889547596745513"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "-3805613683857181481"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "2111638806828004567"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-4005967029503478569"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "2e15b65d2763ec2812fa7940ff07b6e30430d306028d7fa19ed97d93bd0f7dbb"
+    },
+    {
+     "pathId": "-1588440279723297577",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5324337239886285609"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "49ba781dac10e6d37b5f9f72da763e9a64a0813124beafb8c8fb0601be852ab4"
+    },
+    {
+     "pathId": "9116241990564820183",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5324337239886285609"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "e3d24333b1741eab4a97b79a3c10bbcbedfb698a2491d3ee7d25b163bac067b3"
+    },
+    {
+     "pathId": "-6247390128996567849",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6237806959500113111"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-6468469630903864105"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "-1588440279723297577"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "9116241990564820183"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "aa1d588063a5527e8c65ae9c308c87392d3a9fd96833576714d589560128bd66"
+    },
+    {
+     "pathId": "6920462378731091159",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6763709645393147095"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "be53e7a9b57d97a502670e14abf4cc91edf8273176300bce04723420f9ea62e9"
+    },
+    {
+     "pathId": "1641560785561367767",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6763709645393147095"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_zibin[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_zibin[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "d796464796c5b41fbc1018ff12c71e70780a6fe6fba880972df4110b3477ff97"
+    },
+    {
+     "pathId": "-898567065989499689",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5656082727892399319"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "07fe3fdad6fd73fb290f1de4de6b0f5a61dde9a661b27357b34f336700683e25"
+    },
+    {
+     "pathId": "-5448295195956890409",
+     "object": "trap_291_zibin",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6563045981674621737"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "7697411257195214039"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "-6247390128996567849"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "8502570644626519255"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "-898567065989499689"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "3913490415927080151"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-8048553160681409321"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "-5429566652755692329"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 0,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "006d9261c09350669e8d8fee6dadd7d61bc1b60e1db064756dbca0e5b89ef9d3"
+    }
+   ]
+  },
+  "trap_292_zishan": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_292_zishan.prefab",
+   "components": [
+    {
+     "pathId": "1256007071605756578",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-795597047504596318"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "c98cbd0835f9bf4d16710d777bc93f48749361de1482f8070487bc1f2448575b"
+    },
+    {
+     "pathId": "3778527965660877474",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "7541551513743626914"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "1256007071605756578"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "6672804899013956258"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "4541045555773149858"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "c78f057fbc3c0f9555f3ff49365699712409be185a499ce0962fb8ccbb267641"
+    },
+    {
+     "pathId": "4865562182998200994",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2336239390740082014"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "cc9dd13971b5c91f5c4aaba3bdfa1f2c4374ea60053e89b68aededf94c86caae"
+    },
+    {
+     "pathId": "-7608742854800797022",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2336239390740082014"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "4caecf896f3789df7e8556ba200d45b5ecb086b55be8ad634e011f88f127b1dd"
+    },
+    {
+     "pathId": "-9144852224848915806",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5064470350456319326"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-2613227304091807070"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "4865562182998200994"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "-7608742854800797022"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "a969a3b13c87dad2e42d3223cdccbec3477c7507bd5d9c78b86c86d463620708"
+    },
+    {
+     "pathId": "6497620189245510306",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6995737099208322398"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "ee54dcdce87b615f5b101f25ff5938ea9f2e56afa1ef812da00f606486a0bf01"
+    },
+    {
+     "pathId": "2861500207360807586",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6995737099208322398"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_zishan[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_zishan[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "4c0377c54755607255a116bbcef3fbb1999b88b75273f1982286212ced98718c"
+    },
+    {
+     "pathId": "202869836647600802",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5797066007521366690"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "586bcdd700636f7b563a73b689e7108171efc6b74851a604da6cb4920d9d0c17"
+    },
+    {
+     "pathId": "-5973643789150088542",
+     "object": "trap_292_zishan",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "7384953160207798946"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "3778527965660877474"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "-9144852224848915806"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-8010923256357219678"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "202869836647600802"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "4739430565886071458"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-5812915145659280734"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "-7618561630340541790"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 0,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "8bab0f48dc956592c4af9ffa6fcdffa0894457ea6f2ce5d48c802c9709dc6e33"
+    }
+   ]
+  },
+  "trap_294_ziyou": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_294_ziyou.prefab",
+   "components": [
+    {
+     "pathId": "3919071150992256736",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2082889743195902240"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "ecc1466c38b9719be62e8911d227e36d36613b0e4b01ce4569058835daaf2a3a"
+    },
+    {
+     "pathId": "1253672385558081248",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5464329139040284384"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "3919071150992256736"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "8108068037233995488"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "1861627464182394592"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "916b3b9b4e0a9d97635eb51744bf08f711cf99449a67ad8af805be0f69592398"
+    },
+    {
+     "pathId": "-6513813407081894176",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "629035905570500320"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "7b618535d615302a3dd9a87e7f47a560799e70c7ee930f7ec8c465a57d99c0aa"
+    },
+    {
+     "pathId": "3478085536632991456",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "629035905570500320"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "e007a312e9a3239c082471eff510e98de6a76470810b3412673cce53a00228e6"
+    },
+    {
+     "pathId": "4526274105507639008",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-920541884780974368"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-4803943395472904480"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "-6513813407081894176"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "3478085536632991456"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "dd9e35ef1029c5774fe93131cdcd59092575f5a76da98606beeec14a4cb7e457"
+    },
+    {
+     "pathId": "-233564384588861728",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2900211505531785504"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "a7631204142f6ef0ab0b792cd42fb3697168cbe2b7e60891a677ea11611b240c"
+    },
+    {
+     "pathId": "-4946534395228000544",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-2900211505531785504"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_ziyou[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_ziyou[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "02d6587f6b4bc9e4547b36f239c87caf6c2b06674f576019bc026f2898175de2"
+    },
+    {
+     "pathId": "-530622147359478048",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6312572632929800480"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "899a9bc6879387980b499020f83b817ea3bd71e44199f8d7b0d98f681341b947"
+    },
+    {
+     "pathId": "-8100218235057541408",
+     "object": "trap_294_ziyou",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6979365931109191968"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "1253672385558081248"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "4526274105507639008"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-3336146653422293280"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "-530622147359478048"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "-7083250736350302496"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-7243090055742361888"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "-8703120333635916064"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 0,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "2b548836ca16d0a8cd1447b44350f49ac52004df81b8c840e0ce3e7f5c682202"
+    }
+   ]
+  },
+  "trap_295_ziyin": {
+   "bundle": "pkgrps/btl_pfb_tokens_4.ab",
+   "asset": "dyn/battle/prefabs/[uc]tokens/trap_295_ziyin.prefab",
+   "components": [
+    {
+     "pathId": "-2071929208387470723",
+     "object": "Spine",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-8831541958204720515"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "175525945580115722"
+      },
+      "m_Name": "",
+      "skeletonDataAsset": {
+       "m_FileID": 0,
+       "m_PathID": "7839058195251652747"
+      },
+      "initialSkinName": "",
+      "initialFlipX": 0,
+      "initialFlipY": 0,
+      "updateWhenInvisible": 3,
+      "separatorSlotNames": [],
+      "zSpacing": 0,
+      "useClipping": 1,
+      "immutableTriangles": 0,
+      "pmaVertexColors": 1,
+      "clearStateOnDisable": 0,
+      "tintBlack": 0,
+      "singleSubmesh": 0,
+      "fixDrawOrder": 0,
+      "addNormals": 0,
+      "calculateTangents": 0,
+      "maskInteraction": 0,
+      "maskMaterials": {
+       "materialsMaskDisabled": [],
+       "materialsInsideMask": [],
+       "materialsOutsideMask": []
+      },
+      "disableRenderingOnOverride": 1,
+      "_animationName": "",
+      "loop": 0,
+      "timeScale": 1
+     },
+     "sha256": "4634d8a9ed721d68861b88ad2ce7882bbe6ba251fd7310c7d6a106c9d5f4956f"
+    },
+    {
+     "pathId": "-328900083387794819",
+     "object": "Graphic",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "775307812831230589"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "6360585277869116281"
+      },
+      "m_Name": "",
+      "_animations": [
+       {
+        "animKey": "Default",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 0
+       },
+       {
+        "animKey": "Born",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Idle",
+        "animName": "Default",
+        "loop": 1,
+        "speed": 1,
+        "ignoreMissing": 1
+       },
+       {
+        "animKey": "Die",
+        "animName": "Default",
+        "loop": 0,
+        "speed": 1,
+        "ignoreMissing": 1
+       }
+      ],
+      "_spineSkins": [],
+      "_mixSettings": [],
+      "_spineScale": 1,
+      "_enableShowDamageFlash": 1,
+      "_cacheBoundsCenter": 1,
+      "_resetSkinToInitial": 0,
+      "_skeleton": {
+       "m_FileID": 0,
+       "m_PathID": "-2071929208387470723"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_neverImmediatelyFaceSwitcher": 0,
+      "_muzzleTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_hitTransform": {
+       "m_FileID": 0,
+       "m_PathID": "1758522022309198461"
+      },
+      "_headTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-2448739919962375555"
+      },
+      "_shadowTransform": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint0": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint1": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint2": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint3": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint4": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint5": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint6": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint7": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint8": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint9": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint10": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint11": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint12": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint13": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint14": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialPoint15": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      }
+     },
+     "sha256": "6386104b1b23c07253132950b75448dcceb893f5709a1c869ba18ba37c429ff4"
+    },
+    {
+     "pathId": "2992878161760483965",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "8535138965783247485"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4381884627089348317"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_waitForAttackEvent": 1,
+      "_interuptIfTargetDead": 0,
+      "_resetCdStrategy": 1,
+      "_selectTargetSource": 1,
+      "_selectTargetTiming": 0,
+      "_timeMode": 0,
+      "_alwaysIncludeTarget": 1,
+      "_allowNoTarget": 0,
+      "_animKey": "",
+      "_endAnimKey": "",
+      "_downAnimKey": "",
+      "_downEndAnimKey": "",
+      "_upAnimKey": "",
+      "_upEndAnimKey": "",
+      "_cooldown": 0,
+      "_cooldownKey": "duration",
+      "_preDelay": 0,
+      "_escapeTime": 0,
+      "_faceToTarget": 1,
+      "_faceToDefault": 0,
+      "_faceToFront": 0,
+      "_faceToFirstCastTarget": 0,
+      "_checkFaceToFirstCastTargetDownAttack": 0,
+      "_forceFaceToDirection": 0,
+      "_activeBuffs": [],
+      "_maxAnimScale": -1,
+      "_onlyPlayEndAnimWhenIsLastAbility": 0,
+      "_ignorePalsyInterrupt": 0,
+      "_affectedBySlowDown": 0,
+      "_atkScale": 1,
+      "_atkScaleKey": "atk_scale",
+      "_attackType": 1,
+      "_elementDamageType": 0,
+      "_epDamageRatio": 0,
+      "_useDynamicAttackType": 0,
+      "_deliveryParaWhenReplaceActionNode": 0,
+      "_damageType": 1,
+      "_extraDamageType": 0,
+      "_alwaysPutIncludeTargetFirst": 0
+     },
+     "sha256": "5f7828edf4316254127b2b1da383f2c26f06800574eb0a74809188294b731475"
+    },
+    {
+     "pathId": "474787632382802557",
+     "object": "Attack",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "8535138965783247485"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "248012603862317511"
+      },
+      "m_Name": ""
+     },
+     "sha256": "06f0bccb07753458125edc5a59534dfc82e6b0d57da3533c811d68cf3854050f"
+    },
+    {
+     "pathId": "-7633410540506908035",
+     "object": "Default",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4695326495512135043"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5390319429299248724"
+      },
+      "m_Name": "",
+      "_bodyTransform": {
+       "m_FileID": 0,
+       "m_PathID": "2380247844650285693"
+      },
+      "_animatorHooker": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_overrideStartEffect": "",
+      "_overrideDeadEffect": "",
+      "_combat": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_attack": {
+       "m_FileID": 0,
+       "m_PathID": "2992878161760483965"
+      },
+      "_attackTrigger": {
+       "m_FileID": 0,
+       "m_PathID": "474787632382802557"
+      },
+      "_hideUIAttackRange": 0,
+      "_updateAttackRangeExtendByAttributeDirty": 0,
+      "_rangeToShow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_extraRangesToShow": [],
+      "_generalAbilities": [],
+      "_addIndexToSignalId": 1,
+      "_includeIndexZero": 1,
+      "_alwaysHideHp": {
+       "isDefined": 0,
+       "value": 0
+      },
+      "_alwaysHideSp": {
+       "isDefined": 0,
+       "value": 0
+      }
+     },
+     "sha256": "d741e0c4472c770dcdfdbadd71906b88982ddf798142093ffc5c1dea44152043"
+    },
+    {
+     "pathId": "-5876041333103592835",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "8753709835817515645"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     },
+     "sha256": "292d8c3473f53c80ab5abea0f4cc0b22ec970cee329bd0140a93ef018d9b7ffb"
+    },
+    {
+     "pathId": "-8261483682989475203",
+     "object": "1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "8753709835817515645"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          5
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "trap_ziyin[write]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "trap_ziyin[write]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "_",
+        "remainingTimeKey": "",
+        "lifeTime": 0.5,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     },
+     "sha256": "cd4ea470e57cd822a27e7c901a1e2e718ad1bf6ca5c904b77597e4e129fea328"
+    },
+    {
+     "pathId": "7588833234856180349",
+     "object": "Shadow",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4026601321987048835"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2368896203154538901"
+      },
+      "m_Name": "",
+      "_autoAttachToGround": 0,
+      "_attachOffset": 0.10000000149011612,
+      "_simplyUseTileHeight": 0,
+      "_enableAdvanced": 0,
+      "_alwaysUseSpineOffset": 0,
+      "_sprite": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_faceSwitcher": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_boneToFollow": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_specialInit": 0,
+      "_simpleFollow": 0,
+      "_easeType": 1
+     },
+     "sha256": "38c07a0a3cada4c7cc05604744ed6f7cf55706cbbf039ef2924e34f5f7e7485e"
+    },
+    {
+     "pathId": "-5818331195840267651",
+     "object": "trap_295_ziyin",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-3686066740801242499"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "7298368132990067154"
+      },
+      "m_Name": "",
+      "_animator": {
+       "m_FileID": 0,
+       "m_PathID": "-328900083387794819"
+      },
+      "_modes": [
+       {
+        "m_FileID": 0,
+        "m_PathID": "-7633410540506908035"
+       }
+      ],
+      "_commonAbilities": [],
+      "_uiMountPoint": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_effectTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-6428323608712054147"
+      },
+      "_shadow": {
+       "m_FileID": 0,
+       "m_PathID": "7588833234856180349"
+      },
+      "_defaultBodyColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "_hideShadowOnRecycle": 0,
+      "_overrideGraphicBound": -1,
+      "_hudPluginReplacePairs": [],
+      "_showDebugName": 0,
+      "_skinHolder": {
+       "m_FileID": 0,
+       "m_PathID": "-604794153068070275"
+      },
+      "_motionMode": 0,
+      "_blockMode": 0,
+      "_ignoreBlockMode": 0,
+      "_isFixedRotation": 0,
+      "_occupiedRemainingCharacterCnt": 0,
+      "_useRealBornTimeFromAnim": 0,
+      "_buildCondition": {
+       "buildableType": 3,
+       "isTryingOverlapCharacater": 0,
+       "needSpecifyDirection": 0,
+       "limitByHostAttackRange": 0,
+       "limitByHostAbilityRange": 0,
+       "canNotBuildInHostAttackRange": 0,
+       "abilityName": "",
+       "tileKey": "tile_character",
+       "extraBuildConditionArray": {
+        "SerializedState": "[{\"_blackboardKey\":\"zi_tile_type\",\"_value\":\"Empty\",\"$type\":\"Torappu.Battle.FilterByTileBlackboard\"}]",
+        "SerializedObjectReferences": []
+       },
+       "advancedBuildableMask": 1,
+       "overlapOptions": {
+        "_verifySourceId": 0,
+        "_verifySourceIds": [],
+        "_verifySourceProfession": 0,
+        "_verifySourceProfessions": 0,
+        "_isAllConditionOR": 1,
+        "_overlapPriority": 0,
+        "_changeTargetGraphicColor": 0,
+        "_excludeSourceId": 0,
+        "_excludeSourceIds": [],
+        "_verifySourceTargetTokenRelationship": 0
+       },
+       "excludeNoTargetTile": 0,
+       "extraLocateRange": "",
+       "checkManuallyBuildableType": 0,
+       "manuallyBuildableType": 0,
+       "_excludeOccupiedByWalkEnemy": 0,
+       "allowWalkEnemyInHostRange": 0,
+       "_checkUpdateBuildable": 0
+      },
+      "_traitAbility": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_withdrawCostRecoverRatio": 0.5,
+      "_maxWithdrawCostRatioOfRawCost": 1,
+      "_directionTransform": {
+       "m_FileID": 0,
+       "m_PathID": "-4915816016494790019"
+      },
+      "_directionIndicator": {
+       "m_FileID": 0,
+       "m_PathID": "8765741676675922557"
+      },
+      "_startEffect": "",
+      "_deadEffect": "",
+      "_playStartVocal": 1,
+      "_showDeadTweenColor": 1,
+      "_useSpecificDeadAnim": 0,
+      "_onlyPlayStartEffectOnce": 0,
+      "_dontMoveCameraWhenFocus": 0,
+      "_disableCharInfoPanel": 0,
+      "_disableRotateWhenDead": 0,
+      "_disableSetDirectionWhenDummy": 0,
+      "_clearProjectileWhenDead": 0,
+      "_useIdForAudioSignalMask": 3,
+      "_skipBornAudioOnMoveLikeRespawnSelf": 0,
+      "_preprocessData": 0,
+      "_disableClickCharacterInfo": 0,
+      "_skillUiFollowHeadPint": 0,
+      "m_overrideBornTime": -1,
+      "_sideType": 1,
+      "_category": 2,
+      "_cardPolicy": 0,
+      "_alwaysShowHp": 0,
+      "_alwaysHideHp": 1,
+      "_alwaysHideSp": 0,
+      "_forceUseAllyHud": 0,
+      "_rewriteTileOptions": 0,
+      "_rewriteTileHeightTypeOnMode": 0,
+      "_rewriteTileHeightTypeOnModeBySelf": 0,
+      "_ignoreBlockAnyRoutes": 0,
+      "_setTileGraphicDirtyWhenSwitchMode": 0,
+      "_hideTileOptions": 0,
+      "_isInfinity": 0,
+      "_ignoreExcludeFromBattle": 0,
+      "_notShowInDeck": 0,
+      "_asRewardCardInLegionMode": 0,
+      "_rechargeOnlyOnce": 0,
+      "_willBuildOverlapBuffSource": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_assignDirectionToBBWhenTryingOverlap": 0,
+      "_updateCardStateAfterOverlapLikeSpawn": 0,
+      "_newCardStateAfterOverlapLikeSpawn": 3,
+      "_tokenCanBeOverlapDontAddTileBuff": 0,
+      "_withdrawable": 1,
+      "_ignoreParentWithdrawable": 0,
+      "_blockRadiusSquare": 0.4999903738498688,
+      "_filterTag": [],
+      "_hideSpBarWhenEmpty": 0,
+      "_hideSpBarWhenFull": 0,
+      "_hideSpBarWhenSkill": 0,
+      "_hideSpBarWhenNotHaveSkill": 0,
+      "_syncSpViaTiles": 0,
+      "_disableUIHub": 0,
+      "_disableUIHubExceptCustom": 0,
+      "_hitRangeId": "",
+      "_alwaysBlockFreeOptimize": 0,
+      "_customInitHpRatio": 0,
+      "_initHpRatio": 1,
+      "_customRecycleDelay": 0,
+      "_overrideRecycleDelay": 0
+     },
+     "sha256": "690a017c2fa6c8f053e1bdd84d02be99ed737193bcbd06c311c7158bf11acb28"
+    }
+   ]
+  },
   "trap_270_spawnp": {
    "bundle": "pkgrps/btl_pfb_tokens_4.ab",
    "asset": "dyn/battle/prefabs/[uc]tokens/trap_270_spawnp.prefab",
@@ -90490,6 +95302,583 @@
        "blackboard": [],
        "enableInitDirectionFromSource": false
       }
+     }
+    ]
+   }
+  },
+  "trap_tjgsd[mark]": {
+   "templateKey": "trap_tjgsd[mark]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+LogExtraBattleInfo, Assembly-CSharp",
+      "_logType": "SIMPLE",
+      "_key": "tjgsd_spawn",
+      "_loadKeyFromBlackBoard": false,
+      "_countInHostIfToken": false,
+      "_additionValue": 1,
+      "_additionValueKey": "",
+      "_attributeType": "NONE",
+      "_target": "BUFF_OWNER"
+     }
+    ]
+   }
+  },
+  "trap_tjgsd_skill": {
+   "templateKey": "trap_tjgsd_skill",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+      "_buff": {
+       "attributes": {
+        "abnormalFlags": [],
+        "abnormalImmunes": [],
+        "abnormalAntis": [],
+        "abnormalCombos": [],
+        "abnormalComboImmunes": [],
+        "attributeModifiers": []
+       },
+       "buffKey": "trap_tjgsd_skill[core]",
+       "loadFromDB": false,
+       "isDurableBuff": false,
+       "isDamageMissable": false,
+       "isSilenceable": false,
+       "isStunnable": false,
+       "isFreezable": false,
+       "isLevitatable": false,
+       "isGroundBoundable": false,
+       "statusResistable": "AUTOMATIC",
+       "templateKey": "trap_tjgsd_skill[core]",
+       "disableOverride": false,
+       "overrideKey": null,
+       "overrideType": "DEFAULT",
+       "maxStackCnt": 1,
+       "refreshRemainingTimeWhenStackMax": false,
+       "clearAllStackCntWhenTimeUp": false,
+       "maxValidStackCnt": -1,
+       "independentCharacterSource": false,
+       "overrideEffectKey": null,
+       "overrideOnEventPriority": false,
+       "onEventPriority": "DEFAULT",
+       "audioSignal": null,
+       "lifeTimeType": "LIMITED",
+       "takeSnapshotWhenExtend": false,
+       "durationKey": "_",
+       "remainingTimeKey": null,
+       "lifeTime": 1.0,
+       "triggerLifeType": "IMMEDIATELY",
+       "triggerCnt": 0,
+       "triggerInterval": -1.0,
+       "waitFirstTriggerInterval": true,
+       "firstTriggerInterval": -1.0,
+       "priority": -1,
+       "priorityBBKeys": [],
+       "stripBlackboardParamsWithBuffKey": false,
+       "blackboard": [],
+       "enableInitDirectionFromSource": false
+      },
+      "_buffOwner": "BUFF_OWNER",
+      "_useSpecialBuffSource": false,
+      "_specialBuffSource": "BUFF_SOURCE",
+      "_isDerivedBuff": false,
+      "_finishDerivedBuffIfParentFinish": false,
+      "_inherateSourceProjectileFromParentBuff": false,
+      "_hookEffectKeyFromSourceProjectile": false
+     }
+    ]
+   }
+  },
+  "trap_tjgsd_skill[core]": {
+   "templateKey": "trap_tjgsd_skill[core]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49sideKillTrapOnTileIfExists, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_noSource": true,
+      "_skipReborn": true,
+      "_trapId": "trap_285_tjggt"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+      "_conditionNode": {
+       "$type": "Torappu.Battle.Action.Nodes+Act49SideCheckCharacterTileType, Assembly-CSharp",
+       "_targetType": "BUFF_OWNER",
+       "_tileType": "Carp",
+       "_checkAnyTile": false
+      },
+      "_succeedNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+Act49SideDestroyCarpTile, Assembly-CSharp",
+        "_targetType": "BUFF_OWNER",
+        "_tileType": "Carp",
+        "_targetTileType": "Empty"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+        "_targetType": "BUFF_OWNER",
+        "_killSource": false,
+        "_noSource": false,
+        "_withdrawIfRallyPoint": false,
+        "_resultIfInRallyPointMode": false,
+        "_skipReborn": true,
+        "_noReason": false,
+        "_markReachExit": false,
+        "_switchState": false
+       }
+      ],
+      "_failNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+        "_conditionNode": {
+         "$type": "Torappu.Battle.Action.Nodes+Act49SideExtractCharacter, Assembly-CSharp",
+         "_targetType": "BUFF_OWNER"
+        },
+        "_succeedNodes": [
+         {
+          "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+          "_cardId": "trap_286_tjgsd",
+          "_playerSide": "DEFAULT",
+          "_excludeFromBattle": true
+         },
+         {
+          "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+          "_targetType": "BUFF_OWNER",
+          "_killSource": false,
+          "_noSource": false,
+          "_withdrawIfRallyPoint": false,
+          "_resultIfInRallyPointMode": false,
+          "_skipReborn": true,
+          "_noReason": false,
+          "_markReachExit": false,
+          "_switchState": false
+         }
+        ],
+        "_failNodes": [
+         {
+          "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+          "_targetType": "BUFF_OWNER",
+          "_killSource": false,
+          "_noSource": false,
+          "_withdrawIfRallyPoint": false,
+          "_resultIfInRallyPointMode": false,
+          "_skipReborn": true,
+          "_noReason": false,
+          "_markReachExit": false,
+          "_switchState": false
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "trap_zibin[write]": {
+   "templateKey": "trap_zibin[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Camp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
+     }
+    ]
+   }
+  },
+  "trap_zicai[write]": {
+   "templateKey": "trap_zicai[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Fortune"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
+     }
+    ]
+   }
+  },
+  "trap_zishan[write]": {
+   "templateKey": "trap_zishan[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Highland"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
+     }
+    ]
+   }
+  },
+  "trap_zishi[write]": {
+   "templateKey": "trap_zishi[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Food"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
+     }
+    ]
+   }
+  },
+  "trap_ziyin[write]": {
+   "templateKey": "trap_ziyin[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Trigger"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
+     }
+    ]
+   }
+  },
+  "trap_ziyou[write]": {
+   "templateKey": "trap_ziyou[write]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+Act49SideWriteCharacter, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_tileType": "Anchor"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 0.0
+      }
+     }
+    ],
+    "ON_BUFF_FINISH": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+      "_cardId": "trap_286_tjgsd",
+      "_playerSide": "DEFAULT",
+      "_excludeFromBattle": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterSpineColor, Assembly-CSharp",
+      "_target": "BUFF_OWNER",
+      "_color": "BLACK",
+      "_lockColor": false,
+      "_setColorDirectly": true,
+      "_newColor": {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1.0
+      }
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_killSource": false,
+      "_noSource": true,
+      "_withdrawIfRallyPoint": false,
+      "_resultIfInRallyPointMode": false,
+      "_skipReborn": true,
+      "_noReason": true,
+      "_markReachExit": false,
+      "_switchState": false
      }
     ]
    }

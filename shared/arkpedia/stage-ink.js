@@ -32,6 +32,8 @@
 //   (`_enemyAbleToBlockPrintingKeys`), standing on a character tile stops the characters of that tile and of every
 //   character tile joined to it (up, down, left, right) from being printed. The damage still falls.
 // - A writer (挟潮) changes an empty tile's character to `Camp` during the battle (enemy-ink-features.js).
+// - The Writing Knife takes a tile's character into the hand as a card, and the card writes it on an empty tile
+//   (stage-ink-cards.js). A special tile (`tile_characterf`) takes only the Knife and the cards [PRTS].
 // Readings [inference]:
 // - What a character summons appears on that tile and walks to the nearest objective.
 // - A summoned unit is not counted among the level's enemies.
@@ -51,6 +53,9 @@ export const PRINT_BLOCKERS = Object.freeze(['enemy_10166_tjgdlb', 'enemy_10166_
 /** The characters a level may write on its tiles, as far as they are built. */
 export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland']);
 export const INK_RIDGE = 'trap_285_tjggt';
+export const INK_KNIFE = 'trap_286_tjgsd';
+/** The character each card writes, and so the card a character is taken as. */
+export const INK_CARD_OF = Object.freeze({ Fortune: 'trap_289_zicai', Food: 'trap_290_zishi', Camp: 'trap_291_zibin', Highland: 'trap_292_zishan', Anchor: 'trap_294_ziyou', Trigger: 'trap_295_ziyin' });
 /** 挟潮: writes `Camp` on an empty tile. */
 export const INK_WRITERS = Object.freeze(['enemy_10167_tjgsfj', 'enemy_10167_tjgsfj_2']);
 /** Enemies whose part in the printing is built (enemy-ink-features.js). */
@@ -89,7 +94,8 @@ export function compileInkRule(rune) {
 }
 
 /** True when everything in the original level that takes part in the printing is built: only the built characters on
- * its tiles, only the built enemies of the event, no card that is handed out, no placed device and no branch. */
+ * its tiles, only the built enemies of the event, no card handed out but the Writing Knife, no placed device and no
+ * branch. */
 export function inkSupported(level) {
   const tiles = (level.mapData?.tiles ?? []).filter(t => CHARACTER_TILES.includes(t.tileKey));
   const typed = t => { const bb = t.blackboard ?? []; return bb.length === 1 && bb[0].key === 'zi_tile_type' && bb[0].value === 0 && INK_CHARACTERS.includes(bb[0].valueStr); };
@@ -97,8 +103,9 @@ export function inkSupported(level) {
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []), insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
   const ids = (level.enemyDbRefs ?? []).map(r => r.id).filter(id => /tjg/.test(id));
   return tiles.length > 0 && tiles.every(t => typed(t) && shaped(t))
-    // A card with no copies (the Ridge every level lists) is never in the hand.
-    && cards.every(c => c.initialCnt === 0) && !insts.length && !Object.keys(level.branches ?? {}).length
+    // A card with no copies (the Ridge every level lists; a character card until the Knife takes its character) is not
+    // in the hand. The one card a level hands out is the Writing Knife.
+    && cards.every(c => c.initialCnt === 0 || c.initialCnt === 1 && c.inst?.characterKey === INK_KNIFE && c.hidden !== true) && !insts.length && !Object.keys(level.branches ?? {}).length
     && ids.every(id => INK_ENEMIES.includes(id))
     && !(level.enemyDbRefs ?? []).some(r => INK_ENEMIES.includes(r.id) && r.overwrittenData != null && Object.values(r.overwrittenData).some(v => v?.m_defined));
 }

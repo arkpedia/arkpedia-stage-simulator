@@ -1,16 +1,16 @@
-# The ink event's printing (TA stages): stamps, Wealth, Soldier, Stamp, Food and Highland characters, the Ridge, first six enemies
+# The ink event's printing (TA stages): stamps, characters, the Ridge, the Writing Knife and its cards, first six enemies
 
 The first part of the ink event (PRTS 辞岁行, stages TA, client id `act49side`): the printing system `env_037_act49side_print_manager`, the character tiles `tile_character` / `tile_characterf` (PRTS 字格) with the characters Wealth (`Fortune`, PRTS 财), Soldier (`Camp`, PRTS 兵), Stamp (`Trigger`, PRTS 印), Food (`Food`, PRTS 食) and Highland (`Highland`, PRTS 山) with its Ridge `trap_285_tjggt` (PRTS 山脊), and the enemies 操戈 `enemy_10164_tjgxb`, 挽弓 `enemy_10165_tjggb`, 拔山 `enemy_10166_tjgdlb`, 挟潮 `enemy_10167_tjgsfj` and the friendly 饷事 `enemy_3012_tjgcb` and 炊事 `enemy_3013_tjglb`.
 
-- **Review:** `shared/arkpedia/stage-ink.js` (`inkNativeReviewed`, `compileInkRule`, `inkSupported`), `shared/arkpedia/stage-ink-ridge.js` (`ridgeChecks`, `ridgeDefinition`, compiled into the device runtime) and `shared/arkpedia/enemy-ink-features.js` (one native check for each enemy). Runtime: `server/sim/content/arkpedia-stage-ink.js` (`b.stageInk`) and `server/sim/content/arkpedia-enemy-ink.js`.
+- **Review:** `shared/arkpedia/stage-ink.js` (`inkNativeReviewed`, `compileInkRule`, `inkSupported`), `shared/arkpedia/stage-ink-ridge.js` (`ridgeChecks`, `ridgeDefinition`, compiled into the device runtime), `shared/arkpedia/stage-ink-cards.js` (`knifeChecks`, `cardChecks`; the stage compiler writes the Knife and the cards into the stage's tokens) and `shared/arkpedia/enemy-ink-features.js` (one native check for each enemy). Runtime: `server/sim/content/arkpedia-stage-ink.js` (`b.stageInk`) and `server/sim/content/arkpedia-enemy-ink.js`.
 - **Sources:** the pinned client system, prefabs, templates and records; the attack clip's events (`tools/arkpedia/ink-animations.mjs`); PRTS's pages for the event, the tile, the units, and the levels' own pages (TA-2, TA-3, TA-5, TA-6, TA-EX-1, TA-TR-1), whose "special terrain" section states the print's rules. The system's rules are compiled code, so they are read from PRTS and marked `[PRTS]` in the code.
-- **Opens:** TA-1, TA-2, TA-3, and TA-EX-1 with its Challenge (1,343 available). Every other TA level waits for a character, card or enemy that is not built yet.
+- **Opens:** TA-1, TA-2, TA-3, TA-9, TA-EX-1 and TA-EX-2 with their Challenges, and TA-S-2 (1,347 available). Every other TA level waits for a character, card or enemy that is not built yet.
 
 ## What it does
 
 - **Character tile:** low ground, melee units only, everything walks over it. The level writes a character on it, or none.
 - **The stamps:** the system gains 1 SP a second from the level's starting SP (TA-1: 35 of 40, so 5 s, then every 40 s). Full, the stamps drop on every character tile: a unit of the players' side standing on one takes 1,000 True damage, a neutral or enemy unit 3,000.
-- **Print:** 0.3 s later each tile's character takes effect, bottom row first, then leftmost column (the field's last row is the bottom one).
+- **Print:** 0.3 s later each tile's character takes effect, bottom row first, then leftmost column (row 0 is the bottom row, as in the game's own numbering).
   - **Wealth:** one 饷事 appears on the tile. It is friendly (a neutral unit), attacks nothing, walks to the objective and gives 7 DP there. It costs no Life Point and is not counted.
   - **Soldier:** two of the level's 操戈 for each tile. All Soldier tiles of the field summon in one line, tile by tile, 0.3 s between each soldier. They walk to the objective as enemies, are not counted among the level's enemies, and each costs a Life Point if it gets through.
   - **Stamp (the Trigger character):** being printed does nothing. It has its own clock, one for the whole field (5 of 10 SP at the start, 1 SP a second). Full, it waits; once a unit that is no device stands on a Stamp tile, the print's SP is filled: the stamps drop at once, and both clocks start again.
@@ -22,7 +22,11 @@ The first part of the ink event (PRTS 辞岁行, stages TA, client id `act49side
 - **拔山:** takes 40% of the stamp's damage, and stops prints as above.
 - **挟潮:** checks once a second. Standing on an empty character tile it stops and casts (1.167 s); at the clip's event (0.667 s) the tile, if still empty, becomes a Soldier tile. It writes once in its life.
 - **炊事:** see Food.
-- **Not built yet:** the character Anchor (友) and the two that cannot be taken; the Writing Knife and the character cards; the other enemies of the event. A level with any of them stays closed (`inkSupported`).
+- **Writing Knife** (`trap_286_tjgsd`, PRTS 书刀; 20 DP, one in the hand): it is put on a character tile, also one with a Ridge. After 1 s it leaves, and in this order: a Ridge on its tile is broken (the operator on that Ridge dies with it); then the tile's character, if it has one, is taken: the tile is empty and the character is in the hand as its card. While a character is held the Knife cannot be used. With nothing to take it just comes back. It can be used again 5 s after it left.
+- **Character cards** (`trap_289_zicai` Wealth, `trap_290_zishi` Food, `trap_291_zibin` Soldier, `trap_292_zishan` Mountain, `trap_294_ziyou` Friend, `trap_295_ziyin` Stamp; 0 DP): a card is put on an empty character tile and writes its character there at once. After 0.5 s it leaves and the Knife is back in the hand.
+- **Special character tiles** (`tile_characterf`): the Knife and the cards go on them; an operator does not. They are stamped and printed like the others.
+- **In the client:** the card strip shows the Knife, and a character's card while it is held; the note under the counters reads "holding Wealth". The Knife is a white mark on its tile for its second, a card a black one. "Mountain" is the game's English name for the Highland character.
+- **Not built yet:** the character Anchor (友) and the two that cannot be taken (鱼, 占); the other enemies of the event. A level with any of them stays closed (`inkSupported`).
 
 ## Inferences, for the owner to check in the game
 
@@ -37,6 +41,10 @@ The first part of the ink event (PRTS 辞岁行, stages TA, client id `act49side
 - A Ridge is put down even when an enemy stands on the Highland tile (a device can be deployed under an enemy; the Ridge's own template only removes what is deployed on its tile). An operator on the tile stops the print (PRTS).
 - A 炊事 or 饷事 that meets a Ridge on its way waits behind it, as anything that walks does. In TA-EX-1 the three Ridges close all three lanes, so they wait there until a Ridge is broken. PRTS's pages do not say.
 - Of several operators within a 炊事's reach in the same moment, the nearest gets the SP.
+- The Knife and the cards are not bodies on the field here. In the game they are invincible devices that block nothing and take no deployment slot; the difference would show only where something targets or counts devices.
+- The Knife and the cards are refused on a tile where a unit of the players' side stands (also a Ridge with an operator on it). The prefabs' overlap options let an operator be deployed where the Knife is, and the Knife where a Ridge is; nothing lets it go where an operator already stands.
+- A character whose card the level does not list is not taken.
+- PRTS's page of the Knife describes a case that is not built: a Knife waiting on a Mountain tile when the print puts a Ridge there is forced out, and tiles processed after it may count as stopped. Here the Knife's second runs on, and it then breaks that Ridge and takes the character.
 
 ## Corrected on 2026-12-01
 
@@ -45,6 +53,8 @@ The first commit (`c0a5b199`) had two readings wrong; the levels' pages on PRTS 
 - A 饷事 (a neutral unit) on a character tile takes 3,000 from the stamps, not 1,000. That is all its HP.
 - Soldier tiles do not summon side by side: the whole field is one line, 0.3 s between each soldier.
 
+Commit `2742143e` processed the tiles top row first for one push: it took a stage's row 0 for the top of the field. Row 0 is the bottom row (the game's own numbering), so the tiles go in rising row order. It changes only the order in which Soldier tiles on different rows summon.
+
 ## Checks
 
-- `test/arkpedia-stage-ink.test.js`: the reviewed sources and the rune; which levels open; stamp times and damage; the Wealth carrier, its delay, exit and exact DP; Soldier summons and their one line; the Stamp tile's clock; what stops a print, patch by patch; 操戈's layers and limits; 挽弓's three shots and preference; 挟潮's write; the Ridge's source review; Highland (the Ridge, the operator on top, its tile out of the print, the Ridge's end); an operator or an enemy on a Highland tile; Food (the 炊事, the exact SP, waiting at a Ridge, leaving the field).
+- `test/arkpedia-stage-ink.test.js`: the reviewed sources and the rune; which levels open; stamp times and damage; the Wealth carrier, its delay, exit and exact DP; Soldier summons and their one line; the Stamp tile's clock; what stops a print, patch by patch; 操戈's layers and limits; 挽弓's three shots and preference; 挟潮's write; the Ridge's source review; Highland (the Ridge, the operator on top, its tile out of the print, the Ridge's end); an operator or an enemy on a Highland tile; Food (the 炊事, the exact SP, waiting at a Ridge, leaving the field); the tiles' order across rows; the Knife's and the cards' source review; taking and placing a character with the exact times, DP and the Knife's 5 s; the Knife on an empty tile, on a Ridge, on an occupied tile; special tiles.

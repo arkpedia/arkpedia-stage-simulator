@@ -60,6 +60,7 @@ import { PRTS_STATIC_FORMS, prtsStaticFormReviewed } from '../../shared/arkpedia
 import { bombLoaderDefinition } from '../../shared/arkpedia/stage-bomb-loader.js';
 import { electricCoilDefinition } from '../../shared/arkpedia/stage-electric-coils.js';
 import { stunTokenDefinition } from '../../shared/arkpedia/stage-supply-tokens.js';
+import { inkKnifeDefinition, inkCardDefinition } from '../../shared/arkpedia/stage-ink-cards.js';
 import { witheredAltarDefinition } from '../../shared/arkpedia/stage-withered-altars.js';
 import { workerDefinition } from '../../shared/arkpedia/stage-workers.js';
 import { alladyDefinition } from '../../shared/arkpedia/stage-allerdale.js';
@@ -155,7 +156,9 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     syntheticRoutes.push(index);
   }
   if (!Object.keys(paths).length) throw Error('Playback export has no paths and no route to synthesize');
-  const tokens = (geometry.suppliedUnits?.deployable_tokens ?? []).filter(t => t.count !== 0 || STAGE_TOKEN_UNITS[t.unit_id]?.supplyCard).map(t => {
+  // A character card starts at none; it is in the stage only where a Writing Knife can fill it.
+  const knife = (geometry.suppliedUnits?.deployable_tokens ?? []).some(t => STAGE_TOKEN_UNITS[t.unit_id]?.behavior === 'ink-knife' && t.count > 0);
+  const tokens = (geometry.suppliedUnits?.deployable_tokens ?? []).filter(t => t.count !== 0 || STAGE_TOKEN_UNITS[t.unit_id]?.supplyCard || knife && STAGE_TOKEN_UNITS[t.unit_id]?.behavior === 'ink-card').map(t => {
     const spec = STAGE_TOKEN_UNITS[t.unit_id];
     if (!spec) throw Error(`Unsupported stage token: ${t.unit_id}`);
     const token = tokenData.tokens[t.unit_id];
@@ -164,6 +167,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     const behavior = spec.behavior === 'stun-pulse' ? stunTokenDefinition(t) : spec.behavior === 'electric-coil' ? electricCoilDefinition(t)
       : spec.behavior === 'withered-altar' ? witheredAltarDefinition(t) : spec.behavior === 'interference-mine' ? mineDefinition(t) : spec.behavior === 'demolition' ? demolitionDefinition(t) : spec.behavior === 'roadblock' ? roadblockDefinition(t)
       : spec.behavior === 'mushroom-worker' ? workerDefinition(t)
+      : spec.behavior === 'ink-knife' ? inkKnifeDefinition() : spec.behavior === 'ink-card' ? inkCardDefinition(t.unit_id)
       : spec.behavior === 'range-supply' ? rangeSupplyDefinition(t.unit_id, t)
       // Allerdale's Guard aims at the ally on the tile it faces (stage-allerdale.js), so the card asks for a facing.
       : spec.behavior === 'barrier' ? (alladyDefinition({ level: 1, skillLevel: 1, skillIndex: 0 }), { chooseFacing: true })
