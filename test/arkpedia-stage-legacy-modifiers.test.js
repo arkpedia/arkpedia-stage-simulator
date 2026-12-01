@@ -18,7 +18,8 @@ test('legacy character penalties share selectors and live stat modifiers across 
   assert.deepEqual(p.stage.rules.characterAttributes,[{professionMask:mask,buildableMask:position==='ALL'?3:1,multipliers:{[field]:.5}}]);
   const profession=mask===12?'MEDIC':'PIONEER';
   assert.deepEqual(stageCharacterMultipliers(p.stage.rules,{profession,position:'MELEE'}),{[field]:.5});
-  if(mask===12) assert.deepEqual(stageCharacterMultipliers(p.stage.rules,{profession:'TANK',position:'MELEE'}),{},'source mask 12 means Medic + Supporter, despite translated description');
+  if(mask===12) { assert.deepEqual(stageCharacterMultipliers(p.stage.rules,{profession:'TANK',position:'MELEE'}),{[field]:.5},'mask 12 is Medic + Defender, as the stage says');
+   assert.deepEqual(stageCharacterMultipliers(p.stage.rules,{profession:'SUPPORT',position:'MELEE'}),{}); }
   if(position==='MELEE') assert.deepEqual(stageCharacterMultipliers(p.stage.rules,{profession,position:'RANGED'}),{});
   const op=Object.values(c.mvp.operators).find(o=>o.profession===profession);
   const b=make(p.stage,[op.id]); b.addDp('arkpedia',99);

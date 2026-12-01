@@ -9,7 +9,7 @@ import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 const context = await loadContentContext();
 const restrictions = { '0-4': ['SNIPER'], '0-9': ['TANK'], '1-9': ['TANK'], '2-1': ['CASTER'],
-  '2-2': ['SUPPORT'], '2-6': ['CASTER'], '5-7': ['SNIPER', 'TANK'] };
+  '2-2': ['SUPPORT'], '2-6': ['CASTER'], '5-7': ['SNIPER', 'CASTER'] }; // 5-7 Challenge (mask 34): "Sniper and Caster Operators may not be deployed"
 test('seven original challenge rules restrict deployment without removing squad members', async () => {
   for (const [id, classes] of Object.entries(restrictions)) {
     const p = await planStage(context, id + '_challenge_mode');
@@ -42,7 +42,7 @@ test('deployment exclusions compose; unreviewed token, terrain and predefined ca
   const rune = professionMask => ({ key: 'cbuff_excluded', difficultyMask: 'ALL', professionMask, buildableMask: 'ALL', blackboard: [] });
   const compile = runes => compileStageRules({ id: 'fixture' }, { schemaVersion: 1, stageId: 'fixture',
     source: { commit: 'a'.repeat(40), sha256: 'b'.repeat(64) }, runes });
-  assert.equal(compile([rune('TANK'), rune('SNIPER')]).deploymentExcludedProfessionMask, 34);
+  assert.equal(compile([rune('TANK'), rune('SNIPER')]).deploymentExcludedProfessionMask, 6);
   for (const bad of [rune('TRAP'), rune('TOKEN'), rune(1023), rune(0), rune(1.5),
     { ...rune('SNIPER'), buildableMask: 'RANGED' },
     { ...rune('TANK'), blackboard: [{ key: 'include_predefined', value: 1, valueStr: null }] }])

@@ -34,7 +34,7 @@ test('NORMAL rules apply only to normal difficulty, and malformed exclusions can
 test('profession restrictions apply to both ordinary and support cards through the same roster contract', () => {
   const d = { ...mvp, stage: { ...mvp.stage, battle: { ...mvp.stage.battle, excluded_profession_mask: 33 } } };
   const excluded = excludedStageOperators(d.stage, d.operators);
-  for (const op of Object.values(d.operators)) assert.equal(excluded.has(op.id), ['CASTER', 'TANK'].includes(op.profession));
+  for (const op of Object.values(d.operators)) assert.equal(excluded.has(op.id), ['WARRIOR', 'CASTER'].includes(op.profession)); // mask 33: Guard and Caster (7-17 Challenge's own text)
   const caster = Object.values(d.operators).find(o => o.profession === 'CASTER'), denied = defaultBuild(caster);
   const allowed = defaultBuild(d.operators.char_123_fang);
   assert.throws(() => new StandardBattle(d, { operators: [denied] }), /excludes/);

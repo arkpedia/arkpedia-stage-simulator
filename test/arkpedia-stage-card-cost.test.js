@@ -21,7 +21,8 @@ function fixture(ids, rules = rule()) {
 }
 test('original named and combined profession masks compile without broadening the scope', async () => {
   for (const [id, professionMask, buildableMask, scale] of [
-    ['0-7_challenge_mode', 1, 3, 3], ['2-5_challenge_mode', 3, 3, 2],
+    // 0-7 writes the name CASTER (32); 2-5 the number 3 ("Guard and Sniper"); BW-2 68 ("Defender and Specialist").
+    ['0-7_challenge_mode', 32, 3, 3], ['2-5_challenge_mode', 3, 3, 2],
     ['bw-2_challenge_mode', 68, 3, 2], ['0-11_challenge_mode', 1023, 1, 3], ['gt-hx-3_challenge_mode', 256, 3, 3],
   ]) {
     const { receipt } = await loadStageRuleReceipt(process.cwd(), id);

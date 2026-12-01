@@ -25,6 +25,8 @@ import { createDamagePanel } from './damage-panel.js';
 import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/shared/arkpedia/stage-mode-rules.js';
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
+import { applyStageContracts } from '/shared/arkpedia/stage-contracts.js';
+import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 const escape = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -82,7 +84,15 @@ let activeStage;
 try {
   ({ entry: activeStage } = await applyStage(data, stageIndex, requested, fetch, { experimental, embeddedDefault: !requested }));
   document.title = `${data.stage.code} ${data.stage.name} · Arkpedia stage simulator`;
+  // A Contingency Contract level: `contracts=` lists the chosen contracts by their rune ids, comma-separated.
+  const chosenContracts = (query.get('contracts') ?? '').split(',').map(id => id.trim()).filter(Boolean);
+  if (chosenContracts.length) try { data.stage = applyStageContracts(data.stage, chosenContracts, compileStageRules); }
+  catch (error) {
+    app.innerHTML = `<div class="frame"><h1>${escape(data.stage.code)}: these contracts cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${stageHref(activeStage)}">Open the level without contracts</a></p></div>`;
+    error.contracts = true; throw error;
+  }
 } catch (error) {
+  if (error.contracts) throw error;
   const available = (error.stages ?? stageIndex.stages.filter(stage => !stage.testOnly) ?? []).slice(0, 12).map(stage =>
     `<a href="${stageHref(stage)}">${escape(stage.code)} ${escape(stage.name)}</a>`).join(', ');
   const hint = error.code === 'STAGE_TEST_ONLY'
@@ -801,7 +811,8 @@ function drawHud() {
   objectiveClock.textContent = reading.deadline == null ? '' : ` · ${reading.deadline} left`;
   objectiveClock.setAttribute('aria-label', reading.deadline == null ? '' : `Defeat all enemies: ${reading.deadline} remaining`);
   // The ink event's printing: how long until the stamps drop.
-  const stageNote = workspace.querySelector('#stage-note'), note = battle.stageInk?.status ?? null;
+  const chosen = data.stage.contractsChosen, contractNote = chosen ? `${chosen.ids.length} contract${chosen.ids.length === 1 ? '' : 's'}, risk ${chosen.score}` : null;
+  const stageNote = workspace.querySelector('#stage-note'), note = [contractNote, battle.stageInk?.status ?? null].filter(Boolean).join(' · ') || null;
   stageNote.hidden = note == null;
   stageNote.textContent = note == null ? '' : ` · ${note}`;
   for (const [id, value] of Object.entries({

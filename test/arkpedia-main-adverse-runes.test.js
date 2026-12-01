@@ -23,7 +23,8 @@ test('11-14 adverse: every operator redeploys 30 s later', async () => {
   assert.equal(stageCardRespawnTime({ stageCardRules: {} }, record), 70, 'no rule, no change');
 });
 
-for (const [id, mask, banned] of [['11-9_adverse_environment', 34, ['SNIPER', 'TANK']], ['11-18_adverse_environment', 72, ['SUPPORT', 'SPECIAL']]])
+for (const [id, mask, banned] of // The classes are the stages' own texts: 11-9 "Caster and Sniper", 11-18 "Medic and Specialist".
+[['11-9_adverse_environment', 34, ['SNIPER', 'CASTER']], ['11-18_adverse_environment', 72, ['MEDIC', 'SPECIAL']]])
   test(`${id}: ${banned.join(' and ')} cannot be brought; preplaced units are untouched`, async () => {
     const stage = await load(id);
     assert.equal(stage.battle.excluded_profession_mask, mask);

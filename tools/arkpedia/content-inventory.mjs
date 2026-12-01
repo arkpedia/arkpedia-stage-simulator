@@ -8,7 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { REGULAR_OPERATORS, assertRegularOperator } from '../../shared/arkpedia/operators.js';
 import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-devices.js';
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
-import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource } from './build-stage.mjs';
+import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource, CONTRACT_BASE_LEVELS } from './build-stage.mjs';
+import { compileStageContracts } from '../../shared/arkpedia/stage-contracts.js';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
@@ -256,6 +257,15 @@ export async function planStage(context, id, { compile = true, waves = false } =
   if (compile && blockers.length === 0) {
     try { stage = compileStage({ ...context, records, support, source, geometry, devices, deviceInstances, conditional, rules, environment, waveProgram, mode, water, mire, reeds, huiMing, enemyBlackboards, enemyAttributes, enemyAliases: localEnemies.aliases }); }
     catch (error) { blockers.push({ kind: 'compile', id, message: error.message }); }
+    // An opened Contingency Contract level carries its contracts (stage-contracts.js): each compiled against the
+    // level's own rules now, so the battle only has to merge the chosen ones.
+    if (stage && CONTRACT_BASE_LEVELS.has(id)) try {
+      const path = 'data/arkpedia-ccb-contracts.json', bytes = await readFile(join(context.root, path)), all = JSON.parse(bytes);
+      if (!all.levels?.[id]) throw Error('Missing contract source');
+      stage.contracts = compileStageContracts({ compile: compileStageRules, source, receipt: rules, stage, data: all.levels[id],
+        origin: { repository: all.source.repository, commit: all.source.commit, path: all.source.path, digest: all.digest } });
+      localSources.push({ path, sha256: digest(bytes) });
+    } catch (error) { blockers.push({ kind: 'contracts', id, message: error.message }); }
   }
   const uniqueLocalSources = new Map();
   for (const source of localSources) {

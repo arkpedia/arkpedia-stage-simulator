@@ -65,7 +65,7 @@ export function compileStageRules(source, receipt) {
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
-  const characterAttributes = [], enemySkillScoped = {};
+  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {};
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {};
@@ -246,6 +246,18 @@ export function compileStageRules(source, receipt) {
         throw Error('Unsupported additive character attribute rule');
       characterAttributes.push({ professionMask, buildableMask, ...(ids ? { ids } : {}), ...(side ? { side } : {}),
         [additive ? 'additions' : 'multipliers']: multipliers });
+      continue;
+    }
+    // Contingency Contract: every unit of the players' side, an attribute scaled by 1 + value; runes of this kind add
+    // their values before the scale is taken ("同类效果叠加").
+    if (rune.key === 'char_attribute_additive_mul') {
+      const entries = rune.blackboard ?? [];
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || !entries.length) throw Error('Unsupported character attribute targeting');
+      for (const entry of entries) {
+        const field = { atk: 'atk', def: 'def', max_hp: 'maxHp' }[entry.key];
+        if (!field || !Number.isFinite(entry.value) || entry.value === 0 || entry.valueStr) throw Error(`Unsupported character attribute: ${entry.key}`);
+        characterAdditiveScale[field] = (characterAdditiveScale[field] ?? 0) + entry.value;
+      }
       continue;
     }
     if (rune.key === 'char_blockcnt_add') {
@@ -593,6 +605,10 @@ export function compileStageRules(source, receipt) {
   // The two areas and the view's move between them come together (17-18).
   if (!!mainline17Areas !== mainline17Room) throw Error('Unsupported chapter 17 boss rule');
   for (const name of hiddenGroupsOff) hiddenGroups[name] = false;
+  if (Object.keys(characterAdditiveScale).length) {
+    if (Object.values(characterAdditiveScale).some(v => !(1 + v > 0))) throw Error('Invalid character attribute scale');
+    characterAttributes.push({ professionMask: 1023, buildableMask: 3, multipliers: Object.fromEntries(Object.entries(characterAdditiveScale).map(([k, v]) => [k, 1 + v])) });
+  }
   return { variant: source.variant?.kind ?? null, source: receipt.source, battle, enemies, enemyAdd, hiddenGroups,
     ...(sightSystem ? { sightSystem } : {}),
     ...(revenantBeams ? { revenantBeams } : {}),

@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Original ProfessionMask bits (distinct from handbook class order).
-export const PROFESSION_BITS = Object.freeze({ CASTER: 1, SNIPER: 2, MEDIC: 4, SUPPORT: 8,
-  WARRIOR: 16, TANK: 32, SPECIAL: 64, TOKEN: 128, TRAP: 256, PIONEER: 512 });
+// Original ProfessionMask bits (the game's ProfessionCategory; distinct from handbook class order). A rune writes its
+// mask as a name or as a number. The numbers are settled by stage texts beside their runes: 1 Guard (PS-2 Challenge),
+// 3 Guard and Sniper (2-5 Challenge), 5 Guard and Defender (LE-EX-1 Challenge), 12 Medic and Defender (3-5 Challenge),
+// 34 Sniper and Caster (5-7 Challenge), 68 Defender and Specialist (BW-2 Challenge), and Ink-Stained Archive's
+// contracts (4 Defender, 17 Guard and Supporter, 96 Caster and Specialist). Until 2026-12-01 this table had Caster,
+// Medic, Supporter, Guard and Defender on each other's bits, so numeric masks named the wrong classes.
+export const PROFESSION_BITS = Object.freeze({ WARRIOR: 1, SNIPER: 2, TANK: 4, MEDIC: 8,
+  SUPPORT: 16, CASTER: 32, SPECIAL: 64, TOKEN: 128, TRAP: 256, PIONEER: 512 });
 export const BUILDABLE_BITS = Object.freeze({ NONE: 0, MELEE: 1, RANGED: 2, ALL: 3 });
 export function cardRuleMask(value, bits, maximum) {
   const mask = typeof value === 'string' ? bits[value] : value;

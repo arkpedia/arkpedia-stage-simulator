@@ -22,19 +22,20 @@ test('TW-EX4 challenge multiplies character ATK after skill bonuses and does not
   assert.deepEqual(h.b.errors, []);
 });
 
-test('CB-EX6 challenge applies -1 Block only to Vanguards and Casters, across movement and redeployment', async () => {
+test('CB-EX6 challenge applies -1 Block only to Guards and Vanguards, across movement and redeployment', async () => {
+  // The stage's text: "Guard and Vanguard Operators have -1 Block" (mask 513).
   const p = await planStage(c, 'cb-ex6_challenge_mode'); assert.deepEqual(p.blockers, []);
   assert.deepEqual(p.stage.rules.characterAttributes, [{ professionMask: 513, buildableMask: 3, additions: { blockCnt: -1 } }]);
   for (const profession of ['PIONEER', 'CASTER', 'WARRIOR', 'TOKEN']) {
     const op = chessRec({ id: 'block_' + profession, profession, stats: { blockCnt: profession === 'CASTER' ? 0 : 2 } });
     const h = makeBattle({ content: 'none', autoFinish: false, defs: { chess: { [op.chessId]: op } },
       units: [{ chessId: op.chessId, row: 9, col: 6 }], setup: b => installNativeStageRules(b, p.stage.rules) });
-    h.b.start(); const u = h.b.allyUnits[0], expected = profession === 'CASTER' ? 0 : profession === 'PIONEER' ? 1 : 2;
+    h.b.start(); const u = h.b.allyUnits[0], expected = profession === 'CASTER' ? 0 : ['PIONEER', 'WARRIOR'].includes(profession) ? 1 : 2;
     assert.equal(u.s.blockCnt, expected);
     h.b.addBuff(u, { key: 'skillBlock', mods: { blockCnt: 1 } });
-    assert.equal(u.s.blockCnt, profession === 'CASTER' ? 0 : expected + 1);
+    assert.equal(u.s.blockCnt, expected + 1);
     h.b.emit('deploy', { unit: u, move: true });
-    assert.equal(u.s.blockCnt, profession === 'CASTER' ? 0 : expected + 1);
+    assert.equal(u.s.blockCnt, expected + 1);
     h.b._remove(u, 'retreat'); h.b._deploy(u, { tile: [9, 6] }); assert.equal(u.s.blockCnt, expected);
     assert.deepEqual(h.b.errors, []);
   }

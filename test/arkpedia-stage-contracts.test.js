@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The contracts of Ink-Stained Archive (shared/arkpedia/stage-contracts.js; source data/arkpedia-ccb-contracts.json).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
+import { contractRune, contractRunes, applyStageContracts, stageContractList } from '../shared/arkpedia/stage-contracts.js';
+import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
+import { stageSquadLimit } from '../shared/arkpedia/stage-roster.js';
+import { INK_KNIFE, INK_CARD_OF } from '../shared/arkpedia/stage-ink.js';
+import { CCB_ARCHIVE, CCB_LEVELS } from '../tools/arkpedia/ccb-contracts.mjs';
+import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
+import { StandardBattle } from '../server/sim/arkpedia.js';
+
+const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url)));
+const manifest = await read('../data/arkpedia-library.json'), source = await read('../data/arkpedia-ccb-contracts.json');
+const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+const ARCHIVE = 'level_crisis_v2_05-01', OPS = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_121_lava'];
+const base = await loader.load(manifest.stages.find(s => s.id === ARCHIVE));
+const withContracts = ids => applyStageContracts(base, ids, compileStageRules);
+const battle = stage => { const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 }); b.autoFinish = false; return b; };
+const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'forbid_location_1', 'forbid_location_2', 'global_costrecovery_1', 'global_costrecovery_2',
+  'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'tjgsd_cost_1'];
+
+test('the contract source is a copy of one level\'s slice, with its origin and its own digest', () => {
+  assert.deepEqual(Object.keys(source.levels), Object.keys(CCB_LEVELS));
+  assert.equal(source.source.repository, CCB_ARCHIVE.repository); assert.ok(source.source.commit.startsWith(CCB_ARCHIVE.commit)); assert.equal(source.source.path, CCB_ARCHIVE.path);
+  assert.match(source.source.upstream, /OpenBachelorS/);
+  assert.equal(source.digest, createHash('sha256').update(JSON.stringify(source.levels)).digest('hex'), 'the copy was not edited by hand');
+  const level = source.levels[ARCHIVE], all = level.groups.flatMap(g => g.contracts);
+  assert.deepEqual([level.map.id, level.map.name, level.groups.length, all.length], ['crisis_v2_05-01', 'Ink-Stained Archive', 9, 64]);
+  assert.equal(new Set(all.map(c => c.runeId)).size, 64);
+  // Of a selector, only these three fields are in this level's contracts.
+  assert.deepEqual([...new Set(all.flatMap(c => c.effects.flatMap(e => Object.keys(e.selector))))].sort(), ['buildableMask', 'heightTypeMask', 'professionMask']);
+});
+
+test('a contract\'s rune becomes a level rune only with the selector its kind is known with', () => {
+  const rune = (key, selector, blackboard = [{ key: 'value', value: 1 }]) => ({ key, selector, blackboard });
+  assert.deepEqual(contractRune(rune('global_lifepoint', { heightTypeMask: 3 })), { difficultyMask: 'ALL', key: 'global_lifepoint', professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'value', value: 1, valueStr: null }] });
+  assert.deepEqual(contractRune(rune('char_cost_mul', { professionMask: 17, buildableMask: 3, heightTypeMask: 3 })).professionMask, 17);
+  assert.deepEqual([contractRune(rune('char_cost_add', { professionMask: 256, heightTypeMask: 3 })).professionMask, contractRune(rune('char_cost_add', { professionMask: 256, heightTypeMask: 3 })).buildableMask], ['TRAP', 'NONE']);
+  assert.deepEqual(contractRune(rune('global_forbid_location', {}, [{ key: 'location', valueStr: '(1,1)' }])).blackboard, [{ key: 'location', value: 0, valueStr: '(1,1)' }]);
+  for (const bad of [rune('global_lifepoint', { professionMask: 1023, buildableMask: 3, heightTypeMask: 3 }), rune('char_attribute_additive_mul', { heightTypeMask: 3 }), rune('char_cost_mul', { heightTypeMask: 3 }),
+    rune('char_cost_add', { professionMask: 1023, buildableMask: 3 }), rune('global_lifepoint', { heightTypeMask: 3, enemyIdFilter: ['x'] }), rune('global_lifepoint', { heightTypeMask: 1 }), rune('some_new_rune', { heightTypeMask: 3 }),
+    rune('env_gbuff_new_with_verify', { heightTypeMask: 3 })]) assert.throws(() => contractRune(bad), /Unsupported contract selector/);
+});
+
+test('the stage carries its 64 contracts, each built or with the reason it is not', () => {
+  const list = stageContractList(base);
+  assert.equal(list.length, 64); assert.deepEqual(list.filter(c => c.built).map(c => c.id).sort(), BUILT);
+  assert.ok(list.filter(c => !c.built).every(c => typeof c.reason === 'string' && c.reason && !c.runes));
+  assert.ok(list.filter(c => c.built).every(c => c.runes.length >= 1));
+  assert.deepEqual(base.contracts.origin, { repository: source.source.repository, commit: source.source.commit, path: source.source.path, digest: source.digest });
+  assert.equal(base.contracts.tokenBase[INK_KNIFE], 20);
+  // What the contracts are compiled from is exactly the stage's own rules.
+  assert.deepEqual(compileStageRules(base.contracts.source, base.contracts.receipt), base.rules);
+});
+
+test('a selection is refused unless every contract is known, built, and compatible with the others', () => {
+  assert.equal(withContracts([]), base);
+  assert.throws(() => withContracts(['no_such_contract']), /Unknown contract: no_such_contract/);
+  assert.throws(() => withContracts(['char_hp_1', 'char_hp_1']), /chosen twice/);
+  assert.throws(() => withContracts(['char_hp_1', 'char_hp_2']), /Contracts of one group: char_hp_1, char_hp_2/);
+  assert.throws(() => withContracts(['global_squadnum_2', 'global_pcharnum_2']), /exclude each other/);
+  assert.throws(() => withContracts(['enemy_atk_1']), /Contract not built: enemy_atk_1/);
+  assert.throws(() => withContracts(['char_hp_1', 'frog_hidden_1']), /Contract not built: frog_hidden_1/);
+  assert.throws(() => applyStageContracts(base, 'char_hp_1', compileStageRules), /Invalid contract selection/);
+  assert.throws(() => applyStageContracts(base, ['char_hp_1']), /need the rule compiler/);
+  assert.throws(() => applyStageContracts({ ...base, contracts: undefined }, ['char_hp_1'], compileStageRules), /no contracts/);
+  // A stage whose rules were changed by something else is not recompiled over.
+  assert.throws(() => applyStageContracts({ ...base, rules: { ...base.rules, enemyAdd: { def: 1 } } }, ['char_hp_1'], compileStageRules), /not its level's own/);
+  const applied = withContracts(['char_hp_1', 'global_lifepoint_1']);
+  assert.deepEqual(applied.contractsChosen, { ids: ['char_hp_1', 'global_lifepoint_1'], score: 20 + 30 });
+  assert.notEqual(applied, base); assert.equal(base.battle.max_life, 3, 'the base stage is left as it was');
+});
+
+test('each battle-rule contract does what its text says', () => {
+  const plain = battle(base);
+  assert.deepEqual([plain.life, plain.unitLimit, stageSquadLimit(base)], [3, 9, 13]);
+  // Life Points, deployment limit, squad limit.
+  assert.equal(battle(withContracts(['global_lifepoint_1'])).life, 1);
+  assert.deepEqual([battle(withContracts(['global_pcharnum_1'])).unitLimit, battle(withContracts(['global_pcharnum_2'])).unitLimit], [7, 5]);
+  assert.deepEqual([stageSquadLimit(withContracts(['global_squadnum_1'])), stageSquadLimit(withContracts(['global_squadnum_2']))], [10, 7]);
+  // Natural DP: the interval is multiplied, so the rate is divided.
+  const gain = ids => { const b = battle(withContracts(ids)), p = b.getPlayer('arkpedia'), d0 = p.dp; while (b.time < 8) b.step(); return p.dp - d0; };
+  const g0 = gain([]);
+  for (const [id, scale] of [['global_costrecovery_1', 1.333], ['global_costrecovery_2', 2], ['global_costrecovery_3', 4]]) assert.ok(Math.abs(gain([id]) - g0 / scale) < .2, `${id}: ${gain([id])} vs ${g0 / scale}`);
+  // Costs: Guards and Supporters (mask 17), Casters and Specialists (mask 96) twice as dear; the Knife +10; the Mountain card +20.
+  const cost = (ids, id) => battle(withContracts(ids)).cost(id);
+  assert.equal(cost(['char_cost_guard_1'], 'char_208_melan'), 2 * cost([], 'char_208_melan')); assert.equal(cost(['char_cost_guard_1'], 'char_123_fang'), cost([], 'char_123_fang'), 'a Vanguard is not a Guard');
+  assert.equal(cost(['char_cost_guard_1'], 'char_124_kroos'), cost([], 'char_124_kroos'));
+  assert.equal(cost(['char_cost_mage_1'], 'char_121_lava'), 2 * cost([], 'char_121_lava')); assert.equal(cost(['char_cost_mage_1'], 'char_208_melan'), cost([], 'char_208_melan'));
+  const token = (stage, id) => stage.tokens.find(t => t.unitId === id).cost;
+  assert.deepEqual([token(base, INK_KNIFE), token(withContracts(['tjgsd_cost_1']), INK_KNIFE)], [10, 20]);
+  assert.deepEqual([token(base, INK_CARD_OF.Highland), token(withContracts(['highland_losthp_1']), INK_CARD_OF.Highland), token(withContracts(['highland_losthp_1']), INK_KNIFE)], [0, 20, 10]);
+  // Redeployment time x1.75.
+  assert.deepEqual(withContracts(['char_respawntime_p2']).rules.allyCards, [{ attribute: 'respawnTime', professionMask: 1023, buildableMask: 3, scale: 1.75 }]);
+  // Tiles that take nothing.
+  const closed = ids => [...battle(withContracts(ids)).stageForbiddenTiles].sort();
+  assert.deepEqual(closed([]), []); assert.deepEqual(closed(['forbid_location_1']), ['4,10', '5,9', '6,5']); assert.deepEqual(closed(['forbid_location_2']), ['3,6', '4,10', '5,10', '5,6', '5,9', '6,5']);
+  // Operators' HP and ATK, scaled as they are deployed.
+  const stats = ids => { const b = battle(withContracts(ids)); b.step(); const row = [...b.stageInk.tiles.values()].find(t => t.character === 'Empty' && !t.special); const u = b._deployOperator('char_208_melan', row.row, row.col, 'RIGHT', { fromSkill: true }); return [u.s.maxHp, u.s.atk]; };
+  const [hp, atk] = stats([]);
+  assert.deepEqual(stats(['char_hp_1']).map(Math.round), [Math.round(hp * .8), Math.round(atk)]); assert.deepEqual(stats(['char_hp_2', 'char_atk_2']).map(Math.round), [Math.round(hp * .7), Math.round(atk * .7)]);
+  assert.deepEqual(stats(['char_atk_1']).map(Math.round), [Math.round(hp), Math.round(atk * .8)]);
+});
+
+test('the heaviest set of built contracts runs the level to its end', () => {
+  // The highest score of each group, then dropping what an earlier pick excludes.
+  const picked = [];
+  for (const c of stageContractList(base).filter(c => c.built).sort((m, n) => n.score - m.score || m.id.localeCompare(n.id)))
+    if (!picked.some(p => p.group === c.group || p.exclusion && p.exclusion === c.exclusion)) picked.push(c);
+  const stage = withContracts(picked.map(c => c.id));
+  assert.ok(picked.length >= 9, `${picked.length} contracts`); assert.equal(stage.contractsChosen.score, picked.reduce((n, c) => n + c.score, 0));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).slice(0, stageSquadLimit(stage)).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 });
+  assert.equal(b.life, 1);
+  // With one Life Point and nobody deployed it is lost at the first enemy through: a real end, and a short one.
+  while (!b.finished && b.time < 1500) b.step();
+  assert.equal(b.finished, true); assert.deepEqual(b.errors, []);
+  // The same set with Life Points to spare runs all 39 enemies out.
+  const long = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).slice(0, stageSquadLimit(stage)).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 });
+  long.life = 9999; const t = b.time;
+  while (!long.finished && long.time < 1500) long.step();
+  assert.equal(long.finished, true); assert.ok(long.time > t + 100); assert.deepEqual(long.errors, []);
+  assert.equal(long.total, 39, 'no contract of this slice adds an enemy');
+});

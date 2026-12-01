@@ -13,7 +13,7 @@ test('6-12, 7-17 and SA-6 challenge receipts compile their device, profession an
   assert.deepEqual(plans[0].stage.rules.deviceSkillCost, { trap_010_frosts: .5 });
   assert.equal(plans[1].stage.battle.excluded_profession_mask, 33);
   for (const id of excludedStageOperators(plans[1].stage, context.mvp.operators))
-    assert.ok(['CASTER', 'TANK'].includes(context.mvp.operators[id].profession));
+    assert.ok(['WARRIOR', 'CASTER'].includes(context.mvp.operators[id].profession), '7-17 Challenge: "Guard and Caster Operators cannot be deployed"');
   assert.equal(stageSquadLimit(plans[2].stage), 10);
 });
 test('BW-3 challenge replaces wave enemies without rewriting shared geometry, routes or timings', async () => {
