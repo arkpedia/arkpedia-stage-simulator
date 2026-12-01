@@ -9,7 +9,7 @@ import { REGULAR_OPERATORS, assertRegularOperator } from '../../shared/arkpedia/
 import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-devices.js';
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
 import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource, CONTRACT_BASE_LEVELS } from './build-stage.mjs';
-import { compileStageContracts } from '../../shared/arkpedia/stage-contracts.js';
+import { compileStageContracts, contractHiddenGroups } from '../../shared/arkpedia/stage-contracts.js';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
@@ -58,7 +58,9 @@ export async function loadContentContext({ root = ROOT, source = resolve(root, '
 
 /** Shared preflight for the inventory and single-stage additions. All known
  * blockers are retained so one early failure cannot hide a dependency. */
-export async function planStage(context, id, { compile = true, waves = false } = {}) {
+/** `extraRunes`: level runes added to the stage's own before anything is compiled (a Contingency Contract level's
+ * hidden groups switched on, for the contracts that send them). */
+export async function planStage(context, id, { compile = true, waves = false, extraRunes = null, contracts = true } = {}) {
   if (!/^[a-z0-9_-]+$/i.test(id)) throw Error(`Invalid stage id: ${id}`);
   const { source: sourceRoot, index } = context;
   let { support, records } = context;
@@ -82,6 +84,7 @@ export async function planStage(context, id, { compile = true, waves = false } =
     try {
       const loaded = await loadStageRuleReceipt(context.root, id);
       rules = loaded.receipt; localSources.push(...loaded.sources);
+      if (extraRunes?.length && rules) rules = { ...rules, runes: [...rules.runes, ...extraRunes] };
       // Normal levels can contain active roster/stat restrictions too (OF-6).
       // Absence of a variant label is not evidence that the original has no rules.
       if (source.battle && !rules) throw Error('Missing original level rule receipt');
@@ -259,9 +262,26 @@ export async function planStage(context, id, { compile = true, waves = false } =
     catch (error) { blockers.push({ kind: 'compile', id, message: error.message }); }
     // An opened Contingency Contract level carries its contracts (stage-contracts.js): each compiled against the
     // level's own rules now, so the battle only has to merge the chosen ones.
-    if (stage && CONTRACT_BASE_LEVELS.has(id)) try {
+    if (stage && contracts && CONTRACT_BASE_LEVELS.has(id)) try {
       const path = 'data/arkpedia-ccb-contracts.json', bytes = await readFile(join(context.root, path)), all = JSON.parse(bytes);
       if (!all.levels?.[id]) throw Error('Missing contract source');
+      // The hidden groups its contracts switch on: the whole stage is compiled again for every set of them, by the same
+      // compiler, and the stage keeps what differs (its waves, its wave program, its spawn tiles and its paths). An
+      // enemy only such a group sends gets its record in the stage.
+      const names = contractHiddenGroups(all.levels[id]), groupWaves = {};
+      if (names.length > 5) throw Error('Too many hidden groups to compile every set');
+      const rune = name => ({ difficultyMask: 'ALL', key: 'level_hidden_group_enable', professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: name }] });
+      for (let mask = 1; mask < 1 << names.length; mask++) {
+        const set = names.filter((_, i) => mask & 1 << i), variant = await planStage(context, id, { compile, waves, extraRunes: set.map(rune), contracts: false });
+        if (variant.blockers.length || !variant.stage) throw Error(`Hidden groups do not compile: ${set.join(', ')}: ${variant.blockers.map(b => b.message ?? b.kind).join('; ')}`);
+        const v = variant.stage;
+        groupWaves[set.join('+')] = { geometryWaves: v.geometry.waves, spawnTiles: v.geometry.spawnTiles, hiddenGroupsMerged: v.geometry.hiddenGroupsMerged, ...(v.waveProgram ? { waveProgramWaves: v.waveProgram.waves } : {}), pathing: v.pathing };
+        for (const [key, record] of Object.entries(v.enemies)) stage.enemies[key] ??= record;
+        // Everything else must be the base stage's: only then is swapping these parts the whole difference.
+        const rest = s => JSON.stringify({ ...s, rules: { ...s.rules, hiddenGroups: null }, geometry: { ...s.geometry, waves: null, spawnTiles: null, hiddenGroupsMerged: null }, pathing: null, waveProgram: s.waveProgram && { ...s.waveProgram, waves: null }, enemies: null, contracts: null });
+        if (rest(v) !== rest(stage)) throw Error(`Hidden groups change more than the waves: ${set.join(', ')}`);
+      }
+      stage.contractGroupWaves = groupWaves;
       stage.contracts = compileStageContracts({ compile: compileStageRules, source, receipt: rules, stage, data: all.levels[id],
         origin: { repository: all.source.repository, commit: all.source.commit, path: all.source.path, digest: all.digest } });
       localSources.push({ path, sha256: digest(bytes) });

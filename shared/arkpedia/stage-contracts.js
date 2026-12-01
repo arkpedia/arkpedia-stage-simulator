@@ -37,6 +37,18 @@ export function contractRune(effect) {
 }
 export const contractRunes = contract => contract.effects.map(contractRune);
 
+/** The hidden groups a level's contracts switch on, in the source's order. */
+export function contractHiddenGroups(data) {
+  const names = [];
+  for (const g of data.groups) for (const c of g.contracts) for (const e of c.effects) if (e.key === 'level_hidden_group_enable') {
+    const name = e.blackboard.find(b => b.key === 'key')?.valueStr;
+    if (!/^[a-z0-9_]+$/i.test(name ?? '')) throw Error(`Invalid hidden group: ${c.runeId}`);
+    if (!names.includes(name)) names.push(name);
+  }
+  return names;
+}
+const groupKey = (names, rules) => names.filter(n => rules.hiddenGroups?.[n] === true).join('+');
+
 /** The compiled rule keys a chosen contract may change, and who reads each:
  * - `battle`: the stage's `battle` block is rebuilt from the level's record (the engine reads Life Points, the DP
  *   rate, the deployment limit; the roster reads the squad limit).
@@ -46,8 +58,10 @@ export const contractRunes = contract => contract.effects.map(contractRune);
  * - `tokenCostAdd`: the build writes it into each token's cost, so applying a contract rewrites those costs.
  * - `enemyAdd`, `enemyScopedAdd`, `enemyAdditiveScale`: enemy numbers; the build writes the level's own into the
  *   records, a contract's are written onto the compiled records here (`enemyWithNumbers`).
+ * - `hiddenGroups`: the build compiles the waves, so the stage carries the compiled waves of every set of the groups
+ *   its contracts switch on (`groupWaves`), and applying a set swaps them in.
  * A contract that changes any other key is not built yet. */
-const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale']]);
+const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups']);
 /** The rule keys that write enemy numbers. The build writes the level's own into each record: scale first, then add.
  * A contract's are written the same way onto the compiled records, which is the same sum only while the level itself
  * has none of them (checked when the contracts are compiled). */
@@ -103,7 +117,11 @@ export function compileStageContracts({ compile, source, receipt, stage, data, o
     return { id: c.runeId, name: c.name, description: c.description, score: c.score, group: c.group, exclusion: c.exclusion ?? null,
       built: plan.built, ...(plan.built ? { runes: plan.runes } : { reason: plan.reason }) };
   }) }));
-  return { season: data.season, map: data.map, origin, source: { slug: source.slug, id: source.id, stage_type: source.stage_type, variant: source.variant ?? null, battle: source.battle },
+  const hidden = contractHiddenGroups(data), groupWaves = stage.contractGroupWaves ?? {};
+  for (let mask = 1; mask < 1 << hidden.length; mask++) if (!groupWaves[hidden.filter((_, i) => mask & 1 << i).join('+')]) throw Error('Missing compiled waves of a hidden-group set');
+  if (!empty(base.hiddenGroups)) throw Error('The level switches hidden groups itself');
+  delete stage.contractGroupWaves;
+  return { season: data.season, map: data.map, origin, hiddenGroups: hidden, groupWaves, source: { slug: source.slug, id: source.id, stage_type: source.stage_type, variant: source.variant ?? null, battle: source.battle },
     receipt: { ...receipt }, tokenBase, groups };
 }
 
@@ -131,8 +149,11 @@ export function applyStageContracts(stage, ids, compile) {
   const rules = compile(K.source, { ...K.receipt, runes: [...K.receipt.runes, ...chosen.flatMap(c => c.runes)] });
   const keys = changedKeys(base, rules), other = keys.filter(k => !CONSUMED.includes(k));
   if (other.length) throw Error(`Contracts change rules that are not built: ${other.join(', ')}`);
-  const add = rules.tokenCostAdd ?? {};
+  const add = rules.tokenCostAdd ?? {}, group = groupKey(K.hiddenGroups ?? [], rules), waves = group ? K.groupWaves?.[group] : null;
+  if (Object.keys(rules.hiddenGroups ?? {}).some(n => rules.hiddenGroups[n] === true && !(K.hiddenGroups ?? []).includes(n)) || group && !waves) throw Error(`Hidden groups without compiled waves: ${group}`);
   return { ...stage, rules, battle: { ...K.source.battle, ...rules.battle },
+    ...(waves ? { geometry: { ...stage.geometry, waves: waves.geometryWaves, spawnTiles: waves.spawnTiles, hiddenGroupsMerged: waves.hiddenGroupsMerged }, pathing: waves.pathing,
+      ...(waves.waveProgramWaves ? { waveProgram: { ...stage.waveProgram, waves: waves.waveProgramWaves } } : {}) } : {}),
     enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, enemyWithNumbers(record, id, rules)])),
     tokens: (stage.tokens ?? []).map(t => ({ ...t, cost: Math.max(0, K.tokenBase[t.unitId] + (add[t.unitId] ?? 0)) })),
     contractsChosen: { ids: [...ids], score: chosen.reduce((n, c) => n + c.score, 0) } };

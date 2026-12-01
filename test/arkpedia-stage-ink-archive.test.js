@@ -105,7 +105,8 @@ test('the base level: what the original level sends without a contract, with its
     wait(b, .2); assert.equal(huiMingOf(bitey), null); assert.equal(bitey.s.atk, 330);
   }
   // Nothing of the five hidden groups, and no 旺财: 25 + 10 + 4.
-  assert.equal(stage.enemies[WEALTH[0]], undefined);
+  // (旺财's record is in the stage for the contract that sends it; the base waves never do.)
+  assert.ok(stage.enemies[WEALTH[0]]);
   const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 });
   b.life = 9999; const seen = {};
   b.on('enemySpawn', ({ enemy }) => { if (!/^stage-ink:/.test(enemy.tag ?? '')) seen[enemy.defId] = (seen[enemy.defId] ?? 0) + 1; });

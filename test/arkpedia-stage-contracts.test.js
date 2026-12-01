@@ -23,7 +23,7 @@ const withContracts = ids => applyStageContracts(base, ids, compileStageRules);
 const battle = stage => { const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 }); b.autoFinish = false; return b; };
 const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'enemy_atk_1', 'enemy_atk_2', 'enemy_def_1', 'enemy_hp_1', 'forbid_location_1', 'forbid_location_2',
   'global_costrecovery_1', 'global_costrecovery_2', 'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'ly_defres_1', 'ly_weight_1',
-  'lyfrog_atk_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hp_1'];
+  'frog_hidden_1', 'ly_hidden_1', 'lyfrog_atk_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgdlb_hidden_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hidden_1', 'tsz_hidden_2', 'tsz_hp_1'].sort();
 
 test('the contract source is a copy of one level\'s slice, with its origin and its own digest', () => {
   assert.deepEqual(Object.keys(source.levels), Object.keys(CCB_LEVELS));
@@ -66,7 +66,7 @@ test('a selection is refused unless every contract is known, built, and compatib
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_2']), /Contracts of one group: char_hp_1, char_hp_2/);
   assert.throws(() => withContracts(['global_squadnum_2', 'global_pcharnum_2']), /exclude each other/);
   assert.throws(() => withContracts(['enemy_element_res_1']), /Contract not built: enemy_element_res_1/);
-  assert.throws(() => withContracts(['char_hp_1', 'frog_hidden_1']), /Contract not built: frog_hidden_1/);
+  assert.throws(() => withContracts(['char_hp_1', 'frog_hp_1']), /Contract not built: frog_hp_1/);
   assert.throws(() => applyStageContracts(base, 'char_hp_1', compileStageRules), /Invalid contract selection/);
   assert.throws(() => applyStageContracts(base, ['char_hp_1']), /need the rule compiler/);
   assert.throws(() => applyStageContracts({ ...base, contracts: undefined }, ['char_hp_1'], compileStageRules), /no contracts/);
@@ -135,6 +135,54 @@ test('the enemy-number contracts scale and add onto the level\'s own records; sc
   assert.equal(base.enemies[XB].stats.atk, 300, 'the base stage is left as it was');
 });
 
+test('the five hidden-group contracts send what the level file holds for them, compiled by the wave compiler itself', () => {
+  assert.deepEqual(base.contracts.hiddenGroups, ['bashan', 'thief2', 'thief1', 'frog', 'fish']);
+  assert.equal(Object.keys(base.contracts.groupWaves).length, 31, 'every set of the five but the empty one');
+  const run = ids => { const stage = withContracts(ids), b = battle(stage); b.autoFinish = true; b.life = 9999; const seen = {};
+    b.on('enemySpawn', ({ enemy }) => { if (!/^stage-ink:/.test(enemy.tag ?? '')) seen[enemy.defId] = (seen[enemy.defId] ?? 0) + 1; });
+    while (!b.finished && b.time < 1500) b.step();
+    assert.equal(b.finished, true, ids.join()); assert.deepEqual(b.errors, []);
+    return { total: b.total, seen, stage }; };
+  const plain = run([]);
+  assert.deepEqual([plain.total, plain.seen.enemy_10166_tjgdlb, plain.seen.enemy_10169_tjgtsz_2, plain.seen.enemy_10168_tjgly, plain.seen.enemy_10058_cjfrog], [39, 10, 4, 4, undefined]);
+  for (const [id, key, more] of [['tjgdlb_hidden_1', 'enemy_10166_tjgdlb', 2], ['tsz_hidden_1', 'enemy_10169_tjgtsz_2', 3], ['tsz_hidden_2', 'enemy_10169_tjgtsz_2', 2], ['ly_hidden_1', 'enemy_10168_tjgly', 6], ['frog_hidden_1', 'enemy_10058_cjfrog', 5]]) {
+    const r = run([id]);
+    assert.equal(r.total, 39 + more, id); assert.equal(r.seen[key], (plain.seen[key] ?? 0) + more, id);
+    assert.deepEqual(Object.fromEntries(Object.entries(r.seen).filter(([k]) => k !== key)), Object.fromEntries(Object.entries(plain.seen).filter(([k]) => k !== key)), `${id}: nothing else changes`);
+  }
+  const all = run(['tjgdlb_hidden_1', 'tsz_hidden_1', 'tsz_hidden_2', 'ly_hidden_1', 'frog_hidden_1']);
+  assert.equal(all.total, 57); assert.deepEqual(all.stage.rules.hiddenGroups, { bashan: true, thief2: true, thief1: true, frog: true, fish: true });
+  // thief1's three are on the field from the start.
+  const early = battle(withContracts(['tsz_hidden_1'])); while (early.time < 1) early.step();
+  assert.equal(early.enemies.filter(e => e.alive && e.defId === 'enemy_10169_tjgtsz_2').length, 3);
+  // The base stage's own waves are untouched, and 旺财's record is in the stage for the contract that sends it:
+  // the level's rewriting gives it range 3.75 (2.5 x 1.5, as that contract's text says) and a shot of x1.5.
+  assert.equal(base.geometry.waves[0].spawns.length, 23);
+  const frog = base.enemies.enemy_10058_cjfrog.runtimeFeatures.entries.find(x => x.id === 'skill:Prey').ability.params;
+  assert.deepEqual([frog.range, frog.scale], [3.75, 1.5]);
+  // Enemy numbers reach it too.
+  assert.equal(withContracts(['frog_hidden_1', 'lyfrog_atk_1']).enemies.enemy_10058_cjfrog.stats.atk, 2400);
+});
+
+test('旺财 in the Archive shoots at 3.75, and never at a Ridge', () => {
+  const b = battle(withContracts(['frog_hidden_1'])); b.life = 9999; b.stageInk.sp = -1e6;
+  b.on('enemySpawn', ({ enemy }) => { if (!enemy.mem.testKeep) b.after(0, () => enemy.alive && !enemy.mem.testKeep && !/^stage-ink:/.test(enemy.tag ?? '') && b._remove(enemy, 'withdraw', null, true)); });
+  b.step();
+  // The level's Mountain tile is (2,1): a Ridge on it, and 旺财 two tiles away with nobody else in reach.
+  const hill = [...b.stageInk.tiles.values()].find(t => t.character === 'Highland'); assert.deepEqual([hill.row, hill.col], [2, 1]);
+  const ridge = b.stageInk.ridge(hill); assert.ok(ridge?.alive);
+  const frog = b.spawnEnemy('enemy_10058_cjfrog', { pos: [4, 1], countInTotal: false, route: { start: [4, 1], steps: [{ t: 'wait', s: 1e9 }], end: [4, 1] } }); frog.mem.testKeep = true;
+  const hp = ridge.hp; while (b.time < 8) b.step();
+  assert.equal(frog.mem.wealthCoin, true, 'it keeps its coin: a Ridge is no target of a ranged attack'); assert.equal(ridge.hp, hp);
+  // An operator 3.6 tiles away is in reach (2.5 would not be), and takes ATK x1.5.
+  const op = b._deployOperator('char_122_beagle', 1, 3, 'LEFT', { fromSkill: true }); op.profile.noAttack = true;
+  assert.ok(Math.hypot(op.y - frog.y, op.x - frog.x) > 2.5 && Math.hypot(op.y - frog.y, op.x - frog.x) <= 3.75);
+  const hits = []; b.on('damaged', c => { if (c.target === op && c.dmg?.tags?.includes('wealthCoin')) hits.push(c.amount); });
+  const t = b.time; while (b.time < t + 3) b.step();
+  assert.equal(hits.length, 1); assert.ok(Math.abs(hits[0] - Math.max(1200 * 1.5 - op.s.def, 1200 * 1.5 * .05)) < 1, `hit ${hits[0]}`);
+  assert.equal(frog.mem.wealthCoin, false); assert.deepEqual(b.errors, []);
+});
+
 test('the heaviest set of built contracts runs the level to its end', () => {
   // The highest score of each group, then dropping what an earlier pick excludes.
   const picked = [];
@@ -152,5 +200,5 @@ test('the heaviest set of built contracts runs the level to its end', () => {
   long.life = 9999; const t = b.time;
   while (!long.finished && long.time < 1500) long.step();
   assert.equal(long.finished, true); assert.ok(long.time > t + 100); assert.deepEqual(long.errors, []);
-  assert.equal(long.total, 39, 'no contract of this slice adds an enemy');
+  assert.equal(long.total, 39 + (ids => ['tjgdlb_hidden_1', 'tsz_hidden_1', 'tsz_hidden_2', 'ly_hidden_1', 'frog_hidden_1'].reduce((n, id, i) => n + (ids.includes(id) ? [2, 3, 2, 6, 5][i] : 0), 0))(picked.map(c => c.id)));
 });
