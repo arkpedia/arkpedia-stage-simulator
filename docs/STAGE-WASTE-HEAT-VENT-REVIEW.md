@@ -24,7 +24,7 @@ The device of "Come Catastrophes or Wakes of Vultures" (CV), also placed in CG-4
 
 Nineteen stages open: CV-2, CV-3, CV-4, CV-5, CV-7, CV-EX-1, CV-EX-2, CV-EX-3, CV-EX-4, CV-EX-5, CV-EX-7, the Challenge variants of CV-EX-1, 3, 4, 5 and 7, CG-4 and its Challenge variant, and Columbia Cityway 66. 1,311 stages available.
 
-- **CV-TR-1 stays closed.** It is a scripted lesson: its waves place its own operators and it allows one deployment. Left closed as the owner decided for TR-28 (2026-11-30); the stage build refuses a training level with a vent.
+- **CV-TR-1 stays closed.** It is a scripted lesson: its waves place its own operators and it allows one deployment. Left closed by the owner's decision (2026-12-01), as for TR-28; the stage build refuses a training level with a vent.
 - **Still blocked by something else:** CV-8, CV-EX-8 (the boss `enemy_1546_cliff`), CV-EX-2 Challenge (a rune on skill cooldowns), and the vent's stages in other modes.
 
 ## In the browser
