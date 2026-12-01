@@ -21,11 +21,20 @@
 //   cast `write` (TriggerEnemySkill, interrupting what it does). The cast is its Skill clip; at the clip's event
 //   (`enemy_tjgsfj_write`) the tile, if still empty, takes the character `Camp` and the mark is removed for good.
 //   [PRTS: an elite, Arts, ranged, never an air target.]
+// - 扶潮 `enemy_10173_tjgbsf` (and `_2`; kind inkWriter): the same writer with its own check and cast
+//   (`enemy_tjgbsf_trigger_write`, `enemy_tjgbsf_write`). It writes `Anchor`, and its check begins with
+//   `Act49SideCheckWordTileBuildable`: it does not write on a special character tile [PRTS].
+// - 云中墨贼 `enemy_10169_tjgtsz` (and `_2`; kind inkThief): a flying unit. Talent `1` holds `enemy_tjgtsz_erasable` and a
+//   check every second (`enemy_tjgtsz_trigger_erase`): over a tile whose character is not none, `Empty`, `Pure` (占)
+//   or `Carp` (鱼), with the mark on and not casting, it is made to cast `erase` (`duration` 5 s). At `interval` (3.5 s,
+//   `enemy_tjgtsz_do_erase`) the tile, if it still has such a character, becomes empty and the mark is removed. When
+//   the cast ends without the mark (`enemy_tjgtsz_switch_mode`), it changes to its second mode and its Movement Speed
+//   is scaled for good by 1 + `move_speed` (-0.6: x0.4, FINAL_SCALER). [PRTS: never an air target.]
 // - 饷事 `enemy_3012_tjgcb` (kind inkCarrier): a unit of the players' side (`_sideTypeIndex` 2) that attacks nothing;
 //   reaching its route's end it adds `cost` DP (`enemy_tjgcb_charge_cost`, ON_OWNER_REACH_EXIT). It costs no Life
 //   Point and is not counted.
 import clocks from '../../data/arkpedia-ink-animations.json' with { type: 'json' };
-import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND, INK_WRITERS, INK_COOK } from './stage-ink.js';
+import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND, INK_WRITERS, INK_COOK, INK_SCRIBES, INK_THIEVES } from './stage-ink.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
@@ -38,6 +47,8 @@ export const isInkWarden = r => own(r) && PRINT_BLOCKERS.includes(r.key);
 export const isInkCarrier = r => own(r) && r.key === INK_FRIEND;
 export const isInkCook = r => own(r) && r.key === INK_COOK;
 export const isInkWriter = r => own(r) && INK_WRITERS.includes(r.key);
+export const isInkThief = r => own(r) && INK_THIEVES.includes(r.key);
+export const isInkScribe = r => own(r) && INK_SCRIBES.includes(r.key);
 export const isInkEnemy = r => isInkGiver(r) || isInkArcher(r) || isInkWarden(r) || isInkCarrier(r);
 const GIVER_TEXT = '靠近敌方单位后，自身消失并使其获得自身部分攻击力、防御力与法术抗性，每个单位最多生效三次';
 const ARCHER_TEXTS = ['三连击', '优先攻击字格上的友方单位'];
@@ -45,6 +56,8 @@ const WARDEN_TEXTS = ['受到活字印章拓印的伤害减少', '站在字格�
 const CARRIER_TEXTS = ['友好单位', '进入目标点后提供部署费用'];
 const COOK_TEXTS = ['友好单位', '靠近友方干员后提供技力并消失'];
 const WRITER_TEXT = '进入第一个空字格时，写下一个兵字';
+const THIEF_TEXTS = ['飞行单位', '遇到第一个字后，一定时间后将字取走，之后自身移动速度降低'];
+const SCRIBE_TEXT = '进入第一个空字格时，写下一个友字';
 const texts = r => r.abilities.map(a => a.text);
 const talentBuffs = n => (n?.['1'] ?? []).find(c => c._buffs?.length)?._buffs ?? [];
 const root = (r, n) => n?.[r.prefabKey]?.find(x => '_modes' in x);
@@ -99,7 +112,7 @@ export function inkCookNative(r, n) {
     && types(T) === 'IsCharacter,ModifySp,AlwaysNext,InstantKill' && T[1]._spString === 'sp' && T[1]._spMask === 'ALL' && T[1]._targetType === 'BUFF_OWNER' && T[3]._targetType === 'SOURCE';
 }
 // The prefab plays the animation key `Skill` as the clip `Black_Skill`.
-const writerClock = (key, c = clocks) => { const e = c.enemies?.[key], at = (e?.events?.Black_Skill ?? []).filter(x => x.name === 'OnAttack'); return { duration: e?.durations?.Black_Skill, at: at.length === 1 ? at[0].time : NaN }; };
+const writerClock = (key, c = clocks, clip = 'Black_Skill') => { const e = c.enemies?.[key], at = (e?.events?.[clip] ?? []).filter(x => x.name === 'OnAttack'); return { duration: e?.durations?.[clip], at: at.length === 1 ? at[0].time : NaN }; };
 export function inkWriterNative(r, n, c = clocks) {
   const check = n?.$template?.('enemy_tjgsfj_trigger_write')?.eventToActions?.ON_BUFF_TRIGGER, made = n?.$template?.('enemy_tjgsfj_write')?.eventToActions?.ON_BUFF_START;
   const cast = (n?.write ?? []).find(x => '_animKey' in x), marks = talentBuffs(n), clock = writerClock(r?.prefabKey, c);
@@ -115,7 +128,39 @@ export function inkWriterNative(r, n, c = clocks) {
     && cast?._animKey === 'Skill' && cast._waitForAttackEvent === 1 && cast._allowNoTarget === 1
     && clock.duration > clock.at && clock.at > 0;
 }
-export const inkEnemyNative = (r, n) => isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : isInkWriter(r) ? inkWriterNative(r, n) : isInkCook(r) ? inkCookNative(r, n) : false;
+// 扶潮 plays `Skill` as the clip `White_Skill`.
+export function inkScribeNative(r, n, c = clocks) {
+  const check = n?.$template?.('enemy_tjgbsf_trigger_write')?.eventToActions?.ON_BUFF_TRIGGER, made = n?.$template?.('enemy_tjgbsf_write')?.eventToActions?.ON_BUFF_START;
+  const cast = (n?.write ?? []).find(x => '_animKey' in x), marks = talentBuffs(n), clock = writerClock(r?.prefabKey, c, 'White_Skill');
+  return isInkScribe(r) && r.applyWay === 'RANGED' && r.stats.motion === 'WALK' && r.stats.rangeRadius > 0 && !Object.keys(r.talents.bb).length && same(texts(r), [SCRIBE_TEXT])
+    && same(r.skills.map(x => [x.prefabKey, x.cooldown, x.initCooldown, Object.keys(x.bb).length]), [['write', 99999, 99999, 0]])
+    && root(r, n)?._sideTypeIndex === 1 && root(r, n)._modes.length === 1
+    && same(marks.map(b => [b.buffKey, b.templateKey, b.triggerInterval > 0 ? b.triggerInterval : 0]), [['enemy_tjgsfj_writable', 'empty', 0], ['enemy_tjgbsf_trigger_write', 'enemy_tjgbsf_trigger_write', 1]])
+    && types(check) === 'Act49SideCheckWordTileBuildable,Act49SideCheckCharacterTileType,CheckContainsBuff,CheckContainsBuff,IfNot,TriggerEnemySkill'
+    && check[1]._tileType === 'Empty' && same(check[2]._buffKeys, ['enemy_tjgsfj_writable']) && same(check[3]._buffKeys, ['enemy_tjgsfj_unmovable'])
+    && check[5]._skillName === 'write' && check[5]._interruptCurAbility === true
+    && types(made) === 'Act49SideCheckCharacterTileType,Act49SideWriteCharacter,FinishBuffsById'
+    && made[0]._tileType === 'Empty' && made[1]._tileType === 'Anchor' && made[2]._buffKey === 'enemy_tjgsfj_writable'
+    && cast?._animKey === 'Skill' && cast._waitForAttackEvent === 1 && cast._allowNoTarget === 1
+    && clock.duration > clock.at && clock.at > 0;
+}
+export function inkThiefNative(r, n) {
+  const check = n?.$template?.('enemy_tjgtsz_trigger_erase')?.eventToActions?.ON_BUFF_TRIGGER, take = n?.$template?.('enemy_tjgtsz_do_erase')?.eventToActions?.ON_BUFF_TRIGGER;
+  const end = n?.$template?.('enemy_tjgtsz_switch_mode')?.eventToActions?.ON_BUFF_START, marks = talentBuffs(n), bb = r?.skills?.[0]?.bb ?? {};
+  const kept = list => (list ?? []).filter(x => type(x) === 'Act49SideCheckCharacterTileType').map(x => x._tileType).sort();
+  return isInkThief(r) && r.applyWay === 'RANGED' && r.stats.motion === 'FLY' && r.stats.rangeRadius > 0 && !Object.keys(r.talents.bb).length && same(texts(r), THIEF_TEXTS)
+    && same(r.skills.map(x => [x.prefabKey, x.cooldown, x.initCooldown]), [['erase', 99999, 99999]]) && same(Object.keys(bb).sort(), ['duration', 'interval', 'move_speed'])
+    && bb.duration > bb.interval && bb.interval > 0 && bb.move_speed > -1 && bb.move_speed < 0
+    && root(r, n)?._sideTypeIndex === 1 && root(r, n)._modes.length === 2
+    && same(marks.map(b => [b.buffKey, b.templateKey, b.triggerInterval > 0 ? b.triggerInterval : 0]), [['enemy_tjgtsz_erasable', 'empty', 0], ['enemy_tjgtsz_trigger_erase', 'enemy_tjgtsz_trigger_erase', 1]])
+    && types(check) === 'Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,CheckContainsBuff,CheckContainsBuff,IfNot,TriggerEnemySkill'
+    && same(kept(check), ['Carp', 'Empty', 'None', 'Pure']) && same(check[8]._buffKeys, ['enemy_tjgtsz_erasable']) && same(check[9]._buffKeys, ['enemy_tjgtsz_do_erase']) && check[11]._skillName === 'erase'
+    && types(take) === 'Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,Act49SideCheckCharacterTileType,IfNot,Act49SideWriteCharacter,FinishBuffsById,PlayAudio'
+    && same(kept(take), ['Carp', 'Empty', 'None', 'Pure']) && take[8]._tileType === 'Empty' && take[9]._buffKey === 'enemy_tjgtsz_erasable'
+    && types(end) === 'CheckContainsBuff,IfNot,SwitchMode,CreateBuff' && same(end[0]._buffKeys, ['enemy_tjgtsz_erasable']) && end[2]._modeIndex === 1
+    && same(end[3]._buff.attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem]), [['MOVE_SPEED', 'FINAL_SCALER']]) && end[3]._buff.lifeTimeType === 'INFINITY';
+}
+export const inkEnemyNative = (r, n) => isInkThief(r) ? inkThiefNative(r, n) : isInkScribe(r) ? inkScribeNative(r, n) : isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : isInkWriter(r) ? inkWriterNative(r, n) : isInkCook(r) ? inkCookNative(r, n) : false;
 /** The ability a record's talent `1` carries (enemy-features.js sends each record of that shared key to its review). */
 export function inkTalentAbility(r) {
   const bb = r.talents.bb;
@@ -139,6 +184,13 @@ export const INK_FEATURES = Object.freeze({
   'talent:2': { ...part(isInkCook, inkCookNative, '炊事: gives an operator near it SP and leaves (kind inkCook)'),
     ability: r => ({ kind: 'inkCook', params: () => ({ radius: r.talents.bb['2.range_radius'], sp: r.talents.bb['2.sp'] }) }) },
   [`ability:${WRITER_TEXT}`]: { ...part(isInkWriter, inkWriterNative, '挟潮: writes the Soldier character on the first empty character tile it stands on (kind inkWriter, on its skill)'), explains: text => text === WRITER_TEXT },
-  'skill:write': { ...part(isInkWriter, inkWriterNative, '挟潮: the cast that writes'), nativeClaim: () => ({ wrappers: 1 }),
-    ability: r => ({ kind: 'inkWriter', params: () => ({ interval: 1, clip: 'Skill', ...writerClock(r.prefabKey), from: 'Empty', to: 'Camp' }) }) },
+  // "飞行单位" is a key other families share: here it is explained by the thief's own line (its record's motion is FLY).
+  [`ability:${THIEF_TEXTS[1]}`]: { ...part(isInkThief, inkThiefNative, '云中墨贼: a flying unit that takes the first character it flies over, then is slower (kind inkThief, on its skill)'), explains: text => THIEF_TEXTS.includes(text) },
+  'skill:erase': { ...part(isInkThief, inkThiefNative, '云中墨贼: the cast that takes the character'), nativeClaim: () => ({ wrappers: 1 }),
+    ability: r => ({ kind: 'inkThief', params: () => ({ interval: 1, duration: r.skills[0].bb.duration, at: r.skills[0].bb.interval, speed: 1 + r.skills[0].bb.move_speed }) }) },
+  [`ability:${SCRIBE_TEXT}`]: { ...part(isInkScribe, inkScribeNative, '扶潮: writes the Friend character on the first empty character tile it stands on (kind inkWriter, on its skill)'), explains: text => text === SCRIBE_TEXT },
+  'skill:write': { ...part(r => isInkWriter(r) || isInkScribe(r), (r, n) => isInkScribe(r) ? inkScribeNative(r, n) : inkWriterNative(r, n), '挟潮, 扶潮: the cast that writes'), nativeClaim: () => ({ wrappers: 1 }),
+    ability: r => ({ kind: 'inkWriter', params: () => isInkScribe(r)
+      ? { interval: 1, clip: 'Skill', ...writerClock(r.prefabKey, clocks, 'White_Skill'), from: 'Empty', to: 'Anchor', plain: true }
+      : { interval: 1, clip: 'Skill', ...writerClock(r.prefabKey), from: 'Empty', to: 'Camp' } }) },
 });

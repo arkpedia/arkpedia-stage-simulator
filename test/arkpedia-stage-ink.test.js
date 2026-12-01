@@ -47,7 +47,7 @@ const dp = b => b.getPlayer('arkpedia').dp;
 
 test('the printing system is reviewed from its pinned source, and a level\'s rune compiles to its clock', async () => {
   assert.equal(inkNativeReviewed(), true);
-  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland']);
+  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland', 'Anchor']);
   const { stage } = await field('ta-1');
   assert.deepEqual(stage.rules.inkPrint, { initialSp: 35, sp: 40, enemyDamage: 3000, allyDamage: 1000, campEnemy: GIVER, campCount: 2, campInterval: .3,
     fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3, stampInitialSp: 5, stampSp: 10, triggerCharge: 999 });
@@ -75,7 +75,8 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Highland'), tile('Food')] } })), true);
   // A character that is not built (Anchor), a card in the hand, a placed device, a branch,
   // another enemy of the event, a rewritten record.
-  for (const c of ['Anchor', 'Carp', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
+  assert.equal(inkSupported(level({ mapData: { tiles: [tile('Anchor')] } })), true);
+  for (const c of ['Carp', 'Pure', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
   assert.equal(inkSupported(level({ mapData: { tiles: [] } })), false);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Fortune', { buildableType: 'NONE' })] } })), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [{ initialCnt: 1 }], tokenInsts: [] } })), false);
@@ -84,11 +85,12 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level(knife(1))), true); assert.equal(inkSupported(level(knife(2))), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [], tokenInsts: [{}] } })), false);
   assert.equal(inkSupported(level({ branches: { a: {} } })), false);
-  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), false);
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), true);
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10168_tjgly' }] })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
   // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-s-2']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-s-2']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);
@@ -514,4 +516,81 @@ test('a special character tile takes the Knife and the cards, and no operator', 
   // It is stamped and printed like any other.
   toStamp(b); wait(b, .35);
   assert.deepEqual(summoned(b).filter(e => e.defId === INK_FRIEND).map(e => [Math.round(e.y), Math.round(e.x)]), [[1, 1]]);
+});
+
+const SCRIBE = 'enemy_10173_tjgbsf_2';
+test('扶潮 writes the Friend character on the first empty character tile it stands on, once, and never on a special tile', async () => {
+  // TA-EX-3: (2,2) and (2,3) are empty character tiles.
+  const { b, ink } = await field('ta-ex-3');
+  const w = enemy(b, SCRIBE, [2, 2]);
+  until(b, () => ink.character(2, 2) === 'Anchor', 5);
+  near(b.time, 1 + .6667, 'check at 1 s, written at the clip\'s event', .08);
+  assert.equal(ink.tileName(2, 2), 'Friend');
+  wait(b, 1.5); w.x = 3; w.y = 2; wait(b, 4);
+  assert.equal(ink.character(2, 3), 'Empty', 'once in its life');
+  // The Knife takes it like any other character.
+  rich(b); b._remove(w, 'withdraw', null, true);
+  b.deployToken(INK_KNIFE, 2, 2); wait(b, 1.1);
+  assert.equal(ink.held, 'Anchor'); assert.match(ink.status, /holding Friend/); assert.equal(stock(b, CARD('Anchor')), 1);
+  // With the empty tiles special, it writes nothing.
+  const other = await field('ta-ex-3', stage => { for (const l of stage.geometry.tileLegend) if (l.key === 'tile_character' && l.blackboard?.zi_tile_type === 'Empty') l.key = 'tile_characterf'; });
+  enemy(other.b, SCRIBE, [2, 2]); wait(other.b, 6);
+  assert.equal(other.ink.character(2, 2), 'Empty'); assert.equal(other.ink.special(2, 2), true);
+  assert.deepEqual(b.errors, []); assert.deepEqual(other.b.errors, []);
+});
+
+test('Friend (the Anchor character): the print deploys the nearest operator on a ground tile anew on the tile', async () => {
+  // TA-EX-3 (30 of 40: 10 s). (6,3) to (6,5) are one patch of empty tiles; (3,3) and (2,6) are empty tiles of two other
+  // patches (3 and 5 tiles away); (1,5) is high ground.
+  const { b, ink } = await field('ta-ex-3');
+  assert.equal(ink.write(6, 3, 'Anchor'), true);
+  const far = deploy(b, 'char_123_fang', [2, 6]), nearOp = deploy(b, 'char_208_melan', [3, 3]), high = b._deployOperator('char_124_kroos', 1, 5, 'DOWN', { fromSkill: true });
+  const seq = nearOp.deploySeq, moves = []; b.on('deploy', c => { if (c.move) moves.push(c.unit); });
+  toStamp(b); assert.deepEqual([nearOp.tileR, nearOp.tileC], [3, 3], 'not before the delay');
+  const hp = nearOp.hp; assert.equal(hp, nearOp.s.maxHp - 1000, 'stamped where it stood');
+  wait(b, .35);
+  assert.deepEqual([nearOp.tileR, nearOp.tileC, nearOp.x, nearOp.y], [6, 3, 3, 6]); assert.deepEqual(moves, [nearOp]);
+  assert.equal(nearOp.hp, hp, 'it keeps its HP'); assert.ok(nearOp.deploySeq > seq, 'a new deployment'); assert.ok(nearOp.alive);
+  assert.deepEqual([far.tileR, far.tileC, high.tileR, high.tileC], [2, 6, 1, 5]);
+  assert.equal(ink.character(6, 3), 'Anchor', 'the character stays');
+  // It now stands on the tile: the next print of that patch is stopped, and nobody else is moved.
+  assert.deepEqual([...ink.blocked()].filter(k => k.startsWith('6,')).sort(), ['6,3', '6,4', '6,5']);
+  toStamp(b, 2); wait(b, .35);
+  assert.deepEqual([far.tileR, far.tileC], [2, 6]); assert.equal(moves.length, 1);
+  // Without it, the next nearest on the ground goes: never the one on high ground.
+  b._remove(nearOp, 'withdraw', null, true); b._remove(far, 'withdraw', null, true);
+  toStamp(b, 3); wait(b, .35);
+  assert.deepEqual([high.tileR, high.tileC], [1, 5]); assert.equal(moves.length, 1);
+  assert.deepEqual(b.errors, []);
+});
+
+const THIEF = 'enemy_10169_tjgtsz';
+test('云中墨贼 stops over the first tile with a character, empties it 3.5 s into its 5 s cast, and is slower for good', async () => {
+  // TA-6: Wealth on (3,2) and (4,2) (special tiles, which it takes like any other); (5,2) is plain road.
+  const { b, ink, stage } = await field('ta-6');
+  const bb = stage.enemies[THIEF].skills[0].bb; assert.deepEqual([bb.duration, bb.interval, bb.move_speed], [5, 3.5, -.6]);
+  assert.equal(ink.special(3, 2), true); assert.equal(ink.takeable(3, 2), true); assert.equal(ink.takeable(5, 2), false);
+  const e = enemy(b, THIEF, [3, 2]), speed = e.s.moveSpeed;
+  assert.equal(e.isFlying ?? e.flying ?? e.s.flags.flying, true);
+  wait(b, .9); assert.ok(!e.s.flags.noMove, 'the check runs each second');
+  wait(b, .2); assert.ok(e.s.flags.noMove && e.s.flags.disarm, 'casting from 1 s');
+  until(b, () => ink.character(3, 2) === 'Empty', 10); near(b.time, 1 + 3.5, 'taken at 3.5 s of the cast', .08);
+  near(e.s.moveSpeed, speed, 'not slower before the cast ends', 1e-6);
+  until(b, () => !e.s.flags.noMove, 10); near(b.time, 1 + 5, 'the cast is 5 s', .08);
+  near(e.s.moveSpeed, speed * .4, 'x0.4 for good', 1e-6);
+  // Done: over another character it does nothing more.
+  e.x = 2; e.y = 4; wait(b, 8);
+  assert.equal(ink.character(4, 2), 'Fortune'); near(e.s.moveSpeed, speed * .4, 'still', 1e-6);
+  // A cast that finds the character gone takes nothing, leaves it its speed and its chance.
+  const other = enemy(b, THIEF, [4, 2]);
+  until(b, () => other.s.flags.noMove, b.time + 2); const t0 = b.time;
+  wait(b, 1); ink.tiles.get('4,2').character = 'Empty';
+  until(b, () => !other.s.flags.noMove, t0 + 6); near(b.time, t0 + 5, 'the cast still runs its 5 s', .08);
+  near(other.s.moveSpeed, speed, 'no slow', 1e-6);
+  ink.tiles.get('4,2').character = 'Camp';
+  until(b, () => ink.character(4, 2) === 'Empty', b.time + 6);
+  assert.equal(ink.character(4, 2), 'Empty');
+  // Never an empty tile, and nothing outside the character tiles.
+  const idle = enemy(b, THIEF, [3, 2]); wait(b, 3); assert.ok(!idle.s.flags.noMove);
+  assert.deepEqual(b.errors, []);
 });

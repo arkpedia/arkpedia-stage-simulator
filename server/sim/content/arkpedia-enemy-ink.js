@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter, inkCook).
+// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter, inkCook, inkThief).
 // Reviewed in shared/arkpedia/enemy-ink-features.js. The printing itself is arkpedia-stage-ink.js.
 //
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
@@ -68,11 +68,12 @@ export function inkCarrier(p) {
   };
 }
 
-/** 挟潮: on the first empty character tile it stands on, it stops and writes the Soldier character there. Once. */
+/** 挟潮, 扶潮: on the first empty character tile it stands on, it stops and writes its character there. Once.
+ * 扶潮 (`plain`) does not write on a special tile. */
 export function inkWriter(p) {
-  if (!(p?.interval > 0 && p.duration > p.at && p.at > 0 && p.from === 'Empty' && p.to === 'Camp')) throw Error('Invalid ink writer parameters');
+  if (!(p?.interval > 0 && p.duration > p.at && p.at > 0 && p.from === 'Empty' && ['Camp', 'Anchor'].includes(p.to) && typeof (p.plain ?? false) === 'boolean')) throw Error('Invalid ink writer parameters');
   const CAST = 'enemy_tjgsfj[write]';
-  const here = (b, e) => { const row = Math.round(e.y), col = Math.round(e.x); return b.stageInk?.character(row, col) === p.from ? [row, col] : null; };
+  const here = (b, e) => { const row = Math.round(e.y), col = Math.round(e.x); return b.stageInk?.character(row, col) === p.from && !(p.plain && b.stageInk.special(row, col)) ? [row, col] : null; };
   return {
     spawn(b, e, a) { a.writable = true; a.wait = p.interval; a.cast = null; },
     tick(b, e, a, dt) {
@@ -91,6 +92,38 @@ export function inkWriter(p) {
       a.cast = { t: 0 };
       b.addBuff(e, { key: CAST, duration: p.duration, persist: true, flags: { noMove: true, disarm: true } });
       e.mem.regularFormVisual = { clip: p.clip, loop: false };
+    },
+  };
+}
+
+/** 云中墨贼: over the first tile with a character it stops and casts; at `at` the tile is emptied, and when the cast
+ * ends it is slower for good. A cast that took nothing leaves it its chance. */
+export function inkThief(p) {
+  if (!(p?.interval > 0 && p.duration > p.at && p.at > 0 && p.speed > 0 && p.speed < 1)) throw Error('Invalid ink thief parameters');
+  const CAST = 'enemy_tjgtsz[erase]', SLOW = 'enemy_tjgtsz_debuff[move_speed]';
+  const here = (b, e) => { const row = Math.round(e.y), col = Math.round(e.x); return b.stageInk?.takeable(row, col) ? [row, col] : null; };
+  return {
+    spawn(b, e, a) { a.erasable = true; a.wait = p.interval; a.cast = null; },
+    tick(b, e, a, dt) {
+      if (!e.alive) return;
+      if (a.cast) {
+        const before = a.cast.t; a.cast.t += dt;
+        if (before < p.at - 1e-9 && a.cast.t >= p.at - 1e-9) { const at = here(b, e); if (at && b.stageInk.erase(at[0], at[1])) a.erasable = false; }
+        if (a.cast.t >= p.duration - 1e-9) {
+          a.cast = null;
+          if (!a.erasable) { b.addBuff(e, { key: SLOW, persist: true, visible: true, mods: { moveMul: p.speed } }); e.mem.regularFormVisual = { clip: 'B_Move', loop: true }; }
+        }
+        return;
+      }
+      if (!a.erasable) return;
+      a.wait -= dt;
+      if (a.wait > 1e-9) return;
+      a.wait += p.interval;
+      if (!here(b, e)) return;
+      a.cast = { t: 0 };
+      // [inference] it neither moves nor attacks while it casts.
+      b.addBuff(e, { key: CAST, duration: p.duration, persist: true, flags: { noMove: true, disarm: true } });
+      e.mem.regularFormVisual = { clip: 'A_Skill_Loop', loop: true };
     },
   };
 }

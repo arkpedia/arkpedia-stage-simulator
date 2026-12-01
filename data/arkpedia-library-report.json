@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1347,
-  "blocked": 2545,
-  "componentObjects": 9114,
-  "componentBytes": 21980195,
-  "manifestBytes": 1313176,
-  "inlineStageBytes": 30082716,
-  "referencedComponentBytes": 33136858,
+  "available": 1350,
+  "blocked": 2542,
+  "componentObjects": 9133,
+  "componentBytes": 22042243,
+  "manifestBytes": 1311882,
+  "inlineStageBytes": 30153151,
+  "referencedComponentBytes": 33213696,
   "priorities": [
     {
       "kind": "branch-program",
@@ -11964,27 +11964,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported ink printing content",
-      "stages": [
-        "ta-5",
-        "ta-6",
-        "ta-7",
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode",
-        "ta-ex-4",
-        "ta-ex-5",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "token",
       "id": "trap_135_portlent",
       "stages": [
@@ -15557,6 +15536,21 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported ink printing content",
+      "stages": [
+        "ta-7",
+        "ta-ex-4",
+        "ta-ex-5",
+        "ta-mo-1",
+        "ta-s-1",
+        "ta-s-1_challenge_mode",
+        "ta-s-3",
+        "ta-s-3_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "grid-size",
       "id": "9x31",
       "stages": [
@@ -16436,20 +16430,6 @@
         "ss-ex-8",
         "ss-ex-8_challenge_mode",
         "vec-09_act2break_09"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10169_tjgtsz_2",
-      "stages": [
-        "ta-ex-5",
-        "ta-ex-5_challenge_mode",
-        "ta-mo-1",
-        "ta-s-3",
-        "ta-s-3_challenge_mode",
-        "ta-s-4",
-        "ta-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -18245,7 +18225,8 @@
       ],
       "soleReportedBlockerStages": [
         "ta-8",
-        "ta-ex-7"
+        "ta-ex-7",
+        "ta-s-4"
       ]
     },
     {
@@ -23301,24 +23282,6 @@
       "stages": [
         "sv-tr-1",
         "wr-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10169_tjgtsz",
-      "stages": [
-        "ta-6",
-        "ta-mo-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10173_tjgbsf_2",
-      "stages": [
-        "ta-ex-3",
-        "ta-ex-3_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -34315,14 +34278,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_10173_tjgbsf",
-      "stages": [
-        "ta-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "conditional",
       "id": "ta-ex-8",
       "stages": [
@@ -34352,7 +34307,9 @@
       "stages": [
         "ta-tr-1"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "ta-tr-1"
+      ]
     },
     {
       "kind": "wave-program",

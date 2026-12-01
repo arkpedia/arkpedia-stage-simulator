@@ -28,10 +28,12 @@
 //     (`highland_common[block]`). Enemies' ranged attacks do not pick it, it cannot be healed, and when it goes the
 //     operator on it dies [PRTS]. While it stands its tile is no character tile at all: not stamped, not printed,
 //     and not joined to the tiles around it [PRTS].
+//   - `Anchor` (PRTS 友): the operator on a ground tile who is nearest to the tile is deployed anew on it [PRTS].
 // - What stops a print [PRTS]: an operator or summon of the players' side (no device), or a 拔山
 //   (`_enemyAbleToBlockPrintingKeys`), standing on a character tile stops the characters of that tile and of every
 //   character tile joined to it (up, down, left, right) from being printed. The damage still falls.
-// - A writer (挟潮) changes an empty tile's character to `Camp` during the battle (enemy-ink-features.js).
+// - A writer changes an empty tile's character during the battle: 挟潮 to `Camp`, 扶潮 to `Anchor` (enemy-ink-features.js).
+// - A thief (云中墨贼) empties the tile it hovers over (enemy-ink-features.js).
 // - The Writing Knife takes a tile's character into the hand as a card, and the card writes it on an empty tile
 //   (stage-ink-cards.js). A special tile (`tile_characterf`) takes only the Knife and the cards [PRTS].
 // Readings [inference]:
@@ -41,6 +43,8 @@
 // - The print puts a Ridge at level 1 (4,000 HP), also under an enemy that stands on the tile. A tile that still has
 //   its Ridge gets no second one.
 // - A friendly walker that meets a Ridge waits behind it like anything that walks.
+// - Anchor: the move is the game's 【移动】 (the operator keeps HP, buffs and skill, and counts as newly deployed); the
+//   nearest is by straight distance, the earlier deployed first; the character stays on the tile.
 // - The Trigger's clock stops at full and waits for a unit; a friendly walker sets it off like any other unit.
 import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
 
@@ -51,15 +55,19 @@ export const INK_COOK = 'enemy_3013_tjglb';
 export const INK_SOLDIERS = Object.freeze(['enemy_10164_tjgxb', 'enemy_10164_tjgxb_2']);
 export const PRINT_BLOCKERS = Object.freeze(['enemy_10166_tjgdlb', 'enemy_10166_tjgdlb_2']);
 /** The characters a level may write on its tiles, as far as they are built. */
-export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland']);
+export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland', 'Anchor']);
 export const INK_RIDGE = 'trap_285_tjggt';
 export const INK_KNIFE = 'trap_286_tjgsd';
 /** The character each card writes, and so the card a character is taken as. */
 export const INK_CARD_OF = Object.freeze({ Fortune: 'trap_289_zicai', Food: 'trap_290_zishi', Camp: 'trap_291_zibin', Highland: 'trap_292_zishan', Anchor: 'trap_294_ziyou', Trigger: 'trap_295_ziyin' });
 /** 挟潮: writes `Camp` on an empty tile. */
 export const INK_WRITERS = Object.freeze(['enemy_10167_tjgsfj', 'enemy_10167_tjgsfj_2']);
+/** 扶潮: writes `Anchor` on an empty tile that is not a special one. */
+export const INK_SCRIBES = Object.freeze(['enemy_10173_tjgbsf', 'enemy_10173_tjgbsf_2']);
+/** 云中墨贼: takes the character of the first tile with one that it flies over. */
+export const INK_THIEVES = Object.freeze(['enemy_10169_tjgtsz', 'enemy_10169_tjgtsz_2']);
 /** Enemies whose part in the printing is built (enemy-ink-features.js). */
-export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS, INK_COOK]);
+export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS, INK_COOK, ...INK_SCRIBES, ...INK_THIEVES]);
 const UI = ['act49side_battle_ui_plugin'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

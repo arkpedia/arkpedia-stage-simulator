@@ -42,6 +42,10 @@ export class StageInk {
     t.character = character;
     return true;
   }
+  /** True for a tile whose character a thief can take: any but none, 占 and 鱼. A Ridge on the tile does not hide it. [inference] */
+  takeable(row, col) { const c = this.tiles.get(key(row, col))?.character; return !!c && !['Empty', 'Pure', 'Carp'].includes(c); }
+  /** A thief's taking: the tile is empty. */
+  erase(row, col) { if (!this.takeable(row, col)) return false; this.tiles.get(key(row, col)).character = 'Empty'; return true; }
   /** Why the Knife or a card cannot be put on this tile ('' when it can). The Knife goes on any character tile, a
    * Ridge's too; a card on an empty one. Neither goes where a unit of the players' side stands. */
   cardError(token, row, col) {
@@ -114,10 +118,21 @@ export class StageInk {
       if (stopped.has(k) || !this.valid(k)) continue;
       if (t.character === 'Food') for (let i = 0; i < r.foodCount; i++) this.summon(t, r.foodEnemy);
       else if (t.character === 'Highland') this.ridge(t);
+      else if (t.character === 'Anchor') this.anchor(t);
       else if (t.character === 'Fortune') for (let i = 0; i < r.fortuneCount; i++) this.summon(t, r.fortuneEnemy);
       // [PRTS] every Soldier tile of the field summons one after another: one line, 0.3 s between each soldier.
       else if (t.character === 'Camp') for (let i = 0; i < r.campCount; i++) this.line.push({ tile: t, enemy: r.campEnemy });
     }
+  }
+  /** True for a special character tile (only the Knife and the cards are deployed there). */
+  special(row, col) { return this.tiles.get(key(row, col))?.special === true; }
+  /** Anchor [PRTS]: the operator on a ground tile nearest to this tile is deployed anew on it. */
+  anchor(tile) {
+    const b = this.battle, far = u => Math.hypot(u.tileR - tile.row, u.tileC - tile.col);
+    const u = b.allyUnits.filter(x => live(x) && x.kind === 'op' && x.ground && !x.mem.regularHostedBy).sort((m, n) => far(m) - far(n) || m.deploySeq - n.deploySeq)[0];
+    if (!u || !b.moveRedeploy(u, tile.row, tile.col)) return null;
+    b.fx?.('pulse', { x: tile.col, y: tile.row, kind: 'inkAnchor' });
+    return u;
   }
   /** Highland: a Ridge on the tile, whoever walks there (a device can be put down under an enemy). [inference] */
   ridge(tile) {
