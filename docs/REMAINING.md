@@ -8,12 +8,12 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
 | Enemies supported | 941 | 2163 |
-| Capability-checked combat stages | 1357 | 3892 |
+| Capability-checked combat stages | 1357 | 3936 |
 
-The generated library can load 1357 stages; 2535
+The generated library can load 1357 stages; 2579
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
-316 story/non-combat source entries are excluded from the combat target.
+318 story/non-combat source entries are excluded from the combat target.
 The stage sources also reference 0 enemy IDs absent from the
 pinned enemy catalogue; those require source import before behavior admission.
 Registration is not a certificate of complete modules, visuals, mode rules or
@@ -23,8 +23,8 @@ source checks or determine admission to the generated library.
 ## Source revisions
 
 - CN operator target: `a550f5e048bb94e7cdefc6eb97a4091f0c4c7add`.
-- Arkpedia stage checkout: `66232ee06377d791fb130248d680764c286e5c99`.
-- Read source content SHA-256: `cedabfb058432a31c7c8b08fadbf8efbfa3d622179fc026f1188918302c18d98`.
+- Arkpedia stage checkout: `621ead96fa8b52f7cab6293f00c10b522b06952d`.
+- Read source content SHA-256: `a17586a5281efe600d1103df2822560792a19c571f26152721fc1e97b32eacf6`.
 - Enemy record/native source hashes: see the report's `sources.enemyRecords`.
 
 ## Combat stages by mode
@@ -33,12 +33,12 @@ source checks or determine admission to the generated library.
 |---|---:|---:|---:|
 | main | 545 | 19 | 564 |
 | sub | 83 | 3 | 86 |
-| activity | 664 | 1461 | 2125 |
+| activity | 664 | 1502 | 2166 |
 | event | 0 | 171 | 171 |
 | daily | 35 | 0 | 35 |
 | campaign | 12 | 23 | 35 |
 | integrated_strategies | 18 | 507 | 525 |
-| contingency_contract | 0 | 16 | 16 |
+| contingency_contract | 0 | 19 | 19 |
 | climb_tower | 0 | 227 | 227 |
 | reclamation | 0 | 106 | 106 |
 | guide | 0 | 2 | 2 |
@@ -66,7 +66,7 @@ not imply that every listed stage becomes playable.
 | device | Icebreaker Games Control | 79 |
 | device | Entitative Program Controller | 78 |
 | device | Spiked Treasure Chest | 77 |
-| device | Roadblocks | 74 |
+| device | Roadblocks | 76 |
 | device | Treasure Chest | 74 |
 | environment | Unsupported stage environment: night_map_default | 69 |
 | environment | Unsupported stage environment: act1vautochess_time_out_global_buff | 65 |
