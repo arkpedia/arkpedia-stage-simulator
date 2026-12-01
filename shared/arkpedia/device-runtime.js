@@ -56,6 +56,7 @@ export const lightOfGloryDefinition = single('lightOfGloryDefinition');
 export const heatVentDefinition = single('heatVentDefinition');
 export const cartLaunchpointDefinition = single('cartLaunchpointDefinition');
 export const cartRoadDefinition = single('cartRoadDefinition');
+export const ridgeDefinition = single('ridgeDefinition');
 export const charlesLynchDefinition = single('charlesLynchDefinition');
 export const revenantGunDefinition = single('revenantGunDefinition');
 export const pollutedFacilityDefinition = single('pollutedFacilityDefinition');

@@ -25,6 +25,142 @@
   }
  },
  "devices": {
+  "trap_285_tjggt": {
+   "name": "山脊",
+   "description": "可以部署高台干员，自身不会被敌人远程攻击，使所在字格失效",
+   "sortIndex": 840,
+   "spTargetType": "NONE",
+   "spTargetId": null,
+   "canUseGeneralPotentialItem": true,
+   "canUseActivityPotentialItem": false,
+   "potentialItemId": null,
+   "activityPotentialItemId": null,
+   "classicPotentialItemId": null,
+   "nationId": null,
+   "groupId": null,
+   "teamId": null,
+   "mainPower": {
+    "nationId": null,
+    "groupId": null,
+    "teamId": null
+   },
+   "subPower": null,
+   "displayNumber": null,
+   "appellation": "",
+   "position": "NONE",
+   "tagList": null,
+   "itemUsage": null,
+   "itemDesc": null,
+   "itemObtainApproach": null,
+   "isNotObtainable": false,
+   "isSpChar": false,
+   "maxPotentialLevel": 0,
+   "rarity": "TIER_1",
+   "profession": "TRAP",
+   "subProfessionId": "notchar2",
+   "trait": null,
+   "phases": [
+    {
+     "characterPrefabKey": "trap_285_tjggt",
+     "rangeId": "0-1",
+     "maxLevel": 30,
+     "attributesKeyFrames": [
+      {
+       "level": 1,
+       "data": {
+        "maxHp": 4000,
+        "atk": 0,
+        "def": 200,
+        "magicResistance": 0,
+        "cost": 5,
+        "blockCnt": 5,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 10,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 99,
+        "maxDeckStackCnt": 99,
+        "tauntLevel": 0,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      },
+      {
+       "level": 30,
+       "data": {
+        "maxHp": 7000,
+        "atk": 0,
+        "def": 200,
+        "magicResistance": 0,
+        "cost": 5,
+        "blockCnt": 5,
+        "moveSpeed": 1,
+        "attackSpeed": 100,
+        "baseAttackTime": 1,
+        "respawnTime": 10,
+        "hpRecoveryPerSec": 0,
+        "spRecoveryPerSec": 1,
+        "maxDeployCount": 99,
+        "maxDeckStackCnt": 99,
+        "tauntLevel": 0,
+        "massLevel": 0,
+        "baseForceLevel": 0,
+        "stunImmune": false,
+        "silenceImmune": false,
+        "sleepImmune": false,
+        "frozenImmune": false,
+        "levitateImmune": false,
+        "disarmedCombatImmune": false,
+        "fearedImmune": false,
+        "palsyImmune": false,
+        "attractImmune": false,
+        "teleportImmune": false,
+        "groundBoundImmune": false
+       }
+      }
+     ],
+     "evolveCost": null
+    }
+   ],
+   "skills": [],
+   "displayTokenDict": null,
+   "talents": [
+    {
+     "candidates": [
+      {
+       "unlockCondition": {
+        "phase": "PHASE_0",
+        "level": 1
+       },
+       "requiredPotentialRank": 0,
+       "prefabKey": "1",
+       "name": null,
+       "description": null,
+       "rangeId": null,
+       "blackboard": [],
+       "tokenKey": null,
+       "isHideTalent": true
+      }
+     ]
+    }
+   ],
+   "potentialRanks": [],
+   "favorKeyFrames": null,
+   "allSkillLvlup": []
+  },
   "trap_080_garage": {
    "name": "自走车出发点",
    "description": null,
@@ -11770,6 +11906,16 @@
   }
  },
  "ranges": {
+  "0-1": {
+   "id": "0-1",
+   "direction": 1,
+   "grids": [
+    {
+     "row": 0,
+     "col": 0
+    }
+   ]
+  },
   "5-1": {
    "id": "5-1",
    "direction": 1,
@@ -11797,16 +11943,6 @@
     {
      "row": 0,
      "col": 5
-    }
-   ]
-  },
-  "0-1": {
-   "id": "0-1",
-   "direction": 1,
-   "grids": [
-    {
-     "row": 0,
-     "col": 0
     }
    ]
   },

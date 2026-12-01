@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter).
+// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter, inkCook).
 // Reviewed in shared/arkpedia/enemy-ink-features.js. The printing itself is arkpedia-stage-ink.js.
 //
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
@@ -91,6 +91,22 @@ export function inkWriter(p) {
       a.cast = { t: 0 };
       b.addBuff(e, { key: CAST, duration: p.duration, persist: true, flags: { noMove: true, disarm: true } });
       e.mem.regularFormVisual = { clip: p.clip, loop: false };
+    },
+  };
+}
+
+/** 炊事: a friendly unit; the first operator within its radius gains SP and it leaves. */
+export function inkCook(p) {
+  if (!(p?.radius > 0 && Number.isSafeInteger(p.sp) && p.sp > 0)) throw Error('Invalid ink cook parameters');
+  const near = (e, u) => live(u) && u.kind === 'op' && Math.hypot(u.x - e.x, u.y - e.y) <= p.radius + 1e-9;
+  return {
+    spawn(b, e) { e.profile.noAttack = true; e.profile.neutralExit = true; e.profile.holdsBattle = false; e.lpr = 0; },
+    tick(b, e) {
+      if (!e.alive) return;
+      const u = b.allyUnits.filter(x => near(e, x)).sort((m, n) => Math.hypot(m.x - e.x, m.y - e.y) - Math.hypot(n.x - e.x, n.y - e.y) || m.deploySeq - n.deploySeq)[0];
+      if (!u) return;
+      u.skill?.gainSp(p.sp, 'external');
+      b.kill(e, null);
     },
   };
 }

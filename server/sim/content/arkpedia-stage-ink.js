@@ -4,26 +4,31 @@
 // damage, and 0.3 s later each tile's character takes effect, unless a unit of the players' side or a 拔山 stands on
 // that tile or on a character tile joined to it. A Trigger tile with a unit on it fills the SP at once.
 import { inkTiles, PRINT_BLOCKERS } from '../../../shared/arkpedia/stage-ink.js';
+import { ridgeDefinition } from '../../../shared/arkpedia/device-runtime.js';
+import { attachRangedPlatform } from './arkpedia-platforms.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
 
 const key = (row, col) => `${row},${col}`;
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
 const tileOf = u => key(Math.round(u.y), Math.round(u.x));
-const NAMES = { Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp' };
+const NAMES = { Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp', Food: 'Food', Highland: 'Highland' };
 
 export class StageInk {
   constructor(b, devices, geometry, stage = null) {
-    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0;
+    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0; this.ridges = new Map();
     if (!this.rule) return;
-    for (const t of inkTiles(stage.geometry)) this.tiles.set(key(t.row, t.col), { ...t });
+    // [PRTS] the tiles' order: bottom row first (the last row here: row 0 is the top of the field), then leftmost column.
+    for (const t of inkTiles(stage.geometry).sort((m, n) => n.row - m.row || m.col - n.col)) this.tiles.set(key(t.row, t.col), { ...t });
     if (!this.tiles.size) throw Error('The ink printing needs character tiles');
     this.rules = stage.rules; this.sp = this.rule.initialSp; this.trigger = this.rule.stampInitialSp; this.exits = (stage.geometry.objectiveTiles ?? []).map(t => [t.row, t.col]);
     if (!this.exits.length) throw Error('The ink printing needs an objective');
     b.on('tick', ({ dt }) => this.tick(dt));
   }
+  /** A character tile counts while no Ridge stands on it: a Ridge's tile is not stamped, printed or joined. */
+  valid(k) { return this.tiles.has(k) && !this.ridges.get(k)?.alive; }
   /** True for a unit standing on a character tile (act49side_on_char_tile). */
-  onTile(u) { return !!this.rule && live(u) && this.tiles.has(tileOf(u)); }
-  character(row, col) { return this.tiles.get(key(row, col))?.character ?? null; }
+  onTile(u) { return !!this.rule && live(u) && this.valid(tileOf(u)); }
+  character(row, col) { return this.valid(key(row, col)) ? this.tiles.get(key(row, col)).character : null; }
   /** A writer's character: only an empty tile takes one. */
   write(row, col, character) {
     const t = this.tiles.get(key(row, col));
@@ -40,14 +45,14 @@ export class StageInk {
    * the players' side or one of the system's blockers. */
   blocked() {
     const b = this.battle, seeds = new Set(), out = new Set();
-    for (const u of b.allyUnits) if (live(u) && u.kind !== 'device' && this.tiles.has(tileOf(u))) seeds.add(tileOf(u));
-    for (const u of b.enemies) if (live(u) && PRINT_BLOCKERS.includes(u.defId) && this.tiles.has(tileOf(u))) seeds.add(tileOf(u));
+    for (const u of b.allyUnits) if (live(u) && u.kind !== 'device' && this.valid(tileOf(u))) seeds.add(tileOf(u));
+    for (const u of b.enemies) if (live(u) && PRINT_BLOCKERS.includes(u.defId) && this.valid(tileOf(u))) seeds.add(tileOf(u));
     const todo = [...seeds];
     while (todo.length) {
       const k = todo.pop(); if (out.has(k)) continue;
       out.add(k);
       const [r, c] = k.split(',').map(Number);
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.tiles.has(key(r + dr, c + dc)) && !out.has(key(r + dr, c + dc))) todo.push(key(r + dr, c + dc));
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.valid(key(r + dr, c + dc)) && !out.has(key(r + dr, c + dc))) todo.push(key(r + dr, c + dc));
     }
     return out;
   }
@@ -55,11 +60,11 @@ export class StageInk {
   stamp() {
     const b = this.battle, r = this.rule;
     this.prints += 1;
-    for (const t of this.tiles.values()) b.fx?.('pulse', { x: t.col, y: t.row, kind: 'inkStamp' });
+    for (const [k, t] of this.tiles) if (this.valid(k)) b.fx?.('pulse', { x: t.col, y: t.row, kind: 'inkStamp' });
     // [PRTS] 1,000 to the players' units, 3,000 to neutral and enemy units (a friendly walker is a neutral unit).
-    for (const u of [...b.enemies, ...(b.neutralUnits ?? [])]) if (live(u) && u.kind !== 'device' && this.tiles.has(tileOf(u)))
+    for (const u of [...b.enemies, ...(b.neutralUnits ?? [])]) if (live(u) && u.kind !== 'device' && this.valid(tileOf(u)))
       b.dealDamage(null, u, { amount: r.enemyDamage * (u.mem.inkStampScale ?? 1), type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:inkStamp'] });
-    for (const u of [...b.allyUnits]) if (live(u) && u.kind !== 'device' && this.tiles.has(tileOf(u)))
+    for (const u of [...b.allyUnits]) if (live(u) && u.kind !== 'device' && this.valid(tileOf(u)))
       b.dealDamage(null, u, { amount: r.allyDamage, type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:inkStamp'] });
     this.pending.push({ left: r.delay });
   }
@@ -67,11 +72,26 @@ export class StageInk {
   print() {
     const r = this.rule, stopped = this.blocked();
     for (const [k, t] of this.tiles) {
-      if (stopped.has(k)) continue;
-      if (t.character === 'Fortune') for (let i = 0; i < r.fortuneCount; i++) this.summon(t, r.fortuneEnemy);
+      if (stopped.has(k) || !this.valid(k)) continue;
+      if (t.character === 'Food') for (let i = 0; i < r.foodCount; i++) this.summon(t, r.foodEnemy);
+      else if (t.character === 'Highland') this.ridge(t);
+      else if (t.character === 'Fortune') for (let i = 0; i < r.fortuneCount; i++) this.summon(t, r.fortuneEnemy);
       // [PRTS] every Soldier tile of the field summons one after another: one line, 0.3 s between each soldier.
       else if (t.character === 'Camp') for (let i = 0; i < r.campCount; i++) this.line.push({ tile: t, enemy: r.campEnemy });
     }
+  }
+  /** Highland: a Ridge on the tile, whoever walks there (a device can be put down under an enemy). [inference] */
+  ridge(tile) {
+    const b = this.battle, d = ridgeDefinition({ level: 1, skillLevel: 1 }), k = key(tile.row, tile.col);
+    const u = b.spawnDevice(d.unitId, tile.row, tile.col, { name: d.name, hp: d.hp, def: d.def, res: d.res, blockCnt: d.block, blockRadiusSquare: d.blockRadiusSquare, obstacle: true });
+    if (!u) return null;
+    u.def = { ...u.def, profession: 'TRAP', immune: new Set(d.immune) }; u.base.tauntLevel = d.taunt; u.deploymentSlotCost = 0; u.markDirty();
+    // Enemies' ranged attacks do not pick it; whoever it blocks still hits it. No healing.
+    b.addBuff(u, { key: 'trap_tjggt[mark]', persist: true, flags: { targetFree: true, noHeal: true } });
+    attachRangedPlatform(b, u, { onLost: guest => { b.removeBuff(guest, `ridge:highland:${u.id}`); b.kill(guest); } });
+    b.on('deploy', ({ unit: guest }) => { if (guest.mem.regularHostedBy === u) b.addBuff(guest, { key: `ridge:highland:${u.id}`, flags: { noBlock: true } }); }, { owner: u });
+    this.ridges.set(k, u);
+    return u;
   }
   /** What a character summons appears on its tile and walks to the nearest objective. [inference] */
   summon(tile, enemy) {

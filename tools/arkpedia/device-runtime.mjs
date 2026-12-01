@@ -52,6 +52,8 @@ export const DEVICE_FAMILIES = {
   lightOfGloryDefinition: { module: 'stage-light-of-glory', variants: keySet([''], { ...standard, direction }) },
   cartLaunchpointDefinition: { module: 'stage-carts', variants: keySet([''], { level: levels(30), skillLevel: [1], direction }) },
   cartRoadDefinition: { module: 'stage-carts', variants: keySet([''], { level: levels(30), skillLevel: [1], direction }) },
+  // The ink event's Ridge, as a Highland tile's print puts it down: level 1.
+  ridgeDefinition: { module: 'stage-ink-ridge', variants: keySet([''], { level: [1], skillLevel: [1] }) },
   heatVentDefinition: { module: 'stage-heat-vent', variants: keySet([''], { level: levels(30), skillLevel: [1, 2, 3, 4], direction }) },
   charlesLynchDefinition: { module: 'stage-charles-lynch', variants: keySet([''], { level: [1], skillLevel: [1], direction }) },
   weakeningNodeDefinition: { module: 'stage-weakening-node', variants: keySet([''], { level: [1], skillLevel: [1] }) },

@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
-import { INK_SYSTEM, INK_CHARACTERS, INK_FRIEND, compileInkRule, inkNativeReviewed, inkSupported, inkSummons, inkTiles } from '../shared/arkpedia/stage-ink.js';
+import { INK_SYSTEM, INK_CHARACTERS, INK_FRIEND, INK_COOK, INK_RIDGE, compileInkRule, inkNativeReviewed, inkSupported, inkSummons, inkTiles } from '../shared/arkpedia/stage-ink.js';
+import { ridgeChecks, ridgeDefinition as ridgeSource } from '../shared/arkpedia/stage-ink-ridge.js';
+import { ridgeDefinition } from '../shared/arkpedia/device-runtime.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
@@ -14,7 +16,7 @@ const read = async path => JSON.parse(await readFile(new URL(path, import.meta.u
 const manifest = await read('../data/arkpedia-library.json'), environments = await read('../data/arkpedia-environment-native-source.json');
 const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
 const clone = v => JSON.parse(JSON.stringify(v));
-const OPS = ['char_123_fang', 'char_208_melan', 'char_122_beagle'];
+const OPS = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos'];
 const GIVER = 'enemy_10164_tjgxb', ARCHER = 'enemy_10165_tjggb', WARDEN = 'enemy_10166_tjgdlb', WRITER = 'enemy_10167_tjgsfj';
 const until = (b, pred, limit) => { while (!b.finished && b.time < limit && !pred()) b.step(); return pred(); };
 const wait = (b, s) => { const t = b.time + s; until(b, () => b.time >= t, t + 1); };
@@ -44,10 +46,10 @@ const dp = b => b.getPlayer('arkpedia').dp;
 
 test('the printing system is reviewed from its pinned source, and a level\'s rune compiles to its clock', async () => {
   assert.equal(inkNativeReviewed(), true);
-  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp', 'Trigger']);
+  assert.deepEqual(INK_CHARACTERS, ['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland']);
   const { stage } = await field('ta-1');
   assert.deepEqual(stage.rules.inkPrint, { initialSp: 35, sp: 40, enemyDamage: 3000, allyDamage: 1000, campEnemy: GIVER, campCount: 2, campInterval: .3,
-    fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3, stampInitialSp: 5, stampSp: 10, triggerCharge: 999 });
+    fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3, stampInitialSp: 5, stampSp: 10, triggerCharge: 999 });
   const bb = (o = {}) => [{ key: 'key', value: 0, valueStr: INK_SYSTEM }, { key: 'ui_plugin_name', value: 0, valueStr: 'act49side_battle_ui_plugin' }, { key: 'print_initial_sp', value: 35 }, { key: 'print_sp', value: 40 },
     { key: 'print_dmg_to_enemy', value: 3000 }, { key: 'print_dmg_to_ally', value: 1000 }, { key: 'camp_tile_summon_enemy_id', value: 0, valueStr: GIVER }, { key: 'char_yin_initial_sp', value: 5 }, { key: 'char_yin_sp', value: 10 }]
     .map(x => ({ valueStr: null, ...x, ...(o[x.key] ?? {}) }));
@@ -69,9 +71,10 @@ test('only levels whose characters, enemies and cards are all built are opened',
   const level = (o = {}) => ({ mapData: { tiles: [tile('Fortune'), tile('Camp'), tile('Empty')] }, predefines: { tokenCards: [{ initialCnt: 0 }], tokenInsts: [] }, enemyDbRefs: [{ id: GIVER }, { id: 'enemy_1007_slime' }], branches: {}, ...o });
   assert.equal(inkSupported(level()), true);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Trigger')] }, enemyDbRefs: [{ id: WRITER }] })), true);
-  // A character that is not built (Highland, Food, Anchor), a card in the hand, a placed device, a branch,
+  assert.equal(inkSupported(level({ mapData: { tiles: [tile('Highland'), tile('Food')] } })), true);
+  // A character that is not built (Anchor), a card in the hand, a placed device, a branch,
   // another enemy of the event, a rewritten record.
-  for (const c of ['Highland', 'Food', 'Anchor', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
+  for (const c of ['Anchor', 'Carp', 'Friend']) assert.equal(inkSupported(level({ mapData: { tiles: [tile(c)] } })), false, c);
   assert.equal(inkSupported(level({ mapData: { tiles: [] } })), false);
   assert.equal(inkSupported(level({ mapData: { tiles: [tile('Fortune', { buildableType: 'NONE' })] } })), false);
   assert.equal(inkSupported(level({ predefines: { tokenCards: [{ initialCnt: 1 }], tokenInsts: [] } })), false);
@@ -79,9 +82,9 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ branches: { a: {} } })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
-  // The library: TA-1 to TA-3 are open, every other level of the event waits for what it needs.
+  // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-ex-1', 'ta-ex-1_challenge_mode']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);
@@ -186,6 +189,17 @@ test('every Soldier tile of the field summons in one line: tile by tile, 0.3 s b
   seen.forEach(([, t], i) => near(t, at + .3 + i * .3, `soldier ${i + 1}`));
 });
 
+test('Soldier tiles on several rows summon bottom row first', async () => {
+  // TA-EX-1: the level's Soldier tile is (3,1); (1,1) and (5,1) are empty tiles of the same column. Row 5 is the bottom.
+  const { b, ink } = await field('ta-ex-1');
+  assert.equal(ink.write(1, 1, 'Camp'), true); assert.equal(ink.write(5, 1, 'Camp'), true);
+  assert.deepEqual([...ink.tiles.keys()].slice(0, 3), ['5,1', '5,3', '5,8']);
+  const seen = []; b.on('enemySpawn', ({ enemy }) => { if (/^stage-ink:/.test(enemy.tag ?? '') && enemy.defId === GIVER + '_2') seen.push([Math.round(enemy.y), b.time]); });
+  toStamp(b); const at = b.time; wait(b, 2.5);
+  assert.deepEqual(seen.map(x => x[0]), [5, 5, 3, 3, 1, 1]);
+  seen.forEach(([, t], i) => near(t, at + .3 + i * .3, `soldier ${i + 1}`));
+});
+
 test('Stamp (the Trigger character): a unit on it sets the stamps off at once, on its own clock of 5 of 10', async () => {
   // TA-3: the print starts at 25 of 40 (15 s); the Trigger tile is (6,4).
   const quiet = await field('ta-3');
@@ -273,4 +287,100 @@ test('挽弓 hits three times an attack and picks the unit on a character tile f
   b._remove(onTile, 'withdraw', null, true); hits.length = 0;
   until(b, () => hits.length >= 3, 40);
   assert.ok(hits.length >= 3 && hits.every(h => h.target === plain));
+});
+
+test('the Ridge is reviewed from its pinned prefab and table', async () => {
+  assert.deepEqual(ridgeChecks(), { body: true, tile: true, marks: true, guest: true, record: true });
+  const ridge = { level: 1, skillLevel: 1 };
+  assert.deepEqual(ridgeSource(ridge), ridgeDefinition(ridge));
+  assert.throws(() => ridgeSource({ level: 30, skillLevel: 1 }), /Unsupported Ridge source/); assert.throws(() => ridgeDefinition({ level: 30, skillLevel: 1 }), /Unsupported device configuration/);
+  assert.deepEqual(ridgeDefinition(ridge), { unitId: `device:${INK_RIDGE}`, name: 'Ridge', hp: 4000, def: 200, res: 0, block: 5, taunt: 0, blockRadiusSquare: .5, immune: ['stun', 'frozen', 'levitate', 'sleep'] });
+  const native = await read('../data/arkpedia-device-native-source.json'), tables = await read('../data/arkpedia-device-source.json');
+  const n = clone(native); n.prefabs[INK_RIDGE].components.find(c => '_tileOptions' in c.data).data._tileOptions.heightType = 0;
+  assert.equal(ridgeChecks(n, tables).tile, false);
+  const t = clone(tables); t.devices[INK_RIDGE].phases[0].attributesKeyFrames[0].data.blockCnt = 1;
+  assert.equal(ridgeChecks(native, t).record, false);
+});
+
+test('Highland: the print puts a Ridge on the tile; its tile then is no character tile until the Ridge is gone', async () => {
+  // TA-EX-1 (30 of 40: 10 s): Highland tiles on (1,8), (3,8), (5,8), each alone (no character tile beside it).
+  const { b, ink } = await field('ta-ex-1');
+  assert.equal(ink.tileName(3, 8), 'Highland');
+  assert.deepEqual([...ink.blocked()], []);
+  // The level's Soldier tile is in the same lane: its 操戈 would break this Ridge. Kept out of this test.
+  b.on('enemySpawn', ({ enemy: x }) => { if (x.mem.inkSummon === 'Camp' || /^stage-ink:/.test(x.tag ?? '')) b.after(0, () => x.alive && x.defId !== INK_COOK && x.defId !== INK_FRIEND && b._remove(x, 'withdraw', null, true)); });
+  toStamp(b); wait(b, .35);
+  const ridge = ink.ridges.get('3,8');
+  assert.ok(ridge?.alive); assert.equal(ridge.kind, 'device'); assert.equal(ridge.side, 'ally');
+  assert.deepEqual([ridge.s.maxHp, ridge.s.def, ridge.s.blockCnt], [4000, 200, 5]);
+  assert.ok(ridge.s.flags.targetFree && ridge.s.flags.noHeal);
+  assert.deepEqual([...ink.ridges.keys()].sort(), ['1,8', '3,8', '5,8']);
+  // Its tile is out: no character, nothing standing "on a character tile" there, and it joins nothing.
+  assert.equal(ink.character(3, 8), null); assert.equal(ink.valid('3,8'), false); assert.equal(ink.valid('3,10'), true);
+  // A ranged operator goes on top, on high ground and without blocking; a melee operator does not.
+  assert.match(String(b._placementError('char_123_fang', 3, 8, { fromSkill: true })), /ranged tile|occupied/i);
+  assert.equal(b._placementError('char_124_kroos', 3, 8, { fromSkill: true }), null);
+  const kroos = b._deployOperator('char_124_kroos', 3, 8, 'LEFT', { fromSkill: true });
+  assert.equal(kroos.mem.regularHostedBy, ridge); assert.equal(kroos.ground, false); assert.ok(kroos.s.flags.noBlock);
+  // The operator on the Ridge stands on no character tile: it stops no print and takes no stamp.
+  assert.equal(ink.onTile(kroos), false); assert.deepEqual([...ink.blocked()], []);
+  const hp = kroos.hp, ridgeHp = ridge.hp;
+  toStamp(b, 2); wait(b, .35);
+  assert.equal(kroos.hp, hp); assert.equal(ridge.hp, ridgeHp, 'the stamps do not fall on a Ridge');
+  assert.equal(ink.ridges.get('3,8'), ridge, 'no second Ridge');
+  // When the Ridge goes, the operator on it dies, and the tile is a Highland tile again.
+  b.kill(ridge, null); wait(b, .05);
+  assert.equal(kroos.alive, false);
+  assert.equal(ink.character(3, 8), 'Highland');
+  toStamp(b, 3); wait(b, .35);
+  assert.ok(ink.ridges.get('3,8').alive && ink.ridges.get('3,8') !== ridge);
+  assert.deepEqual(b.errors, []);
+});
+
+test('an operator on a Highland tile stops its print like any other; an enemy standing there does not', async () => {
+  const { b, ink } = await field('ta-ex-1');
+  // TA-EX-1's Highland tiles stand alone: the operator on (3,8) stops that tile's print and no other.
+  const fang = deploy(b, 'char_123_fang', [3, 8]);
+  assert.equal(ink.onTile(fang), true);
+  assert.deepEqual([...ink.blocked()], ['3,8']);
+  const e = enemy(b, ARCHER + '_2', [5, 8]); e.profile.cannotDie = true;
+  const keep = b.on('damaged', c => { if (c.target === e) e.hp = e.s.maxHp; });
+  toStamp(b); wait(b, .35);
+  assert.deepEqual([...ink.ridges.keys()].sort(), ['1,8', '5,8']);
+  assert.equal(ink.character(3, 8), 'Highland'); assert.equal(ink.character(5, 8), null); assert.ok(e.alive);
+  assert.deepEqual(b.errors, []);
+  b.off(keep);
+});
+
+test('Food: a friendly 炊事 appears; the first operator within 1.0 of it gains 20 SP and it leaves', async () => {
+  const { b, stage } = await field('ta-ex-1');
+  assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry).sort(), [INK_FRIEND, INK_COOK, stage.rules.inkPrint.campEnemy].sort());
+  const bb = stage.enemies[INK_COOK].talents.bb; assert.deepEqual([bb['2.range_radius'], bb['2.sp']], [1, 20]);
+  // Food tiles on (1,3), (3,3), (5,3). An operator two tiles right of (3,3): the cook walks towards the objective... away or past.
+  toStamp(b); wait(b, .35);
+  const cooks = summoned(b).filter(e => e.defId === INK_COOK);
+  assert.deepEqual(cooks.map(e => [e.side, Math.round(e.y), Math.round(e.x)]).sort(), [['neutral', 1, 3], ['neutral', 3, 3], ['neutral', 5, 3]]);
+  assert.ok(cooks.every(e => e.profile.noAttack && e.profile.neutralExit));
+  const cook = cooks.find(e => Math.round(e.y) === 3);
+  b.addBuff(cook, { key: 'test:hold', persist: true, flags: { noMove: true } });
+  // Out of reach: nothing. Within 1.0: the SP, and the cook is gone.
+  const far = deploy(b, 'char_208_melan', [3, 5]); wait(b, .5);
+  assert.ok(cook.alive);
+  const given = []; b.on('spGain', c => { if (c.reason === 'external') given.push([c.unit, c.amount]); });
+  const fang = deploy(b, 'char_123_fang', [3, 4]), before = fang.skill.sp, cost = fang.skill.spCost;
+  assert.ok(before + 20 >= cost && before < cost, 'the gift fills this skill');
+  b.step();
+  // The skill's own SP: filled to its cost (6 + 20 of 25), one charge, nothing beyond.
+  assert.deepEqual([fang.skill.sp, fang.skill.charges], [cost, 1]);
+  assert.equal(cook.alive, false); assert.notEqual(cook.removeReason, 'leak');
+  assert.deepEqual(given, [[fang, 20]], 'only the one near it, once');
+  // The Ridges the same print put down close all three lanes: the other cooks wait behind them like anything that walks.
+  const life = b.life, rest = cooks.filter(e => e !== cook);
+  wait(b, 8);
+  assert.ok(rest.every(e => e.alive && e.x < 7.6), 'waiting at the Ridge');
+  // With the Ridges gone they walk off the field: no Life Point.
+  for (const r of b.stageInk.ridges.values()) b.kill(r, null);
+  until(b, () => rest.every(e => !e.alive), 45);
+  assert.ok(rest.every(e => e.removeReason === 'leak')); assert.equal(b.life, life);
+  assert.deepEqual(b.errors, []);
 });

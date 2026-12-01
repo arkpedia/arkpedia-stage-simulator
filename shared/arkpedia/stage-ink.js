@@ -20,6 +20,14 @@
 //   - `Trigger` (PRTS 印): being printed does nothing. While a unit that is no device stands on it and its own clock
 //     is full (`char_yin_initial_sp` of `char_yin_sp`, 1 SP a second, one clock for the whole field), the print's SP
 //     is filled (`_charYinChargeValue` 999): the stamps drop at once and the print's clock starts again.
+//   - `Food` (PRTS 食): one `enemy_3013_tjglb`, a friendly unit that gives an operator near it SP.
+//   - `Highland` (PRTS 山): a Ridge `trap_285_tjggt` is put on the tile (reviewed in stage-ink-ridge.js, compiled into
+//     the device runtime as `ridgeDefinition`). The Ridge is a device of
+//     the players' side with block 5 that enemies must break to pass (an obstacle with the obstacle's move cost); a
+//     ranged operator can be deployed on top of it and is on high ground there, without blocking
+//     (`highland_common[block]`). Enemies' ranged attacks do not pick it, it cannot be healed, and when it goes the
+//     operator on it dies [PRTS]. While it stands its tile is no character tile at all: not stamped, not printed,
+//     and not joined to the tiles around it [PRTS].
 // - What stops a print [PRTS]: an operator or summon of the players' side (no device), or a 拔山
 //   (`_enemyAbleToBlockPrintingKeys`), standing on a character tile stops the characters of that tile and of every
 //   character tile joined to it (up, down, left, right) from being printed. The damage still falls.
@@ -28,20 +36,25 @@
 // - What a character summons appears on that tile and walks to the nearest objective.
 // - A summoned unit is not counted among the level's enemies.
 // - The characters take effect 0.3 s after the stamp, if nothing stops them at that later moment.
+// - The print puts a Ridge at level 1 (4,000 HP), also under an enemy that stands on the tile. A tile that still has
+//   its Ridge gets no second one.
+// - A friendly walker that meets a Ridge waits behind it like anything that walks.
 // - The Trigger's clock stops at full and waits for a unit; a friendly walker sets it off like any other unit.
 import environments from '../../data/arkpedia-environment-native-source.json' with { type: 'json' };
 
 export const INK_SYSTEM = 'env_037_act49side_print_manager';
 export const CHARACTER_TILES = Object.freeze(['tile_character', 'tile_characterf']);
 export const INK_FRIEND = 'enemy_3012_tjgcb';
+export const INK_COOK = 'enemy_3013_tjglb';
 export const INK_SOLDIERS = Object.freeze(['enemy_10164_tjgxb', 'enemy_10164_tjgxb_2']);
 export const PRINT_BLOCKERS = Object.freeze(['enemy_10166_tjgdlb', 'enemy_10166_tjgdlb_2']);
 /** The characters a level may write on its tiles, as far as they are built. */
-export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger']);
+export const INK_CHARACTERS = Object.freeze(['Empty', 'Fortune', 'Camp', 'Trigger', 'Food', 'Highland']);
+export const INK_RIDGE = 'trap_285_tjggt';
 /** 挟潮: writes `Camp` on an empty tile. */
 export const INK_WRITERS = Object.freeze(['enemy_10167_tjgsfj', 'enemy_10167_tjgsfj_2']);
 /** Enemies whose part in the printing is built (enemy-ink-features.js). */
-export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS]);
+export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS, INK_COOK]);
 const UI = ['act49side_battle_ui_plugin'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -54,7 +67,7 @@ export function inkNativeReviewed(e = environments) {
     && c._enemyCampTileRuneKey === 'camp_tile_summon_enemy_id' && c._enemyCampTileKey === INK_SOLDIERS[0] && c._enemyCampTileSummonCountKey === 'camp_tile_summon_cnt'
     && c._enemyCampTileSummonCount === 2 && c._enemyCampTileSummonInterval === Math.fround(.3)
     && c._enemyFortuneTileKey === INK_FRIEND && c._enemyFortuneTileSummonCountKey === 'fortune_tile_summon_cnt' && c._enemyFortuneTileSummonCount === 1
-    && c._enemyFoodTileKey === 'enemy_3013_tjglb' && c._trapHighlandKey === 'trap_285_tjggt'
+    && c._enemyFoodTileKey === INK_COOK && c._enemyFoodTileSummonCountKey === 'food_tile_summon_cnt' && c._enemyFoodTileSummonCount === 1 && c._trapHighlandKey === INK_RIDGE
     && c._charYinInitialSPKey === 'char_yin_initial_sp' && c._charYinSPKey === 'char_yin_sp' && c._charYinChargeValueKey === 'char_yin_charge_value' && c._charYinChargeValue === 999;
 }
 
@@ -68,7 +81,7 @@ export function compileInkRule(rune) {
     || !UI.includes(at.ui_plugin_name.valueStr) || at.ui_plugin_name.value !== 0 || !INK_SOLDIERS.includes(at.camp_tile_summon_enemy_id.valueStr) || at.camp_tile_summon_enemy_id.value !== 0)
     throw Error('Unsupported ink printing rule');
   const out = { initialSp: number('print_initial_sp'), sp: number('print_sp'), enemyDamage: number('print_dmg_to_enemy'), allyDamage: number('print_dmg_to_ally'),
-    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, delay: .3,
+    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3,
     stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp'), triggerCharge: 999 };
   if (!(out.sp > 0 && out.initialSp >= 0 && out.initialSp < out.sp && out.enemyDamage > 0 && out.allyDamage > 0 && out.stampSp > 0 && out.stampInitialSp >= 0))
     throw Error('Unsupported ink printing rule');
@@ -107,5 +120,5 @@ export function inkTiles(geometry) {
  * enemies can make a Soldier tile where the level wrote none. */
 export function inkSummons(rule, geometry, enemies = []) {
   const written = new Set(inkTiles(geometry).map(t => t.character));
-  return [...(written.has('Fortune') ? [rule.fortuneEnemy] : []), ...(written.has('Camp') || enemies.some(id => INK_WRITERS.includes(id)) ? [rule.campEnemy] : [])];
+  return [...(written.has('Fortune') ? [rule.fortuneEnemy] : []), ...(written.has('Food') ? [rule.foodEnemy] : []), ...(written.has('Camp') || enemies.some(id => INK_WRITERS.includes(id)) ? [rule.campEnemy] : [])];
 }
