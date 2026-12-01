@@ -86,6 +86,19 @@ export class StageWaveScheduler {
       this.track(source, { wave: wave + 1 });
     return true;
   }
+  /** FinishCurrentWave with `_finishAndSkip` (chapter 17's last boss): what the wave has not sent yet never comes, its
+   * live enemies stop holding it, and the wave is over now. Its post delay and the next wave follow as usual. */
+  skipCurrentWave() {
+    if (this.done) return false;
+    const battle = this.battle, wave = this.program.waves[this.wave];
+    for (let fi = 0; fi < wave.fragments.length; fi++) for (const { pending } of this.groups.get(`${this.wave}:${fi}`) ?? []) {
+      const i = battle._pending.indexOf(pending);
+      if (i >= 0) battle._pending.splice(i, 1);
+    }
+    this.releaseCurrentWave(null);
+    this.fragment = wave.fragments.length; this.end = battle.time; this.armed = false; this.postUntil = null;
+    return true;
+  }
   /** A delayed native summon belongs to its source's wave, even after that
    * wave times out or its source dies. Capture route/position in the caller;
    * return the emitted unit(s) so timer and child share the same membership. */

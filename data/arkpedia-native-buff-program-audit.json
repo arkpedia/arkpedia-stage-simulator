@@ -3,7 +3,7 @@
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
     "data/arkpedia-enemy-native-abilities.json": "fc4d77be077857a5141645acd0ed907bc18e82487130bfb366ec43962d5004d8",
-    "data/arkpedia-enemy-support.json": "141410326961eadc8fa1b24d45983301cdf04dc0dce66341d620f0565be6e855",
+    "data/arkpedia-enemy-support.json": "b1eafe3432a3f5cee5a22b3a35f10d313777fa84bf9e460bfabb84d866f27574",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
@@ -1046,7 +1046,6 @@
         "enemy_1525_blkswb",
         "enemy_1529_dsdevr_2",
         "enemy_1586_suiy",
-        "enemy_1593_musnake",
         "enemy_19065_aktstn",
         "enemy_2016_csphtm",
         "enemy_2052_smgia",
@@ -2430,9 +2429,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action DamageViaMaxHpRatio"
     },
@@ -4150,9 +4147,7 @@
         "enemy_1591_mutwin_2",
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: derived marker"
     },
@@ -4164,9 +4159,7 @@
         "enemy_1591_mutwin_2",
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: event ON_TAKE_DAMAGE"
     },
@@ -4442,9 +4435,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: event ON_BEFORE_TRY_SET_HP_ZERO"
     },
@@ -4453,9 +4444,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action Mainline17CreateBossClickCounterButton"
     },
@@ -4464,9 +4453,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: finish owner buffs"
     },
@@ -4475,9 +4462,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action HpRatioTrigger"
     },
@@ -4486,9 +4471,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
     },
@@ -4497,9 +4480,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: finish owner buffs"
     },
@@ -4508,9 +4489,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: finish owner buffs"
     },
@@ -4519,9 +4498,7 @@
       "consumers": [
         "enemy_1593_musnake"
       ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ],
+      "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: finish owner buffs"
     },
@@ -7406,7 +7383,6 @@
       ],
       "unsupportedConsumers": [
         "enemy_10092_hlslp",
-        "enemy_1593_musnake",
         "enemy_2056_smedzi",
         "enemy_2073_skzrck",
         "enemy_5012_mstntd"
@@ -7471,6 +7447,49 @@
         "enemy_4009_murgby_2",
         "enemy_4010_mubsbl",
         "enemy_4010_mubsbl_2"
+      ]
+    },
+    {
+      "reason": "Unsupported native behaviour: ordinary source damage",
+      "templates": [
+        "apply_damage[magic][ignore_sp]",
+        "apply_damage[magic][on_trigger]",
+        "apply_damage[physical][ignore_sp]",
+        "enemy_empgrd_atkscale",
+        "enemy_mandra_stone_skin[damage]",
+        "enemy_mcmstr_t",
+        "enemy_mpprme_ray_damage",
+        "enemy_murad_locate_damage",
+        "enemy_smdeer_lasso_damage",
+        "enemy_stmgun_s[damage]",
+        "enemy_stmkgt_s[damage]",
+        "muveg_attack_damage"
+      ],
+      "consumers": [
+        "enemy_10206_muveg",
+        "enemy_10206_muveg_2",
+        "enemy_10211_murad",
+        "enemy_1239_ltbow",
+        "enemy_1239_ltbow_2",
+        "enemy_1241_ltmage",
+        "enemy_1241_ltmage_2",
+        "enemy_1245_ltseal",
+        "enemy_1273_stmgun",
+        "enemy_1273_stmgun_2",
+        "enemy_15069_dqdeer",
+        "enemy_1512_mcmstr",
+        "enemy_1520_empgrd",
+        "enemy_1523_mandra",
+        "enemy_1533_stmkgt",
+        "enemy_1534_stmkgt2",
+        "enemy_1565_mpprme",
+        "enemy_2054_smdeer",
+        "enemy_9033_acdeer"
+      ],
+      "unsupportedConsumers": [
+        "enemy_15069_dqdeer",
+        "enemy_2054_smdeer",
+        "enemy_9033_acdeer"
       ]
     },
     {
@@ -7584,51 +7603,7 @@
       ],
       "unsupportedConsumers": [
         "enemy_10092_hlslp",
-        "enemy_1593_musnake",
         "enemy_5050_dqomg"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: ordinary source damage",
-      "templates": [
-        "apply_damage[magic][ignore_sp]",
-        "apply_damage[magic][on_trigger]",
-        "apply_damage[physical][ignore_sp]",
-        "enemy_empgrd_atkscale",
-        "enemy_mandra_stone_skin[damage]",
-        "enemy_mcmstr_t",
-        "enemy_mpprme_ray_damage",
-        "enemy_murad_locate_damage",
-        "enemy_smdeer_lasso_damage",
-        "enemy_stmgun_s[damage]",
-        "enemy_stmkgt_s[damage]",
-        "muveg_attack_damage"
-      ],
-      "consumers": [
-        "enemy_10206_muveg",
-        "enemy_10206_muveg_2",
-        "enemy_10211_murad",
-        "enemy_1239_ltbow",
-        "enemy_1239_ltbow_2",
-        "enemy_1241_ltmage",
-        "enemy_1241_ltmage_2",
-        "enemy_1245_ltseal",
-        "enemy_1273_stmgun",
-        "enemy_1273_stmgun_2",
-        "enemy_15069_dqdeer",
-        "enemy_1512_mcmstr",
-        "enemy_1520_empgrd",
-        "enemy_1523_mandra",
-        "enemy_1533_stmkgt",
-        "enemy_1534_stmkgt2",
-        "enemy_1565_mpprme",
-        "enemy_2054_smdeer",
-        "enemy_9033_acdeer"
-      ],
-      "unsupportedConsumers": [
-        "enemy_15069_dqdeer",
-        "enemy_2054_smdeer",
-        "enemy_9033_acdeer"
       ]
     },
     {
@@ -7905,134 +7880,6 @@
       ]
     },
     {
-      "reason": "Unsupported native behaviour: derived marker",
-      "templates": [
-        "buff_yang",
-        "buff_yin",
-        "dlancer_t[trigger]",
-        "enemy_axetro_t",
-        "enemy_bmbcar1_sp[ctrl]",
-        "enemy_dsrunr_blockfree",
-        "enemy_liberty[warning]",
-        "enemy_ltseal_t[attack_effect]",
-        "enemy_ltseal_t[damage]",
-        "enemy_muama_line_buff",
-        "enemy_murad_locate_passive",
-        "enemy_sfhu_atkspeed_dec[resist]",
-        "enemy_sfhu_atkspeed_dec[trig]",
-        "enemy_sfpin_power_attack[resist]",
-        "enemy_strength_talent_start_listener[atk]",
-        "enemy_strength_talent_start_listener[atk_speed]",
-        "enemy_strength_talent_start_listener[move_speed]",
-        "feawpj_a[mcreep_fear]",
-        "folchr_s[mcreep_fear]",
-        "mirbst_m2_t[effect_manager]"
-      ],
-      "consumers": [
-        "enemy_10128_fearpj",
-        "enemy_10211_murad",
-        "enemy_1072_dlancer",
-        "enemy_1072_dlancer_2",
-        "enemy_1078_sotisc",
-        "enemy_1078_sotisc_2",
-        "enemy_1082_soticn",
-        "enemy_1082_soticn_2",
-        "enemy_1083_sotiab",
-        "enemy_1083_sotiab_2",
-        "enemy_1117_liiprr",
-        "enemy_1117_liiprr_2",
-        "enemy_1120_vofwiz",
-        "enemy_1120_vofwiz_2",
-        "enemy_1121_lifbos",
-        "enemy_1121_lifbos_2",
-        "enemy_1203_sfhu",
-        "enemy_1203_sfhu_2",
-        "enemy_1205_sfpin",
-        "enemy_1205_sfpin_2",
-        "enemy_1231_dsrunr",
-        "enemy_1231_dsrunr_2",
-        "enemy_1245_ltseal",
-        "enemy_1369_bmbcar1",
-        "enemy_1571_mirbst",
-        "enemy_1572_folchr",
-        "enemy_1590_muama",
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2",
-        "enemy_1593_musnake",
-        "enemy_2005_axetro"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: finish owner buffs",
-      "templates": [
-        "block_mcreep[finish_stack]",
-        "enemy_liberty_listener[warning]",
-        "enemy_mdrock_s_1[effect_b_creator]",
-        "enemy_mdrock_s_1[effect_c_creator]",
-        "enemy_musnake_heal_buff",
-        "enemy_musnake_kill_self_buff",
-        "enemy_musnake_stun_buff",
-        "enemy_musnake_time_out",
-        "mirbst_m2_a[finish_invincible]"
-      ],
-      "consumers": [
-        "enemy_10120_uaghst",
-        "enemy_10120_uaghst_2",
-        "enemy_10123_uareap",
-        "enemy_10123_uareap_2",
-        "enemy_10124_uashld",
-        "enemy_10124_uashld_2",
-        "enemy_10125_uacomd",
-        "enemy_10125_uacomd_2",
-        "enemy_10126_rkbomb",
-        "enemy_10126_rkbomb_2",
-        "enemy_10127_rkmbst",
-        "enemy_10127_rkmbst_2",
-        "enemy_1117_liiprr",
-        "enemy_1117_liiprr_2",
-        "enemy_1120_vofwiz",
-        "enemy_1120_vofwiz_2",
-        "enemy_1121_lifbos",
-        "enemy_1121_lifbos_2",
-        "enemy_1511_mdrock",
-        "enemy_1571_mirbst",
-        "enemy_1593_musnake"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
-      "reason": "Unsupported native behaviour: event ON_BEFORE_TRY_SET_HP_ZERO",
-      "templates": [
-        "enemy_blord_fountain_trigger",
-        "enemy_mpprme_fly",
-        "enemy_mpprme_mark",
-        "enemy_musnake_before_dead",
-        "enemy_sgcar_death",
-        "enemy_spnwiz_reborn_ctrl",
-        "enemy_wdslmSTD[unmovableDuringCastingP1]",
-        "enemy_wdslm[syncReborn]"
-      ],
-      "consumers": [
-        "enemy_1281_sgcar",
-        "enemy_1281_sgcar_2",
-        "enemy_1365_spnwiz",
-        "enemy_1365_spnwiz_2",
-        "enemy_1542_wdslm",
-        "enemy_1542_wdslm_2",
-        "enemy_1547_blord",
-        "enemy_1565_mpprme",
-        "enemy_1593_musnake"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
       "reason": "Unsupported native behaviour: SP addition",
       "templates": [
         "enemy_bmbcar1_sp[modify]",
@@ -8128,23 +7975,6 @@
       ]
     },
     {
-      "reason": "Unsupported native behaviour: action DamageViaMaxHpRatio",
-      "templates": [
-        "enemy_dhxts_hit_tl",
-        "enemy_duchns_pericdic_damage",
-        "enemy_jmusnake_get_injured"
-      ],
-      "consumers": [
-        "enemy_1294_duchns",
-        "enemy_1395_dhxts",
-        "enemy_1395_dhxts_2",
-        "enemy_1593_musnake"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
       "reason": "Unsupported native behaviour: predicate IfTargetSide",
       "templates": [
         "enemy_blord_fog_buffs",
@@ -8189,21 +8019,6 @@
       ]
     },
     {
-      "reason": "Unsupported native behaviour: action HpRatioTrigger",
-      "templates": [
-        "enemy_musnake_hp_ratio_trigger",
-        "enemy_stmkgt_t[hpratio_trigger]"
-      ],
-      "consumers": [
-        "enemy_1533_stmkgt",
-        "enemy_1534_stmkgt2",
-        "enemy_1593_musnake"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
       "reason": "Unsupported native behaviour: event ON_BUFF_LATE_ENABLE",
       "templates": [
         "enemy_mpprme_fly_ray",
@@ -8230,18 +8045,6 @@
       ]
     },
     {
-      "reason": "Unsupported native behaviour: action Mainline17CreateBossClickCounterButton",
-      "templates": [
-        "enemy_musnake_during_click"
-      ],
-      "consumers": [
-        "enemy_1593_musnake"
-      ],
-      "unsupportedConsumers": [
-        "enemy_1593_musnake"
-      ]
-    },
-    {
       "reason": "Unsupported native behaviour: event ON_APPLYING_MODIFIER",
       "templates": [
         "enemy_hlslp[heal_add_sp]"
@@ -8252,6 +8055,65 @@
       "unsupportedConsumers": [
         "enemy_10092_hlslp"
       ]
+    },
+    {
+      "reason": "Unsupported native behaviour: derived marker",
+      "templates": [
+        "buff_yang",
+        "buff_yin",
+        "dlancer_t[trigger]",
+        "enemy_axetro_t",
+        "enemy_bmbcar1_sp[ctrl]",
+        "enemy_dsrunr_blockfree",
+        "enemy_liberty[warning]",
+        "enemy_ltseal_t[attack_effect]",
+        "enemy_ltseal_t[damage]",
+        "enemy_muama_line_buff",
+        "enemy_murad_locate_passive",
+        "enemy_sfhu_atkspeed_dec[resist]",
+        "enemy_sfhu_atkspeed_dec[trig]",
+        "enemy_sfpin_power_attack[resist]",
+        "enemy_strength_talent_start_listener[atk]",
+        "enemy_strength_talent_start_listener[atk_speed]",
+        "enemy_strength_talent_start_listener[move_speed]",
+        "feawpj_a[mcreep_fear]",
+        "folchr_s[mcreep_fear]",
+        "mirbst_m2_t[effect_manager]"
+      ],
+      "consumers": [
+        "enemy_10128_fearpj",
+        "enemy_10211_murad",
+        "enemy_1072_dlancer",
+        "enemy_1072_dlancer_2",
+        "enemy_1078_sotisc",
+        "enemy_1078_sotisc_2",
+        "enemy_1082_soticn",
+        "enemy_1082_soticn_2",
+        "enemy_1083_sotiab",
+        "enemy_1083_sotiab_2",
+        "enemy_1117_liiprr",
+        "enemy_1117_liiprr_2",
+        "enemy_1120_vofwiz",
+        "enemy_1120_vofwiz_2",
+        "enemy_1121_lifbos",
+        "enemy_1121_lifbos_2",
+        "enemy_1203_sfhu",
+        "enemy_1203_sfhu_2",
+        "enemy_1205_sfpin",
+        "enemy_1205_sfpin_2",
+        "enemy_1231_dsrunr",
+        "enemy_1231_dsrunr_2",
+        "enemy_1245_ltseal",
+        "enemy_1369_bmbcar1",
+        "enemy_1571_mirbst",
+        "enemy_1572_folchr",
+        "enemy_1590_muama",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2",
+        "enemy_1593_musnake",
+        "enemy_2005_axetro"
+      ],
+      "unsupportedConsumers": []
     },
     {
       "reason": "Unsupported native behaviour: mode switch",
@@ -8512,6 +8374,44 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: finish owner buffs",
+      "templates": [
+        "block_mcreep[finish_stack]",
+        "enemy_liberty_listener[warning]",
+        "enemy_mdrock_s_1[effect_b_creator]",
+        "enemy_mdrock_s_1[effect_c_creator]",
+        "enemy_musnake_heal_buff",
+        "enemy_musnake_kill_self_buff",
+        "enemy_musnake_stun_buff",
+        "enemy_musnake_time_out",
+        "mirbst_m2_a[finish_invincible]"
+      ],
+      "consumers": [
+        "enemy_10120_uaghst",
+        "enemy_10120_uaghst_2",
+        "enemy_10123_uareap",
+        "enemy_10123_uareap_2",
+        "enemy_10124_uashld",
+        "enemy_10124_uashld_2",
+        "enemy_10125_uacomd",
+        "enemy_10125_uacomd_2",
+        "enemy_10126_rkbomb",
+        "enemy_10126_rkbomb_2",
+        "enemy_10127_rkmbst",
+        "enemy_10127_rkmbst_2",
+        "enemy_1117_liiprr",
+        "enemy_1117_liiprr_2",
+        "enemy_1120_vofwiz",
+        "enemy_1120_vofwiz_2",
+        "enemy_1121_lifbos",
+        "enemy_1121_lifbos_2",
+        "enemy_1511_mdrock",
+        "enemy_1571_mirbst",
+        "enemy_1593_musnake"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: predicate FilterByBuffStackCount",
       "templates": [
         "civilian_mainline12[detect_p1_fxController]",
@@ -8624,6 +8524,31 @@
         "enemy_1547_blord",
         "enemy_1547_blord_2",
         "enemy_1554_lrtsia"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: event ON_BEFORE_TRY_SET_HP_ZERO",
+      "templates": [
+        "enemy_blord_fountain_trigger",
+        "enemy_mpprme_fly",
+        "enemy_mpprme_mark",
+        "enemy_musnake_before_dead",
+        "enemy_sgcar_death",
+        "enemy_spnwiz_reborn_ctrl",
+        "enemy_wdslmSTD[unmovableDuringCastingP1]",
+        "enemy_wdslm[syncReborn]"
+      ],
+      "consumers": [
+        "enemy_1281_sgcar",
+        "enemy_1281_sgcar_2",
+        "enemy_1365_spnwiz",
+        "enemy_1365_spnwiz_2",
+        "enemy_1542_wdslm",
+        "enemy_1542_wdslm_2",
+        "enemy_1547_blord",
+        "enemy_1565_mpprme",
+        "enemy_1593_musnake"
       ],
       "unsupportedConsumers": []
     },
@@ -8959,6 +8884,21 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action DamageViaMaxHpRatio",
+      "templates": [
+        "enemy_dhxts_hit_tl",
+        "enemy_duchns_pericdic_damage",
+        "enemy_jmusnake_get_injured"
+      ],
+      "consumers": [
+        "enemy_1294_duchns",
+        "enemy_1395_dhxts",
+        "enemy_1395_dhxts_2",
+        "enemy_1593_musnake"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action FinishBuff",
       "templates": [
         "enemy_axetro_t[checker]",
@@ -9193,6 +9133,19 @@
       "consumers": [
         "enemy_1533_stmkgt",
         "enemy_1534_stmkgt2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action HpRatioTrigger",
+      "templates": [
+        "enemy_musnake_hp_ratio_trigger",
+        "enemy_stmkgt_t[hpratio_trigger]"
+      ],
+      "consumers": [
+        "enemy_1533_stmkgt",
+        "enemy_1534_stmkgt2",
+        "enemy_1593_musnake"
       ],
       "unsupportedConsumers": []
     },
@@ -9902,6 +9855,16 @@
       ],
       "consumers": [
         "enemy_1553_lrdead"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action Mainline17CreateBossClickCounterButton",
+      "templates": [
+        "enemy_musnake_during_click"
+      ],
+      "consumers": [
+        "enemy_1593_musnake"
       ],
       "unsupportedConsumers": []
     },

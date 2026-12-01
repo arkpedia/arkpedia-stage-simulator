@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1291,
-  "blocked": 2601,
-  "componentObjects": 8762,
-  "componentBytes": 20921874,
-  "manifestBytes": 1311951,
-  "inlineStageBytes": 28653686,
-  "referencedComponentBytes": 31560431,
+  "available": 1292,
+  "blocked": 2600,
+  "componentObjects": 8782,
+  "componentBytes": 20961402,
+  "manifestBytes": 1311081,
+  "inlineStageBytes": 28695410,
+  "referencedComponentBytes": 31609528,
   "priorities": [
     {
       "kind": "branch-program",
@@ -19897,18 +19897,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-16",
-        "17-18",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10097_crshd",
       "stages": [
@@ -21424,6 +21412,17 @@
         "wr-9"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-16",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
     },
     {
       "kind": "enemy",
@@ -24132,14 +24131,6 @@
       "reason": "Unsupported predefined operator override: char_488_buildr",
       "stages": [
         "17-16"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1593_musnake",
-      "stages": [
-        "17-18"
       ],
       "soleReportedBlockerStages": []
     },

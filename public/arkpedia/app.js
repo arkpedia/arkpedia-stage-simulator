@@ -640,7 +640,9 @@ function pick(row, col) {
   // Owned devices can deliberately use the enemy targeting side (Stainless).
   const selectable = battle.units.filter(u => u.side === 'ally' || u.mem.regularSummonCard || u.mem.stageDeviceId || u.mem.stageSupplyId);
   // A firewall boss is an enemy: it stands where it is now, not on the tile it came in on.
-  const standsOn = (u) => u.mem.firewall ? Math.round(u.y) === row && Math.round(u.x) === col : u.tileR === row && u.tileC === col;
+  // The last boss is a giant: any tile of its body selects it.
+  const inBody = (u) => { const a = u.hitArea; return !!a && Math.abs(col - (u.x + a.dx)) < a.w / 2 && Math.abs(row - (u.y + a.dy)) < a.h / 2 + .5; };
+  const standsOn = (u) => u.mem.firewall ? Math.round(u.y) === row && Math.round(u.x) === col || inBody(u) : u.tileR === row && u.tileC === col;
   const occupied = selectable.find(
     (u) => u.alive && (u.deployed || u.mem.firewall) && standsOn(u),
   );

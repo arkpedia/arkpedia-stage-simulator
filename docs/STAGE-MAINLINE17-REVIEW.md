@@ -247,6 +247,29 @@ Built first, on its own; H17-4 opens with the two copies (next section).
 - **A boss that leaves through the exit takes its wall with it.** Before this the tiles around the exit stayed closed to deployment after H17-4's bosses left.
 - **Tests:** `test/arkpedia-stage-17-18-rules.test.js`.
 
+## The last boss `enemy_1593_musnake` (PRTS “终始”) and 17-18
+
+- **Review:** `shared/arkpedia/enemy-last-boss-features.js` (`lastBossChecks`: nine clauses against the prefab, its templates and its record). Runtime: `server/sim/content/arkpedia-enemy-last-boss.js` (kind `lastBoss`). Its wall and holes: `arkpedia-stage-mainline17.js`.
+- **Body:** a giant, hit anywhere on a rectangle 7 wide and 4 high centred on it (the prefab's collider; PRTS the same). It cannot move and does not attack. In 17-18 it stands on (14, 5): none of the tiles under it can be deployed on.
+- **Firewall:** the same rectangle. Physical or Arts damage from a source is cut to 10% while the side its line to the boss comes in through stands.
+  - 0.5 s after it comes in, holes open on the left, right and bottom sides for 5 s, three strikes each. The data says "all walls"; PRTS lists these three, and nothing can stand above it.
+  - Later, a Leak Source held by the players opens one hole on the nearest side that still stands, as for AMa-10.
+- **The hole above it:**
+  - Every 0.1 s: once it has lost more than 20% of its max HP since the mark, a hole opens above it for 10 s (10 strikes), and it is invincible and starts no skill meanwhile. Broken: it takes 5% of its max HP as True damage and does nothing for 7 s (a cast under way is cut short). Not broken: it heals 20% of its max HP.
+  - A fatal hit does not kill it: it stays at 1 HP, invincible, and 0.5 s later a hole opens above it that stays (15 strikes). Broken, it is killed and the current wave is skipped.
+- **Flood** (first after 15 s, then every 25 s; the cast is 6 s and the shots leave at 2.47 s): one shot down every column but the board's two outermost, from the top row; the first ground unit of the players' side it meets is stunned for 10 s and takes 300 True damage a second for 10 s. No damage on the hit. Silence does not stop it, and it cannot be stunned while it casts.
+  - PRTS gives 40 s and 40 s for this skill; the record says 15 and 25 and the level changes neither, so the record stands.
+- **Countdown:** 999 s after it comes in it leaves and 50 Life Points are lost (the level has 3). Shown on its panel.
+- **In the browser:** select it by any tile of its body; its panel has one button, which strikes the hole above it first, then the oldest hole on a side. Clicked through in the preview: the three entrance holes, the 10-strike hole and the last 15-strike hole.
+- **17-18:** three waves (AMa-10; the two Isomers; the second area's enemies) and the branch. 23 enemies count (PRTS 23); with the first three bosses killed at once the waves start at 0, 95 and 154 s and are through at 209 s (PRTS's shortest time, 3:29). Left alone, AMa-10 leaves at 456.5 s and the first Isomer at 660 s, which loses the level. 1,292 stages available; main story 545 of 564.
+- **Inferences and simplifications, for the owner to check in the game:**
+  - The mark is the HP it had when a check passed (at first, the HP it came in with). After a heal the next hole needs more than 20% below that mark.
+  - A flood shot runs the whole column, through both areas: an operator left on the first area can be hit.
+  - Its flood's clock runs on while a hole is open above it and while it is injured; the check for the next hole runs while it is injured too.
+  - Killed in the last wave, nothing left on the field holds the battle: it ends there (the game plays the level's story). Killed in an earlier wave, that wave is skipped and the next one comes.
+  - It is drawn as a plain disc, with its body's tiles marked when selected: it has no art in the client here.
+- **Tests:** `test/arkpedia-stage-17-18.test.js` (11).
+
 ## Left in chapter 17
 
-17-14 (see above), 17-16, and 17-18: the last boss `enemy_1593_musnake`, two arenas with a moving view, the branch `boss`, and the level's `_a` enemy names. PRTS lists stages beyond 17-18 that the stage data here does not have yet.
+17-14 (see above) and 17-16, both waiting on the owner. PRTS lists stages beyond 17-18 that the stage data here does not have yet.

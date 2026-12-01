@@ -36,6 +36,7 @@ import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
 import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
 import { FIREWALL_FEATURES, FIREWALL_BLINK, isAma10, isTwin, ama10Native } from './enemy-firewall-features.js';
+import { LAST_BOSS_FEATURES, LAST_BOSS_WALL, isLastBoss } from './enemy-last-boss-features.js';
 const SLUG_BARRIER = abnormalBarrierFeature(engageNative);
 import { PRTS_SOURCE_FEATURES, PRTS_SOURCE_SHARED_FEATURES, isPrtsBoss, PRTS_SOURCE, MIMIC_MACHINE } from './enemy-prts-source-features.js';
 import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
@@ -1580,6 +1581,14 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...YURODSTVO_FEATURES,
   ...LEAK_FEATURES,
   ...FIREWALL_FEATURES,
+  ...LAST_BOSS_FEATURES,
+  // One key, two reviews: AMa-10 and its copies, and the chapter's last boss, whose wall is the same template's.
+  'talent:DamageResistance': ((wall, last) => ({ ...wall, matchesRecord: r => isLastBoss(r) || wall.matchesRecord(r),
+    covers: (r, n, ...rest) => isLastBoss(r) ? last.covers(r, n, ...rest) : wall.covers(r, n, ...rest),
+    explains: (text, r) => !isLastBoss(r) && wall.explains(text),
+    nativeClaim: (p, nat) => nat?.StepKill ? null : wall.nativeClaim(p, nat),
+    ability: r => isLastBoss(r) ? null : wall.ability(r),
+    note: `${wall.note} / ${last.note}` }))(FIREWALL_FEATURES['talent:DamageResistance'], LAST_BOSS_WALL),
   // One key, two bosses: 'Awaken' and AMa-10. A claim is counted per prefab, so 'Awaken''s is not AMa-10's.
   'skill:Blink': ((awake, isAma10) => ({ ...awake, matchesRecord: r => isAma10(r) || awake.matchesRecord(r),
     covers: (r, n, ...rest) => isAma10(r) ? FIREWALL_BLINK.covers(r, n, ...rest) : awake.covers(r, n, ...rest),

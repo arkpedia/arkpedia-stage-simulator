@@ -34,10 +34,11 @@ export function mainline17BossNativeReviewed(e = environments) {
     && ring(LAST_BOSS).vulnerabilityRequiredClickCount === 3;
 }
 
-/** What the runtime needs of a boss's wall: the hole's time and strikes. The ring is the eight tiles around it. */
+/** What the runtime needs of a boss's wall: the hole's time and strikes. The ring is the eight tiles around it; the last
+ * boss's wall is a rectangle `width` by `height` centred on it, the size of its hit area. */
 export function firewallDefinition(bossId) {
-  if (!mainline17BossNativeReviewed() || !FIREWALL_BOSSES.includes(bossId)) throw Error(`Unsupported firewall boss: ${bossId}`);
-  return { holeSeconds: 5, strikes: 3, cut: .1 };
+  if (!mainline17BossNativeReviewed() || ![...FIREWALL_BOSSES, LAST_BOSS].includes(bossId)) throw Error(`Unsupported firewall boss: ${bossId}`);
+  return { holeSeconds: 5, strikes: 3, cut: .1, ...(bossId === LAST_BOSS ? { width: 7, height: 4 } : {}) };
 }
 
 const BOSS_CAMERA = 'mainline_17_camera_move_plugin', BOSS_STORY = 'obt/tutorial/level/main_17_17_AVG';
@@ -61,13 +62,29 @@ export function mainline17BossRoom(rune) {
  * only; the board here shows both areas at once. */
 export const BOSS_ROOM_VIEW = '(0,10,0)';
 
-/** Which side of the ring around (row, col) the straight line from a source at (y, x) comes in through; null from
- * inside the ring; two sides on an exact diagonal. Rows grow upward on the board: `top` is the higher row. */
+/** The sides of a wall `{ x0, x1, y0, y1 }` that the straight line from a source at (y, x) to a point (ay, ax) inside
+ * it comes in through; null for a source inside it; two sides through a corner. Rows grow upward on the board: `top`
+ * is the higher row. [inference: "between" is read along that line] */
+export function wallSidesThrough(rect, ay, ax, y, x) {
+  const eps = 1e-9;
+  if (x >= rect.x0 - eps && x <= rect.x1 + eps && y >= rect.y0 - eps && y <= rect.y1 + eps) return null;
+  const crossed = [];
+  if (y > rect.y1 + eps) crossed.push(['top', (rect.y1 - y) / (ay - y)]);
+  if (y < rect.y0 - eps) crossed.push(['bottom', (rect.y0 - y) / (ay - y)]);
+  if (x > rect.x1 + eps) crossed.push(['right', (rect.x1 - x) / (ax - x)]);
+  if (x < rect.x0 - eps) crossed.push(['left', (rect.x0 - x) / (ax - x)]);
+  // The line is inside once it has passed the last of the edges it starts beyond.
+  const last = Math.max(...crossed.map(c => c[1]));
+  return crossed.filter(c => Math.abs(c[1] - last) < 1e-9).map(c => c[0]);
+}
+/** The same for the ring around (row, col): the square one and a half tiles to each side of the boss. */
 export function firewallSidesFrom(row, col, y, x) {
-  const dy = y - row, dx = x - col;
-  if (Math.max(Math.abs(dy), Math.abs(dx)) <= 1.5) return null;
-  if (Math.abs(Math.abs(dy) - Math.abs(dx)) < 1e-9) return [dy > 0 ? 'top' : 'bottom', dx > 0 ? 'right' : 'left'];
-  return Math.abs(dy) > Math.abs(dx) ? [dy > 0 ? 'top' : 'bottom'] : [dx > 0 ? 'right' : 'left'];
+  return wallSidesThrough({ x0: col - 1.5, x1: col + 1.5, y0: row - 1.5, y1: row + 1.5 }, row, col, y, x);
+}
+/** The middle of a side of a wall, as [row, col]: where its hole shows. */
+export function wallSideCentre(rect, side) {
+  const y = (rect.y0 + rect.y1) / 2, x = (rect.x0 + rect.x1) / 2;
+  return side === 'top' ? [rect.y1, x] : side === 'bottom' ? [rect.y0, x] : side === 'left' ? [y, rect.x0] : [y, rect.x1];
 }
 /** The three tiles of a side of the ring around (row, col). */
 export function firewallSideTiles(row, col, side) {
