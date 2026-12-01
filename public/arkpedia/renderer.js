@@ -322,7 +322,7 @@ export class StageRenderer {
     if (ink?.rule) {
       const stopped = ink.blocked();
       for (const [key, tile] of ink.tiles) if (ink.valid(key))
-        polygon(tile.row, tile.col, tile.character === 'Fortune' ? 0xe0b54a : tile.character === 'Camp' ? 0xd9584a : tile.character === 'Trigger' ? 0x6fb3e0 : tile.character === 'Food' ? 0x7fc46b : tile.character === 'Highland' ? 0xb58a5a : tile.character === 'Anchor' ? 0xb08be0 : 0x9aa3a8, stopped.has(key) ? .1 : .3, 2, .05);
+        polygon(tile.row, tile.col, tile.character === 'Fortune' ? 0xe0b54a : tile.character === 'Camp' ? 0xd9584a : tile.character === 'Trigger' ? 0x6fb3e0 : tile.character === 'Food' ? 0x7fc46b : tile.character === 'Highland' ? 0xb58a5a : tile.character === 'Anchor' ? 0xb08be0 : tile.character === 'Carp' || tile.character === 'Pure' ? 0x2b2f36 : 0x9aa3a8, stopped.has(key) ? .1 : .3, 2, .05);
       // The Writing Knife (white) or a character card (black) while it is on its tile.
       for (const mark of ink.marks) polygon(mark.row, mark.col, mark.kind === 'knife' ? 0xffffff : 0x20242a, .6, 2, .28);
     }

@@ -13,11 +13,11 @@ import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
 const key = (row, col) => `${row},${col}`;
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
 const tileOf = u => key(Math.round(u.y), Math.round(u.x));
-const NAMES = { Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp', Food: 'Food', Highland: 'Mountain', Anchor: 'Friend' };
+const NAMES = { Pure: 'Taken', Carp: 'Fish', Empty: 'no character', Fortune: 'Wealth', Camp: 'Soldier', Trigger: 'Stamp', Food: 'Food', Highland: 'Mountain', Anchor: 'Friend' };
 
 export class StageInk {
   constructor(b, devices, geometry, stage = null) {
-    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0; this.ridges = new Map(); this.marks = []; this.held = null;
+    this.battle = b; this.rule = stage?.rules?.inkPrint ?? null; this.tiles = new Map(); this.prints = 0; this.summoned = 0; this.pending = []; this.line = []; this.lineWait = 0; this.ridges = new Map(); this.marks = []; this.held = null; this.fish = new Map();
     if (!this.rule) return;
     // [PRTS] the tiles' order: bottom row first, then leftmost column. Row 0 is the bottom row of the field, as in the
     // game's own numbering (the level file lists its rows from the top; the stage's grid is indexed from the bottom).
@@ -40,6 +40,16 @@ export class StageInk {
     const t = this.tiles.get(key(row, col));
     if (!t || !this.valid(key(row, col)) || t.character !== 'Empty' || character === 'Empty' || !INK_CHARACTERS.includes(character)) return false;
     t.character = character;
+    return true;
+  }
+  /** 浪里玄条's own characters: `Pure` (占) while it dives into an empty tile, `Carp` (鱼) while it is in it, and `Empty`
+   * when it leaves. `unit` is the fish; only the fish that holds a tile gives it back. */
+  swim(row, col, character, unit) {
+    const k = key(row, col), t = this.tiles.get(k);
+    if (!t || !this.valid(k) || !['Pure', 'Carp', 'Empty'].includes(character)) return false;
+    if (character === 'Pure' ? t.character !== 'Empty' : this.fish.get(k) !== unit) return false;
+    t.character = character;
+    if (character === 'Empty') this.fish.delete(k); else this.fish.set(k, unit);
     return true;
   }
   /** True for a tile whose character a thief can take: any but none, 占 and 鱼. A Ridge on the tile does not hide it. [inference] */
@@ -73,6 +83,8 @@ export class StageInk {
     if (mark.kind === 'card') { this.held = null; back(); return; }
     const ridge = this.ridges.get(k);
     if (ridge?.alive) b.kill(ridge, null);
+    // The fish in the tile is killed and the tile is empty; the Knife comes back.
+    if (t.character === 'Carp') { const fish = this.fish.get(k); fish?.mem.inkFish?.cut(); t.character = 'Empty'; this.fish.delete(k); back(); return; }
     const card = INK_CARD_OF[t.character];
     // [inference] a character whose card the level does not list stays where it is.
     if (!card || !this.cards.has(card)) { back(); return; }
@@ -119,6 +131,8 @@ export class StageInk {
       if (t.character === 'Food') for (let i = 0; i < r.foodCount; i++) this.summon(t, r.foodEnemy);
       else if (t.character === 'Highland') this.ridge(t);
       else if (t.character === 'Anchor') this.anchor(t);
+      // [PRTS] a 浪里玄条 printed out of its tile leaves its character form.
+      else if (t.character === 'Carp') this.fish.get(k)?.mem.inkFish?.printed();
       else if (t.character === 'Fortune') for (let i = 0; i < r.fortuneCount; i++) this.summon(t, r.fortuneEnemy);
       // [PRTS] every Soldier tile of the field summons one after another: one line, 0.3 s between each soldier.
       else if (t.character === 'Camp') for (let i = 0; i < r.campCount; i++) this.line.push({ tile: t, enemy: r.campEnemy });

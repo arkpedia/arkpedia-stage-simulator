@@ -86,11 +86,12 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ predefines: { tokenCards: [], tokenInsts: [{}] } })), false);
   assert.equal(inkSupported(level({ branches: { a: {} } })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10169_tjgtsz' }] })), true);
-  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10168_tjgly' }] })), false);
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10168_tjgly' }] })), true);
+  assert.equal(inkSupported(level({ enemyDbRefs: [{ id: 'enemy_10999_tjgzz' }] })), false);
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), false);
   // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-s-2']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-ex-4', 'ta-ex-5', 'ta-mo-1', 'ta-s-1', 'ta-s-1_challenge_mode', 'ta-s-2', 'ta-s-3', 'ta-s-3_challenge_mode']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);
@@ -592,5 +593,99 @@ test('云中墨贼 stops over the first tile with a character, empties it 3.5 s 
   assert.equal(ink.character(4, 2), 'Empty');
   // Never an empty tile, and nothing outside the character tiles.
   const idle = enemy(b, THIEF, [3, 2]); wait(b, 3); assert.ok(!idle.s.flags.noMove);
+  assert.deepEqual(b.errors, []);
+});
+
+const FISH = 'enemy_10168_tjgly_2';
+/** An enemy that walks from one tile to another. */
+const walker = (b, key, from, to) => {
+  placing = true;
+  const e = b.spawnEnemy(key, { pos: from, countInTotal: false, route: { start: from, steps: [{ t: 'move', p: to }, { t: 'wait', s: 1e9 }], end: to } });
+  placing = false; e.profile.holdsBattle = false; e.profile.noAttack = true;
+  return e;
+};
+const tileNow = e => [Math.round(e.y), Math.round(e.x)];
+
+test('浪里玄条 dives into the first empty character tile it steps on and swims a tile every 4 s towards its checkpoint', async () => {
+  // TA-EX-4, row 5: (5,2) road, (5,3) to (5,6) empty character tiles; (4,6) empty; (3,6) road. Row 0 is the bottom row.
+  const { b, ink, stage } = await field('ta-ex-4'); ink.sp = 0;
+  const r = stage.enemies[FISH]; assert.deepEqual([r.talents.bb['1.cd_normal'], r.talents.bb['1.cd_print'], r.skills[0].bb['enemy_tjgly_diving.interval'], r.skills[1].bb.stun_duration], [1, 40, 4, 10]);
+  const e = walker(b, FISH, [5, 2], [3, 6]);
+  until(b, () => ink.tiles.get('5,3').character === 'Pure', 5);
+  const t0 = b.time; assert.equal(ink.tileName(5, 3), 'Taken'); assert.ok(e.s.flags.invulnerable && e.s.flags.noMove, 'diving');
+  until(b, () => ink.character(5, 3) === 'Carp', t0 + 1); near(b.time, t0 + .2667, 'the dive is its clip', .05);
+  const t1 = b.time; assert.deepEqual([e.y, e.x], [5, 3], 'on the tile\'s centre'); assert.equal(ink.tileName(5, 3), 'Fish'); assert.equal(ink.fish.get('5,3'), e);
+  // Its character form: nothing hurts it, nothing blocks it, and it stops no print.
+  const hp = e.hp; b.dealDamage(null, e, { amount: 9999, type: 'true', sourceless: true }); assert.equal(e.hp, hp);
+  assert.ok(e.s.flags.unblockable); assert.deepEqual([...ink.blocked()], []);
+  // Neither the thief nor a card nor a writer has anything to do with its tile.
+  assert.equal(ink.takeable(5, 3), false); assert.equal(ink.write(5, 3, 'Camp'), false);
+  // Right before down at equal distance; the tile it leaves is empty again.
+  const seen = [];
+  for (const [i, want] of [[5, 4], [5, 5], [5, 6], [4, 6]].entries()) {
+    until(b, () => tileNow(e).join() === want.join(), t1 + 30); near(b.time, t1 + 4 * (i + 1), `swim ${i + 1}`, .08);
+    seen.push(tileNow(e)); assert.equal(ink.character(...want), 'Carp');
+  }
+  assert.deepEqual(['5,3', '5,4', '5,5', '5,6'].map(k => ink.tiles.get(k).character), ['Empty', 'Empty', 'Empty', 'Empty']);
+  // Onto a tile that is no character tile: it surfaces there.
+  until(b, () => tileNow(e).join() === '3,6', t1 + 30); near(b.time, t1 + 20, 'last swim', .08);
+  assert.equal(ink.character(4, 6), 'Empty'); assert.equal(ink.fish.size, 0); assert.ok(e.s.flags.invulnerable, 'surfacing');
+  until(b, () => !e.s.flags.invulnerable, b.time + 2); near(b.time, t1 + 20 + .5667, 'the surfacing is its clip', .05);
+  assert.ok(!e.s.flags.stun, 'no stun when it leaves by itself'); assert.ok(e.alive);
+  assert.deepEqual(b.errors, []);
+});
+
+test('浪里玄条 printed out of its tile is stunned 10 s and cannot dive for 40 s; an operator on the patch stops that print', async () => {
+  const { b, ink } = await field('ta-ex-4'); ink.sp = 0;
+  const e = walker(b, FISH, [5, 2], [5, 6]);
+  until(b, () => ink.character(5, 3) === 'Carp', 5);
+  // With an operator on the patch the stamps print nothing: it stays in its tile.
+  const fang = deploy(b, 'char_123_fang', [3, 3]);
+  ink.sp = ink.rule.sp - .5; toStamp(b); wait(b, .4);
+  assert.equal(ink.fish.size, 1); assert.ok(e.s.flags.invulnerable);
+  b._remove(fang, 'withdraw', null, true);
+  const n = ink.prints; ink.sp = ink.rule.sp - .5; toStamp(b, n + 1); const at = b.time, hp = e.hp;
+  wait(b, .25); assert.equal(ink.fish.size, 1, 'not before the delay');
+  wait(b, .1); assert.equal(ink.fish.size, 0); assert.equal(e.hp, hp, 'the stamp does not hurt the character');
+  assert.ok(['5,3', '5,4', '5,5', '5,6'].every(k => ink.tiles.get(k).character === 'Empty'));
+  until(b, () => e.s.flags.stun, at + 2); near(b.time, at + .3 + .5667, 'stunned once it is out', .08);
+  const s0 = b.time; until(b, () => !e.s.flags.stun, s0 + 12); near(b.time, s0 + 10, 'stun', .1);
+  // It walks on over empty tiles and does not dive: 40 s from the print.
+  const there = tileNow(e); until(b, () => tileNow(e).join() !== there.join(), b.time + 5);
+  assert.equal(ink.fish.size, 0); assert.ok(!e.s.flags.invulnerable);
+  // As a beast on a character tile it takes the stamp like any enemy.
+  e.x = 4; e.y = 5; e.route.pts = null; b.addBuff(e, { key: 'test:hold', persist: true, flags: { noMove: true } });
+  const m = ink.prints; ink.sp = ink.rule.sp - .2; toStamp(b, m + 1);
+  assert.equal(e.hp, hp - 3000); assert.equal(ink.fish.size, 0);
+  b.removeBuff(e, 'test:hold');
+  // After the 40 s the next empty tile it steps on takes it again.
+  // Still within the 40 s: another empty tile under it does nothing.
+  ink.sp = 0; e.x = 5; e.y = 5; wait(b, .5);
+  assert.equal(ink.fish.size, 0); assert.equal(ink.character(5, 5), 'Empty');
+  // After the 40 s the next empty tile it steps on takes it again.
+  until(b, () => b.time >= at + .3 + 40.1, at + 45);
+  e.x = 4; e.y = 5; wait(b, .5);
+  assert.equal(ink.fish.size, 1); assert.equal(ink.character(5, 4), 'Carp');
+  assert.deepEqual(b.errors, []);
+});
+
+test('the Knife on a 鱼 tile kills the 浪里玄条 in it, empties the tile and comes back', async () => {
+  const { b, ink } = await field('ta-ex-4'); ink.sp = 0; rich(b);
+  const e = walker(b, FISH, [5, 2], [5, 6]);
+  until(b, () => ink.character(5, 3) === 'Carp', 5);
+  assert.match(b.tokenPlacementError(INK_KNIFE, 5, 4), /^$/);
+  assert.equal(b.tokenPlacementError(INK_KNIFE, 5, 3), '');
+  const total = b.killed ?? 0;
+  b.deployToken(INK_KNIFE, 5, 3); wait(b, .9); assert.ok(e.alive);
+  wait(b, .2);
+  assert.equal(e.alive, false); assert.notEqual(e.removeReason, 'leak'); assert.equal(ink.character(5, 3), 'Empty'); assert.equal(ink.fish.size, 0);
+  assert.equal(ink.held, null); assert.equal(stock(b, INK_KNIFE), 1);
+  // A fish that swam on in that second is not there to be cut: the Knife finds an empty tile.
+  const other = walker(b, FISH, [5, 2], [5, 6]);
+  until(b, () => ink.character(5, 3) === 'Carp', b.time + 5);
+  until(b, () => ink.character(5, 4) === 'Carp', b.time + 5);
+  until(b, () => b.tokenPlacementError(INK_KNIFE, 5, 3) === '', b.time + 6);
+  b.deployToken(INK_KNIFE, 5, 3); wait(b, 1.1);
+  assert.ok(other.alive); assert.equal(stock(b, INK_KNIFE), 1);
   assert.deepEqual(b.errors, []);
 });

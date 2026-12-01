@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter, inkCook, inkThief).
+// The ink event's enemies (kinds inkGiver, inkArcher, inkWarden, inkCarrier, inkWriter, inkCook, inkThief, inkFish).
 // Reviewed in shared/arkpedia/enemy-ink-features.js. The printing itself is arkpedia-stage-ink.js.
 //
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
@@ -125,6 +125,114 @@ export function inkThief(p) {
       b.addBuff(e, { key: CAST, duration: p.duration, persist: true, flags: { noMove: true, disarm: true } });
       e.mem.regularFormVisual = { clip: 'A_Skill_Loop', loop: true };
     },
+  };
+}
+
+/** 浪里玄条. As a beast it walks its route; stepping onto an empty character tile it dives (the tile is 占 for the dive,
+ * then 鱼) and is in its character form: it cannot be hurt, blocked or moved, and every `interval` it goes one tile
+ * on towards its next checkpoint. Onto a tile that is no character tile it surfaces and cannot dive for `cdNormal`.
+ * Printed out of its tile it surfaces, is stunned, and cannot dive for `cdPrint`. */
+export function inkFish(p) {
+  if (!(p?.cdNormal > 0 && p.cdPrint > 0 && p.interval > 0 && p.stun > 0 && p.dive > 0 && p.surface > 0)) throw Error('Invalid ink fish parameters');
+  const SHELL = { invulnerable: true, unblockable: true, noMove: true, disarm: true }, DIVE = 'enemy_tjgly_dive', FORM = 'enemy_tjgly_diving', OUT = 'enemy_tjgly_surface';
+  const IMMUNE = ['stun', 'cold', 'frozen', 'silence', 'levitate', 'sleep', 'fear', 'palsy'];
+  const at = e => [Math.round(e.y), Math.round(e.x)];
+  // Left, right, down, up: a stage's row 0 is the bottom row.
+  const STEPS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+  /** The next MOVE checkpoint; one it already stands on is passed. */
+  const goal = (e) => {
+    const R = e.route, [r, c] = at(e);
+    if (!R || !Array.isArray(R.legs)) return null;
+    for (let i = Math.max(0, R.legIdx); i < R.legs.length; i++) {
+      const L = R.legs[i];
+      if (L.t !== 'move') continue;
+      if (L.r === r && L.c === c && !L.final) { R.legIdx = i + 1; R.pts = null; R.waitLeft = null; continue; }
+      return [L.r, L.c];
+    }
+    return null;
+  };
+  /** Steps to the goal from every ground tile; a tile with a character costs 1,000 [PRTS, the tile's page]. */
+  const field = (b, target) => {
+    const ink = b.stageInk, g = b.grid, dist = new Map([[`${target[0]},${target[1]}`, 0]]), todo = [[target[0], target[1], 0]];
+    const cost = (r, c) => ink.tiles.has(`${r},${c}`) && ink.tiles.get(`${r},${c}`).character !== 'Empty' ? 1000 : 1;
+    while (todo.length) {
+      todo.sort((m, n) => m[2] - n[2]);
+      const [r, c, d] = todo.shift();
+      if (d > dist.get(`${r},${c}`)) continue;
+      for (const [dr, dc] of STEPS) {
+        const nr = r + dr, nc = c + dc, k = `${nr},${nc}`;
+        if (!g.inRect(nr, nc) || !g.groundPassable(nr, nc, true)) continue;
+        const nd = d + cost(r, c);
+        if (nd < (dist.get(k) ?? Infinity)) { dist.set(k, nd); todo.push([nr, nc, nd]); }
+      }
+    }
+    return dist;
+  };
+  /** The tile it swims to: next to it, a ground tile nothing closes, a character tile only if empty; the shortest
+   * way first, then a character tile, then left, right, down, up. None, if no such tile brings it nearer. [inference] */
+  const next = (b, e) => {
+    const ink = b.stageInk, target = goal(e), [r, c] = at(e);
+    if (!target) return null;
+    const dist = field(b, target), here = dist.get(`${r},${c}`) ?? Infinity;
+    const list = STEPS.map(([dr, dc], order) => ({ row: r + dr, col: c + dc, order })).filter(t => b.grid.inRect(t.row, t.col) && b.grid.groundPassable(t.row, t.col)
+      && (!ink.tiles.has(`${t.row},${t.col}`) || ink.character(t.row, t.col) === 'Empty'))
+      .map(t => ({ ...t, far: dist.get(`${t.row},${t.col}`) ?? Infinity, tile: ink.tiles.has(`${t.row},${t.col}`) }))
+      .filter(t => t.far < here || t.row === target[0] && t.col === target[1]);
+    return list.sort((m, n) => m.far - n.far || Number(n.tile) - Number(m.tile) || m.order - n.order)[0] ?? null;
+  };
+  const surface = (b, e, a) => {
+    b.removeBuff(e, DIVE); b.removeBuff(e, FORM);
+    if (a.tile) { b.stageInk.swim(a.tile[0], a.tile[1], 'Empty', e); a.tile = null; }
+    a.form = 'surfacing'; a.clock = 0;
+    b.addBuff(e, { key: OUT, persist: true, flags: SHELL });
+    e.mem.regularFormVisual = { clip: 'Skill_End', loop: false };
+  };
+  return {
+    spawn(b, e, a) {
+      a.form = 'beast'; a.wait = 0; a.clock = 0; a.tile = null; a.last = at(e).join(); a.swimLeft = 0; a.stunned = false; a.dead = false;
+      e.mem.inkFish = {
+        printed() { if (a.form !== 'fish') return; a.wait = p.cdPrint; a.stunned = true; surface(b, e, a); },
+        cut() { if (a.dead) return; a.dead = true; for (const k of [DIVE, FORM, OUT]) b.removeBuff(e, k); a.tile = null; a.form = 'beast'; b.kill(e, null); },
+      };
+    },
+    tick(b, e, a, dt) {
+      if (!e.alive || a.dead || !b.stageInk?.rule) return;
+      a.wait = Math.max(0, a.wait - dt);
+      if (a.form === 'beast') {
+        const [r, c] = at(e), k = `${r},${c}`;
+        if (k === a.last) return;
+        a.last = k;
+        if (a.wait > 1e-9 || !b.stageInk.swim(r, c, 'Pure', e)) return;
+        a.form = 'diving'; a.clock = 0; a.tile = [r, c];
+        b.addBuff(e, { key: DIVE, persist: true, flags: SHELL });
+        e.mem.regularFormVisual = { clip: 'Skill_Begin', loop: false };
+      } else if (a.form === 'diving') {
+        a.clock += dt;
+        if (a.clock < p.dive - 1e-9) return;
+        b.removeBuff(e, DIVE);
+        e.x = a.tile[1]; e.y = a.tile[0]; if (e.route) e.route.pts = null;
+        b.stageInk.swim(a.tile[0], a.tile[1], 'Carp', e);
+        a.form = 'fish'; a.swimLeft = p.interval;
+        b.addBuff(e, { key: FORM, persist: true, visible: true, flags: SHELL, immune: IMMUNE });
+        b.releaseBlocked?.(e);
+      } else if (a.form === 'fish') {
+        a.swimLeft -= dt;
+        if (a.swimLeft > 1e-9) return;
+        a.swimLeft += p.interval;
+        const to = next(b, e);
+        if (!to) return;
+        b.stageInk.swim(a.tile[0], a.tile[1], 'Empty', e);
+        e.x = to.col; e.y = to.row; if (e.route) e.route.pts = null; a.last = `${to.row},${to.col}`;
+        if (to.tile && b.stageInk.swim(to.row, to.col, 'Pure', e) && b.stageInk.swim(to.row, to.col, 'Carp', e)) { a.tile = [to.row, to.col]; return; }
+        a.tile = null; a.wait = p.cdNormal; surface(b, e, a);
+      } else if (a.form === 'surfacing') {
+        a.clock += dt;
+        if (a.clock < p.surface - 1e-9) return;
+        b.removeBuff(e, OUT); a.form = 'beast'; a.last = at(e).join();
+        if (a.stunned) { a.stunned = false; b.applyStatus(e, 'stun', { duration: p.stun, source: null }); }
+      }
+    },
+    death(c, b, e, a) { a.dead = true; if (a.tile) { b.stageInk?.swim(a.tile[0], a.tile[1], 'Empty', e); a.tile = null; } },
   };
 }
 

@@ -1,12 +1,12 @@
 {
   "combatStages": 3892,
-  "available": 1350,
-  "blocked": 2542,
-  "componentObjects": 9133,
-  "componentBytes": 22042243,
-  "manifestBytes": 1311882,
-  "inlineStageBytes": 30153151,
-  "referencedComponentBytes": 33213696,
+  "available": 1357,
+  "blocked": 2535,
+  "componentObjects": 9181,
+  "componentBytes": 22229319,
+  "manifestBytes": 1310821,
+  "inlineStageBytes": 30390961,
+  "referencedComponentBytes": 33471840,
   "priorities": [
     {
       "kind": "branch-program",
@@ -13708,24 +13708,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10168_tjgly_2",
-      "stages": [
-        "ta-ex-4",
-        "ta-ex-4_challenge_mode",
-        "ta-ex-5",
-        "ta-ex-5_challenge_mode",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1548_ltniak",
       "stages": [
         "tn-4_act6bossrush_04",
@@ -15532,21 +15514,6 @@
         "ss-ex-7_challenge_mode",
         "ss-ex-8",
         "ss-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported ink printing content",
-      "stages": [
-        "ta-7",
-        "ta-ex-4",
-        "ta-ex-5",
-        "ta-mo-1",
-        "ta-s-1",
-        "ta-s-1_challenge_mode",
-        "ta-s-3",
-        "ta-s-3_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20837,16 +20804,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_10168_tjgly",
-      "stages": [
-        "ta-10",
-        "ta-7",
-        "ta-mo-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_3014_wangw",
       "stages": [
         "ta-4",
@@ -21144,7 +21101,9 @@
         "bb-ex-8_challenge_mode",
         "ta-ex-4_challenge_mode"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "ta-ex-4_challenge_mode"
+      ]
     },
     {
       "kind": "enemy",
@@ -23292,7 +23251,9 @@
         "ta-ex-5_challenge_mode",
         "ta-ex-7_challenge_mode"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "ta-ex-5_challenge_mode"
+      ]
     },
     {
       "kind": "enemy",

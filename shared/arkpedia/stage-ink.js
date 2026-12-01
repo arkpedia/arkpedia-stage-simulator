@@ -34,6 +34,9 @@
 //   character tile joined to it (up, down, left, right) from being printed. The damage still falls.
 // - A writer changes an empty tile's character during the battle: 挟潮 to `Camp`, 扶潮 to `Anchor` (enemy-ink-features.js).
 // - A thief (云中墨贼) empties the tile it hovers over (enemy-ink-features.js).
+// - Two characters exist only during a battle: `Pure` (PRTS 占: a 浪里玄条 is diving into the tile) and `Carp` (PRTS 鱼:
+//   it is in the tile). Neither is printed to any effect but on the fish itself: a printed `Carp` tile throws its fish
+//   out. Neither can be taken; the Knife on a `Carp` tile kills the fish [PRTS].
 // - The Writing Knife takes a tile's character into the hand as a card, and the card writes it on an empty tile
 //   (stage-ink-cards.js). A special tile (`tile_characterf`) takes only the Knife and the cards [PRTS].
 // Readings [inference]:
@@ -66,8 +69,10 @@ export const INK_WRITERS = Object.freeze(['enemy_10167_tjgsfj', 'enemy_10167_tjg
 export const INK_SCRIBES = Object.freeze(['enemy_10173_tjgbsf', 'enemy_10173_tjgbsf_2']);
 /** 云中墨贼: takes the character of the first tile with one that it flies over. */
 export const INK_THIEVES = Object.freeze(['enemy_10169_tjgtsz', 'enemy_10169_tjgtsz_2']);
+/** 浪里玄条: swims between empty character tiles as the character 鱼. */
+export const INK_FISH = Object.freeze(['enemy_10168_tjgly', 'enemy_10168_tjgly_2']);
 /** Enemies whose part in the printing is built (enemy-ink-features.js). */
-export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS, INK_COOK, ...INK_SCRIBES, ...INK_THIEVES]);
+export const INK_ENEMIES = Object.freeze([...INK_SOLDIERS, 'enemy_10165_tjggb', 'enemy_10165_tjggb_2', ...PRINT_BLOCKERS, INK_FRIEND, ...INK_WRITERS, INK_COOK, ...INK_SCRIBES, ...INK_THIEVES, ...INK_FISH]);
 const UI = ['act49side_battle_ui_plugin'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

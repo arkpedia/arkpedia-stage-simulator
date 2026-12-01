@@ -30,11 +30,22 @@
 //   `enemy_tjgtsz_do_erase`) the tile, if it still has such a character, becomes empty and the mark is removed. When
 //   the cast ends without the mark (`enemy_tjgtsz_switch_mode`), it changes to its second mode and its Movement Speed
 //   is scaled for good by 1 + `move_speed` (-0.6: x0.4, FINAL_SCALER). [PRTS: never an air target.]
+// - 浪里玄条 `enemy_10168_tjgly` (and `_2`; kind inkFish, on its talent). Talent `1` holds `enemy_tjgdly_passive`: each
+//   time its tile changes, unless it is diving, surfacing, in its dive cooldown or crippled, an `Empty` character tile
+//   under it becomes `Pure` (占) and it casts `dive` (the clip `Skill_Begin`). When the dive ends (`enemy_tjgly_dive`)
+//   it gets `enemy_tjgly_diving` (cannot be hurt, blocked or moved, does not die, immune to the control effects), the
+//   tile becomes `Carp` (鱼), and it is put on the tile's centre and bound to it. Every `enemy_tjgly_diving.interval`
+//   (4 s) it looks for its next tile (`Act49SideEnemyTjglyTryFindNextTile`: compiled code, so the choice is PRTS's:
+//   next to it, low ground, an empty character tile or no character tile, the shortest way to its next checkpoint,
+//   character tiles first, then left, right, down, up). `surface` (the clip `Skill_End`) ends the form and empties the
+//   tile; `enemy_tjgly_surface` stuns it for `stun_duration` if it was printed out. The two cooldowns `cd_normal` (it
+//   left the tiles by itself) and `cd_print` (printed out) are the system's (`act49side_buff_to_tjgly`,
+//   `act49side_buff_to_tjgly_print`). [PRTS: the Knife on its tile kills it.]
 // - 饷事 `enemy_3012_tjgcb` (kind inkCarrier): a unit of the players' side (`_sideTypeIndex` 2) that attacks nothing;
 //   reaching its route's end it adds `cost` DP (`enemy_tjgcb_charge_cost`, ON_OWNER_REACH_EXIT). It costs no Life
 //   Point and is not counted.
 import clocks from '../../data/arkpedia-ink-animations.json' with { type: 'json' };
-import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND, INK_WRITERS, INK_COOK, INK_SCRIBES, INK_THIEVES } from './stage-ink.js';
+import { INK_SOLDIERS, PRINT_BLOCKERS, INK_FRIEND, INK_WRITERS, INK_COOK, INK_SCRIBES, INK_THIEVES, INK_FISH } from './stage-ink.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
@@ -47,15 +58,17 @@ export const isInkWarden = r => own(r) && PRINT_BLOCKERS.includes(r.key);
 export const isInkCarrier = r => own(r) && r.key === INK_FRIEND;
 export const isInkCook = r => own(r) && r.key === INK_COOK;
 export const isInkWriter = r => own(r) && INK_WRITERS.includes(r.key);
+export const isInkFish = r => own(r) && INK_FISH.includes(r.key);
 export const isInkThief = r => own(r) && INK_THIEVES.includes(r.key);
 export const isInkScribe = r => own(r) && INK_SCRIBES.includes(r.key);
-export const isInkEnemy = r => isInkGiver(r) || isInkArcher(r) || isInkWarden(r) || isInkCarrier(r);
+export const isInkEnemy = r => isInkGiver(r) || isInkArcher(r) || isInkWarden(r) || isInkCarrier(r) || isInkFish(r);
 const GIVER_TEXT = '靠近敌方单位后，自身消失并使其获得自身部分攻击力、防御力与法术抗性，每个单位最多生效三次';
 const ARCHER_TEXTS = ['三连击', '优先攻击字格上的友方单位'];
 const WARDEN_TEXTS = ['受到活字印章拓印的伤害减少', '站在字格上时，使所在字格以及相连的所有字格上的字不被拓印生效'];
 const CARRIER_TEXTS = ['友好单位', '进入目标点后提供部署费用'];
 const COOK_TEXTS = ['友好单位', '靠近友方干员后提供技力并消失'];
 const WRITER_TEXT = '进入第一个空字格时，写下一个兵字';
+const FISH_TEXTS = ['可以在空字格间，以字形态移动', '字形态被活字印章拓印出后，脱离字形态，<$ba.stun>晕眩</>一段时间，且一段时间内不能再化为字形态', '无法被传送'];
 const THIEF_TEXTS = ['飞行单位', '遇到第一个字后，一定时间后将字取走，之后自身移动速度降低'];
 const SCRIBE_TEXT = '进入第一个空字格时，写下一个友字';
 const texts = r => r.abilities.map(a => a.text);
@@ -144,6 +157,27 @@ export function inkScribeNative(r, n, c = clocks) {
     && cast?._animKey === 'Skill' && cast._waitForAttackEvent === 1 && cast._allowNoTarget === 1
     && clock.duration > clock.at && clock.at > 0;
 }
+const fishClock = (key, c = clocks) => ({ dive: c.enemies?.[key]?.durations?.F_Skill_Begin, surface: c.enemies?.[key]?.durations?.F_Skill_End });
+export function inkFishNative(r, n, c = clocks) {
+  const bb = r?.talents?.bb ?? {}, T = n?.$template, pass = T?.('enemy_tjgdly_passive')?.eventToActions?.ON_OWNER_ROOT_TILE_CHANGED;
+  const dive = T?.('enemy_tjgly_dive')?.eventToActions?.ON_BUFF_FINISH, form = T?.('enemy_tjgly_diving')?.eventToActions, out = T?.('enemy_tjgly_surface')?.eventToActions;
+  const cast = key => (n?.[key] ?? []).find(x => '_animKey' in x), clock = fishClock(r?.prefabKey, c), made = dive?.[0]?._buff, stun = out?.ON_BUFF_FINISH?.[1]?._buff;
+  return isInkFish(r) && r.applyWay === 'MELEE' && r.stats.motion === 'WALK' && same(texts(r), FISH_TEXTS)
+    && same(Object.keys(bb).sort(), ['1.cd_normal', '1.cd_print']) && bb['1.cd_normal'] > 0 && bb['1.cd_print'] > bb['1.cd_normal']
+    && same(r.skills.map(x => [x.prefabKey, x.cooldown, x.initCooldown, Object.keys(x.bb)]), [['dive', 99999, 99999, ['enemy_tjgly_diving.interval']], ['surface', 99999, 99999, ['stun_duration']]])
+    && r.skills[0].bb['enemy_tjgly_diving.interval'] > 0 && r.skills[1].bb.stun_duration > 0
+    && root(r, n)?._sideTypeIndex === 1 && root(r, n)._modes.length === 1
+    // (The two blink immunities come in either order.)
+    && same(talentBuffs(n).map(b => [b.buffKey, b.templateKey]).sort(), [['enemy_tjgdly_dive_cd', 'empty'], ['enemy_tjgdly_passive', 'enemy_tjgdly_passive'], ['immune_shu_blink', 'empty'], ['immune_yu_blink', 'empty']])
+    && types(pass) === 'CheckContainsBuff,IfNot,Act49SideCheckCharacterTileType,Act49SideWriteCharacter,TriggerEnemySkill'
+    && same(pass[0]._buffKeys, ['enemy_tjgly_diving', 'enemy_tjgly_dive', 'enemy_tjgly_surface', 'enemy_tjgly_dive_in_cd', 'cripple']) && pass[2]._tileType === 'Empty' && pass[3]._tileType === 'Pure' && pass[4]._skillName === 'dive'
+    && types(dive) === 'CreateBuff,Act49SideSetEntityAnimatorColor,Act49SideWriteCharacter,AssignGridPositionToBlackboard,BlinkNode,Act49SideEnemyTjglyLockSelfWithTile'
+    && made?.buffKey === 'enemy_tjgly_diving' && made.lifeTimeType === 'INFINITY' && same(made.attributes.abnormalFlags, ['INVINCIBLE', 'UNBALANCE_IMMUNE', 'BLOCK_FREE', 'UNMOVABLE_PRIVATE', 'UNDEADABLE']) && dive[2]._tileType === 'Carp'
+    && types(form?.ON_BUFF_TRIGGER) === 'Act49SideEnemyTjglyTryFindNextTile'
+    && types(out?.ON_BUFF_LATE_ENABLE) === 'FinishBuffsById,Act49SideWriteCharacter,AlwaysNext,Act49SideSetEntityAnimatorColor' && out.ON_BUFF_LATE_ENABLE[0]._buffKey === 'enemy_tjgly_diving' && out.ON_BUFF_LATE_ENABLE[1]._tileType === 'Empty'
+    && types(out.ON_BUFF_FINISH) === 'CheckContainsBuff,CreateBuff,FinishBuffsById' && same(out.ON_BUFF_FINISH[0]._buffKeys, ['enemy_tjgly[stun_mark]']) && same(stun?.attributes.abnormalFlags, ['STUNNED']) && stun.durationKey === 'stun_duration'
+    && cast('dive')?._animKey === 'Skill_Begin' && cast('surface')?._animKey === 'Skill_End' && clock.dive > 0 && clock.surface > 0;
+}
 export function inkThiefNative(r, n) {
   const check = n?.$template?.('enemy_tjgtsz_trigger_erase')?.eventToActions?.ON_BUFF_TRIGGER, take = n?.$template?.('enemy_tjgtsz_do_erase')?.eventToActions?.ON_BUFF_TRIGGER;
   const end = n?.$template?.('enemy_tjgtsz_switch_mode')?.eventToActions?.ON_BUFF_START, marks = talentBuffs(n), bb = r?.skills?.[0]?.bb ?? {};
@@ -160,13 +194,14 @@ export function inkThiefNative(r, n) {
     && types(end) === 'CheckContainsBuff,IfNot,SwitchMode,CreateBuff' && same(end[0]._buffKeys, ['enemy_tjgtsz_erasable']) && end[2]._modeIndex === 1
     && same(end[3]._buff.attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem]), [['MOVE_SPEED', 'FINAL_SCALER']]) && end[3]._buff.lifeTimeType === 'INFINITY';
 }
-export const inkEnemyNative = (r, n) => isInkThief(r) ? inkThiefNative(r, n) : isInkScribe(r) ? inkScribeNative(r, n) : isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : isInkWriter(r) ? inkWriterNative(r, n) : isInkCook(r) ? inkCookNative(r, n) : false;
+export const inkEnemyNative = (r, n) => isInkFish(r) ? inkFishNative(r, n) : isInkThief(r) ? inkThiefNative(r, n) : isInkScribe(r) ? inkScribeNative(r, n) : isInkGiver(r) ? inkGiverNative(r, n) : isInkArcher(r) ? inkArcherNative(r, n) : isInkWarden(r) ? inkWardenNative(r, n) : isInkCarrier(r) ? inkCarrierNative(r, n) : isInkWriter(r) ? inkWriterNative(r, n) : isInkCook(r) ? inkCookNative(r, n) : false;
 /** The ability a record's talent `1` carries (enemy-features.js sends each record of that shared key to its review). */
 export function inkTalentAbility(r) {
   const bb = r.talents.bb;
   if (isInkGiver(r)) return { kind: 'inkGiver', params: () => ({ radius: bb['1.range_radius'], max: bb['1.max_stack_cnt'], atk: bb['1.atk_scale'], def: bb['1.def_scale'], res: bb['1.magic_resistance_scale'], family: [...INK_SOLDIERS] }) };
   if (isInkWarden(r)) return { kind: 'inkWarden', params: () => ({ scale: bb['1.damage_scale'] }) };
   if (isInkCarrier(r)) return { kind: 'inkCarrier', params: () => ({ dp: bb['1.cost'] }) };
+  if (isInkFish(r)) return { kind: 'inkFish', params: () => ({ cdNormal: bb['1.cd_normal'], cdPrint: bb['1.cd_print'], interval: r.skills[0].bb['enemy_tjgly_diving.interval'], stun: r.skills[1].bb.stun_duration, ...fishClock(r.prefabKey) }) };
   return null;
 }
 const part = (match, native, note) => ({ matchesRecord: match, covers: native, note });
@@ -184,6 +219,11 @@ export const INK_FEATURES = Object.freeze({
   'talent:2': { ...part(isInkCook, inkCookNative, '炊事: gives an operator near it SP and leaves (kind inkCook)'),
     ability: r => ({ kind: 'inkCook', params: () => ({ radius: r.talents.bb['2.range_radius'], sp: r.talents.bb['2.sp'] }) }) },
   [`ability:${WRITER_TEXT}`]: { ...part(isInkWriter, inkWriterNative, '挟潮: writes the Soldier character on the first empty character tile it stands on (kind inkWriter, on its skill)'), explains: text => text === WRITER_TEXT },
+  // "无法被传送" is a key other families share: it is explained by the fish's own first line.
+  [`ability:${FISH_TEXTS[0]}`]: { ...part(isInkFish, inkFishNative, '浪里玄条: swims between empty character tiles as a character (kind inkFish, on its talent)'), explains: text => FISH_TEXTS.includes(text) },
+  [`ability:${FISH_TEXTS[1]}`]: part(isInkFish, inkFishNative, '浪里玄条: printed out, it is stunned and cannot dive for a while'),
+  'skill:dive': { ...part(isInkFish, inkFishNative, '浪里玄条: the dive'), nativeClaim: () => ({ wrappers: 1 }) },
+  'skill:surface': { ...part(isInkFish, inkFishNative, '浪里玄条: the surfacing'), nativeClaim: () => ({ wrappers: 1 }) },
   // "飞行单位" is a key other families share: here it is explained by the thief's own line (its record's motion is FLY).
   [`ability:${THIEF_TEXTS[1]}`]: { ...part(isInkThief, inkThiefNative, '云中墨贼: a flying unit that takes the first character it flies over, then is slower (kind inkThief, on its skill)'), explains: text => THIEF_TEXTS.includes(text) },
   'skill:erase': { ...part(isInkThief, inkThiefNative, '云中墨贼: the cast that takes the character'), nativeClaim: () => ({ wrappers: 1 }),
