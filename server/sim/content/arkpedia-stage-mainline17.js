@@ -7,7 +7,7 @@
 //   a walking unit could cross, that hold no deployed unit and no Leak Source.
 import { leakMarkerDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
-import { LEAK_SOURCE } from '../../../shared/arkpedia/stage-mainline17.js';
+import { LEAK_SOURCE, BOSS_ROOM_BRANCH, BOSS_ROOM_OPENER } from '../../../shared/arkpedia/stage-mainline17.js';
 import { firewallDefinition, firewallSidesFrom, firewallSideTiles, FIREWALL_SIDES } from '../../../shared/arkpedia/stage-mainline17-boss.js';
 
 const FIREWALL_TEXT = 'Cuts Physical and Arts damage from outside it to 10% and forbids deploying on the tiles around the boss. Hold a Leak Source to open a hole for 5 s, then strike the hole 3 times to break that side.';
@@ -20,6 +20,8 @@ export class StageMainline17 {
   constructor(b, devices, geometry, stage = null) {
     this.battle = b; this.entries = new Map(); this.markers = []; this.rules = stage?.rules ?? null; this.placed = 0;
     this.firewalls = []; this.walled = new Set(); this.autoBreak = false;
+    // 17-18: the two areas of the board; Leak Sources are put on the one the view is on.
+    this.areas = stage?.rules?.mainline17Areas ?? null; this.area = 0;
     if (stage?.rules?.mainline17 !== true) {
       if (devices.some(d => stageDeviceSpec(d)?.mainline17)) throw Error('Chapter 17 devices require the leak system');
       return;
@@ -32,6 +34,20 @@ export class StageMainline17 {
     b.on('tick', ({ dt }) => { if (this.markers.length) this.tick(dt); if (this.firewalls.length) this.tickFirewalls(dt); });
     // CreateFirewallVulnerabilityButton: only a Leak Source the players removed by holding it opens holes.
     b.on('leakSourceCountered', ({ source }) => this.openHoles(source));
+    // A boss that is gone for good, killed or through the exit, takes its wall with it.
+    b.on('death', ({ unit }) => this.gone(unit));
+    b.on('enemyLeak', ({ enemy }) => this.gone(enemy));
+  }
+  gone(unit) {
+    if (unit?.mem?.firewall) this.dropFirewall(unit.mem.firewall);
+    if (unit?.defId === BOSS_ROOM_OPENER && this.rules?.mainline17BossRoom === true) this.enterBossRoom();
+  }
+  /** enemy_mutwin_move_camera: the view moves to the second area and the level's branch brings the last boss on. The
+   * board here shows both areas, so nothing moves; Leak Sources are put on the second area from now on. */
+  enterBossRoom() {
+    if (this.area === 1) return;
+    this.area = 1;
+    this.battle.stageBranches.start(BOSS_ROOM_BRANCH, { blockGameFinish: true });
   }
 
   // ----- firewalls (shared/arkpedia/stage-mainline17-boss.js) -----
@@ -50,7 +66,6 @@ export class StageMainline17 {
     unit.mem.stageDeviceId = id; unit.mem.firewall = entry;
     this.firewalls.push(entry); this.entries.set(id, entry);
     this.syncWalls();
-    b.on('death', ({ unit: u }) => { if (u === unit) this.dropFirewall(entry); }, { owner: unit });
     return entry;
   }
   dropFirewall(entry) {
@@ -146,11 +161,12 @@ export class StageMainline17 {
 
   /** The tiles the system may pick: buildable, crossed on foot, holding no deployed unit and no Leak Source. */
   candidateTiles() {
-    const b = this.battle, g = b.grid, taken = new Set();
+    const b = this.battle, g = b.grid, taken = new Set(), area = this.areas?.[this.area];
     for (const u of b.enemies) if (u.alive && isLeakSource(u)) taken.add(key(Math.round(u.y), Math.round(u.x)));
     const out = [];
     for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
       // `_occ`: the unit placed on the tile (an operator, a summon or a device of either side).
+      if (area && (r < area.minRow || r > area.maxRow || c < area.minCol || c > area.maxCol)) continue;
       if (!g.inRect(r, c) || taken.has(key(r, c)) || live(b._occ[r * g.cols + c])) continue;
       const t = g.tile(r, c);
       if (t.build !== 'NONE' && g.groundPassable(r, c)) out.push([r, c]);

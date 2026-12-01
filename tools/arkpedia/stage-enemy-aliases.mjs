@@ -9,6 +9,7 @@ import { nativeComponents } from '../../shared/arkpedia/enemy-support.js';
 import { recordFeatureIds } from '../../shared/arkpedia/enemy-features.js';
 import native from '../../data/arkpedia-enemy-native-abilities.json' with { type: 'json' };
 import { isStageEnemyAlias, FEATURE_ALIAS_CONTRACTS } from '../../shared/arkpedia/enemy-aliases.js';
+import { RENAMED_ENEMIES } from '../../shared/arkpedia/enemy-renamed.js';
 
 const FIELDS = new Set(['name', 'description', 'prefabKey', 'attributes', 'applyWay', 'motion', 'enemyTags',
   'lifePointReduce', 'levelType', 'rangeRadius', 'numOfExtraDrops', 'viewRadius', 'notCountInTotal',
@@ -19,10 +20,47 @@ const ATTRIBUTES = new Set(['maxHp', 'atk', 'def', 'magicResistance', 'blockCnt'
   'frozenImmune', 'levitateImmune', 'disarmedCombatImmune', 'fearedImmune', 'palsyImmune',
   'attractImmune', 'teleportImmune', 'groundBoundImmune']);
 
+/** A reviewed second id of a prefab (enemy-renamed.js). The definition gives the name, the stats and whether it counts;
+ * it may restate the prefab's talents and skills or leave them out, never change them. The kit is the prefab's. */
+function compileRenamedEnemy(ref, data, base, records, support) {
+  const original = records.enemies[base]?.levels[0], decision = support.enemies[base];
+  if (!original || decision?.policy !== 'stats-attacks-and-features') throw Error(`Stage-local enemy requires a reviewed prefab alias contract: ${base}`);
+  if (Object.keys(data).some(key => !FIELDS.has(key)) || Object.entries(data.attributes ?? {})
+    .some(([key, field]) => !ATTRIBUTES.has(key) && field?.m_defined && field.m_value !== 0 && field.m_value !== false))
+    throw Error('Stage-local enemy has unimplemented definition fields');
+  const sameBb = (list, bb) => Array.isArray(list) && list.length === Object.keys(bb).length
+    && list.every(p => Object.keys(p).every(k => ['key', 'value', 'valueStr'].includes(k)) && (p.valueStr == null || p.valueStr === '') && bb[p.key] === p.value);
+  const sameSkill = (s, o) => Object.keys(s).every(k => ['prefabKey', 'priority', 'cooldown', 'initCooldown', 'spCost', 'blackboard'].includes(k))
+    && s.prefabKey === o.prefabKey && s.priority === o.priority && s.cooldown === o.cooldown && s.initCooldown === o.initCooldown && s.spCost === o.spCost
+    && sameBb(s.blackboard ?? [], o.bb) && !Object.keys(o.bbStr ?? {}).length;
+  if (data.talentBlackboard != null && (!sameBb(data.talentBlackboard, original.talents.bb) || Object.keys(original.talents.bbStr ?? {}).length)
+    || data.skills != null && (data.skills.length !== original.skills.length || data.skills.some((s, i) => !sameSkill(s, original.skills[i])))
+    || data.spData?.maxSp > 0 || data.spData?.initSp > 0)
+    throw Error('Stage-local enemy has unimplemented skills or talents');
+  if (data.numOfExtraDrops?.m_defined && data.numOfExtraDrops.m_value !== 0
+    || data.viewRadius?.m_defined && ![-1, 0].includes(data.viewRadius.m_value))
+    throw Error('Stage-local enemy has unsupported reward or sight overrides');
+  const record = compileEnemy({ key: ref.id, rows: [{ level: 0, enemyData: { ...data, talentBlackboard: null, skills: null } }], level: 0 });
+  record.assetPrefabKey = base;
+  record.talents = structuredClone(original.talents); record.skills = structuredClone(original.skills); record.abilities = structuredClone(original.abilities);
+  if (original.sp) record.sp = structuredClone(original.sp); else delete record.sp;
+  if (!data.motion?.m_defined) record.stats.motion = original.stats.motion;
+  record.stats.dmgType = original.stats.dmgType; record.stats.dmgTypes = [...original.stats.dmgTypes];
+  // What the kit was reviewed with stays the prefab's: how it attacks and moves, its reach, its block and its immunities.
+  if (!isStageEnemyAlias(record, base, decision.policy) || record.applyWay !== original.applyWay || record.rank !== original.rank
+    || ['motion', 'blockCnt', 'rangeRadius', 'rawRangeRadius'].some(k => record.stats[k] !== original.stats[k])
+    || JSON.stringify(record.stats.immunities) !== JSON.stringify(original.stats.immunities)
+    || JSON.stringify(record.stats.otherImmunities) !== JSON.stringify(original.stats.otherImmunities))
+    throw Error('Unsupported stage-local enemy behavior');
+  return { base, record, entry: { handbook: false, levels: { 0: record }, features: enemyFeatures(record) },
+    decision: { policy: decision.policy, reasons: [], features: recordFeatureIds(record), spawns: [...(decision.spawns ?? [])], levels: [0] } };
+}
+
 export function compileStageEnemyAlias(ref, records, support) {
   if (ref?.useDb !== false || ref.level !== 0 || !/^enemy_[a-z0-9_]+$/i.test(ref.id ?? '')
     || Object.keys(ref).some(k => !['useDb', 'id', 'level', 'overwrittenData'].includes(k))) throw Error('Unsupported stage-local enemy reference');
   const data = ref.overwrittenData, base = data?.prefabKey?.m_defined && data.prefabKey.m_value;
+  if (RENAMED_ENEMIES[base] === ref.id) return compileRenamedEnemy(ref, data, base, records, support);
   const contract = FEATURE_ALIAS_CONTRACTS[base];
   // The native default regeneration value has no consumer in these bounded
   // definitions: either an ordinary feature-free prefab, or an explicit alias

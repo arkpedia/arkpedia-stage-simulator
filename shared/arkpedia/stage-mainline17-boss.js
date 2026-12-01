@@ -40,14 +40,26 @@ export function firewallDefinition(bossId) {
   return { holeSeconds: 5, strikes: 3, cut: .1 };
 }
 
-/** The level's rule. Built: the form with the boss interface alone (H17-4). 17-18's also moves the view between two
- * areas and plays a story; that form is refused until those are built. */
+const BOSS_CAMERA = 'mainline_17_camera_move_plugin', BOSS_STORY = 'obt/tutorial/level/main_17_17_AVG';
+const named = (x, key, value) => x?.key === key && x.valueStr === value && x.value === 0;
+/** The level's rule, in one of two forms: the boss interface alone (H17-4), or with the view's move to a second area
+ * and the story played at the end (17-18). The story is not played here. */
 export function compileMainline17BossRule(rune) {
-  const bb = rune?.blackboard ?? [], [id, ui, ...rest] = bb;
-  if (!mainline17BossNativeReviewed() || id?.key !== 'key' || id.valueStr !== MAINLINE17_BOSS_SYSTEM || id.value !== 0
-    || ui?.key !== 'ui_plugin_name' || ui.valueStr !== BOSS_UI || ui.value !== 0 || rest.length) throw Error('Unsupported chapter 17 boss rule');
-  return true;
+  const bb = rune?.blackboard ?? [];
+  if (!mainline17BossNativeReviewed() || !named(bb[0], 'key', MAINLINE17_BOSS_SYSTEM)) throw Error('Unsupported chapter 17 boss rule');
+  if (bb.length === 2 && named(bb[1], 'ui_plugin_name', BOSS_UI)) return true;
+  if (mainline17BossRoom(rune)) return true;
+  throw Error('Unsupported chapter 17 boss rule');
 }
+/** True for the form with a second area (17-18). */
+export function mainline17BossRoom(rune) {
+  const bb = rune?.blackboard ?? [];
+  return bb.length === 4 && named(bb[0], 'key', MAINLINE17_BOSS_SYSTEM) && named(bb[1], 'camera_plugin_name', BOSS_CAMERA)
+    && named(bb[2], 'ui_plugin_name', BOSS_UI) && named(bb[3], 'story', BOSS_STORY);
+}
+/** Where the view goes, as the Isomers of 17-18 carry it (`DamageResistance.boss_room`). Read by the game's camera
+ * only; the board here shows both areas at once. */
+export const BOSS_ROOM_VIEW = '(0,10,0)';
 
 /** Which side of the ring around (row, col) the straight line from a source at (y, x) comes in through; null from
  * inside the ring; two sides on an exact diagonal. Rows grow upward on the board: `top` is the higher row. */

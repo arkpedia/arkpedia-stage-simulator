@@ -11,6 +11,7 @@ import { HIDDEN_TUNNEL, MINER_BRANCH } from '../../shared/arkpedia/stage-mainlin
 import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-features.js';
 import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
 import { yurodstvoBranchBindings } from '../../shared/arkpedia/enemy-folchr-features.js';
+import { mainline17BranchBindings } from '../../shared/arkpedia/stage-mainline17.js';
 // The Throne's branch ids are fixed by sktok_bldore, not by the instance.
 const THRONE = bloodThroneDefinition({ level: 1, skillLevel: 1, direction: 'UP', branchId: 'bldore' });
 
@@ -136,7 +137,9 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     // 16-12, H16-2: the route the Rampaging Abnormal Manglerbeast takes from a hole back onto the field.
     .concat(rampagingBeastBranchBindings(level))
     // 16-16, H16-4: Yurodstvo's route into the second arena, and the Cores it summons phase by phase.
-    .concat(yurodstvoBranchBindings(level).route, yurodstvoBranchBindings(level).sequence);
+    .concat(yurodstvoBranchBindings(level).route, yurodstvoBranchBindings(level).sequence)
+    // 17-18: the last boss and its two escorts come on when the view moves to the second area.
+    .concat(mainline17BranchBindings(level, compiledRules));
   // A level can keep the Twigs payload branches (one Corrupted Seed each) without placing any Twigs (11-20 and its
   // adverse variant): nothing can advance them, and the stage's target count excludes them. Accept exactly that case:
   // validate and consume the viewer's branch entries, then compile each as a no-op (no spawns), like the unreferenced

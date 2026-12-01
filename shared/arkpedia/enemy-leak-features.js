@@ -98,6 +98,7 @@
 //   keeps at least 1) and adds it to its own, up to `steal_atk_max` (2050) in all.
 import { LEAK_SOURCE } from './stage-mainline17.js';
 import deviceTables from '../../data/arkpedia-device-source.json' with { type: 'json' };
+import { ownOrRenamed } from './enemy-renamed.js';
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
 
 const f32 = Math.fround;
@@ -107,7 +108,7 @@ const types = list => (list ?? []).map(type).join();
 export const LEAK_HEALERS = Object.freeze(['enemy_10201_muinf', 'enemy_10201_muinf_2']);
 export const LEAK_SHOOTERS = Object.freeze(['enemy_10202_mubow', 'enemy_10202_mubow_2']);
 const HEAL_TEXT = '受到<泄漏源>的影响时，回复一定生命值', SHOT_TEXT = '受到<泄漏源>的影响后，下一次攻击造成法术伤害';
-export const isLeakHealer = r => LEAK_HEALERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export const isLeakHealer = r => LEAK_HEALERS.includes(r?.prefabKey) && ownOrRenamed(r);
 export const isLeakShooter = r => LEAK_SHOOTERS.includes(r?.prefabKey) && r.key === r.prefabKey;
 const reaction = (n, name = 'MuradPollut') => (n?.[name] ?? []).find(c => c._buffs?.length)?._buffs ?? [];
 
@@ -240,7 +241,7 @@ export function leakSourceParams(r) {
 // ----- the Xenofungus -----
 export const XENOFUNGI = Object.freeze(['enemy_10203_mumag', 'enemy_10203_mumag_2']);
 const CHARGE_TEXT = '对攻击范围内的泄漏标记持续施法，使其更快产生<泄漏源>，期间自身防御力提升';
-export const isXenofungus = r => XENOFUNGI.includes(r?.prefabKey) && r.key === r.prefabKey;
+export const isXenofungus = r => XENOFUNGI.includes(r?.prefabKey) && ownOrRenamed(r);
 export function xenofungusNative(r, n) {
   const s = r?.skills?.[0];
   if (!isXenofungus(r) || r.applyWay !== 'RANGED' || r.stats.motion !== 'WALK' || r.stats.dmgType !== 'arts' || !(r.stats.rangeRadius > 0)
@@ -289,7 +290,7 @@ export const thornParams = r => ({ delay: .7, duration: r.talents.bb['MuradPollu
 // ----- 'Xixiga' -----
 export const TRIPLE_HITTERS = Object.freeze(['enemy_10207_mubrut', 'enemy_10207_mubrut_2']);
 const TRIPLE_TEXT = '受到<泄漏源>的影响后，下一次攻击变为三连击';
-export const isTripleHitter = r => TRIPLE_HITTERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export const isTripleHitter = r => TRIPLE_HITTERS.includes(r?.prefabKey) && ownOrRenamed(r);
 /** The two later hits of the triple attack, as seconds after its first. */
 const tripleGaps = (key, c = clocks) => {
   const e = c.enemies?.[key], plain = e?.events?.Attack ?? [], three = e?.events?.Skill ?? [];
@@ -418,7 +419,7 @@ const SPLIT_TEXT = '首次受到<泄漏源>的影响时，分裂自身';
 /** Both forms. The stronger one's prefab uses the same template, whose summon names the base enemy: by the data a
  * Crimson Stonebreaker Grass splits off a plain one. PRTS's text names the stronger form; the data is followed. */
 export const SPLITTERS = Object.freeze([SPLITTER, 'enemy_10204_mudia_2']);
-export const isSplitter = r => SPLITTERS.includes(r?.prefabKey) && r.key === r.prefabKey;
+export const isSplitter = r => SPLITTERS.includes(r?.prefabKey) && ownOrRenamed(r);
 const splitClock = (key, c = clocks) => { const e = c.enemies?.[key], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
 export function splitterNative(r, n, c = clocks) {
   const s = r?.skills?.[0];

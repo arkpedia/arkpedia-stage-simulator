@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { sponsorNative } from './enemy-supply-features.js';
 import { cheeringDrone, CHEERING_DESCRIPTION } from './enemy-drone-features.js';
+import { RENAMED_ENEMIES } from './enemy-renamed.js';
 const finiteStats = r => r?.stats && ['maxHp', 'atk', 'def', 'res', 'moveSpeed', 'bat', 'aspd', 'rangeRadius', 'blockCnt', 'massLevel', 'lpr']
   .every(k => Number.isFinite(r.stats[k])) && r.stats.maxHp > 0 && r.stats.bat > 0 && r.stats.moveSpeed >= 0;
 const identity = (r, base) => /^enemy_[a-z0-9_]+$/i.test(base ?? '') && r?.prefabKey === base && r.assetPrefabKey === base
@@ -44,6 +45,11 @@ export function isFeatureEnemyAlias(r, base, policy) {
     && keysMatch(r.talents?.bbStr, contract.strings) && Object.entries(contract.strings).every(([key, valid]) => valid(r.talents.bbStr[key]))
     && keysMatch(r.talents?.groups, contract.groups) && Object.entries(contract.groups).every(([key, signature]) => Array.isArray(r.talents.groups[key]) && [...r.talents.groups[key]].sort().join() === signature);
 }
+/** A reviewed second id of a prefab with features (enemy-renamed.js): the prefab's kit, the level's stats. */
+export function isRenamedEnemyAlias(r, base, policy) {
+  return policy === 'stats-attacks-and-features' && RENAMED_ENEMIES[base] === r?.key && r.prefabKey === base && r.assetPrefabKey === base
+    && finiteStats(r) && Array.isArray(r.skills) && Array.isArray(r.abilities) && !!r.talents?.groups;
+}
 export function isStageEnemyAlias(record, base, policy) {
-  return isBasicEnemyAlias(record, base, policy) || isFeatureEnemyAlias(record, base, policy);
+  return isBasicEnemyAlias(record, base, policy) || isFeatureEnemyAlias(record, base, policy) || isRenamedEnemyAlias(record, base, policy);
 }

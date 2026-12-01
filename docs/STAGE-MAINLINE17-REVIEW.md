@@ -219,7 +219,7 @@ Built first, on its own; H17-4 opens with the two copies (next section).
   - The first attack on a target is a plain one (the class is code; PRTS says "each attack").
   - From an exact diagonal a strike crosses two sides: it is cut while either stands.
   - A second countered Leak Source replaces an open hole and its strikes.
-  - **A boss whose last checkpoint is its route's end leaves from there when that blink is over, and costs its Life Points.** H17-4 and 17-18 both put the last checkpoint of every boss on the end tile; nothing read says what the game does there. If it stays in the game, H17-4 here ends sooner than it should (AMa-10 at 323.5 s).
+  - **A boss whose last checkpoint is its route's end leaves from there when that blink is over, and costs its Life Points.** Confirmed by the owner (2026-12-01). H17-4 and 17-18 both put the last checkpoint of every boss on the end tile (AMa-10 leaves at 323.5 s in H17-4 if never killed).
   - The blink buff's 5 s immunity to being made unblockable (flag 3) is not modelled.
   - The Stun is the engine's status and the True damage always runs its full time, even on a unit that refuses or shortens the Stun.
 - **Tests** (`test/arkpedia-firewall-boss.test.js`, 9).
@@ -233,6 +233,19 @@ Built first, on its own; H17-4 opens with the two copies (next section).
 - **H17-4** (`hard_17-04`, 44 enemies, 3 Life Points, all three bosses): AMa-10 100000 HP, the copies 60000, all 700 ATK, then the level's 130%; rows and columns every 35 s from 35 s, blink every 40 s from 40 s. The level writes the Blink skill without a blackboard: `applyStageEnemyBlackboard` now takes that for a skill that has none in the database. Published (1,291 available).
 - **Checks against PRTS:** 44 enemies; with every boss knocked out as early as the rules allow the battle ends at 399 s, PRTS's shortest time of 6:39.
 - **Tests** (`test/arkpedia-stage-h17-4.test.js`, 6).
+
+## 17-18's own rules (opens nothing yet)
+
+17-18 (level `main_17-17`) adds four things to the chapter's rules. They are built; the stage stays closed until its last boss is.
+
+- **Four enemies under a second id** (`shared/arkpedia/enemy-renamed.js`): `enemy_10201_muinf_2_a`, `enemy_10203_mumag_2_a`, `enemy_10204_mudia_2_a`, `enemy_10207_mubrut_2_a`. Each is the level's own definition of a chapter 17 enemy: the same prefab, another name and text (they name the "Fever's source"), the level's stats, and off the defeated count. The definition may restate the prefab's talents and skills or leave them out; any change is refused, and so is any other id. Only `enemy_10204_mudia_2_a` has other stats (6,000 HP and 1,300 DEF against 5,000 and 1,700).
+  - **Inference:** a definition that leaves the skills out (`enemy_10204_mudia_2_a`) still has the prefab's split. Its text says it splits.
+- **Two areas** (the leak rule's `boundary_*_0` and `boundary_*_1`: rows 0 to 7 and 9 to 16). Leak Sources are put on the first until the view moves, then on the second.
+  - **Inference:** nothing is removed when the view moves: operators and enemies on the first area stay. PRTS says nothing about it. **Open owner check.**
+  - **Inference:** the limit holds for every Leak Source the system places, a 'Lihuo''s too.
+- **The view's move** (the boss rule's form with `camera_plugin_name`, `ui_plugin_name` and `story`; `enemy_mutwin_move_camera`): when `enemy_1591_mutwin` is gone for good, killed or through the exit, the level's branch `boss` starts. The other Isomer opens nothing. The board here shows both areas, so nothing moves on screen; the story is not played. The Isomers' `DamageResistance.boss_room` is accepted only as `(0,10,0)` and read by nothing.
+- **A boss that leaves through the exit takes its wall with it.** Before this the tiles around the exit stayed closed to deployment after H17-4's bosses left.
+- **Tests:** `test/arkpedia-stage-17-18-rules.test.js`.
 
 ## Left in chapter 17
 

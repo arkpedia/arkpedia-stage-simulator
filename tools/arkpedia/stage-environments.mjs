@@ -27,7 +27,7 @@ export async function prepareStageEnvironments({ root, rules, compiledRules }) {
   if (compiledRules?.prtsControl && !prtsControlInert(level)) prtsDragTile(level);
   // Chapter 16: only a level whose every device and enemy has its part in the pollution built is accepted.
   if (compiledRules?.mainline16 && !mainline16Supported(level)) throw Error('Unsupported chapter 16 pollution sources');
-  if (compiledRules?.mainline17 && !mainline17Supported(level)) throw Error('Unsupported chapter 17 Leak Sources');
+  if (compiledRules?.mainline17 && !mainline17Supported(level, compiledRules)) throw Error('Unsupported chapter 17 Leak Sources');
   const danger = environment.find(e => e.kind === 'legion_mode_enemy_boost');
   if (danger?.limits.length && danger.limits.length !== level.waves?.length)
     throw Error('Unsupported danger-limit wave mapping');

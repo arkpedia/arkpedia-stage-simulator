@@ -17,7 +17,7 @@
 //   before (clip Move) and 1.5 s after (clip Start). `enemy_muama_blink` for 5 s: when its tile changes,
 //   `enemy_muama_trriger_env` triggers the boss system 0.1 s later (its wall is whole again around it).
 import clocks from '../../data/arkpedia-leak-animations.json' with { type: 'json' };
-import { mainline17BossNativeReviewed } from './stage-mainline17-boss.js';
+import { mainline17BossNativeReviewed, BOSS_ROOM_VIEW } from './stage-mainline17-boss.js';
 
 const f32 = Math.fround;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -140,6 +140,8 @@ export const FIREWALL_FEATURES = Object.freeze({
     nativeClaim: (p, nat) => ({ wrappers: 3, ...(nat?.FakeDeath ? { active: 1 } : {}) }), explains: text => AMA_TEXTS.includes(text) || text === TWIN_TEXT,
     // H17-4 sets when each skill comes.
     stageSkillTimingOverrides: { HorizontalLineAttack: timing, VerticalLine: timing, Blink: timing },
+    // 17-18 gives the Isomers the place the view moves to; only the game's camera reads it.
+    stageInjectedParameters: { 'DamageResistance.boss_room': { type: 'string', validate: v => v === BOSS_ROOM_VIEW } },
     ability: r => ({ kind: 'firewallBoss', params: () => firewallBossParams(r) }) },
   'talent:SameTargetAtkUp': part('AMa-10: ATK on the same target'),
   'skill:HorizontalLineAttack': part('AMa-10: the shots along its rows'),

@@ -4,7 +4,7 @@
   "blocked": 2601,
   "componentObjects": 8762,
   "componentBytes": 20921874,
-  "manifestBytes": 1313463,
+  "manifestBytes": 1311951,
   "inlineStageBytes": 28653686,
   "referencedComponentBytes": 31560431,
   "priorities": [
@@ -12,7 +12,6 @@
       "kind": "branch-program",
       "reason": "Missing or unsupported stage branch binding",
       "stages": [
-        "17-18",
         "ak-1",
         "ak-2",
         "ak-3",
@@ -19898,6 +19897,18 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "environment",
+      "reason": "Unsupported chapter 17 Leak Sources",
+      "stages": [
+        "17-16",
+        "17-18",
+        "tr-28"
+      ],
+      "soleReportedBlockerStages": [
+        "tr-28"
+      ]
+    },
+    {
       "kind": "enemy",
       "id": "enemy_10097_crshd",
       "stages": [
@@ -21413,17 +21424,6 @@
         "wr-9"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "17-16",
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
     },
     {
       "kind": "enemy",
@@ -24132,102 +24132,6 @@
       "reason": "Unsupported predefined operator override: char_488_buildr",
       "stages": [
         "17-16"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported chapter 17 leak rule",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-alias",
-      "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_10201_muinf_2",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-alias",
-      "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_10203_mumag_2",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-alias",
-      "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_10204_mudia_2",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-alias",
-      "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_10207_mubrut_2",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "17-18",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1591_mutwin.DamageResistance.boss_room",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1591_mutwin_2.DamageResistance.boss_room",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10203_mumag_2_a",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10201_muinf_2_a",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10207_mubrut_2_a",
-      "stages": [
-        "17-18"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10204_mudia_2_a",
-      "stages": [
-        "17-18"
       ],
       "soleReportedBlockerStages": []
     },
