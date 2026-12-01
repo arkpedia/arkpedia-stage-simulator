@@ -121,9 +121,10 @@ export function lastBoss(p) {
         a.stepT -= p.step.every;
         if (a.open || a.mark - ratio(e) <= p.step.ratio + 1e-9) continue;
         a.mark = ratio(e); a.steps += 1;
-        if (system?.openHeadHole(e, { strikes: p.step.strikes, seconds: p.step.seconds, onBreak: () => injure(b, e, a), onExpire: () => mend(b, e, a) })) { a.open = true; wait(b, e); }
+        // Its state first: the hole may be broken before the call returns (the service's `autoBreak`).
+        a.open = true; wait(b, e);
         // Outside the boss system nothing can break a hole: it heals at once, as when one runs out.
-        else mend(b, e, a);
+        if (!system?.openHeadHole(e, { strikes: p.step.strikes, seconds: p.step.seconds, onBreak: () => injure(b, e, a), onExpire: () => mend(b, e, a) })) mend(b, e, a);
       }
       if (!a.casting && !a.open && a.injuredLeft <= 0 && a.floodClock <= 1e-9 && e.canAct) {
         a.casting = { t: 0, released: false }; a.floodClock = p.flood.cooldown;

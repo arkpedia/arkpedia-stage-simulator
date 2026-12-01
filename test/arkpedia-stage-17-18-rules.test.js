@@ -194,7 +194,35 @@ test('the opener leaving through the exit moves the view too, and takes its wall
   assert.equal(s.firewalls.length, 1); assert.ok(b.noDeployTiles.has(`${at[0]},${at[1]}`));
   b.leak(first);
   assert.equal(s.area, 1); assert.equal(started.length, 1);
-  assert.equal(s.firewalls.length, 0); assert.equal(b.noDeployTiles.has(`${at[0]},${at[1]}`), false, 'the tiles of its wall are free again');
+  assert.equal(s.firewalls.length, 0); assert.equal(s.walled.size, 0, 'its wall holds no tile any more');
+});
+
+test('when the view moves the players\' units are withdrawn, and only the area in view can be deployed on', async () => {
+  const { b, areas, spawn, tile } = await arena(), s = b.stageMainline17, g = b.grid;
+  const inArea = (i, r, c) => r >= areas[i].minRow && r <= areas[i].maxRow && c >= areas[i].minCol && c <= areas[i].maxCol;
+  const melee = i => { for (let r = g.rect.r0; r <= g.rect.r1; r++) for (let c = g.rect.c0; c <= g.rect.c1; c++) {
+    const t = g.tile(r, c); if (inArea(i, r, c) && t.build !== 'NONE' && t.height !== 'HIGH' && g.groundPassable(r, c) && !s.markers.some(d => d.row === r && d.col === c)) return [r, c]; } };
+  const here = melee(0), there = melee(1), at = tile(0);
+  assert.ok(here && there);
+  // The first area is in view: nothing can be deployed on the second.
+  assert.equal(b.noDeployTiles.has(`${here[0]},${here[1]}`), false); assert.ok(b.noDeployTiles.has(`${there[0]},${there[1]}`));
+  assert.throws(() => b._deployOperator('char_123_fang', there[0], there[1], 'LEFT', { fromSkill: true }));
+  const fang = b._deployOperator('char_123_fang', here[0], here[1], 'LEFT', { fromSkill: true }), dp = b.getPlayer('arkpedia').dp;
+  assert.ok(Number.isFinite(dp));
+  assert.ok(fang.alive && fang.deployed);
+  const opener = spawn(BOSS_ROOM_OPENER, at);
+  b.leak(opener);
+  assert.equal(s.area, 1);
+  // Withdrawn, not knocked out, and with no DP back; it can come again after its redeployment time.
+  assert.ok(!fang.alive && fang.deployed === false); assert.equal(fang.removeReason, 'withdraw');
+  assert.equal(b.getPlayer('arkpedia').dp, dp);
+  assert.ok(b.bench.char_123_fang.readyAt > b.time && Number.isFinite(b.bench.char_123_fang.readyAt));
+  // Now the second area is in view.
+  assert.ok(b.noDeployTiles.has(`${here[0]},${here[1]}`)); assert.equal(b.noDeployTiles.has(`${there[0]},${there[1]}`), false);
+  assert.throws(() => b._deployOperator('char_123_fang', here[0], here[1], 'LEFT', { fromSkill: true }));
+  for (let r = g.rect.r0; r <= g.rect.r1; r++) for (let c = g.rect.c0; c <= g.rect.c1; c++)
+    if (inArea(0, r, c)) assert.ok(b.noDeployTiles.has(`${r},${c}`), `${r},${c}`);
+  assert.deepEqual(b.errors, []);
 });
 
 test('without the second area nothing moves when an Isomer is gone', async () => {

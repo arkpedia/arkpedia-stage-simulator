@@ -54,7 +54,7 @@ test('the Stonebreaker Grass is reviewed: one copy of itself at the cast\'s even
     'two events': c => { c.enemies[SPLITTER].events.Skill.push(clone(c.enemies[SPLITTER].events.Skill[0])); } })) {
     const c = clone(clocks); fn(c); assert.equal(splitterNative(record(SPLITTER), nat(SPLITTER), c), false, name);
   }
-  for (const id of ['17-16', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('affected by a Leak Source it stops and splits: after 1.17 s a marked copy within half a tile, counted; neither splits again', async () => {

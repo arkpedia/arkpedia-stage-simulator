@@ -23,7 +23,7 @@
 //   leaves and `value` (-50) is added to the Life Points.
 // Readings [inference]:
 // - The mark is the HP ratio at the moment a check passes (at first, the ratio it came in with).
-// - The columns are every column but the board's two outermost, and a shot runs the whole column, both areas.
+// - The columns are every column but the board's two outermost, and a shot runs the whole column.
 // - Its skill's clock runs on while a hole is open above it and while it is injured; a cast under way goes on when a
 //   hole opens and is cut short only by `Injured` (`_interruptCurAbility`).
 // - Killed in the level's last wave, nothing that is left holds the battle: the level's story plays there.

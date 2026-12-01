@@ -22,12 +22,13 @@ export class StageMainline17 {
     this.battle = b; this.entries = new Map(); this.markers = []; this.rules = stage?.rules ?? null; this.placed = 0;
     this.firewalls = []; this.walled = new Set(); this.autoBreak = false;
     // 17-18: the two areas of the board; Leak Sources are put on the one the view is on.
-    this.areas = stage?.rules?.mainline17Areas ?? null; this.area = 0;
+    this.areas = stage?.rules?.mainline17Areas ?? null; this.area = 0; this.away = new Set();
     if (stage?.rules?.mainline17 !== true) {
       if (devices.some(d => stageDeviceSpec(d)?.mainline17)) throw Error('Chapter 17 devices require the leak system');
       return;
     }
     b.noDeployTiles ??= new Set();
+    this.syncView();
     for (const d of devices.filter(x => stageDeviceSpec(x)?.mainline17)) {
       if (d.hidden) throw Error(`Hidden chapter 17 device requires an activation controller: ${d.key}`);
       this.placeMarker(d, `stage-device:${d.key}:${d.row}:${d.col}`);
@@ -43,12 +44,27 @@ export class StageMainline17 {
     if (unit?.mem?.firewall) this.dropFirewall(unit.mem.firewall);
     if (unit?.defId === BOSS_ROOM_OPENER && this.rules?.mainline17BossRoom === true) this.enterBossRoom();
   }
-  /** enemy_mutwin_move_camera: the view moves to the second area and the level's branch brings the last boss on. The
-   * board here shows both areas, so nothing moves; Leak Sources are put on the second area from now on. */
+  /** enemy_mutwin_move_camera (`Mainline17MoveCameraWithWithdraw`, then `MoveNextLevelBranch`): the view moves to the
+   * second area and the level's branch brings the last boss on. The board here shows both areas, so nothing moves on
+   * screen. What the node does is compiled code; from its name, every unit of the players' side is withdrawn as the
+   * view leaves [inference]. A scripted withdrawal gives no DP back (as WITHDRAW_PREDEFINED). Enemies stay. Leak
+   * Sources are put on the second area from now on, and only that area can be deployed on. */
   enterBossRoom() {
     if (this.area === 1) return;
-    this.area = 1;
-    this.battle.stageBranches.start(BOSS_ROOM_BRANCH, { blockGameFinish: true });
+    const b = this.battle;
+    for (const u of [...b.allyUnits]) if (u.alive && u.deployed !== false && u.kind !== 'device') b.retreat(u, { reason: 'withdraw', permanent: true });
+    this.area = 1; this.syncView();
+    b.stageBranches.start(BOSS_ROOM_BRANCH, { blockGameFinish: true });
+  }
+  /** With two areas, only the one the view is on can be deployed on: the game shows no other. */
+  syncView() {
+    const b = this.battle, g = b.grid, area = this.areas?.[this.area];
+    if (!area) return;
+    const fixed = new Set(this.markers.map(d => key(d.row, d.col)));
+    for (const k of this.away) if (!this.walled.has(k) && !fixed.has(k)) b.noDeployTiles.delete(k);
+    this.away = new Set();
+    for (let r = g.rect.r0; r <= g.rect.r1; r++) for (let c = g.rect.c0; c <= g.rect.c1; c++)
+      if (r < area.minRow || r > area.maxRow || c < area.minCol || c > area.maxCol) { this.away.add(key(r, c)); b.noDeployTiles.add(key(r, c)); }
   }
 
   // ----- firewalls (shared/arkpedia/stage-mainline17-boss.js) -----
@@ -101,7 +117,7 @@ export class StageMainline17 {
       for (const [r, c] of f.spec.range) { const k = key(f.row + r, f.col + c); if (b.grid.inRect(f.row + r, f.col + c) && !free.has(k)) wanted.add(k); }
     }
     const fixed = new Set(this.markers.map(d => key(d.row, d.col)));
-    for (const k of this.walled) if (!wanted.has(k) && !fixed.has(k)) b.noDeployTiles.delete(k);
+    for (const k of this.walled) if (!wanted.has(k) && !fixed.has(k) && !this.away.has(k)) b.noDeployTiles.delete(k);
     for (const k of wanted) b.noDeployTiles.add(k);
     this.walled = wanted;
   }
@@ -116,7 +132,8 @@ export class StageMainline17 {
     f.holes.push(hole); f.opened += 1;
     const [r, c] = hole.head ? [f.unit.y, f.unit.x] : wallSideCentre(f.rect, hole.side);
     b.fx?.('pulse', { x: c, y: r, id: f.unit.id, kind: 'firewallHole' });
-    if (this.autoBreak) while (f.holes.includes(hole)) this.strikeHole(f.id);
+    // Whoever opens a hole sets its own state first: with `autoBreak` it is broken before this returns.
+    if (this.autoBreak) while (f.holes.includes(hole) && f.unit.alive) this._strike(f, hole);
   }
   /** A hole on each standing boss's unbroken side nearest to the Leak Source that was removed. It takes the place of
    * any hole still open on a side. */
@@ -147,7 +164,11 @@ export class StageMainline17 {
   /** One strike on a boss's hole; the last one breaks it. Returns true when it broke. */
   strikeHole(id) {
     const error = this.error(id); if (error) throw Error(error);
-    const f = this.entries.get(id), b = this.battle, hole = f.hole;
+    const f = this.entries.get(id);
+    return this._strike(f, f.hole);
+  }
+  _strike(f, hole) {
+    const b = this.battle;
     f.struck += 1; hole.strikes -= 1;
     if (hole.strikes > 0) return false;
     f.holes.splice(f.holes.indexOf(hole), 1); f.brokenCount += 1;

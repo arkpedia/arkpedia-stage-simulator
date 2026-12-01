@@ -85,7 +85,7 @@ test('the system picks a tile that can be built on and walked across; the gate t
   assert.equal(mainline17Supported(level(['enemy_10201_muinf'], { predefines: { tokenInsts: [marker(), { inst: { characterKey: 'trap_001_crate' } }] } })), false, 'another device');
   const rewritten = level(['enemy_10201_muinf']); rewritten.enemyDbRefs.at(-1).overwrittenData = { attributes: {} };
   assert.equal(mainline17Supported(rewritten), false, 'a rewritten Leak Source');
-  for (const id of ['17-16', '17-18']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
+  for (const id of ['17-16']) assert.equal(manifest.stages.find(s => s.id === id).availability, 'blocked', id);
 });
 
 test('the Leak Source and the Xenofungus are reviewed clause by clause; a changed number or reaction is refused', () => {

@@ -39,6 +39,8 @@ const field = async () => {
   b.life = 999; b.autoFinish = false; b.stageMainline17.candidateTiles = () => []; b.stageBranches.start = () => false;
   b.on('enemySpawn', ({ enemy }) => { if (!placing) { enemy.profile.holdsBattle = false; b.after(0, () => enemy.alive && b._remove(enemy, 'withdraw', null, true)); } });
   b.step();
+  // The view is on the second area, as when the boss comes in.
+  b.stageMainline17.enterBossRoom();
   placing = true;
   const e = b.spawnEnemy(LAST_BOSS, { pos: HOME, countInTotal: false, route: { start: HOME, steps: [{ t: 'wait', s: 1e9 }], end: [13, 0] } });
   placing = false;
@@ -200,11 +202,11 @@ test('past a fifth of its HP lost, a hole opens above it: broken in time it is i
 
 test('its flood runs down every column but the outermost and holds the first ground unit it meets', async () => {
   const { b, e, a, t0 } = await field();
-  // One in the second area, one behind it in the same column, one alone in a column of the first area.
-  const front = deploy(b, OPS[0], [11, 4]), behind = deploy(b, OPS[1], [4, 4]), far = deploy(b, OPS[2], [4, 8]);
+  // Two in one column, one in another.
+  const front = deploy(b, OPS[0], [11, 3]), behind = deploy(b, OPS[1], [10, 3]), other = deploy(b, OPS[2], [11, 8]);
   const shots = [], add = b.addProjectile.bind(b);
   b.addProjectile = spec => { if (spec.data?.lastBossShot) shots.push({ time: b.time, x: spec.from.x, y: spec.from.y }); return add(spec); };
-  const hits = []; b.on('damaged', c => { if ([front, behind, far].includes(c.target)) hits.push({ who: c.target, time: b.time, amount: c.amount, type: c.type }); });
+  const hits = []; b.on('damaged', c => { if ([front, behind, other].includes(c.target)) hits.push({ who: c.target, time: b.time, amount: c.amount, type: c.type }); });
   until(b, () => a.floods === 1, t0 + 20);
   near(b.time - t0, 15 + P.flood.fire, 'the first flood', .1);
   assert.deepEqual(shots.map(s => s.x), [1, 2, 3, 4, 5, 6, 7, 8, 9]); assert.ok(shots.every(s => s.y === 16));
@@ -212,7 +214,7 @@ test('its flood runs down every column but the outermost and holds the first gro
   b.applyStatus(e, 'stun', { duration: 5, source: null }); assert.ok(e.canAct);
   wait(b, 1.5);
   assert.ok(front.s.flags.stun, 'the first in its column'); assert.ok(!behind.s.flags.stun, 'the shot stopped at the first');
-  assert.ok(far.s.flags.stun, 'a shot runs the whole column, into the first area');
+  assert.ok(other.s.flags.stun, 'one shot for each column');
   assert.equal(a.shotHits, 2);
   // No damage on the hit; then 300 True damage a second for 10 s, and the Stun as long.
   wait(b, 10.5);
@@ -249,7 +251,9 @@ test('the hole above it holds its flood back, and breaking it cuts a cast short'
 
 test('a fatal hit does not kill it: fifteen strikes on the hole above it do, and the battle is over', async () => {
   const b = await battle(); b.life = 999;
-  b.on('enemySpawn', ({ enemy }) => { if (![LAST_BOSS, AMA10, ...TWINS].includes(enemy.defId) && !enemy.mem.leakSource) b.after(0, () => enemy.alive && b._remove(enemy, 'withdraw', null, true)); });
+  // (Its two escorts and the last wave's enemies are left on the field.)
+  const kept = enemy => [LAST_BOSS, AMA10, ...TWINS, 'enemy_10207_mubrut_2_a'].includes(enemy.defId) || b.stageWaveScheduler.wave === 2;
+  b.on('enemySpawn', ({ enemy }) => { if (!kept(enemy) && !enemy.mem.leakSource) b.after(0, () => enemy.alive && b._remove(enemy, 'withdraw', null, true)); });
   const boss = () => b.enemies.find(x => x.alive && x.defId === LAST_BOSS), kill = id => { for (const x of b.enemies) if (x.alive && x.defId === id && !x.mem.fakeDeath) b.dealDamage(null, x, { amount: 9e9, type: 'true', sourceless: true }); };
   until(b, () => b.enemies.some(x => x.alive && x.defId === AMA10), 10); kill(AMA10);
   until(b, () => TWINS.every(id => b.enemies.some(x => x.alive && x.defId === id)), 120);
@@ -268,14 +272,16 @@ test('a fatal hit does not kill it: fifteen strikes on the hole above it do, and
   wait(b, .55);
   assert.deepEqual(sides(f), ['head']); assert.equal(f.hole.strikes, 15); assert.match(f.spec.statusLabel, /^Hole above it · stays · 15 more · 4 of 4 sides standing · Leaves in \d+:\d\d$/);
   // It waits there for as long as it takes.
-  wait(b, 30); assert.ok(e.alive && f.hole.strikes === 15);
+  wait(b, 20); assert.ok(e.alive && f.hole.strikes === 15);
   for (let i = 0; i < 14; i++) m.strikeHole(f.id);
   assert.ok(e.alive);
   m.strikeHole(f.id);
   assert.ok(!e.alive); assert.equal(m.firewalls.length, 0);
-  // The wave is skipped and nothing left holds the battle.
-  until(b, () => b.finished, b.time + 5);
-  assert.ok(b.finished); assert.equal(b.result().reason, 'cleared'); assert.equal(b.life, 999);
+  // The wave is skipped and nothing left holds the battle: enemies are still on the field, and more were to come.
+  const others = b.enemies.filter(x => x.alive && !x.mem.leakSource);
+  assert.ok(others.length >= 2, `${others.length} left`); assert.ok(b.time < 154 + 55 - 10, 'the last wave was not through');
+  until(b, () => b.finished, b.time + 2);
+  assert.ok(b.finished); assert.equal(b.result().reason, 'cleared');
   assert.deepEqual(b.errors, []);
 });
 
