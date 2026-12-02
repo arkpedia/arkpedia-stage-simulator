@@ -4,6 +4,27 @@ import { REVENANT_SYSTEM, compileRevenantBeamRule } from './stage-kindling-reven
 import { PRTS_CONTROL_SYSTEM, compilePrtsControlRule } from './stage-prts-control.js';
 import { PROFESSION_BITS, BUILDABLE_BITS, cardRuleMask } from './stage-card-rules.js';
 import { nativeStageRuleReviewed, STAGE_DYNAMIC_ABILITIES } from './stage-native-rules.js';
+/** One enemy's contract buffs: the enemies each may name, its parameters, and the rule it becomes (by enemy). */
+const WEALTH_FROGS = Object.freeze(['enemy_10058_cjfrog', 'enemy_10058_cjfrog_2']);
+const ENEMY_RULES = Object.freeze({
+  enemy_add_block_volume: { rule: 'enemyBlockVolume', keys: ['block_volume'], valid: b => Number.isSafeInteger(b.block_volume) && b.block_volume > 0, make: b => b.block_volume },
+  enemy_status_resistance: { rule: 'enemyStatusResistance', keys: [''], valid: () => true, make: () => true },
+  crisisv2_05_tjgtsz_check_erase_mode: { rule: 'inkThiefAfterSteal', ink: true, enemies: INK_THIEVES, keys: ['atk', 'ABILITY_RANGE_FORWARD_EXTEND,atk'],
+    valid: b => pos(b.atk) && (b.ABILITY_RANGE_FORWARD_EXTEND == null || pos(b.ABILITY_RANGE_FORWARD_EXTEND)), make: b => ({ atk: b.atk, range: b.ABILITY_RANGE_FORWARD_EXTEND ?? 0 }) },
+  crisisv2_05_cjfrog_switch_mode_multiple_times: { rule: 'wealthCoins', enemies: WEALTH_FROGS, keys: ['coin_count'], valid: b => Number.isSafeInteger(b.coin_count) && b.coin_count >= 2 && b.coin_count <= 99, make: b => b.coin_count },
+  // [inference] the rune's `branch_id` is the branch that moves (the template's own node names another, which no level has).
+  crisisv2_05_trigger_branch_on_reach_exit: { rule: 'inkExitBranch', ink: true, enemies: ['enemy_3012_tjgcb'], text: ['branch_id'], keys: ['branch_id'], valid: b => b.branch_id === INK_CONTRACT_BRANCH, make: b => b.branch_id },
+});
+/** The players'-side contract buffs: the class mask each comes with, its parameters, and the rule it becomes. */
+const pos = v => Number.isFinite(v) && v > 0;
+const SIDE_RULES = Object.freeze({
+  common_apply_deploy_cost_post_delta: { professions: 1023, rule: 'deployCostApply', valid: b => !Object.keys(b).length, make: () => true },
+  character_deploy_bleed: { professions: 512, rule: 'deployBleed', valid: b => Object.keys(b).sort().join() === 'duration,value' && pos(b.value) && pos(b.duration), make: b => ({ professionMask: 512, damage: b.value, duration: b.duration, interval: 1 }) },
+  character_deploy_stun: { professions: 4, rule: 'deployStun', valid: b => Object.keys(b).join() === 'stun' && pos(b.stun), make: b => ({ professionMask: 4, duration: b.stun }) },
+  crisisv2_05_sp_recovery_down: { professions: 639, rule: 'inkSpDown', valid: b => Object.keys(b).join() === 'SP_RECOVER_RATIO' && b.SP_RECOVER_RATIO < 0 && b.SP_RECOVER_RATIO > -1, make: b => ({ professionMask: 639, ratio: b.SP_RECOVER_RATIO }) },
+  crisisv2_05_stun_on_hit_by_print: { professions: 639, rule: 'inkStampStun', valid: b => Object.keys(b).join() === 'duration' && pos(b.duration), make: b => ({ professionMask: 639, duration: b.duration }) },
+  crisisv2_05_withdraw_surrounded_character: { professions: 'TRAP', rule: 'inkKnifeWithdraw', valid: b => Object.keys(b).join() === 'char' && b.char === 'trap_286_tjgsd', make: () => true },
+});
 const DAMAGE_TAKEN = Object.freeze({ 'enemy_damage_scale[phy][additive]': 'phys', 'enemy_damage_scale[mag][additive]': 'arts' });
 import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
@@ -11,7 +32,7 @@ import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './sta
 import { MAINLINE17_BOSS_SYSTEM, compileMainline17BossRule, mainline17BossRoom } from './stage-mainline17-boss.js';
 import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
-import { INK_SYSTEM, INK_CHARACTERS, compileInkRule } from './stage-ink.js';
+import { INK_SYSTEM, INK_CHARACTERS, INK_THIEVES, INK_CONTRACT_BRANCH, compileInkRule } from './stage-ink.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
@@ -66,7 +87,8 @@ export function compileStageRules(source, receipt) {
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
-  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [];
+  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [], sideRules = {}, enemyRules = {}, rangeExtendable = [], selectorRunes = {};
+  let deployCostDelta = null;
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {};
@@ -348,7 +370,9 @@ export function compileStageRules(source, receipt) {
       && ['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask))
       || (rune.key === 'global_forbid_location' && rune.difficultyMask === 'SIX_STAR'
         && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask));
-    if (!unusedCharacterMask && (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask)))
+    // A players'-side contract buff carries its own class mask; its branch below checks it.
+    const sideBuff = rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(SIDE_RULES, x.valueStr));
+    if (!unusedCharacterMask && !sideBuff && (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask)))
       throw Error(`Unsupported rune targeting: ${rune.key}`);
     if (rune.key === 'level_predefines_enable') {
       if (!rune.blackboard?.length) throw Error('Empty predefined-device rule');
@@ -392,6 +416,57 @@ export function compileStageRules(source, receipt) {
       if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || entries.length !== 2 || key.value !== 0 || !nativeStageRuleReviewed(key.valueStr)
         || !Number.isFinite(scale?.value) || scale.valueStr || !(scale.value > -1) || scale.value === 0) throw Error('Unsupported enemy damage scale rune');
       enemyDamageTaken[DAMAGE_TAKEN[key.valueStr]] = (enemyDamageTaken[DAMAGE_TAKEN[key.valueStr]] ?? 0) + scale.value;
+      continue;
+    }
+    // Contingency Contract, the players' side (stage-native-rules.js reviews each buff; the class mask is the rune's).
+    if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(SIDE_RULES, x.valueStr))) {
+      const entries = rune.blackboard, key = entries.find(x => x.key === 'key').valueStr, spec = SIDE_RULES[key], bbv = Object.fromEntries(entries.filter(x => x.key !== 'key').map(x => [x.key, x.valueStr ?? x.value]));
+      if (!['ALL', 3, 'NONE', 0].includes(rune.buildableMask) || rune.professionMask !== spec.professions || !nativeStageRuleReviewed(key) || Object.hasOwn(sideRules, spec.rule)
+        || entries.some(x => x.key !== 'key' && x.valueStr != null && x.key !== 'char') || !spec.valid(bbv)) throw Error(`Unsupported side buff rune: ${key}`);
+      sideRules[spec.rule] = spec.make(bbv);
+      continue;
+    }
+    // The extra deployment cost itself; its buff above applies it.
+    if (rune.key === 'global_deploy_cost_post_delta') {
+      const bbv = Object.fromEntries((rune.blackboard ?? []).map(x => [x.key, x.value]));
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || Object.keys(bbv).sort().join() !== 'min_cost,value' || !Number.isSafeInteger(bbv.value) || bbv.value >= 0 || bbv.min_cost !== 0
+        || (rune.blackboard ?? []).some(x => x.valueStr) || deployCostDelta != null) throw Error('Unsupported deployment cost rune');
+      deployCostDelta = -bbv.value;
+      continue;
+    }
+    // Contingency Contract, one named enemy's buff (stage-native-rules.js reviews each).
+    if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(ENEMY_RULES, x.valueStr))) {
+      const entries = rune.blackboard, key = entries.find(x => x.key === 'key').valueStr, spec = ENEMY_RULES[key], id = entries.find(x => x.key === 'enemy')?.valueStr;
+      const text = spec.text ?? [], bbv = Object.fromEntries(entries.filter(x => !['key', 'enemy'].includes(x.key)).map(x => [x.key, text.includes(x.key) ? x.valueStr : x.value]));
+      if (new Set(entries.map(x => x.key)).size !== entries.length || !/^enemy_[a-z0-9_]+$/.test(id ?? '') || spec.enemies && !spec.enemies.includes(id) || !nativeStageRuleReviewed(key)
+        || entries.some(x => (x.valueStr != null) !== ['key', 'enemy', ...text].includes(x.key)) || !spec.keys.includes(Object.keys(bbv).sort().join()) || !spec.valid(bbv)
+        || Object.hasOwn(enemyRules[spec.rule] ??= {}, id)) throw Error(`Unsupported enemy buff rune: ${key}`);
+      enemyRules[spec.rule][id] = spec.make(bbv);
+      continue;
+    }
+    // With the 云中墨贼's buff above: its second mode's range can be made longer. Nothing of its own.
+    if (rune.key === 'enemy_mode_range_extendable') {
+      const bbv = Object.fromEntries((rune.blackboard ?? []).map(x => [x.key, x.valueStr ?? x.value]));
+      if (Object.keys(bbv).sort().join() !== 'enemy,mode,range_extendable' || bbv.mode !== 1 || bbv.range_extendable !== 1 || !INK_THIEVES.includes(bbv.enemy) || rangeExtendable.includes(bbv.enemy))
+        throw Error('Unsupported range rune');
+      rangeExtendable.push(bbv.enemy);
+      continue;
+    }
+    // With 旺财's second target (a talent addition, `Attack.attack@max_target`): its attack takes its own selector's
+    // targets. Nothing of their own.
+    if (rune.key === 'enemy_reuse_existent_selector' || rune.key === 'enemy_change_select_target_source') {
+      const bbv = Object.fromEntries((rune.blackboard ?? []).map(x => [x.key, x.valueStr ?? x.value])), reuse = rune.key === 'enemy_reuse_existent_selector', set = selectorRunes[bbv.enemy] ??= {};
+      if (!WEALTH_FROGS.includes(bbv.enemy) || bbv.ability_hierarchy !== 'Modes/Default/Body/Attack' || Object.hasOwn(set, rune.key)
+        || (reuse ? Object.keys(bbv).sort().join() !== 'ability_hierarchy,enemy,selector_hierarchy' || bbv.selector_hierarchy !== 'Modes/Default/Body/Attack/Selector'
+          : Object.keys(bbv).sort().join() !== 'ability_hierarchy,enemy,select_target_source' || bbv.select_target_source !== 1)) throw Error('Unsupported selector rune');
+      set[rune.key] = true;
+      continue;
+    }
+    // What an enemy costs in Life Points at the objective, added to.
+    if (rune.key === 'enemy_life_reduce_add') {
+      const bbv = Object.fromEntries((rune.blackboard ?? []).map(x => [x.key, x.valueStr ?? x.value]));
+      if (Object.keys(bbv).sort().join() !== 'enemy,life_point' || !/^enemy_[a-z0-9_]+$/.test(bbv.enemy) || !Number.isSafeInteger(bbv.life_point) || bbv.life_point <= 0) throw Error('Unsupported life-point rune');
+      (enemyScopedAdd[bbv.enemy] ??= {}).lpr = (enemyScopedAdd[bbv.enemy].lpr ?? 0) + bbv.life_point;
       continue;
     }
     if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && x.valueStr === 'enemy_block_free')) {
@@ -670,6 +745,17 @@ export function compileStageRules(source, receipt) {
   if (!!mainline17Areas !== mainline17Room) throw Error('Unsupported chapter 17 boss rule');
   for (const name of hiddenGroupsOff) hiddenGroups[name] = false;
   if (Object.keys(inkAssign).length && !inkAssigned || inkTileAssign.length && !inkPrint) throw Error('Unsupported rune assignment');
+  // The extra cost and the buff that takes it come together; the printing's three need the printing.
+  if ((deployCostDelta != null) !== (sideRules.deployCostApply === true)) throw Error('Unsupported deployment cost rune');
+  if ((sideRules.inkSpDown || sideRules.inkStampStun || sideRules.inkKnifeWithdraw) && !inkPrint) throw Error('Unsupported side buff rune');
+  const { deployCostApply, ...sideOut } = sideRules;
+  for (const key of Object.keys(enemyRules)) if (!Object.keys(enemyRules[key]).length) delete enemyRules[key];
+  if ((enemyRules.inkThiefAfterSteal || enemyRules.inkExitBranch) && !inkPrint) throw Error('Unsupported enemy buff rune');
+  // The longer range and the rune that allows it come together; so do the second target and its two selector runes.
+  if (JSON.stringify(Object.keys(enemyRules.inkThiefAfterSteal ?? {}).filter(id => enemyRules.inkThiefAfterSteal[id].range > 0).sort()) !== JSON.stringify([...rangeExtendable].sort())) throw Error('Unsupported range rune');
+  const multi = WEALTH_FROGS.filter(id => Object.hasOwn(enemyTalentAddScoped[id] ?? {}, 'Attack.attack@max_target'));
+  if (JSON.stringify(multi) !== JSON.stringify(WEALTH_FROGS.filter(id => selectorRunes[id])) || Object.values(selectorRunes).some(s => Object.keys(s).length !== 2)
+    || multi.some(id => !Number.isSafeInteger(enemyTalentAddScoped[id]['Attack.attack@max_target']) || enemyTalentAddScoped[id]['Attack.attack@max_target'] <= 0)) throw Error('Unsupported selector rune');
   if (Object.keys(characterAdditiveScale).length) {
     if (Object.values(characterAdditiveScale).some(v => !(1 + v > 0))) throw Error('Invalid character attribute scale');
     characterAttributes.push({ professionMask: 1023, buildableMask: 3, multipliers: Object.fromEntries(Object.entries(characterAdditiveScale).map(([k, v]) => [k, 1 + v])) });
@@ -703,6 +789,9 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(enemyAdditiveScale).length ? { enemyAdditiveScale } : {}),
     ...(Object.keys(enemyDamageTaken).length ? { enemyDamageTaken } : {}),
     ...(enemyUnblockable.length ? { enemyUnblockable } : {}),
+    ...(deployCostDelta != null ? { deployCostExtra: deployCostDelta } : {}),
+    ...sideOut,
+    ...enemyRules,
     ...(allyCards.length ? { allyCards } : {}),
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),

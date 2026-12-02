@@ -100,6 +100,14 @@ export class StageBranchScheduler {
     const phase = phases.length === 1 ? phases[0] : phases[this.battle.rng.int(phases.length)];
     return this._startSpawns(phase, { enemyKey });
   }
+  /** MoveNextLevelBranch, looping, on a branch whose actions the wave scheduler does not manage (Ink-Stained Archive's
+   * one-phase branch, run by a contract): the phase's bodies come on. They are not in the stage's count; a live one
+   * keeps the battle going like any enemy, and costs its Life Points at the objective [inference]. */
+  advanceUnmanaged(key) {
+    const branch = this.branches[key];
+    if (branch?.unmanaged !== true || !branch.spawns?.length || branch.randomPhases || branch.sequencePhases) throw Error(`Unknown unmanaged branch: ${key}`);
+    return this._startSpawns(branch.spawns);
+  }
   start(key, { blockGameFinish = false } = {}) {
     const phase = this.branches[key];
     if (!phase) throw Error(`Unknown stage branch: ${key}`);

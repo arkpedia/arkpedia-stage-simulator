@@ -33,7 +33,11 @@ def sha(value):
 prefabs, bundles = {}, []
 for group, keys in [('dynamicabilities', ['silenceimmue', 'invisible', 'stunimmue', 'frozenimmue', 'attractedimmune']),
                     ('globalbuffs', ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage',
-                                     'enemy_damage_scale[phy][additive]', 'enemy_damage_scale[mag][additive]', 'enemy_block_free'])]:
+                                     'enemy_damage_scale[phy][additive]', 'enemy_damage_scale[mag][additive]', 'enemy_block_free',
+                                     'common_apply_deploy_cost_post_delta', 'character_deploy_bleed', 'character_deploy_stun',
+                                     'crisisv2_05_sp_recovery_down', 'crisisv2_05_stun_on_hit_by_print', 'crisisv2_05_withdraw_surrounded_character',
+                                     'enemy_add_block_volume', 'enemy_status_resistance', 'crisisv2_05_trigger_branch_on_reach_exit',
+                                     'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times'])]:
     path = f'battle/prefabs/[uc]{group}.ab'
     raw, row = (CACHE / 'bundles' / path).read_bytes(), members[path]
     assert len(raw) == row['abSize'] and hashlib.md5(raw).hexdigest() == row['md5']
@@ -66,7 +70,11 @@ out = {'schemaVersion': 1, 'source': {k: PIN[k] for k in ['repository', 'commit'
        'templateSource': {'repository': PIN['repository'], 'commit': PIN['commit'],
                           'path': 'zh_CN/gamedata/battle/buff_template_data.json', 'gitBlob': blob, 'sha256': hashlib.sha256(raw).hexdigest()},
        'templates': {key: table[key] for key in ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage[enemy]',
-                                                 '[g]damage_scale[phy][additive]', '[g]damage_scale[mag][additive]']}}
+                                                 '[g]damage_scale[phy][additive]', '[g]damage_scale[mag][additive]',
+                                                 'common_apply_deploy_cost_post_delta', '[g]character_deploy_bleed', '[g]character_deploy_stun',
+                                                 'crisisv2_05_sp_recovery_down', 'crisisv2_05_stun_on_hit_by_print', 'crisisv2_05_withdraw_surrounded_character',
+                                                 'enemy_add_block_volume', 'crisisv5_reach_exit_trigger_branch',
+                                                 'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times']}}
 target = ROOT / 'data/arkpedia-native-stage-rules.json'
 encoded = json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 if '--check' in sys.argv:

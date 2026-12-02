@@ -35,12 +35,29 @@ export function installNativeStageRules(b, rules) {
   // Contingency Contract (stage-native-rules.js): every enemy's Physical or Arts damage taken x (1 + the sum of the
   // contracts' values), and named enemies that cannot be blocked. A friendly walker is a neutral unit: the buffs'
   // own target is the enemy side, so it gets neither.
-  if (rules?.enemyDamageTaken || rules?.enemyUnblockable?.length) b.on('enemySpawn', ({ enemy: e }) => {
+  if (rules?.enemyDamageTaken || rules?.enemyUnblockable?.length || rules?.enemyBlockVolume || rules?.enemyStatusResistance) b.on('enemySpawn', ({ enemy: e }) => {
     if (e.side !== 'enemy') return;
+    // The Block it takes to hold a named enemy, and the game's ordinary Resist on a named enemy, for good.
+    if (rules.enemyBlockVolume?.[e.defId]) e.blockWeight = (e.blockWeight ?? 1) + rules.enemyBlockVolume[e.defId];
+    if (rules.enemyStatusResistance?.[e.defId]) b.addBuff(e, { key: 'status_resistance[inf]', persist: true, visible: true, status: 'resist' });
     const taken = rules.enemyDamageTaken ?? {}, mods = { ...(taken.phys != null ? { physTakenMul: 1 + taken.phys } : {}), ...(taken.arts != null ? { artsTakenMul: 1 + taken.arts } : {}) };
     if (Object.keys(mods).length) b.addBuff(e, { key: 'stage:enemyDamageTaken', persist: true, mods });
     if (rules.enemyUnblockable?.includes(e.defId)) b.addBuff(e, { key: 'enemy_block_free', persist: true, flags: { unblockable: true } });
   });
+  // Contingency Contract, the players' side (stage-native-rules.js). A real placement only: not a move.
+  //  deployBleed: True damage with no source each second for the duration [inference: ten hits, the first after 1 s].
+  //  deployStun: Stun as the unit is placed.
+  //  inkSpDown: placed on a character tile [inference: any tile of the printing, whatever is written on it], SP
+  //  recovery is lower for as long as that deployment lasts. [inference: `SP_RECOVER_RATIO` is a share of the rate,
+  //  as the contract's text has it (-50%), so an operator with a faster rate loses half of that too.]
+  if (rules?.deployBleed || rules?.deployStun || rules?.inkSpDown) b.on('deploy', ({ unit: u, move, moveLikeRespawn }) => {
+    if (move || moveLikeRespawn || u.side !== 'ally' || u.kind === 'device' || !u.alive || !u.deployed) return;
+    const bit = PROFESSION_BITS[u.def?.profession] ?? 0, bleed = rules.deployBleed, stun = rules.deployStun, sp = rules.inkSpDown;
+    if (bleed && (bleed.professionMask & bit)) b.addBuff(u, { key: 'stage:deployBleed', duration: bleed.duration, interval: bleed.interval,
+      onTick: () => b.dealDamage(null, u, { amount: bleed.damage, type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:deployBleed'] }) });
+    if (sp && (sp.professionMask & bit) && b.stageInk?.tiles.has(`${u.tileR},${u.tileC}`)) b.addBuff(u, { key: 'stage:inkSpDown', mods: { spRecoveryMul: 1 + sp.ratio } });
+    if (stun && (stun.professionMask & bit)) b.applyStatus(u, 'stun', { duration: stun.duration, source: null });
+  }, { priority: -100 });
   if (Object.values(rules?.enemyDynamicAbilities ?? {}).some(keys => keys.includes('invisible')))
     b.on('enemySpawn', ({ enemy: e }) => {
       if (rules.enemyDynamicAbilities[e.defId]?.includes('invisible'))

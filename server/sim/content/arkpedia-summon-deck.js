@@ -2,7 +2,7 @@
 // Shared deck operations depend on the current owner's prepared state. Operator
 // controllers and their native evidence load only when that owner is selected.
 import { stageSummonCost, stageCardRespawnTime } from './arkpedia-stage-card-cost.js';
-import { canSpendDp } from './arkpedia-dp-budget.js';
+import { canSpendDp, takeDeployExtra } from './arkpedia-dp-budget.js';
 import { summonUnitId } from '../../../shared/arkpedia/summons.js';
 import { canDeployInViewport } from '../../../shared/arkpedia/squad.js';
 
@@ -55,7 +55,14 @@ export function summonPlacementError(battle, key, row, col) {
   return null;
 }
 
+/** A summon's card placed by hand. A contract's extra deployment cost (rules.deployCostExtra) is taken after the
+ * card's own, whichever owner's deck places it. */
 export function deployRegularSummon(battle, key, row, col, dir = 'RIGHT') {
+  const owner = summonCardState(battle, key)?.owner?.ownerId, token = placeRegularSummon(battle, key, row, col, dir);
+  if (token && owner) takeDeployExtra(battle, owner);
+  return token;
+}
+function placeRegularSummon(battle, key, row, col, dir) {
   const error = summonPlacementError(battle, key, row, col);
   if (error) throw Error(error);
   if (!['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(dir)) throw Error('Choose a facing direction.');

@@ -23,7 +23,8 @@ const delay = n => Number.isFinite(n) && n >= 0;
  * the main wave or silently discard an unknown branch/controller. */
 /** `randomKeys`: branches run by PickRandomBranchPhase (the Bloodcalling Altar); only they may have several phases. */
 /** `sequenceKeys`: branches run one phase at a time by MoveNextLevelBranch (the Core Amplifiers); they keep every phase. */
-export function compileStageBranches(level, input, conditional, bindings, randomKeys = new Set(), sequenceKeys = new Set()) {
+/** `unmanagedKeys`: branches whose actions the wave scheduler does not manage (Ink-Stained Archive's, run by a contract). */
+export function compileStageBranches(level, input, conditional, bindings, randomKeys = new Set(), sequenceKeys = new Set(), unmanagedKeys = new Set()) {
   const geometry = structuredClone(input), branches = {}, remaining = conditional.filter(e => e.source === 'branch' || e.branch);
   const names = Object.keys(level.branches ?? {}), bound = new Set(bindings);
   if (bound.has(undefined) || bound.has('') || names.some(key => !bound.has(key)) || [...bound].some(key => !names.includes(key)))
@@ -40,7 +41,7 @@ export function compileStageBranches(level, input, conditional, bindings, random
     const spawns = [];
     if (!delay(phase.preDelay) || !Array.isArray(phase.actions)) throw Error('Invalid branch phase');
     for (const [order, action] of phase.actions.entries()) {
-      if (!['SPAWN', 0].includes(action.actionType) || !action.key || action.managedByScheduler !== true
+      if (!['SPAWN', 0].includes(action.actionType) || !action.key || action.managedByScheduler !== !unmanagedKeys.has(key)
         || !Number.isSafeInteger(action.count) || action.count < 1 || action.count > 10000
         || !delay(action.preDelay) || !delay(action.interval) || action.hiddenGroup || action.randomSpawnGroupKey
         || action.randomSpawnGroupPackKey || action.extraMeta != null || action.notCountInTotal
@@ -153,10 +154,11 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
       inert.enemyConfigurations = inert.enemyConfigurations.filter(c => c.enemy_id !== TWIGS_PAYLOAD);
     return { geometry: inert, branches: Object.fromEntries(Object.keys(level.branches).map(key => [key, { spawns: [] }])), sources: [source] };
   }
-  // Ink-Stained Archive: the branch a contract runs (stage-ink.js checks its whole shape; its action is not the
-  // scheduler's, so the general compiler does not take it). Without the contract it is a no-op.
+  // Ink-Stained Archive: the branch a contract runs (stage-ink.js checks its whole shape). Its action is not the
+  // scheduler's: it is compiled like any other and marked, and nothing but that contract runs it.
   if (!bindings.length && inkContractBranch(level)) {
-    return { geometry: structuredClone(geometry), branches: Object.fromEntries(Object.keys(level.branches).map(key => [key, { spawns: [] }])), sources: [source] };
+    const compiled = compileStageBranches(level, geometry, conditional, Object.keys(level.branches), new Set(), new Set(), new Set(Object.keys(level.branches)));
+    return { ...compiled, branches: Object.fromEntries(Object.entries(compiled.branches).map(([key, b]) => [key, { ...b, unmanaged: true }])), sources: [source] };
   }
   // Bloodcalling Altars run a random phase of their branch for each Blood Amber (PickRandomBranchPhase).
   const randomKeys=new Set(devices.filter(d=>d.key==='trap_125_bonore').flatMap(d=>{const i=instances[`${d.key}:${d.row}:${d.col}`];

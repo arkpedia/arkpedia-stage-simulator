@@ -17,7 +17,13 @@ const WHOLE_LEVEL = new Set(['assign_other_rune_blackb', 'global_lifepoint', 'gl
   'enemy_attribute_additive_mul', 'enemy_attribute_add', 'enemy_weight_add', 'enemy_life_reduce_add', 'enemy_abnormal_immune', 'enemy_dynamic_ability_new', 'enemy_talent_blackb_add',
   'enemy_mode_range_extendable', 'enemy_reuse_existent_selector', 'enemy_change_select_target_source', 'assign_other_rune_blackb', 'map_tile_blackb_assign']);
 /** Global buffs (`env_gbuff_new_with_verify`), by the buff's key: the selector each is known with. */
-const GLOBAL_BUFFS = Object.freeze({ 'enemy_damage_scale[phy][additive]': [0, 0, 3], 'enemy_damage_scale[mag][additive]': [0, 0, 3], enemy_block_free: [0, 0, 0] });
+const GLOBAL_BUFFS = Object.freeze({ 'enemy_damage_scale[phy][additive]': [0, 0, 3], 'enemy_damage_scale[mag][additive]': [0, 0, 3], enemy_block_free: [0, 0, 0],
+  common_apply_deploy_cost_post_delta: [1023, 3, 3], character_deploy_bleed: [512, 3, 3], character_deploy_stun: [4, 3, 3], crisisv2_05_sp_recovery_down: [639, 3, 3],
+  crisisv2_05_stun_on_hit_by_print: [639, 3, 3], crisisv2_05_withdraw_surrounded_character: [256, 0, 3],
+  enemy_add_block_volume: [0, 0, 3], enemy_status_resistance: [0, 0, 0], crisisv2_05_tjgtsz_check_erase_mode: [0, 0, 3], crisisv2_05_cjfrog_switch_mode_multiple_times: [0, 0, 3],
+  crisisv2_05_trigger_branch_on_reach_exit: [0, 0, 3] });
+/** The class mask a players'-side buff keeps as its rule (the others apply to everything they name). */
+const BUFF_MASKS = Object.freeze({ character_deploy_bleed: [512, 'ALL'], character_deploy_stun: [4, 'ALL'], crisisv2_05_sp_recovery_down: [639, 'ALL'], crisisv2_05_stun_on_hit_by_print: [639, 'ALL'], crisisv2_05_withdraw_surrounded_character: ['TRAP', 'NONE'] });
 /** Rune kinds for every card of the players' side: all ten classes, both tile kinds. */
 const ALL_CARDS = new Set(['global_cost_recovery_mul', 'global_deploy_cost_post_delta', 'char_attribute_additive_mul']);
 /** Rune kinds that name classes of cards: the masks are the rule. */
@@ -33,7 +39,10 @@ export function contractRune(effect) {
   const blackboard = effect.blackboard.map(b => ({ key: b.key, value: b.value ?? 0, valueStr: b.valueStr ?? null }));
   let professionMask, buildableMask;
   const buff = key === 'env_gbuff_new_with_verify' ? GLOBAL_BUFFS[effect.blackboard.find(b => b.key === 'key')?.valueStr] : null;
-  if (buff && same([s.professionMask, s.buildableMask, s.heightTypeMask], buff)) return { difficultyMask: 'ALL', key, professionMask: 1023, buildableMask: 'ALL', blackboard };
+  if (buff && same([s.professionMask, s.buildableMask, s.heightTypeMask], buff)) {
+    const [professions, buildable] = BUFF_MASKS[effect.blackboard.find(b => b.key === 'key').valueStr] ?? [1023, 'ALL'];
+    return { difficultyMask: 'ALL', key, professionMask: professions, buildableMask: buildable, blackboard };
+  }
   if (WHOLE_LEVEL.has(key) && s.professionMask === 0 && s.buildableMask === 0) [professionMask, buildableMask] = [1023, 'ALL'];
   else if (ALL_CARDS.has(key) && s.professionMask === 1023 && s.buildableMask === 3) [professionMask, buildableMask] = [1023, 'ALL'];
   else if (CLASS_CARDS.has(key) && s.professionMask > 0 && s.professionMask <= 1023 && s.buildableMask === 3) [professionMask, buildableMask] = [s.professionMask, 'ALL'];
@@ -72,7 +81,9 @@ const groupKey = (names, rules) => names.filter(n => rules.hiddenGroups?.[n] ===
  * - `enemyDynamicAbilities`: immunities; the build writes the level's own into the records, a contract's are written
  *   onto the compiled records here (the same helper).
  * A contract that changes any other key is not built yet. */
-const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups', 'inkPrint', 'inkTileAssign', 'enemyDamageTaken', 'enemyUnblockable', 'enemyDynamicAbilities']);
+const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups', 'inkPrint', 'inkTileAssign', 'enemyDamageTaken', 'enemyUnblockable', 'enemyDynamicAbilities',
+  'deployCostExtra', 'deployBleed', 'deployStun', 'inkSpDown', 'inkStampStun', 'inkKnifeWithdraw',
+  'enemyBlockVolume', 'enemyStatusResistance', 'inkThiefAfterSteal', 'wealthCoins', 'inkExitBranch', 'enemyTalentAddScoped']);
 /** The rule keys that write enemy numbers. The build writes the level's own into each record: scale first, then add.
  * A contract's are written the same way onto the compiled records, which is the same sum only while the level itself
  * has none of them (checked when the contracts are compiled). */
@@ -90,6 +101,21 @@ function enemyWithNumbers(record, id, rules) {
   for (const [k, v] of Object.entries(add)) { if (!Number.isFinite(stats[k])) throw Error(`Invalid enemy addition: ${id}.${k}`); stats[k] += v; }
   return { ...record, stats };
 }
+/** A talent number a contract adds to, by the kind of the ability the build compiled it into, and that ability's
+ * parameter. The build compiles abilities from talents; a contract's addition is written onto the compiled parameter
+ * (and the record's talent), after checking that the parameter still is the talent's number. A parameter the build
+ * leaves out stands for the default given here. */
+const TALENT_PARAMS = Object.freeze({ inkWarden: { '1.damage_scale': ['scale'] }, wealthFrog: { 'Attack.attack@max_target': ['targets', 1] } });
+function enemyWithTalents(record, id, adds) {
+  if (!adds || !Object.keys(adds).length) return record;
+  const bb = { ...record.talents?.bb }, entries = (record.runtimeFeatures?.entries ?? []).map(e => ({ ...e, ...(e.ability ? { ability: { ...e.ability, params: { ...e.ability.params } } } : {}) }));
+  for (const [key, add] of Object.entries(adds)) {
+    const entry = entries.find(e => TALENT_PARAMS[e.ability?.kind]?.[key]), [param, fallback] = TALENT_PARAMS[entry?.ability.kind]?.[key] ?? [];
+    if (!entry || !Number.isFinite(bb[key]) || (entry.ability.params[param] ?? fallback) !== bb[key]) throw Error(`Contract talent not built: ${id}.${key}`);
+    bb[key] = entry.ability.params[param] = Math.round((bb[key] + add) * 1e9) / 1e9;
+  }
+  return { ...record, talents: { ...record.talents, bb }, runtimeFeatures: { ...record.runtimeFeatures, entries } };
+}
 const changedKeys = (a, b) => Object.keys({ ...a, ...b }).filter(k => !same(a?.[k], b?.[k]));
 const TRAP_BIT = 256;
 
@@ -103,6 +129,8 @@ function planContract(compile, source, receipt, base, contract) {
   const keys = changedKeys(base, rules), other = keys.filter(k => !CONSUMED.includes(k));
   if (other.length) return { built: false, reason: `Not built: ${other.join(', ')}` };
   if (!keys.length) return { built: false, reason: 'The contract changes nothing' };
+  const talents = Object.values(rules.enemyTalentAddScoped ?? {}).flatMap(Object.keys).filter(k => !Object.values(TALENT_PARAMS).some(m => m[k]));
+  if (talents.length) return { built: false, reason: `Not built: talent ${talents.join(', ')}` };
   // A cost rule for device cards would have to go through each token's cost: none of this level's does.
   if ((rules.allyCards ?? []).some(r => r.attribute === 'cost' && r.professionMask & TRAP_BIT)) return { built: false, reason: 'Not built: a device card cost scale' };
   return { built: true, runes, keys };
@@ -165,7 +193,7 @@ export function applyStageContracts(stage, ids, compile) {
   return { ...stage, rules, battle: { ...K.source.battle, ...rules.battle },
     ...(waves ? { geometry: { ...stage.geometry, waves: waves.geometryWaves, spawnTiles: waves.spawnTiles, hiddenGroupsMerged: waves.hiddenGroupsMerged }, pathing: waves.pathing,
       ...(waves.waveProgramWaves ? { waveProgram: { ...stage.waveProgram, waves: waves.waveProgramWaves } } : {}) } : {}),
-    enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, withEnemyImmunities(enemyWithNumbers(record, id, rules), rules.enemyDynamicAbilities?.[id])])),
+    enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, withEnemyImmunities(enemyWithTalents(enemyWithNumbers(record, id, rules), id, rules.enemyTalentAddScoped?.[id]), rules.enemyDynamicAbilities?.[id])])),
     tokens: (stage.tokens ?? []).map(t => ({ ...t, cost: Math.max(0, K.tokenBase[t.unitId] + (add[t.unitId] ?? 0)) })),
     contractsChosen: { ids: [...ids], score: chosen.reduce((n, c) => n + c.score, 0) } };
 }

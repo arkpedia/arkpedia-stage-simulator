@@ -9,6 +9,7 @@ import { inkTiles, PRINT_BLOCKERS, INK_KNIFE, INK_CARD_OF, INK_CHARACTERS } from
 import { ridgeDefinition } from '../../../shared/arkpedia/device-runtime.js';
 import { attachRangedPlatform } from './arkpedia-platforms.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
+import { PROFESSION_BITS } from '../../../shared/arkpedia/stage-card-rules.js';
 
 const key = (row, col) => `${row},${col}`;
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
@@ -80,9 +81,15 @@ export class StageInk {
   /** The mark leaves. A card gives the Knife back. The Knife, in the source's order: breaks the Ridge on its tile, then
    * takes the tile's character into the hand as its card (and stays out of the hand until that card is placed). */
   leave(mark) {
-    const b = this.battle, k = key(mark.row, mark.col), t = this.tiles.get(k), back = () => b.mvpStageTokens.set(INK_KNIFE, (b.mvpStageTokens.get(INK_KNIFE) ?? 0) + 1);
+    const b = this.battle, back = () => b.mvpStageTokens.set(INK_KNIFE, (b.mvpStageTokens.get(INK_KNIFE) ?? 0) + 1);
     b.stageTokenReadyAt.set(mark.unitId, b.time + mark.cooldown);
     if (mark.kind === 'card') { this.held = null; back(); return; }
+    this.cut(mark);
+    this.withdraw(mark);
+  }
+  /** What the Knife does to its own tile as it leaves. */
+  cut(mark) {
+    const b = this.battle, k = key(mark.row, mark.col), t = this.tiles.get(k), back = () => b.mvpStageTokens.set(INK_KNIFE, (b.mvpStageTokens.get(INK_KNIFE) ?? 0) + 1);
     const ridge = this.ridges.get(k);
     if (ridge?.alive) b.kill(ridge, null);
     // The fish in the tile is killed and the tile is empty; the Knife comes back.
@@ -94,6 +101,15 @@ export class StageInk {
     if (!card || !this.cards.has(card)) { back(); return; }
     this.held = t.character; t.character = 'Empty';
     b.grantStageToken(card, 1);
+  }
+  /** A contract (rules.inkKnifeWithdraw): as the Knife leaves, the operators on the four tiles around it are removed.
+   * The template kills them (`InstantKill`, `_skipReborn`); the contract's text calls it a forced retreat. [inference:
+   * a death nothing brings back from, with no DP back.] */
+  withdraw(mark) {
+    const b = this.battle;
+    if (!this.rules.inkKnifeWithdraw) return;
+    for (const u of [...b.allyUnits]) if (live(u) && u.kind !== 'device' && (PROFESSION_BITS[u.def?.profession] & 639)
+      && Math.abs(u.tileR - mark.row) + Math.abs(u.tileC - mark.col) === 1) b._remove(u, 'killed', null);
   }
   /** True while a unit that is no device stands on a Trigger tile. */
   triggered() {
@@ -117,14 +133,16 @@ export class StageInk {
   }
   /** The stamps drop: True damage to every unit on a character tile. */
   stamp() {
-    const b = this.battle, r = this.rule;
+    const b = this.battle, r = this.rule, stun = this.rules.inkStampStun;
     this.prints += 1;
     for (const [k, t] of this.tiles) if (this.valid(k)) b.fx?.('pulse', { x: t.col, y: t.row, kind: 'inkStamp' });
     // [PRTS] 1,000 to the players' units, 3,000 to neutral and enemy units (a friendly walker is a neutral unit).
     for (const u of [...b.enemies, ...(b.neutralUnits ?? [])]) if (live(u) && u.kind !== 'device' && this.valid(tileOf(u)))
       b.dealDamage(null, u, { amount: r.enemyDamage * (u.mem.inkStampScale ?? 1), type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:inkStamp'] });
     for (const u of [...b.allyUnits]) if (live(u) && u.kind !== 'device' && this.valid(tileOf(u)))
-      b.dealDamage(null, u, { amount: r.allyDamage, type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:inkStamp'] });
+    { b.dealDamage(null, u, { amount: r.allyDamage, type: 'true', canDodge: false, applyWay: 'none', sourceless: true, tags: ['stage:inkStamp'] });
+      // A contract (rules.inkStampStun): whoever takes the stamps' damage is stunned.
+      if (stun && live(u) && (PROFESSION_BITS[u.def?.profession] & stun.professionMask)) b.applyStatus(u, 'stun', { duration: stun.duration, source: null }); }
     this.pending.push({ left: r.delay });
   }
   /** Each tile's character takes effect, where nothing stops it. Tiles go bottom row first, then leftmost column. */

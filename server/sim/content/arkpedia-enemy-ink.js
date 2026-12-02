@@ -62,7 +62,12 @@ export function inkCarrier(p) {
     spawn(b, e, a) {
       e.profile.noAttack = true; e.profile.neutralExit = true; e.profile.holdsBattle = false; e.lpr = 0; a.paid = false;
       // The exit's own event: the listener is taken off once it has fired, or when the unit dies on the way.
-      a.off = b.on('enemyLeak', ({ enemy }) => { if (enemy !== e || a.paid) return; a.paid = true; b.addDp('arkpedia', p.dp); b.off(a.off); });
+      a.off = b.on('enemyLeak', ({ enemy }) => {
+        if (enemy !== e || a.paid) return; a.paid = true; b.addDp('arkpedia', p.dp); b.off(a.off);
+        // A contract (rules.inkExitBranch): at the exit the level's branch runs once more.
+        const branch = b.stageCardRules?.inkExitBranch?.[e.defId];
+        if (branch) b.stageBranches.advanceUnmanaged(branch);
+      });
     },
     death(c, b, e, a) { if (e.removeReason !== 'leak') b.off(a.off); },
   };
@@ -111,7 +116,13 @@ export function inkThief(p) {
         if (before < p.at - 1e-9 && a.cast.t >= p.at - 1e-9) { const at = here(b, e); if (at && b.stageInk.erase(at[0], at[1])) a.erasable = false; }
         if (a.cast.t >= p.duration - 1e-9) {
           a.cast = null;
-          if (!a.erasable) { b.addBuff(e, { key: SLOW, persist: true, visible: true, mods: { moveMul: p.speed } }); e.mem.regularFormVisual = { clip: 'B_Move', loop: true }; }
+          if (!a.erasable) {
+            b.addBuff(e, { key: SLOW, persist: true, visible: true, mods: { moveMul: p.speed } }); e.mem.regularFormVisual = { clip: 'B_Move', loop: true };
+            // A contract (rules.inkThiefAfterSteal): having taken a character it has more ATK, and a longer reach, for
+            // good. [inference: at once, where the game looks once a second; the reach is its attack radius.]
+            const more = b.stageCardRules?.inkThiefAfterSteal?.[e.defId];
+            if (more) { b.addBuff(e, { key: 'crisisv2_tjgtsz_modify_attr', persist: true, visible: true, mods: { atkPct: more.atk } }); e.base.rangeRadius += more.range; }
+          }
         }
         return;
       }

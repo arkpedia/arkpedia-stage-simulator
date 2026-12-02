@@ -34,7 +34,7 @@ import { applyStageModeRules } from '../../shared/arkpedia/stage-mode-rules.js';
 import { DataSource } from './simdata.js';
 import { genericKit } from './content/generic.js';
 import { elem } from './content/arkpedia-enemy-effects.js';
-import { regularDpMinimum, canSpendDp, spendDp, regularDpRecoveryForStep } from './content/arkpedia-dp-budget.js';
+import { regularDpMinimum, canSpendDp, spendDp, takeDeployExtra, regularDpRecoveryForStep } from './content/arkpedia-dp-budget.js';
 import { regularModelKey } from '../../shared/arkpedia/facing.js';
 import { selectedRegularSummon } from './content/arkpedia-summon-deck.js';
 import { assertClosurEnemyCompatibility } from '../../shared/arkpedia/closur-enemy-compatibility.js';
@@ -600,6 +600,7 @@ export class StandardBattle extends Battle {
   }
   deployOperator(id, row, col, dir) {
     const unit = this._deployOperator(id, row, col, dir);
+    if (unit) takeDeployExtra(this, 'arkpedia');
     if (unit && this.bench[id]) { this.bench[id].costDelta = 0; delete this.bench[id].baseCost; }
     return unit;
   }
@@ -663,6 +664,7 @@ export class StandardBattle extends Battle {
     if (token.behavior === 'ink-knife' || token.behavior === 'ink-card') {
       const mark = this.stageInk.useCard(token, row, col);
       spendDp(this, 'arkpedia', token.cost);
+      takeDeployExtra(this, 'arkpedia');
       this.mvpStageTokens.set(unitId, this.mvpStageTokens.get(unitId) - 1);
       return mark;
     }
@@ -682,6 +684,7 @@ export class StandardBattle extends Battle {
     if (token.behavior === 'range-supply') installRangeSupply(this, unit, token, dir);
     if (token.cooldown) this.stageTokenReadyAt.set(unitId, this.time + token.cooldown);
     spendDp(this, 'arkpedia', token.cost);
+    takeDeployExtra(this, 'arkpedia');
     this.mvpStageTokens.set(unitId, (this.mvpStageTokens.get(unitId) ?? 1) - 1);
     return unit;
   }

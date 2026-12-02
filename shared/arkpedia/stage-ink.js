@@ -136,8 +136,9 @@ export function inkSupported(level) {
     && ids.every(id => INK_ENEMIES.includes(id));
 }
 
-/** Ink-Stained Archive's branch `cai_fish`: one 浪里玄条. Nothing in the level, the system or the pinned templates runs
- * it, so it is one of the level's contracts' [inference]; without that contract it never runs. */
+/** Ink-Stained Archive's branch `cai_fish`: one 浪里玄条. Nothing in the level or the system runs it; the contract
+ * `char_tile_summon_1` names it (a buff on each 饷事 that moves the branch on at the exit: stage-rules.js
+ * `inkExitBranch`). Without that contract it never runs. */
 export const INK_CONTRACT_BRANCH = 'cai_fish';
 export function inkContractBranch(level) {
   const names = Object.keys(level?.branches ?? {}), phases = level?.branches?.[INK_CONTRACT_BRANCH]?.phases, actions = phases?.[0]?.actions;

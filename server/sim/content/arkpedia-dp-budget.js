@@ -12,6 +12,15 @@ export function spendDp(battle, ownerId, cost, options) {
   if (!canSpendDp(battle, ownerId, cost, options)) return false;
   battle.addDp(ownerId, -cost); return true;
 }
+/** Contingency Contract (`global_deploy_cost_post_delta`, rules.deployCostExtra): a unit deployed by hand takes this
+ * much more DP after its own cost is paid; with less left, all that is left; nothing below zero. */
+export function takeDeployExtra(battle, ownerId) {
+  const extra = battle.stageCardRules?.deployCostExtra, player = battle.getPlayer(ownerId);
+  if (!(extra > 0) || !player || !(player.dp > 0)) return 0;
+  const taken = Math.min(player.dp, extra);
+  battle.addDp(ownerId, -taken);
+  return taken;
+}
 export function regularDpRecoveryForStep(battle, ownerId, dt) {
   const player = battle.getPlayer(ownerId), rate = battle.dpRecoveryRateFor(ownerId);
   if (!player || !(dt > 0) || !Number.isFinite(dt)) return 0;
