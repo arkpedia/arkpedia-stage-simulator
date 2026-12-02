@@ -10,7 +10,7 @@ import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './sta
 import { MAINLINE17_BOSS_SYSTEM, compileMainline17BossRule, mainline17BossRoom } from './stage-mainline17-boss.js';
 import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
-import { INK_SYSTEM, compileInkRule } from './stage-ink.js';
+import { INK_SYSTEM, INK_CHARACTERS, compileInkRule } from './stage-ink.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
@@ -65,7 +65,7 @@ export function compileStageRules(source, receipt) {
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
-  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {};
+  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [];
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {};
@@ -80,9 +80,21 @@ export function compileStageRules(source, receipt) {
       throw Error('Unsupported original level options');
     battle.max_play_time = receipt.options.maxPlayTime;
   }
+  // `assign_other_rune_blackb` (Contingency Contract): one rune sets numbers on another, named by its `rune_alias`.
+  // The only reviewed target is the ink printing's rune (`env_rune`), and only the keys below.
+  const inkAssign = {};
+  for (const r of receipt.runes ?? []) if (r.key === 'assign_other_rune_blackb') {
+    const entries = r.blackboard ?? [], alias = entries.filter(x => x.key === 'rune_alias'), rest = entries.filter(x => x.key !== 'rune_alias');
+    if (r.difficultyMask !== 'ALL' || r.professionMask !== 1023 || !['ALL', 3].includes(r.buildableMask) || alias.length !== 1 || alias[0].value !== 0 || alias[0].valueStr !== 'env_rune' || rest.length !== 1
+      || !['camp_tile_summon_cnt', 'forbid_carp_being_erased'].includes(rest[0].key) || rest[0].valueStr || !Number.isSafeInteger(rest[0].value) || Object.hasOwn(inkAssign, rest[0].key))
+      throw Error('Unsupported rune assignment');
+    inkAssign[rest[0].key] = rest[0].value;
+  }
+  let inkAssigned = false;
   for (const sourceRune of receipt.runes ?? []) {
     if (Object.keys(sourceRune).sort().join() !== 'blackboard,buildableMask,difficultyMask,key,professionMask')
       throw Error(`Unsupported rune fields: ${sourceRune.key}`);
+    if (sourceRune.key === 'assign_other_rune_blackb') continue;
     let rune = sourceRune;
     if (!['ALL', 'NORMAL', 'FOUR_STAR', 'EASY', 'SIX_STAR', 'NONE', 0, 2].includes(rune.difficultyMask))
       throw Error(`Unsupported rune targeting: ${rune.key}`);
@@ -109,6 +121,18 @@ export function compileStageRules(source, receipt) {
       if (cells.some(cell => reedIgnitions.some(other => cell.row === other.row && cell.col === other.col)))
         throw Error('Overlapping Reeds ignition rules');
       reedIgnitions.push(...cells); continue;
+    }
+    // Ink-Stained Archive (a contract): character tiles given a character before the battle.
+    if (rune.key === 'map_tile_blackb_assign' && rune.blackboard?.some(x => x.key === 'zi_tile_type')) {
+      const entries = rune.blackboard, type = entries.find(x => x.key === 'zi_tile_type'), where = entries.find(x => x.key === 'location');
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || entries.length !== 2 || type.value !== 0 || !INK_CHARACTERS.includes(type.valueStr) || type.valueStr === 'Empty'
+        || where?.value !== 0 || !/^\(\d+,\d+\)(?:\|\(\d+,\d+\))*$/.test(where.valueStr ?? '')) throw Error('Unsupported character tile assignment');
+      for (const pair of where.valueStr.split('|')) {
+        const [row, col] = pair.slice(1, -1).split(',').map(Number);
+        if (inkTileAssign.some(t => t.row === row && t.col === col)) throw Error('Duplicate character tile assignment');
+        inkTileAssign.push({ row, col, character: type.valueStr });
+      }
+      continue;
     }
     if (rune.key === 'map_tile_blackb_assign') {
       const values = compileReedTileRule(rune);
@@ -151,7 +175,11 @@ export function compileStageRules(source, receipt) {
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline17Boss = compileMainline17BossRule(rune); mainline17Room = mainline17BossRoom(rune); continue; }
       // The ink event's printing (stage-ink.js).
       if (keys[0].valueStr === INK_SYSTEM && !inkPrint && ['ALL', 3].includes(rune.buildableMask)
-        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { inkPrint = compileInkRule(rune); continue; }
+        && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) {
+        // A contract's assignment reaches the rune only by the name the rune gives itself.
+        if (Object.keys(inkAssign).length && !rune.blackboard.some(x => x.key === 'rune_alias' && x.valueStr === 'env_rune')) throw Error('Unsupported rune assignment');
+        inkPrint = compileInkRule(rune, inkAssign); inkAssigned = true; continue;
+      }
       throw Error(`Unsupported stage environment controller: ${keys[0].valueStr}`);
     }
     // 11-14 adverse: every operator's redeployment time +value s (no `char` target; other forms stay refused).
@@ -577,7 +605,8 @@ export function compileStageRules(source, receipt) {
       for (const [key, value] of Object.entries(bb)) {
         // LE-EX-5 explicitly adds 1.3 ASPD points. Do not reinterpret a
         // fractional addition as a multiplier or a percentage bonus.
-        const field = { atk: 'atk', def: 'def', magic_resistance: 'res', attack_speed: 'aspd' }[key];
+        // (A contract adds the two elemental resistances: EP_RESISTANCE, EP_DAMAGE_RESISTANCE.)
+        const field = { atk: 'atk', def: 'def', magic_resistance: 'res', attack_speed: 'aspd', EP_RESISTANCE: 'elementRes', EP_DAMAGE_RESISTANCE: 'elementDmgRes' }[key];
         if (!field) throw Error(`Unsupported additive enemy rune attribute: ${key}`);
         const sets = targets ? targets.map(id => enemyScopedAdd[id] ??= {}) : [enemyAdd];
         for (const set of sets) set[field] = (set[field] ?? 0) + value;
@@ -613,6 +642,7 @@ export function compileStageRules(source, receipt) {
   // The two areas and the view's move between them come together (17-18).
   if (!!mainline17Areas !== mainline17Room) throw Error('Unsupported chapter 17 boss rule');
   for (const name of hiddenGroupsOff) hiddenGroups[name] = false;
+  if (Object.keys(inkAssign).length && !inkAssigned || inkTileAssign.length && !inkPrint) throw Error('Unsupported rune assignment');
   if (Object.keys(characterAdditiveScale).length) {
     if (Object.values(characterAdditiveScale).some(v => !(1 + v > 0))) throw Error('Invalid character attribute scale');
     characterAttributes.push({ professionMask: 1023, buildableMask: 3, multipliers: Object.fromEntries(Object.entries(characterAdditiveScale).map(([k, v]) => [k, 1 + v])) });
@@ -626,6 +656,7 @@ export function compileStageRules(source, receipt) {
     ...(mainline17 ? { mainline17: true } : {}),
     ...(mainline17Boss ? { mainline17Boss: true } : {}),
     ...(inkPrint ? { inkPrint } : {}),
+    ...(inkTileAssign.length ? { inkTileAssign } : {}),
     ...(mainline17Room ? { mainline17BossRoom: true, mainline17Areas } : {}),
     ...(Object.keys(reedTileParameters).length ? { reedTileParameters } : {}),
     ...(reedIgnitions.length ? { reedIgnitions } : {}),

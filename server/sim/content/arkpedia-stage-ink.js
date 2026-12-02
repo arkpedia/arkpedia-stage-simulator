@@ -25,6 +25,8 @@ export class StageInk {
     if (!this.tiles.size) throw Error('The ink printing needs character tiles');
     this.rules = stage.rules; this.sp = this.rule.initialSp; this.trigger = this.rule.stampInitialSp; this.exits = (stage.geometry.objectiveTiles ?? []).map(t => [t.row, t.col]);
     if (!this.exits.length) throw Error('The ink printing needs an objective');
+    // A contract's tiles: a character written before the battle (rules.inkTileAssign).
+    for (const a of stage.rules.inkTileAssign ?? []) { const t = this.tiles.get(key(a.row, a.col)); if (!t) throw Error('A character is assigned to a tile that is no character tile'); t.character = a.character; }
     // [PRTS] a special character tile takes only what goes on character tiles alone: the Knife and the cards.
     for (const [k, t] of this.tiles) if (t.special) (b.noDeployTiles ??= new Set()).add(k);
     this.cards = new Set((stage.tokens ?? []).map(t => t.unitId));
@@ -84,6 +86,8 @@ export class StageInk {
     const ridge = this.ridges.get(k);
     if (ridge?.alive) b.kill(ridge, null);
     // The fish in the tile is killed and the tile is empty; the Knife comes back.
+    // (A contract keeps the fish from the Knife: then nothing is cut and the Knife just comes back. [inference])
+    if (t.character === 'Carp' && this.rule.carpKept) { back(); return; }
     if (t.character === 'Carp') { const fish = this.fish.get(k); fish?.mem.inkFish?.cut(); t.character = 'Empty'; this.fish.delete(k); back(); return; }
     const card = INK_CARD_OF[t.character];
     // [inference] a character whose card the level does not list stays where it is.

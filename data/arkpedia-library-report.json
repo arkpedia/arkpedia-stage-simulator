@@ -3,10 +3,10 @@
   "available": 1358,
   "blocked": 2578,
   "componentObjects": 9194,
-  "componentBytes": 22605439,
-  "manifestBytes": 1336720,
-  "inlineStageBytes": 30768877,
-  "referencedComponentBytes": 33853077,
+  "componentBytes": 22606332,
+  "manifestBytes": 1336725,
+  "inlineStageBytes": 30769770,
+  "referencedComponentBytes": 33853970,
   "priorities": [
     {
       "kind": "branch-program",
@@ -23835,7 +23835,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported Reeds rule parameter",
+      "reason": "Unsupported character tile assignment",
       "stages": [
         "ta-ex-5_challenge_mode",
         "ta-ex-7_challenge_mode"

@@ -23,7 +23,7 @@ const withContracts = ids => applyStageContracts(base, ids, compileStageRules);
 const battle = stage => { const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 }); b.autoFinish = false; return b; };
 const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'enemy_atk_1', 'enemy_atk_2', 'enemy_def_1', 'enemy_hp_1', 'forbid_location_1', 'forbid_location_2',
   'global_costrecovery_1', 'global_costrecovery_2', 'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'ly_defres_1', 'ly_weight_1',
-  'frog_hidden_1', 'ly_hidden_1', 'lyfrog_atk_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgdlb_hidden_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hidden_1', 'tsz_hidden_2', 'tsz_hp_1'].sort();
+  'frog_hidden_1', 'ly_hidden_1', 'lyfrog_atk_1', 'char_tile_bing_1', 'enemy_element_res_1', 'ly_bookimmune_1', 'tjgxb_cnt_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgdlb_hidden_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hidden_1', 'tsz_hidden_2', 'tsz_hp_1'].sort();
 
 test('the contract source is a copy of one level\'s slice, with its origin and its own digest', () => {
   assert.deepEqual(Object.keys(source.levels), Object.keys(CCB_LEVELS));
@@ -65,7 +65,7 @@ test('a selection is refused unless every contract is known, built, and compatib
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_1']), /chosen twice/);
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_2']), /Contracts of one group: char_hp_1, char_hp_2/);
   assert.throws(() => withContracts(['global_squadnum_2', 'global_pcharnum_2']), /exclude each other/);
-  assert.throws(() => withContracts(['enemy_element_res_1']), /Contract not built: enemy_element_res_1/);
+  assert.throws(() => withContracts(['tjgxb_immune_1']), /Contract not built: tjgxb_immune_1/);
   assert.throws(() => withContracts(['char_hp_1', 'frog_hp_1']), /Contract not built: frog_hp_1/);
   assert.throws(() => applyStageContracts(base, 'char_hp_1', compileStageRules), /Invalid contract selection/);
   assert.throws(() => applyStageContracts(base, ['char_hp_1']), /need the rule compiler/);
@@ -181,6 +181,36 @@ test('旺财 in the Archive shoots at 3.75, and never at a Ridge', () => {
   const t = b.time; while (b.time < t + 3) b.step();
   assert.equal(hits.length, 1); assert.ok(Math.abs(hits[0] - Math.max(1200 * 1.5 - op.s.def, 1200 * 1.5 * .05)) < 1, `hit ${hits[0]}`);
   assert.equal(frog.mem.wealthCoin, false); assert.deepEqual(b.errors, []);
+});
+
+test('the printing\'s own contracts: two 操戈 a tile, two tiles that start as Soldier tiles, 浪里玄条 kept from the Knife', () => {
+  const run = (ids, until) => { const b = battle(withContracts(ids)); b.life = 9999;
+    b.on('enemySpawn', ({ enemy }) => { if (!enemy.mem.testKeep && !/^stage-ink:/.test(enemy.tag ?? '')) b.after(0, () => enemy.alive && !enemy.mem.testKeep && b._remove(enemy, 'withdraw', null, true)); });
+    b.step(); until?.(b); return b; };
+  const soldiers = b => { const seen = []; b.on('enemySpawn', ({ enemy }) => { if (/^stage-ink:/.test(enemy.tag ?? '') && enemy.defId === 'enemy_10164_tjgxb') seen.push([Math.round(enemy.y), Math.round(enemy.x)]); }); return seen; };
+  // Soldier count: one a tile in the level, two with the contract (it sets the printing rune's own number).
+  assert.deepEqual([base.rules.inkPrint.campCount, withContracts(['tjgxb_cnt_1']).rules.inkPrint.campCount], [1, 2]);
+  // Tiles (3,6) and (4,10) are empty character tiles in the level; the contract writes Soldier on both.
+  const plain = run([]); assert.deepEqual([plain.stageInk.character(3, 6), plain.stageInk.character(4, 10)], ['Empty', 'Empty']);
+  const b = run(['char_tile_bing_1', 'tjgxb_cnt_1']); assert.deepEqual([b.stageInk.character(3, 6), b.stageInk.character(4, 10)], ['Camp', 'Camp']);
+  const seen = soldiers(b); while (b.stageInk.prints < 1 && b.time < 60) b.step(); const t = b.time; while (b.time < t + 2) b.step();
+  assert.deepEqual(seen, [[3, 6], [3, 6], [4, 10], [4, 10]], 'bottom row first, two each');
+  const one = run(['char_tile_bing_1']), seenOne = soldiers(one); while (one.stageInk.prints < 1 && one.time < 60) one.step(); const t1 = one.time; while (one.time < t1 + 2) one.step();
+  assert.deepEqual(seenOne, [[3, 6], [4, 10]]);
+  // 浪里玄条 under ly_bookimmune_1: ATK x2, and the Knife on its tile cuts nothing.
+  const kept = withContracts(['ly_bookimmune_1']); assert.equal(kept.rules.inkPrint.carpKept, true); assert.equal(kept.enemies.enemy_10168_tjgly.stats.atk, 1100);
+  for (const [ids, dies] of [[[], true], [['ly_bookimmune_1'], false]]) {
+    const k = run(ids); k.stageInk.sp = -1e6; k.getPlayer('arkpedia').dp = 99;
+    const row = [...k.stageInk.tiles.values()].find(x => x.character === 'Empty' && !x.special && k.stageInk.tiles.get(`${x.row},${x.col + 1}`)?.character === 'Empty');
+    const fish = k.spawnEnemy('enemy_10168_tjgly', { pos: [row.row, row.col], countInTotal: false, route: { start: [row.row, row.col], steps: [{ t: 'move', p: [row.row, row.col + 1] }, { t: 'wait', s: 1e9 }], end: [row.row, row.col + 1] } }); fish.mem.testKeep = true;
+    while (k.stageInk.fish.size < 1 && k.time < 10) k.step();
+    const [key] = k.stageInk.fish.keys(), [r, c] = key.split(',').map(Number);
+    k.deployToken(INK_KNIFE, r, c); const t2 = k.time; while (k.time < t2 + 1.2) k.step();
+    assert.equal(fish.alive, !dies, ids.join() || 'base'); assert.equal(k.stageInk.character(r, c), dies ? 'Empty' : 'Carp'); assert.equal(k.stageInk.held, null); assert.equal(k.mvpStageTokens.get(INK_KNIFE), 1);
+    assert.deepEqual(k.errors, []);
+  }
+  // Elemental resistances +30 for every enemy.
+  for (const id of Object.keys(base.enemies)) for (const key of ['elementRes', 'elementDmgRes']) assert.equal(withContracts(['enemy_element_res_1']).enemies[id].stats[key], base.enemies[id].stats[key] + 30, `${id}.${key}`);
 });
 
 test('the heaviest set of built contracts runs the level to its end', () => {

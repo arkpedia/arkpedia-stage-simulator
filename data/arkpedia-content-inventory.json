@@ -260787,7 +260787,7 @@
         {
           "kind": "stage-rules",
           "id": "challenge_mode",
-          "message": "Unsupported Reeds rule parameter"
+          "message": "Unsupported character tile assignment"
         }
       ],
       "dependencies": {
@@ -260965,7 +260965,7 @@
         {
           "kind": "stage-rules",
           "id": "challenge_mode",
-          "message": "Unsupported Reeds rule parameter"
+          "message": "Unsupported character tile assignment"
         },
         {
           "kind": "enemy",
@@ -323580,7 +323580,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported Reeds rule parameter",
+      "reason": "Unsupported character tile assignment",
       "stages": [
         "ta-ex-5_challenge_mode",
         "ta-ex-7_challenge_mode"
@@ -323588,7 +323588,7 @@
       "soleReportedBlockerStages": [
         "ta-ex-5_challenge_mode"
       ],
-      "id": "Unsupported Reeds rule parameter"
+      "id": "Unsupported character tile assignment"
     },
     {
       "kind": "enemy",

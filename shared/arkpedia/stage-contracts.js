@@ -11,7 +11,7 @@ const selectorOf = s => ({ professionMask: s?.professionMask ?? 0, buildableMask
 
 /** Rune kinds that name no card: the selector is the game's empty one (no class, no tile kind; both heights or none).
  * As a level rune this is the form that applies to the whole level. */
-const WHOLE_LEVEL = new Set(['global_lifepoint', 'global_squad_num_limit', 'global_placable_char_num_add', 'global_forbid_location', 'level_hidden_group_enable',
+const WHOLE_LEVEL = new Set(['assign_other_rune_blackb', 'global_lifepoint', 'global_squad_num_limit', 'global_placable_char_num_add', 'global_forbid_location', 'level_hidden_group_enable',
   'enemy_attribute_additive_mul', 'enemy_attribute_add', 'enemy_weight_add', 'enemy_life_reduce_add', 'enemy_abnormal_immune', 'enemy_dynamic_ability_new', 'enemy_talent_blackb_add',
   'enemy_mode_range_extendable', 'enemy_reuse_existent_selector', 'enemy_change_select_target_source', 'assign_other_rune_blackb', 'map_tile_blackb_assign']);
 /** Rune kinds for every card of the players' side: all ten classes, both tile kinds. */
@@ -60,8 +60,10 @@ const groupKey = (names, rules) => names.filter(n => rules.hiddenGroups?.[n] ===
  *   records, a contract's are written onto the compiled records here (`enemyWithNumbers`).
  * - `hiddenGroups`: the build compiles the waves, so the stage carries the compiled waves of every set of the groups
  *   its contracts switch on (`groupWaves`), and applying a set swaps them in.
+ * - `inkPrint`, `inkTileAssign`: the printing reads them from the stage's rules when the battle starts. (The build
+ *   takes the Soldier's record from `inkPrint`: the level's own Soldier is the same one, so nothing is missing.)
  * A contract that changes any other key is not built yet. */
-const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups']);
+const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups', 'inkPrint', 'inkTileAssign']);
 /** The rule keys that write enemy numbers. The build writes the level's own into each record: scale first, then add.
  * A contract's are written the same way onto the compiled records, which is the same sum only while the level itself
  * has none of them (checked when the contracts are compiled). */

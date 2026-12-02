@@ -91,7 +91,7 @@ export function inkNativeReviewed(e = environments) {
 
 /** The level's rune: the stamp's clock and damage, the soldier a `Camp` tile summons, and the Stamp character's own
  * clock. Exactly these keys, as every level of the event writes them, and the Contingency Contract level's three more. */
-export function compileInkRule(rune) {
+export function compileInkRule(rune, assign = {}) {
   const [id, ...rest] = rune?.blackboard ?? [], at = Object.fromEntries(rest.map(x => [x.key, x]));
   const keys = ['ui_plugin_name', 'print_initial_sp', 'print_sp', 'print_dmg_to_enemy', 'print_dmg_to_ally', 'camp_tile_summon_enemy_id', 'char_yin_initial_sp', 'char_yin_sp'];
   const number = k => (at[k].valueStr == null || at[k].valueStr === '') && Number.isFinite(at[k].value) ? at[k].value : NaN;
@@ -106,8 +106,12 @@ export function compileInkRule(rune) {
     || !UI.includes(at.ui_plugin_name.valueStr) || at.ui_plugin_name.value !== 0 || !INK_SOLDIERS.includes(at.camp_tile_summon_enemy_id.valueStr) || at.camp_tile_summon_enemy_id.value !== 0)
     throw Error('Unsupported ink printing rule');
   const out = { initialSp: number('print_initial_sp'), sp: number('print_sp'), enemyDamage: number('print_dmg_to_enemy'), allyDamage: number('print_dmg_to_ally'),
-    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: extra.length ? at.camp_tile_summon_cnt.value : 2, campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3,
+    campEnemy: at.camp_tile_summon_enemy_id.valueStr, campCount: assign.camp_tile_summon_cnt ?? (extra.length ? at.camp_tile_summon_cnt.value : 2), campInterval: .3, fortuneEnemy: INK_FRIEND, fortuneCount: 1, foodEnemy: INK_COOK, foodCount: 1, delay: .3,
     stampInitialSp: number('char_yin_initial_sp'), stampSp: number('char_yin_sp'), triggerCharge: 999 };
+  // A contract's assignments (stage-rules.js): another Soldier count, and 浪里玄条 kept from the Knife.
+  if (Object.keys(assign).some(k => !['camp_tile_summon_cnt', 'forbid_carp_being_erased'].includes(k)) || assign.forbid_carp_being_erased != null && assign.forbid_carp_being_erased !== 1
+    || !(out.campCount >= 1 && out.campCount <= 9)) throw Error('Unsupported ink printing rule');
+  if (assign.forbid_carp_being_erased === 1) out.carpKept = true;
   if (!(out.sp > 0 && out.initialSp >= 0 && out.initialSp < out.sp && out.enemyDamage > 0 && out.allyDamage > 0 && out.stampSp > 0 && out.stampInitialSp >= 0))
     throw Error('Unsupported ink printing rule');
   return out;
