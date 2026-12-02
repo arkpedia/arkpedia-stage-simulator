@@ -78,6 +78,14 @@ export async function buildStageLibrary(context, { ids, plan = (context, id) => 
             syntheticRoutes: stage.pathing.syntheticRoutes.filter(i => !Object.hasOwn(retained, i)) };
         }
       }
+      // An exported original scene (data/arkpedia-stage-art.json) dresses the stage it was checked against; the scene
+      // carries the geometry hash, so the renderer refuses it if the map has changed since.
+      const scene = context.stageArt?.stages?.[id];
+      if (scene) {
+        if (scene.code !== stage.code) throw Error(`Stage artwork is filed under another code: ${id}`);
+        const pin = { repository: context.stageArt.repository, commit: context.stageArt.commit };
+        stage = { ...stage, art: { ...pin, scene: scene.scene }, gates: stage.gates ?? { ...pin, pack: context.stageArt.gates } };
+      }
       inlineBytes += Buffer.byteLength(encode(stage));
       entry.availability = 'available'; entry.bundle = packStage(id, stage, put);
     }

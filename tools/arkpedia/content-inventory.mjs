@@ -41,9 +41,9 @@ export const readJSON = async path => JSON.parse(await readFile(path, 'utf8'));
 
 export async function loadContentContext({ root = ROOT, source = resolve(root, '../arkpedia-data/source/data'), requireStageSource = true } = {}) {
   await checkDeviceRuntime(root);
-  const names = ['mvp', 'enemy-records', 'enemy-support', 'deployable-tokens', 'support-operators', 'stages', 'roster-target'];
+  const names = ['mvp', 'enemy-records', 'enemy-support', 'deployable-tokens', 'support-operators', 'stages', 'roster-target', 'stage-art'];
   const values = await Promise.all(names.map(name => readJSON(join(root, 'data', `arkpedia-${name}.json`))));
-  const [mvp, records, support, tokenData, supportOperators, index, roster] = values;
+  const [mvp, records, support, tokenData, supportOperators, index, roster, stageArt] = values;
   let devices = {}, commit = null, deviceTableSha256 = null;
   if (requireStageSource) {
     // A missing device table must not silently turn a functional map into an empty map.
@@ -52,7 +52,7 @@ export async function loadContentContext({ root = ROOT, source = resolve(root, '
     try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(); }
     catch { commit = null; }
   }
-  return { root, source, mvp, records, support, tokenData, supportOperators, index, roster, devices,
+  return { root, source, mvp, records, support, tokenData, supportOperators, index, roster, stageArt, devices,
     sourceRevision: { commit, deviceTableSha256 } };
 }
 

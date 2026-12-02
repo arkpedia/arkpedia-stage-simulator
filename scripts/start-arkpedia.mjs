@@ -39,7 +39,8 @@ const server = http.createServer(async (req, res) => {
       let data = source;
       try {
         const snapshot = JSON.parse(await readFile(path.join(root, 'data/arkpedia-mvp.json'), 'utf8'));
-        data = await localAssets.library(source, snapshot.sd.models);
+        data = await localAssets.library(source, snapshot.sd.models,
+          JSON.parse(await readFile(new URL('../data/arkpedia-stage-art.json', import.meta.url), 'utf8')).commit);
       } catch { /* No sibling checkout: retain published URLs. */ }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify(data));

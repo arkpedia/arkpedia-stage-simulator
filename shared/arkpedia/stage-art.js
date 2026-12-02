@@ -19,6 +19,9 @@ export function validateStageArt(scene, stage) {
     if (attrs.index.count%3) throw Error('Invalid stage artwork triangles');
   }
 }
+/** A stage's art descriptor with the loopback address of its revision, where the local server has that revision. */
+export const withLocalArtBase = (art, sd) => art && art.localBase == null && sd?.localModelBases?.[art.commit]
+  ? { ...art, localBase: sd.localModelBases[art.commit] } : art;
 export function artBase(art) {
   if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(art.repository) || !/^[a-f0-9]{40}$/.test(art.commit))
     throw Error('Stage artwork must use an immutable repository revision');

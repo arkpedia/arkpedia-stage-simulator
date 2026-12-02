@@ -59,12 +59,17 @@ export function createLocalAssets(assetRoot) {
   }
   return {
     snapshot,
-    async library(index, models) {
+    async library(index, models, stageArtCommit = null) {
       const common = await snapshot({ ...index.common, stage: {}, sd: { ...index.common.sd, models } });
       const localModelBases = Object.fromEntries(Object.values(common.sd.models)
         .filter(model => model.assetsCommit && model.localBase).map(model => [model.assetsCommit, model.localBase]));
       // Model objects remain byte-identical to their content hashes. Transport
       // configuration belongs to the mutable bootstrap, never its components.
+      // A stage scene of another revision is served locally too, when this checkout has that revision.
+      if (stageArtCommit && !localModelBases[stageArtCommit]) {
+        try { await revision(stageArtCommit); localModelBases[stageArtCommit] = `/arkpedia-assets/${stageArtCommit}/`; }
+        catch { /* The published URL serves it. */ }
+      }
       delete common.stage;
       common.sd = { ...common.sd, models: {}, localModelBases };
       return { ...index, common };

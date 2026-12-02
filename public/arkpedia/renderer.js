@@ -15,6 +15,7 @@ import { modelEntry } from '/shared/arkpedia/model-entry.js';
 import { FLUX_REFLECTOR_PORTS } from '/shared/arkpedia/flux-reflector-ports.js';
 import { dirVec } from '/shared/direction.js';
 import { loadStageArt } from "./stage-art.js";
+import { withLocalArtBase } from "/shared/arkpedia/stage-art.js";
 import { loadGates } from "./gates.js";
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
@@ -147,7 +148,7 @@ export class StageRenderer {
     await this.artReady;
     if (this.destroyed) return;
     try {
-      const gates = await loadGates(this.data.stage, this.heightAt);
+      const gates = await loadGates({ ...this.data.stage, gates: withLocalArtBase(this.data.stage.gates, this.data.sd) }, this.heightAt);
       if (this.destroyed) { gates.dispose(); return; }
       this.gates = gates;
       this.scene.add(gates.group);
@@ -159,7 +160,7 @@ export class StageRenderer {
   }
   async loadArt() {
     try {
-      const art = await loadStageArt(this.data.stage);
+      const art = await loadStageArt({ ...this.data.stage, art: withLocalArtBase(this.data.stage.art, this.data.sd) });
       if (this.destroyed) { art.dispose(); return; }
       this.art = art;
       this.scene.add(art.group);
