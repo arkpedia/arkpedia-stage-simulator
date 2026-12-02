@@ -305,7 +305,8 @@ test('the players\' side: extra cost, bleeding and stunned at deployment, slower
   // The Knife, leaving, removes the operators on the four tiles around it, and no other.
   { const b = battle2(['tjgsd_retreat_1']), near = b.deployOperator('char_123_fang', 3, 5, 'RIGHT'), far = b.deployOperator('char_208_melan', 3, 6, 'RIGHT');
     b.deployToken(INK_KNIFE, 4, 5); const t = b.time; while (b.time < t + 1.5) b.step();
-    assert.deepEqual([near.alive, far.alive], [false, true]);
+    assert.deepEqual([near.alive, near.hp, near.removeReason, far.alive], [false, 0, 'killed', true]);
+    assert.match(b._placementError('char_123_fang', 3, 5), /redeploying/, 'it comes back after its redeployment time');
     const plain = battle2([]), kept = plain.deployOperator('char_123_fang', 3, 5, 'RIGHT'); plain.deployToken(INK_KNIFE, 4, 5); while (plain.time < 3) plain.step(); assert.equal(kept.alive, true); }
 });
 

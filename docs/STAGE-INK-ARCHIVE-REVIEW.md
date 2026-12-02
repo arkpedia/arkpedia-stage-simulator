@@ -48,7 +48,7 @@ Only the level's contracts send it, but the level lists its record, so it is bui
 
 Each is a buff the client defines (`data/arkpedia-native-stage-rules.json`, reviewed clause by clause in `stage-native-rules.js`: 22 prefabs, 15 templates) or a talent rewrite. The compiler reads the rune only in the form its contract has, and the companions of a contract come together or not at all.
 
-- **Extra deployment cost** (`extra_cost_1`, `_2`: 5 or 10 DP). `global_deploy_cost_post_delta` with the buff `common_apply_deploy_cost_post_delta` -> `rules.deployCostExtra`. After the card's own cost is paid, that much more is taken; with less left, all that is left; never below zero. Paid by an operator, a summon's card, the Knife and the character cards.
+- **Extra deployment cost** (`extra_cost_1`, `_2`: 5 or 10 DP). `global_deploy_cost_post_delta` with the buff `common_apply_deploy_cost_post_delta` -> `rules.deployCostExtra`. After the card's own cost is paid, that much more is taken; with less left, all that is left; never below zero. Paid by an operator, a summon's card, the Knife and the character cards (the summon's card through `deployRegularSummon`; no test places one in this level).
 - **Vanguards bleed** (`char_deploy_bleed_1`): `rules.deployBleed`, 100 True damage with no source each second for 10 s after deployment. **Defenders are stunned** (`char_deploy_stun_1`): `rules.deployStun`, 10 s as they are placed.
 - **SP on character tiles** (`char_sp_reduce_1`): `rules.inkSpDown`, an operator deployed on a character tile recovers SP at half its rate for that deployment.
 - **The stamps stun** (`daily_stun_1`): `rules.inkStampStun`, an operator that takes the stamps' damage is stunned 10 s.

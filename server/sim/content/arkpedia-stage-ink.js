@@ -109,7 +109,7 @@ export class StageInk {
     const b = this.battle;
     if (!this.rules.inkKnifeWithdraw) return;
     for (const u of [...b.allyUnits]) if (live(u) && u.kind !== 'device' && (PROFESSION_BITS[u.def?.profession] & 639)
-      && Math.abs(u.tileR - mark.row) + Math.abs(u.tileC - mark.col) === 1) b._remove(u, 'killed', null);
+      && Math.abs(u.tileR - mark.row) + Math.abs(u.tileC - mark.col) === 1) { u.hp = 0; b._remove(u, 'killed', null); }
   }
   /** True while a unit that is no device stands on a Trigger tile. */
   triggered() {
