@@ -60,6 +60,7 @@ import { PRTS_STATIC_FORMS, prtsStaticFormReviewed } from '../../shared/arkpedia
 import { bombLoaderDefinition } from '../../shared/arkpedia/stage-bomb-loader.js';
 import { electricCoilDefinition } from '../../shared/arkpedia/stage-electric-coils.js';
 import { stunTokenDefinition } from '../../shared/arkpedia/stage-supply-tokens.js';
+import { withEnemyImmunities } from '../../shared/arkpedia/stage-native-rules.js';
 import { inkKnifeDefinition, inkCardDefinition } from '../../shared/arkpedia/stage-ink-cards.js';
 import { witheredAltarDefinition } from '../../shared/arkpedia/stage-withered-altars.js';
 import { workerDefinition } from '../../shared/arkpedia/stage-workers.js';
@@ -375,8 +376,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       for (const [key, multiplier] of Object.entries(rule.values)) record.stats[key] *= multiplier;
     for (const [key, amount] of Object.entries(compiledRules.enemyAdd)) record.stats[key] += amount;
     for (const [key, amount] of Object.entries(compiledRules.enemyScopedAdd?.[id] ?? {})) record.stats[key] += amount;
-    if (compiledRules.enemyDynamicAbilities?.[id]?.includes('silenceimmue'))
-      record.stats.immunities = { ...record.stats.immunities, silence: true };
+    record = withEnemyImmunities(record, compiledRules.enemyDynamicAbilities?.[id]);
     stage.enemies[id] = record;
   }
   for (const record of Object.values(stage.enemies)) for (const key of stageEnemyTokenDependencies(record))

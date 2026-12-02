@@ -9,6 +9,7 @@ import { contractRune, contractRunes, applyStageContracts, applyContractsToData,
 import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
 import { stageSquadLimit } from '../shared/arkpedia/stage-roster.js';
 import { INK_KNIFE, INK_CARD_OF } from '../shared/arkpedia/stage-ink.js';
+import { nativeStageRuleReviewed, withEnemyImmunities } from '../shared/arkpedia/stage-native-rules.js';
 import { CCB_ARCHIVE, CCB_LEVELS } from '../tools/arkpedia/ccb-contracts.mjs';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
@@ -23,6 +24,7 @@ const withContracts = ids => applyStageContracts(base, ids, compileStageRules);
 const battle = stage => { const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 }); b.autoFinish = false; return b; };
 const BUILT = ['char_atk_1', 'char_atk_2', 'char_cost_guard_1', 'char_cost_mage_1', 'char_hp_1', 'char_hp_2', 'char_respawntime_p2', 'enemy_atk_1', 'enemy_atk_2', 'enemy_def_1', 'enemy_hp_1', 'forbid_location_1', 'forbid_location_2',
   'global_costrecovery_1', 'global_costrecovery_2', 'global_costrecovery_3', 'global_lifepoint_1', 'global_pcharnum_1', 'global_pcharnum_2', 'global_squadnum_1', 'global_squadnum_2', 'highland_losthp_1', 'ly_defres_1', 'ly_weight_1',
+  'enemy_magical_reduction_1', 'enemy_magical_reduction_2', 'enemy_physical_reduction_1', 'enemy_physical_reduction_2', 'tjgdlb_immune_1', 'tjgxb_immune_1', 'tsz_hp_immune_1',
   'frog_hidden_1', 'ly_hidden_1', 'lyfrog_atk_1', 'char_tile_bing_1', 'enemy_element_res_1', 'ly_bookimmune_1', 'tjgxb_cnt_1', 'lyfrog_defweight_1', 'tjgdlb_atkhp_1', 'tjgdlb_hidden_1', 'tjgsd_cost_1', 'tjgsfj_hpatk_1', 'tjgxb_atkdef_1', 'tjgxb_hp_1', 'tsz_atk_1', 'tsz_defres_1', 'tsz_hidden_1', 'tsz_hidden_2', 'tsz_hp_1'].sort();
 
 test('the contract source is a copy of one level\'s slice, with its origin and its own digest', () => {
@@ -65,8 +67,10 @@ test('a selection is refused unless every contract is known, built, and compatib
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_1']), /chosen twice/);
   assert.throws(() => withContracts(['char_hp_1', 'char_hp_2']), /Contracts of one group: char_hp_1, char_hp_2/);
   assert.throws(() => withContracts(['global_squadnum_2', 'global_pcharnum_2']), /exclude each other/);
-  assert.throws(() => withContracts(['tjgxb_immune_1']), /Contract not built: tjgxb_immune_1/);
-  assert.throws(() => withContracts(['char_hp_1', 'frog_hp_1']), /Contract not built: frog_hp_1/);
+  // A contract that is not built is refused, alone or among built ones (while any is left unbuilt).
+  const unbuilt = stageContractList(base).find(c => !c.built);
+  if (unbuilt) { assert.throws(() => withContracts([unbuilt.id]), new RegExp(`Contract not built: ${unbuilt.id}`)); assert.throws(() => withContracts(['char_hp_1', unbuilt.id]), /Contract not built/); }
+  assert.throws(() => applyStageContracts({ ...base, contracts: { ...base.contracts, groups: base.contracts.groups.map(g => ({ ...g, contracts: g.contracts.map(c => c.id === 'char_hp_1' ? { ...c, built: false, reason: 'test' } : c) })) } }, ['char_hp_1'], compileStageRules), /Contract not built: char_hp_1/);
   assert.throws(() => applyStageContracts(base, 'char_hp_1', compileStageRules), /Invalid contract selection/);
   assert.throws(() => applyStageContracts(base, ['char_hp_1']), /need the rule compiler/);
   assert.throws(() => applyStageContracts({ ...base, contracts: undefined }, ['char_hp_1'], compileStageRules), /no contracts/);
@@ -230,6 +234,41 @@ test('the client\'s path: the battle data, not only the stage, carries a chosen 
   // No contract: the same object, nothing replaced.
   const plain = { ...mvp, stage: base, enemies: { ...mvp.enemies, ...base.enemies } }, kept = plain.enemies;
   applyContractsToData(plain, [], compileStageRules); assert.equal(plain.stage, base); assert.equal(plain.enemies, kept);
+});
+
+test('enemy buffs: damage taken less, 操戈 that cannot be blocked, and immunities written onto the records', async () => {
+  for (const key of ['stunimmue', 'frozenimmue', 'attractedimmune', 'enemy_block_free', 'enemy_damage_scale[phy][additive]', 'enemy_damage_scale[mag][additive]']) assert.equal(nativeStageRuleReviewed(key), true, key);
+  const evidence = await read('../data/arkpedia-native-stage-rules.json'), changed = structuredClone(evidence);
+  changed.prefabs.enemy_block_free.components[0].data._options.targetSide = 1; assert.equal(nativeStageRuleReviewed('enemy_block_free', changed), false);
+  const scaled = structuredClone(evidence); scaled.templates['[g]damage_scale[phy][additive]'].eventToActions.ON_BUFF_START[1]._addParamKey = 'two'; assert.equal(nativeStageRuleReviewed('enemy_damage_scale[phy][additive]', scaled), false);
+  // Damage taken: Physical -25% / -35%, Arts likewise; the other kind and a friendly walker are untouched.
+  const hit = (ids, id, type) => { const b = battle(withContracts(ids)); b.life = 99; b.step();
+    const e = b.spawnEnemy(id, { pos: [6, 2], countInTotal: false, route: { start: [6, 2], steps: [{ t: 'wait', s: 1e9 }], end: [6, 2] } }); const hp = e.hp;
+    b.dealDamage(null, e, { amount: 1000, type, sourceless: true }); return hp - e.hp; };
+  const TSZ = 'enemy_10169_tjgtsz_2', CB = 'enemy_3012_tjgcb';
+  const p0 = hit([], TSZ, 'phys'), a0 = hit([], TSZ, 'arts');
+  for (const [id, type, scale] of [['enemy_physical_reduction_1', 'phys', .75], ['enemy_physical_reduction_2', 'phys', .65], ['enemy_magical_reduction_1', 'arts', .75], ['enemy_magical_reduction_2', 'arts', .65]]) {
+    const base0 = type === 'phys' ? p0 : a0; assert.ok(Math.abs(hit([id], TSZ, type) - base0 * scale) < .5, `${id}: ${hit([id], TSZ, type)} vs ${base0 * scale}`);
+    assert.ok(Math.abs(hit([id], TSZ, type === 'phys' ? 'arts' : 'phys') - (type === 'phys' ? a0 : p0)) < .5, `${id}: the other kind`);
+  }
+  assert.equal(hit(['enemy_physical_reduction_2'], CB, 'phys'), hit([], CB, 'phys'), 'a 饷事 is no enemy to this buff');
+  // 操戈 cannot be blocked; the others can.
+  const b = battle(withContracts(['tjgxb_immune_1'])); b.life = 99; b.step();
+  const at = id => b.spawnEnemy(id, { pos: [6, 2], countInTotal: false, route: { start: [6, 2], steps: [{ t: 'wait', s: 1e9 }], end: [6, 2] } });
+  assert.equal(!!at('enemy_10164_tjgxb').s.flags.unblockable, true); assert.equal(!!at('enemy_10166_tjgdlb').s.flags.unblockable, false);
+  assert.deepEqual(withContracts(['tjgxb_immune_1']).rules.enemyUnblockable, ['enemy_10164_tjgxb']);
+  // 拔山: Stun, Freeze, Sleep and attraction immunity, weight +2. 云中墨贼·蚀: the same immunities and HP +150%.
+  const DLB = 'enemy_10166_tjgdlb', dlb = withContracts(['tjgdlb_immune_1']).enemies[DLB].stats, plain = base.enemies[DLB].stats;
+  assert.deepEqual([plain.immunities.stun, plain.immunities.frozen, plain.immunities.sleep], [false, false, false]);
+  assert.deepEqual([dlb.immunities.stun, dlb.immunities.frozen, dlb.immunities.sleep, dlb.immunities.silence, dlb.otherImmunities, dlb.massLevel], [true, true, true, plain.immunities.silence, ['attract'], plain.massLevel + 2]);
+  const tsz = withContracts(['tsz_hp_immune_1']).enemies[TSZ].stats;
+  assert.deepEqual([tsz.immunities.stun, tsz.immunities.frozen, tsz.immunities.sleep, tsz.maxHp], [true, true, true, base.enemies[TSZ].stats.maxHp * 2.5]);
+  assert.equal(withContracts(['tjgdlb_immune_1']).enemies[TSZ].stats.immunities.stun, false, 'only the named enemy');
+  // In a battle the immunity holds.
+  const c = battle(withContracts(['tjgdlb_immune_1'])); c.life = 99; c.step();
+  const e = c.spawnEnemy(DLB, { pos: [6, 2], countInTotal: false, route: { start: [6, 2], steps: [{ t: 'wait', s: 1e9 }], end: [6, 2] } });
+  c.applyStatus(e, 'stun', { duration: 5, source: null }); c.step(); assert.ok(!e.s.flags.stun, 'not stunned');
+  assert.equal(withEnemyImmunities(base.enemies[DLB], undefined), base.enemies[DLB]);
 });
 
 test('the heaviest set of built contracts runs the level to its end', () => {

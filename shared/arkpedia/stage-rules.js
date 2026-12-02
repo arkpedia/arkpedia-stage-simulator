@@ -4,6 +4,7 @@ import { REVENANT_SYSTEM, compileRevenantBeamRule } from './stage-kindling-reven
 import { PRTS_CONTROL_SYSTEM, compilePrtsControlRule } from './stage-prts-control.js';
 import { PROFESSION_BITS, BUILDABLE_BITS, cardRuleMask } from './stage-card-rules.js';
 import { nativeStageRuleReviewed, STAGE_DYNAMIC_ABILITIES } from './stage-native-rules.js';
+const DAMAGE_TAKEN = Object.freeze({ 'enemy_damage_scale[phy][additive]': 'phys', 'enemy_damage_scale[mag][additive]': 'arts' });
 import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
 import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './stage-mainline16.js';
@@ -65,7 +66,7 @@ export function compileStageRules(source, receipt) {
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
   const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
-  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [];
+  const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [];
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {};
@@ -362,16 +363,42 @@ export function compileStageRules(source, receipt) {
     }
     if (rune.key === 'enemy_dynamic_ability_new') {
       const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'enemy'), key = entries.find(x => x.key === 'key');
+      // (The attraction immunity is written `AttractedImmune`; its asset is `attractedimmune`.)
+      const name = key?.valueStr === 'AttractedImmune' ? 'attractedimmune' : key?.valueStr;
       if (entries.length !== 2 || target?.value !== 0 || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(target.valueStr ?? '')
-        || key?.value !== 0 || !STAGE_DYNAMIC_ABILITIES.includes(key.valueStr) || !nativeStageRuleReviewed(key.valueStr))
+        || key?.value !== 0 || !STAGE_DYNAMIC_ABILITIES.includes(name) || !nativeStageRuleReviewed(name))
         throw Error('Unsupported stage dynamic ability');
       const ids = target.valueStr.split('|');
       if (new Set(ids).size !== ids.length) throw Error('Duplicate dynamic ability target');
       for (const id of ids) {
         const list = enemyDynamicAbilities[id] ??= [];
-        if (list.includes(key.valueStr)) throw Error('Duplicate stage dynamic ability');
-        list.push(key.valueStr);
+        if (list.includes(name)) throw Error('Duplicate stage dynamic ability');
+        list.push(name);
       }
+      continue;
+    }
+    // Contingency Contract: the named enemies are immune to Sleep (`sleeping` = 1).
+    if (rune.key === 'enemy_abnormal_immune') {
+      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'enemy'), what = entries.find(x => x.key === 'sleeping');
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || entries.length !== 2 || target?.value !== 0 || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(target.valueStr ?? '')
+        || what?.value !== 1 || what.valueStr) throw Error('Unsupported enemy immunity rune');
+      for (const id of target.valueStr.split('|')) { const list = enemyDynamicAbilities[id] ??= []; if (list.includes('sleeping')) throw Error('Duplicate enemy immunity'); list.push('sleeping'); }
+      continue;
+    }
+    // Contingency Contract: every enemy's Physical or Arts damage taken x (1 + the sum of the values), and enemies
+    // that cannot be blocked (stage-native-rules.js reviews the three global buffs).
+    if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(DAMAGE_TAKEN, x.valueStr))) {
+      const entries = rune.blackboard, key = entries.find(x => x.key === 'key'), scale = entries.find(x => x.key === 'damage_scale');
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || entries.length !== 2 || key.value !== 0 || !nativeStageRuleReviewed(key.valueStr)
+        || !Number.isFinite(scale?.value) || scale.valueStr || !(scale.value > -1) || scale.value === 0) throw Error('Unsupported enemy damage scale rune');
+      enemyDamageTaken[DAMAGE_TAKEN[key.valueStr]] = (enemyDamageTaken[DAMAGE_TAKEN[key.valueStr]] ?? 0) + scale.value;
+      continue;
+    }
+    if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && x.valueStr === 'enemy_block_free')) {
+      const entries = rune.blackboard, key = entries.find(x => x.key === 'key'), target = entries.find(x => x.key === 'enemy');
+      if (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || entries.length !== 2 || key.value !== 0 || !nativeStageRuleReviewed('enemy_block_free')
+        || target?.value !== 0 || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(target.valueStr ?? '')) throw Error('Unsupported unblockable enemy rune');
+      for (const id of target.valueStr.split('|')) { if (enemyUnblockable.includes(id)) throw Error('Duplicate unblockable enemy'); enemyUnblockable.push(id); }
       continue;
     }
     if (rune.key === 'env_gbuff_new') {
@@ -674,6 +701,8 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(tokenCountAdd).length ? { tokenCountAdd } : {}),
     ...(Object.keys(tokenCostAdd).length ? { tokenCostAdd } : {}),
     ...(Object.keys(enemyAdditiveScale).length ? { enemyAdditiveScale } : {}),
+    ...(Object.keys(enemyDamageTaken).length ? { enemyDamageTaken } : {}),
+    ...(enemyUnblockable.length ? { enemyUnblockable } : {}),
     ...(allyCards.length ? { allyCards } : {}),
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),

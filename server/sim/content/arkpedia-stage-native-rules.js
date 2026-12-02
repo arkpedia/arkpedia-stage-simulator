@@ -32,6 +32,15 @@ export function installNativeStageRules(b, rules) {
     if (!rule || type === 'element' || source.side !== 'enemy' || target.side === source.side || !target.alive || !(amount > 0)) return;
     b.dealDamage(source, target, { type: 'element', element: rule.element, amount: amount * rule.ratio, tags: ['stage:apply_elemental_damage'] });
   });
+  // Contingency Contract (stage-native-rules.js): every enemy's Physical or Arts damage taken x (1 + the sum of the
+  // contracts' values), and named enemies that cannot be blocked. A friendly walker is a neutral unit: the buffs'
+  // own target is the enemy side, so it gets neither.
+  if (rules?.enemyDamageTaken || rules?.enemyUnblockable?.length) b.on('enemySpawn', ({ enemy: e }) => {
+    if (e.side !== 'enemy') return;
+    const taken = rules.enemyDamageTaken ?? {}, mods = { ...(taken.phys != null ? { physTakenMul: 1 + taken.phys } : {}), ...(taken.arts != null ? { artsTakenMul: 1 + taken.arts } : {}) };
+    if (Object.keys(mods).length) b.addBuff(e, { key: 'stage:enemyDamageTaken', persist: true, mods });
+    if (rules.enemyUnblockable?.includes(e.defId)) b.addBuff(e, { key: 'enemy_block_free', persist: true, flags: { unblockable: true } });
+  });
   if (Object.values(rules?.enemyDynamicAbilities ?? {}).some(keys => keys.includes('invisible')))
     b.on('enemySpawn', ({ enemy: e }) => {
       if (rules.enemyDynamicAbilities[e.defId]?.includes('invisible'))

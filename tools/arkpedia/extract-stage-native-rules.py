@@ -31,8 +31,9 @@ def sha(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 prefabs, bundles = {}, []
-for group, keys in [('dynamicabilities', ['silenceimmue', 'invisible']),
-                    ('globalbuffs', ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage'])]:
+for group, keys in [('dynamicabilities', ['silenceimmue', 'invisible', 'stunimmue', 'frozenimmue', 'attractedimmune']),
+                    ('globalbuffs', ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage',
+                                     'enemy_damage_scale[phy][additive]', 'enemy_damage_scale[mag][additive]', 'enemy_block_free'])]:
     path = f'battle/prefabs/[uc]{group}.ab'
     raw, row = (CACHE / 'bundles' / path).read_bytes(), members[path]
     assert len(raw) == row['abSize'] and hashlib.md5(raw).hexdigest() == row['md5']
@@ -64,7 +65,8 @@ out = {'schemaVersion': 1, 'source': {k: PIN[k] for k in ['repository', 'commit'
        'bundles': bundles, 'prefabs': prefabs,
        'templateSource': {'repository': PIN['repository'], 'commit': PIN['commit'],
                           'path': 'zh_CN/gamedata/battle/buff_template_data.json', 'gitBlob': blob, 'sha256': hashlib.sha256(raw).hexdigest()},
-       'templates': {key: table[key] for key in ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage[enemy]']}}
+       'templates': {key: table[key] for key in ['common_char_melee_built', 'deploy_damage', 'apply_elemental_damage[enemy]',
+                                                 '[g]damage_scale[phy][additive]', '[g]damage_scale[mag][additive]']}}
 target = ROOT / 'data/arkpedia-native-stage-rules.json'
 encoded = json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 if '--check' in sys.argv:

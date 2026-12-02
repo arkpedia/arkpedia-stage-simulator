@@ -6,6 +6,8 @@
 // each rune kind is stated here: a rune whose selector is not the one its kind is known with is refused, never
 // guessed. (Checked against the upstream season file for Ink-Stained Archive: of a selector's fields only
 // `professionMask`, `buildableMask` and `heightTypeMask` ever carry a value there; the archive leaves out zeros.)
+import { withEnemyImmunities } from './stage-native-rules.js';
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const selectorOf = s => ({ professionMask: s?.professionMask ?? 0, buildableMask: s?.buildableMask ?? 0, heightTypeMask: s?.heightTypeMask ?? 0 });
 
@@ -14,6 +16,8 @@ const selectorOf = s => ({ professionMask: s?.professionMask ?? 0, buildableMask
 const WHOLE_LEVEL = new Set(['assign_other_rune_blackb', 'global_lifepoint', 'global_squad_num_limit', 'global_placable_char_num_add', 'global_forbid_location', 'level_hidden_group_enable',
   'enemy_attribute_additive_mul', 'enemy_attribute_add', 'enemy_weight_add', 'enemy_life_reduce_add', 'enemy_abnormal_immune', 'enemy_dynamic_ability_new', 'enemy_talent_blackb_add',
   'enemy_mode_range_extendable', 'enemy_reuse_existent_selector', 'enemy_change_select_target_source', 'assign_other_rune_blackb', 'map_tile_blackb_assign']);
+/** Global buffs (`env_gbuff_new_with_verify`), by the buff's key: the selector each is known with. */
+const GLOBAL_BUFFS = Object.freeze({ 'enemy_damage_scale[phy][additive]': [0, 0, 3], 'enemy_damage_scale[mag][additive]': [0, 0, 3], enemy_block_free: [0, 0, 0] });
 /** Rune kinds for every card of the players' side: all ten classes, both tile kinds. */
 const ALL_CARDS = new Set(['global_cost_recovery_mul', 'global_deploy_cost_post_delta', 'char_attribute_additive_mul']);
 /** Rune kinds that name classes of cards: the masks are the rule. */
@@ -28,6 +32,8 @@ export function contractRune(effect) {
     throw Error(`Unsupported contract selector: ${key}`);
   const blackboard = effect.blackboard.map(b => ({ key: b.key, value: b.value ?? 0, valueStr: b.valueStr ?? null }));
   let professionMask, buildableMask;
+  const buff = key === 'env_gbuff_new_with_verify' ? GLOBAL_BUFFS[effect.blackboard.find(b => b.key === 'key')?.valueStr] : null;
+  if (buff && same([s.professionMask, s.buildableMask, s.heightTypeMask], buff)) return { difficultyMask: 'ALL', key, professionMask: 1023, buildableMask: 'ALL', blackboard };
   if (WHOLE_LEVEL.has(key) && s.professionMask === 0 && s.buildableMask === 0) [professionMask, buildableMask] = [1023, 'ALL'];
   else if (ALL_CARDS.has(key) && s.professionMask === 1023 && s.buildableMask === 3) [professionMask, buildableMask] = [1023, 'ALL'];
   else if (CLASS_CARDS.has(key) && s.professionMask > 0 && s.professionMask <= 1023 && s.buildableMask === 3) [professionMask, buildableMask] = [s.professionMask, 'ALL'];
@@ -62,8 +68,11 @@ const groupKey = (names, rules) => names.filter(n => rules.hiddenGroups?.[n] ===
  *   its contracts switch on (`groupWaves`), and applying a set swaps them in.
  * - `inkPrint`, `inkTileAssign`: the printing reads them from the stage's rules when the battle starts. (The build
  *   takes the Soldier's record from `inkPrint`: the level's own Soldier is the same one, so nothing is missing.)
+ * - `enemyDamageTaken`, `enemyUnblockable`: the engine reads them when an enemy appears.
+ * - `enemyDynamicAbilities`: immunities; the build writes the level's own into the records, a contract's are written
+ *   onto the compiled records here (the same helper).
  * A contract that changes any other key is not built yet. */
-const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups', 'inkPrint', 'inkTileAssign']);
+const CONSUMED = Object.freeze(['battle', 'allyCards', 'forbiddenLocations', 'tokenCostAdd', 'characterAttributes', ...['enemyAdd', 'enemyScopedAdd', 'enemyAdditiveScale'], 'hiddenGroups', 'inkPrint', 'inkTileAssign', 'enemyDamageTaken', 'enemyUnblockable', 'enemyDynamicAbilities']);
 /** The rule keys that write enemy numbers. The build writes the level's own into each record: scale first, then add.
  * A contract's are written the same way onto the compiled records, which is the same sum only while the level itself
  * has none of them (checked when the contracts are compiled). */
@@ -156,7 +165,7 @@ export function applyStageContracts(stage, ids, compile) {
   return { ...stage, rules, battle: { ...K.source.battle, ...rules.battle },
     ...(waves ? { geometry: { ...stage.geometry, waves: waves.geometryWaves, spawnTiles: waves.spawnTiles, hiddenGroupsMerged: waves.hiddenGroupsMerged }, pathing: waves.pathing,
       ...(waves.waveProgramWaves ? { waveProgram: { ...stage.waveProgram, waves: waves.waveProgramWaves } } : {}) } : {}),
-    enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, enemyWithNumbers(record, id, rules)])),
+    enemies: Object.fromEntries(Object.entries(stage.enemies).map(([id, record]) => [id, withEnemyImmunities(enemyWithNumbers(record, id, rules), rules.enemyDynamicAbilities?.[id])])),
     tokens: (stage.tokens ?? []).map(t => ({ ...t, cost: Math.max(0, K.tokenBase[t.unitId] + (add[t.unitId] ?? 0)) })),
     contractsChosen: { ids: [...ids], score: chosen.reduce((n, c) => n + c.score, 0) } };
 }

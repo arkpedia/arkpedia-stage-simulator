@@ -3,10 +3,10 @@
   "available": 1358,
   "blocked": 2578,
   "componentObjects": 9194,
-  "componentBytes": 22606332,
-  "manifestBytes": 1336725,
-  "inlineStageBytes": 30769770,
-  "referencedComponentBytes": 33853970,
+  "componentBytes": 22609393,
+  "manifestBytes": 1336747,
+  "inlineStageBytes": 30772831,
+  "referencedComponentBytes": 33857031,
   "priorities": [
     {
       "kind": "branch-program",
@@ -6254,6 +6254,42 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "wave-program",
+      "reason": "Unsupported scheduled predefined target: trap_050_blizzard#1",
+      "stages": [
+        "bi-2",
+        "bi-3",
+        "bi-4",
+        "bi-5",
+        "bi-6",
+        "bi-7",
+        "bi-8",
+        "bi-ex-1",
+        "bi-ex-1_challenge_mode",
+        "bi-ex-2",
+        "bi-ex-2_challenge_mode",
+        "bi-ex-3",
+        "bi-ex-3_challenge_mode",
+        "bi-ex-4",
+        "bi-ex-4_challenge_mode",
+        "bi-ex-5",
+        "bi-ex-5_challenge_mode",
+        "bi-ex-7",
+        "bi-ex-7_challenge_mode",
+        "bi-ex-8",
+        "bi-tr-1",
+        "bi-tr-2",
+        "fd-5",
+        "fd-5_challenge_mode",
+        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-4-b",
+        "tb-2",
+        "tb-2_challenge_mode",
+        "tc-1",
+        "tc-1_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_1390_dhsbr_2",
       "stages": [
@@ -6359,41 +6395,6 @@
         "ig-5_act2multi_04",
         "ig-ex-5_act2multi_ex04",
         "vec-sp16_act2break_sp16"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_050_blizzard#1",
-      "stages": [
-        "bi-2",
-        "bi-3",
-        "bi-4",
-        "bi-5",
-        "bi-6",
-        "bi-7",
-        "bi-8",
-        "bi-ex-1",
-        "bi-ex-1_challenge_mode",
-        "bi-ex-2",
-        "bi-ex-2_challenge_mode",
-        "bi-ex-3",
-        "bi-ex-3_challenge_mode",
-        "bi-ex-4",
-        "bi-ex-5",
-        "bi-ex-5_challenge_mode",
-        "bi-ex-7",
-        "bi-ex-7_challenge_mode",
-        "bi-ex-8",
-        "bi-tr-1",
-        "bi-tr-2",
-        "fd-5",
-        "fd-5_challenge_mode",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-4-b",
-        "tb-2",
-        "tb-2_challenge_mode",
-        "tc-1",
-        "tc-1_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24980,14 +24981,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage dynamic ability",
-      "stages": [
-        "bi-ex-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device-instance",
       "reason": "Scheduled device activation requires a controller: trap_156_dsshell",
       "stages": [
@@ -36055,7 +36048,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported stage rune: enemy_abnormal_immune",
+      "reason": "Unsupported enemy immunity rune",
       "stages": [
         "vec-a_act2break_h01"
       ],

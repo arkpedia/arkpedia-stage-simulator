@@ -7672,7 +7672,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/ecc05ceb7f8e423ea527f1fc1b0c64439e22b262.json",
@@ -7900,7 +7900,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/d95162aa6417d02117fe87f38036c486e9d1571e.json",
@@ -10515,7 +10515,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/b1ac61065c98adee0a94a5198f871b9c94caac8f.json",
@@ -10567,7 +10567,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/30af15050e7d6e8692ae26620d06e95f91d491b7.json",
@@ -12110,7 +12110,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/9a8487387ebd7cf5c3fc3ea69c26bcd74cc31360.json",
@@ -13029,7 +13029,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/a372acfc073a6122c25bebbb8adf788eae3f9964.json",
@@ -16111,7 +16111,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/8f0fd655377a32e9ee90b177aff6d20a85ab15b1.json",
@@ -24263,7 +24263,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/a085b830a7713f52de595daa587df27e0e452aeb.json",
@@ -40269,7 +40269,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/17e31759233e874306e32c200e75380486b61eaa.json",
@@ -41289,11 +41289,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "stage-rules",
-          "id": "challenge_mode",
-          "message": "Unsupported stage dynamic ability"
-        },
-        {
           "kind": "device",
           "id": "Blizzard"
         },
@@ -41301,6 +41296,11 @@
           "kind": "enemy-parameters",
           "id": "enemy_1191_krgrg_2",
           "message": "Unsupported original enemy parameter: enemy_1191_krgrg_2.boom.freeze"
+        },
+        {
+          "kind": "wave-program",
+          "id": "bi-ex-4_challenge_mode",
+          "message": "Unsupported scheduled predefined target: trap_050_blizzard#1"
         }
       ],
       "dependencies": {
@@ -41324,6 +41324,10 @@
         {
           "path": "data/stage-rules/levels/1cce39b98f2553ba46c5cf8b9c0419727ecb393f5e19fee9c7f180a2f05e8050.json",
           "sha256": "1cce39b98f2553ba46c5cf8b9c0419727ecb393f5e19fee9c7f180a2f05e8050"
+        },
+        {
+          "path": "data/arkpedia-native-stage-rules.json",
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/655029f8e584991508bf25dbe991ca0ed5f20cac.json",
@@ -43659,7 +43663,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/7451ec4e2aed5895073dce29c5c054ab612ad131.json",
@@ -44017,7 +44021,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/f3297381dda0316a7f7da2c6ae716fbc0e8c9d37.json",
@@ -56494,7 +56498,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/c5635a26411ab78feeb6a8be1fc43866a7b6a077.json",
@@ -58998,7 +59002,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/26cbf8207492a7399f61d33b2aebfc8d6788c3a5.json",
@@ -62853,7 +62857,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/baae4f6cd9b2ab3e5db46a41554834a535ce72dd.json",
@@ -66673,7 +66677,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/792012bb07006ccd650a18495117f4e6fc547834.json",
@@ -68442,7 +68446,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/d429932365a45b03aaca910ab796bae7fcd4820f.json",
@@ -69890,7 +69894,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/dbe076e5da336b37dce9b2562aaddb9c27c08391.json",
@@ -77535,7 +77539,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/ac3fb896a61302839d5bacdd4f10e554c61d950e.json",
@@ -77624,7 +77628,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/20524eae88475efac71ee990d43360ba9de648bd.json",
@@ -77677,7 +77681,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/0eb447736178cd6a86ba2cdbc38be12d4e613ad3.json",
@@ -81070,7 +81074,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/b0457aadcb26d00bd55f81d139dd1c25ca87fb09.json",
@@ -87097,7 +87101,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/00b8a82640138440941742dd6bd3597ad81eb62f.json",
@@ -111002,7 +111006,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/e934ff7f713f51ac9c72e4e92dd6ec08caab0df0.json",
@@ -112378,7 +112382,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/d6cfacbd3cb9d8e12a2e91442fe3fc7432e8c830.json",
@@ -115614,7 +115618,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/fd7afbcf16159e605f42ab242e31ba404e476d4d.json",
@@ -158603,7 +158607,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/1b8785891c281062abd3f40f57176f3eebacc57b.json",
@@ -159009,7 +159013,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/b82a034e28defb60c84b9c69cfe14fa116d64947.json",
@@ -195085,7 +195089,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/79c7797da501e38c6cefd8261608ca5bf8ac1081.json",
@@ -206047,7 +206051,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/001d630738dfda06759de51765b3b8571602dd88.json",
@@ -224572,7 +224576,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/80ad3d93a0e2c0a73cba1d63eb35ee5d38f6b2ae.json",
@@ -240064,7 +240068,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/a01954aa3d43be9da1ef2de942af64e4f158d2dd.json",
@@ -240532,7 +240536,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/49b7b76847a632095800bf717059024522cb6687.json",
@@ -240726,7 +240730,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/a5546ce645e207d51cce659b2ba4292dd57ef4bf.json",
@@ -246397,7 +246401,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/1cc406d5001a5b37b593bda6b8b92b14fab3f46f.json",
@@ -247525,7 +247529,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/4e37aef40a22f3004ec4690e1ce78ea8380f6a49.json",
@@ -254068,7 +254072,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/05caed85ae5999ddbafbc74525ca6d64b0deb5fb.json",
@@ -254484,7 +254488,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/16f1123b56eb262148a03675f76029fb2d90112d.json",
@@ -262466,7 +262470,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/7b368ea040821a90ebc140252159ab5a1c11909b.json",
@@ -267058,7 +267062,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/10601a8d705d638ffff4155e0b236da43ef69dd2.json",
@@ -269166,7 +269170,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/0f575fadf7a47d31148f70863898c3ea7174d7f6.json",
@@ -284091,7 +284095,7 @@
         },
         {
           "path": "data/arkpedia-native-stage-rules.json",
-          "sha256": "dc6458c24b9ac20448871ad5f88509939554888d48ba145ef5997a287468a830"
+          "sha256": "f40f45aac6a5a1bc25d0a7c669dfe7d76e05f5e64b872a1310208a1f4be1fcb0"
         },
         {
           "path": ".cache/arkpedia/original-level-blobs/0090525b3fabb9cf85744eb14995e7e0f51c95aa.json",
@@ -285512,7 +285516,7 @@
         {
           "kind": "stage-rules",
           "id": "level",
-          "message": "Unsupported stage rune: enemy_abnormal_immune"
+          "message": "Unsupported enemy immunity rune"
         },
         {
           "kind": "device",
@@ -305758,6 +305762,43 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "wave-program",
+      "reason": "Unsupported scheduled predefined target: trap_050_blizzard#1",
+      "stages": [
+        "bi-2",
+        "bi-3",
+        "bi-4",
+        "bi-5",
+        "bi-6",
+        "bi-7",
+        "bi-8",
+        "bi-ex-1",
+        "bi-ex-1_challenge_mode",
+        "bi-ex-2",
+        "bi-ex-2_challenge_mode",
+        "bi-ex-3",
+        "bi-ex-3_challenge_mode",
+        "bi-ex-4",
+        "bi-ex-4_challenge_mode",
+        "bi-ex-5",
+        "bi-ex-5_challenge_mode",
+        "bi-ex-7",
+        "bi-ex-7_challenge_mode",
+        "bi-ex-8",
+        "bi-tr-1",
+        "bi-tr-2",
+        "fd-5",
+        "fd-5_challenge_mode",
+        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-4-b",
+        "tb-2",
+        "tb-2_challenge_mode",
+        "tc-1",
+        "tc-1_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [],
+      "id": "Unsupported scheduled predefined target: trap_050_blizzard#1"
+    },
+    {
       "kind": "enemy",
       "id": "enemy_1390_dhsbr_2",
       "stages": [
@@ -305866,42 +305907,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Unsupported stage environment controller: env_031_act43side"
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_050_blizzard#1",
-      "stages": [
-        "bi-2",
-        "bi-3",
-        "bi-4",
-        "bi-5",
-        "bi-6",
-        "bi-7",
-        "bi-8",
-        "bi-ex-1",
-        "bi-ex-1_challenge_mode",
-        "bi-ex-2",
-        "bi-ex-2_challenge_mode",
-        "bi-ex-3",
-        "bi-ex-3_challenge_mode",
-        "bi-ex-4",
-        "bi-ex-5",
-        "bi-ex-5_challenge_mode",
-        "bi-ex-7",
-        "bi-ex-7_challenge_mode",
-        "bi-ex-8",
-        "bi-tr-1",
-        "bi-tr-2",
-        "fd-5",
-        "fd-5_challenge_mode",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-4-b",
-        "tb-2",
-        "tb-2_challenge_mode",
-        "tc-1",
-        "tc-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [],
-      "id": "Unsupported scheduled predefined target: trap_050_blizzard#1"
     },
     {
       "kind": "enemy",
@@ -324776,15 +324781,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage dynamic ability",
-      "stages": [
-        "bi-ex-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [],
-      "id": "Unsupported stage dynamic ability"
-    },
-    {
       "kind": "device-instance",
       "reason": "Scheduled device activation requires a controller: trap_156_dsshell",
       "stages": [
@@ -336030,12 +336026,12 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported stage rune: enemy_abnormal_immune",
+      "reason": "Unsupported enemy immunity rune",
       "stages": [
         "vec-a_act2break_h01"
       ],
       "soleReportedBlockerStages": [],
-      "id": "Unsupported stage rune: enemy_abnormal_immune"
+      "id": "Unsupported enemy immunity rune"
     },
     {
       "kind": "conditional",
