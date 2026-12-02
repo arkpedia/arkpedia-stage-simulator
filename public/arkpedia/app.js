@@ -25,7 +25,7 @@ import { createDamagePanel } from './damage-panel.js';
 import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/shared/arkpedia/stage-mode-rules.js';
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
-import { applyStageContracts } from '/shared/arkpedia/stage-contracts.js';
+import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 const escape = (s) =>
   String(s).replace(
@@ -86,7 +86,7 @@ try {
   document.title = `${data.stage.code} ${data.stage.name} · Arkpedia stage simulator`;
   // A Contingency Contract level: `contracts=` lists the chosen contracts by their rune ids, comma-separated.
   const chosenContracts = (query.get('contracts') ?? '').split(',').map(id => id.trim()).filter(Boolean);
-  if (chosenContracts.length) try { data.stage = applyStageContracts(data.stage, chosenContracts, compileStageRules); }
+  if (chosenContracts.length) try { applyContractsToData(data, chosenContracts, compileStageRules); }
   catch (error) {
     app.innerHTML = `<div class="frame"><h1>${escape(data.stage.code)}: these contracts cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${stageHref(activeStage)}">Open the level without contracts</a></p></div>`;
     error.contracts = true; throw error;

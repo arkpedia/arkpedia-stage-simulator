@@ -636,6 +636,8 @@ export class StandardBattle extends Battle {
     // The ink event's Writing Knife and character cards: the printing's own tiles and rules (arkpedia-stage-ink.js).
     if (token.behavior === 'ink-knife' || token.behavior === 'ink-card') {
       if ((this.mvpStageTokens.get(unitId) ?? 0) <= 0) throw new Error('No tokens remaining.');
+      // A tile a rule closes to deployment takes the Knife and the cards no more than anything else.
+      if (this.stageForbiddenTiles.has(`${row},${col}`)) throw new Error('Tile is unavailable for deployment.');
       const error = this.stageInk?.rule ? this.stageInk.cardError(token, row, col) : 'This stage has no character tiles.';
       if (error) throw new Error(error);
       if (!canSpendDp(this, 'arkpedia', token.cost)) throw new Error('Not enough DP.');

@@ -160,3 +160,11 @@ export function applyStageContracts(stage, ids, compile) {
     tokens: (stage.tokens ?? []).map(t => ({ ...t, cost: Math.max(0, K.tokenBase[t.unitId] + (add[t.unitId] ?? 0)) })),
     contractsChosen: { ids: [...ids], score: chosen.reduce((n, c) => n + c.score, 0) } };
 }
+
+/** The client's battle data (`data.stage`, and `data.enemies` which holds the stage's enemy records beside the
+ * embedded ones) with a chosen set applied. Both are replaced: a battle reads enemy records from `data.enemies`. */
+export function applyContractsToData(data, ids, compile) {
+  const stage = applyStageContracts(data.stage, ids, compile);
+  if (stage !== data.stage) { data.stage = stage; data.enemies = { ...data.enemies, ...stage.enemies }; }
+  return data;
+}

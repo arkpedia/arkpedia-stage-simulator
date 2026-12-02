@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
-import { contractRune, contractRunes, applyStageContracts, stageContractList } from '../shared/arkpedia/stage-contracts.js';
+import { contractRune, contractRunes, applyStageContracts, applyContractsToData, stageContractList } from '../shared/arkpedia/stage-contracts.js';
 import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
 import { stageSquadLimit } from '../shared/arkpedia/stage-roster.js';
 import { INK_KNIFE, INK_CARD_OF } from '../shared/arkpedia/stage-ink.js';
@@ -101,6 +101,10 @@ test('each battle-rule contract does what its text says', () => {
   // Tiles that take nothing.
   const closed = ids => [...battle(withContracts(ids)).stageForbiddenTiles].sort();
   assert.deepEqual(closed([]), []); assert.deepEqual(closed(['forbid_location_1']), ['4,10', '5,9', '6,5']); assert.deepEqual(closed(['forbid_location_2']), ['3,6', '4,10', '5,10', '5,6', '5,9', '6,5']);
+  // (4,10) is an empty character tile: open in the level, closed by the contract to an operator and to the Knife.
+  { const open = battle(base), shut = battle(withContracts(['forbid_location_1'])); open.step(); shut.step(); open.getPlayer('arkpedia').dp = shut.getPlayer('arkpedia').dp = 99;
+    assert.equal(open._placementError('char_208_melan', 4, 10, { fromSkill: true }), null); assert.notEqual(shut._placementError('char_208_melan', 4, 10, { fromSkill: true }), null);
+    assert.equal(open.tokenPlacementError(INK_KNIFE, 4, 10), ''); assert.match(shut.tokenPlacementError(INK_KNIFE, 4, 10), /unavailable/); }
   // Operators' HP and ATK, scaled as they are deployed.
   const stats = ids => { const b = battle(withContracts(ids)); b.step(); const row = [...b.stageInk.tiles.values()].find(t => t.character === 'Empty' && !t.special); const u = b._deployOperator('char_208_melan', row.row, row.col, 'RIGHT', { fromSkill: true }); return [u.s.maxHp, u.s.atk]; };
   const [hp, atk] = stats([]);
@@ -211,6 +215,21 @@ test('the printing\'s own contracts: two 操戈 a tile, two tiles that start as 
   }
   // Elemental resistances +30 for every enemy.
   for (const id of Object.keys(base.enemies)) for (const key of ['elementRes', 'elementDmgRes']) assert.equal(withContracts(['enemy_element_res_1']).enemies[id].stats[key], base.enemies[id].stats[key] + 30, `${id}.${key}`);
+});
+
+test('the client\'s path: the battle data, not only the stage, carries a chosen set', () => {
+  // As the client holds it after loading a stage: the stage, and its enemy records beside the embedded ones.
+  const data = { ...mvp, stage: base, enemies: { ...mvp.enemies, ...base.enemies } };
+  applyContractsToData(data, ['enemy_hp_1', 'frog_hidden_1', 'tjgsd_cost_1'], compileStageRules);
+  assert.deepEqual(data.stage.contractsChosen, { ids: ['enemy_hp_1', 'frog_hidden_1', 'tjgsd_cost_1'], score: 20 + 20 + 10 });
+  const b = new StandardBattle(data, { operators: OPS.filter(k => mvp.operators[k]).map(k => defaultBuild(mvp.operators[k])) }, { seed: 1 });
+  assert.equal(b.total, 44); assert.equal(data.stage.tokens.find(x => x.unitId === INK_KNIFE).cost, 20);
+  let first = null; b.on('enemySpawn', ({ enemy }) => { first ??= enemy; });
+  while (!first && b.time < 30) b.step();
+  assert.equal(first.s.maxHp, base.enemies[first.defId].stats.maxHp * 1.6, 'the spawned enemy has the contract\'s HP');
+  // No contract: the same object, nothing replaced.
+  const plain = { ...mvp, stage: base, enemies: { ...mvp.enemies, ...base.enemies } }, kept = plain.enemies;
+  applyContractsToData(plain, [], compileStageRules); assert.equal(plain.stage, base); assert.equal(plain.enemies, kept);
 });
 
 test('the heaviest set of built contracts runs the level to its end', () => {
