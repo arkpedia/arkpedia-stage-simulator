@@ -71851,6 +71851,868 @@
         "height": 679
       },
       "assetsCommit": "12db6eb49654f5e6d8083926af9328678f59bc40"
+    },
+    "enemy/enemy_10166_tjgdlb/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10166_tjgdlb",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_25.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_25.ab",
+        "extractedSkeleton": "enemy_10166_tjgdlb.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "-8518328878724671672",
+          "textAssetPathId": "4484442301072051327",
+          "atlasAssetPathId": "7952898855458245385",
+          "atlasTextAssetPathId": "-4239553360171799029",
+          "materials": [
+            {
+              "materialPathId": "-7131168881653854310",
+              "mainTexturePathId": "6010087490815351809",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10166_tjgdlb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10166_tjgdlb.skel",
+        "bytes": 82308,
+        "sha256": "b31e9f8ff610e307bef87f2e6c1b0a2b1fee73a90e025f76da70d8bd1a9a3358"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10166_tjgdlb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10166_tjgdlb.atlas",
+        "bytes": 4253,
+        "sha256": "65b34999ae912699c1f512d642a28802189b60d67a34d0575c27779788d06e14"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10166_tjgdlb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10166_tjgdlb.png",
+          "bytes": 88626,
+          "sha256": "724335fa1537625064a1cc0c9b69dd9d60b42b6744e8c42f53a0f4da07ace38d"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.333,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1,
+        "Move": 1.333
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "move": "Move",
+        "deploy": null,
+        "die": "Die",
+        "attack": {
+          "loop": "Attack"
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.567
+        ]
+      },
+      "bounds": {
+        "x": -177.612,
+        "y": -3.725,
+        "width": 424.5,
+        "height": 479.591
+      },
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_10167_tjgsfj_2/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10167_tjgsfj_2",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_25.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_25.ab",
+        "extractedSkeleton": "enemy_10167_tjgsfj_2.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "-1270376751118078989",
+          "textAssetPathId": "858282928413022273",
+          "atlasAssetPathId": "-4605412659569219418",
+          "atlasTextAssetPathId": "7068097604043566164",
+          "materials": [
+            {
+              "materialPathId": "-4000081952193180176",
+              "mainTexturePathId": "1877086873134110130",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10167_tjgsfj_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10167_tjgsfj_2.skel",
+        "bytes": 118427,
+        "sha256": "105f1abf9d68166f4c516671205576c4e96f88a5134b8f6476d594d7feb4703a"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10167_tjgsfj_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10167_tjgsfj_2.atlas",
+        "bytes": 6635,
+        "sha256": "c7284f67e5a4d5f6576643a1e3d4a977f8658a071b502faed222fdfd46caf835"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10167_tjgsfj_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10167_tjgsfj_2.png",
+          "bytes": 90801,
+          "sha256": "cea48eeb0ef17a41a5d57802582ac18426eaaa066294a8c493c488236e7fa95e"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Black_Attack": 1.167,
+        "Black_Default": 0,
+        "Black_Die": 1,
+        "Black_Idle": 1.333,
+        "Black_Move": 1,
+        "Black_Skill": 1.167
+      },
+      "animationRoles": {
+        "idle": "Black_Idle",
+        "move": "Black_Move",
+        "deploy": null,
+        "die": "Black_Die",
+        "attack": {
+          "loop": "Black_Attack"
+        }
+      },
+      "hits": {
+        "Black_Attack": [
+          0.667
+        ],
+        "Black_Skill": [
+          0.667
+        ]
+      },
+      "bounds": {
+        "x": -123.293,
+        "y": -1.087,
+        "width": 302.726,
+        "height": 439.5
+      },
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_10169_tjgtsz_2/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10169_tjgtsz_2",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_25.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_25.ab",
+        "extractedSkeleton": "enemy_10169_tjgtsz_2.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "-3887881897280595973",
+          "textAssetPathId": "1050627077703685281",
+          "atlasAssetPathId": "-7682985314255687109",
+          "atlasTextAssetPathId": "8209264298743320981",
+          "materials": [
+            {
+              "materialPathId": "-623875463214432728",
+              "mainTexturePathId": "-4909641747380999318",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10169_tjgtsz_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10169_tjgtsz_2.skel",
+        "bytes": 101865,
+        "sha256": "560340757772a90cd2c5fab457fbf2006326773ff1e937770b4602d0f41b5977"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10169_tjgtsz_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10169_tjgtsz_2.atlas",
+        "bytes": 3707,
+        "sha256": "d7782773b7ed57dfe1729be117d575ee14e80ecce84ae2a9edd076d961b71eae"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10169_tjgtsz_2/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10169_tjgtsz_2.png",
+          "bytes": 79790,
+          "sha256": "4cb99adf0bcbd062cb20a224d0120d271ddc5bcdac97481a726ce5adcbd33f37"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "A_Attack": 1,
+        "A_Default": 0,
+        "A_Die": 1,
+        "A_Idle": 1.2,
+        "A_Move": 1.2,
+        "A_Skill_Begin": 0.267,
+        "A_Skill_End": 0.5,
+        "A_Skill_Loop": 1,
+        "B_Attack": 1,
+        "B_Default": 0,
+        "B_Die": 1,
+        "B_Idle": 1.2,
+        "B_Move": 1.2
+      },
+      "animationRoles": {
+        "idle": "A_Idle",
+        "move": "A_Move",
+        "deploy": null,
+        "die": "A_Die",
+        "attack": null
+      },
+      "hits": {
+        "A_Attack": [
+          0.5
+        ],
+        "B_Attack": [
+          0.5
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_10168_tjgly/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10168_tjgly",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_25.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_25.ab",
+        "extractedSkeleton": "enemy_10168_tjgly.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "-7177680532800204421",
+          "textAssetPathId": "-2019121446064479938",
+          "atlasAssetPathId": "-1130992431458746516",
+          "atlasTextAssetPathId": "7191360545468217966",
+          "materials": [
+            {
+              "materialPathId": "-6246086719739073280",
+              "mainTexturePathId": "-8391643077908995796",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10168_tjgly/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10168_tjgly.skel",
+        "bytes": 57877,
+        "sha256": "9e2a814a9808d59d25225c6197b98cbdfe2deb609161a7cd23f708bee0814269"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10168_tjgly/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10168_tjgly.atlas",
+        "bytes": 2031,
+        "sha256": "de4cf7f515363cadf1ec1d29d78d25a8a02c3db5433d38f036761ad041a2846c"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10168_tjgly/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10168_tjgly.png",
+          "bytes": 49030,
+          "sha256": "1ec6909cdc5ba7e003fe0156e2ec37bab455440a5e2ea4fbc785f79e52e90a27"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "F_Attack": 1,
+        "F_Default": 0,
+        "F_Die": 1,
+        "F_Idle": 1.333,
+        "F_Move": 1.333,
+        "F_Skill_Begin": 0.267,
+        "F_Skill_End": 0.567
+      },
+      "animationRoles": {
+        "idle": "F_Idle",
+        "move": "F_Move",
+        "deploy": null,
+        "die": "F_Die",
+        "attack": {
+          "loop": "F_Attack"
+        }
+      },
+      "hits": {
+        "F_Attack": [
+          0.367
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_3012_tjgcb/default/default": {
+      "kind": "enemy",
+      "id": "enemy_3012_tjgcb",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_26.ab",
+          "bytes": 4546349,
+          "md5": "0e7d939bfef8acaae7808fc030191cf0",
+          "sha256": "a0c995dbd52d1557608c6d9e23f33abae7ece2e6eb6932d922cbb8715bb80b0d",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_26.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_26.ab",
+        "extractedSkeleton": "enemy_3012_tjgcb.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "3347488504607577218",
+          "textAssetPathId": "1433230056804420590",
+          "atlasAssetPathId": "-4441275048170322854",
+          "atlasTextAssetPathId": "-5023357864685661518",
+          "materials": [
+            {
+              "materialPathId": "8900194701082435555",
+              "mainTexturePathId": "8455521271716704874",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_3012_tjgcb/default/default/a0c995dbd52d1557608c6d9e23f33abae7ece2e6eb6932d922cbb8715bb80b0d/enemy_3012_tjgcb.skel",
+        "bytes": 42810,
+        "sha256": "792487a56a91890d39ebc7bd33bb28c9ff2358427e2f91186ca5287ab4ce8827"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_3012_tjgcb/default/default/a0c995dbd52d1557608c6d9e23f33abae7ece2e6eb6932d922cbb8715bb80b0d/enemy_3012_tjgcb.atlas",
+        "bytes": 2544,
+        "sha256": "87acc9cd05d4f29275746f015bf7f3c7a3944a345f228d5f85690b1fcd00c19c"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_3012_tjgcb/default/default/a0c995dbd52d1557608c6d9e23f33abae7ece2e6eb6932d922cbb8715bb80b0d/enemy_3012_tjgcb.png",
+          "bytes": 39077,
+          "sha256": "2add3ca4a5624679baf3db11a1f2c5afacc96e58c99be2e34f2a074aa3554b9e"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 2,
+        "Move": 1.067,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "move": "Move",
+        "deploy": "Start",
+        "die": "Die",
+        "attack": null
+      },
+      "hits": {},
+      "bounds": {
+        "x": -141.387,
+        "y": -1.902,
+        "width": 297.62,
+        "height": 364.136
+      },
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_10164_tjgxb/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10164_tjgxb",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_25.ab",
+          "bytes": 6647325,
+          "md5": "3e4e36bb9d53c813ee283c66c69fcb2c",
+          "sha256": "ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_25.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_25.ab",
+        "extractedSkeleton": "enemy_10164_tjgxb.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "8835932498841581133",
+          "textAssetPathId": "-296635409589592212",
+          "atlasAssetPathId": "2500644721112471829",
+          "atlasTextAssetPathId": "-5304564034827860275",
+          "materials": [
+            {
+              "materialPathId": "7370048195201722798",
+              "mainTexturePathId": "7542174579726743050",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10164_tjgxb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10164_tjgxb.skel",
+        "bytes": 42336,
+        "sha256": "c8e075933eab75a3b5f9373eca73ecc2a960b5d8381e5d72372932e0268cbc74"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10164_tjgxb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10164_tjgxb.atlas",
+        "bytes": 3433,
+        "sha256": "41cb567a747297088a11c2d883d3c7f4fb104ade76fea295641b3c370c79dc67"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10164_tjgxb/default/default/ecf740d6f85e10e44a7a732291be98b3f296c0bf49dbf2259e42318430ef1745/enemy_10164_tjgxb.png",
+          "bytes": 53799,
+          "sha256": "83ca4405f116cb2f31207ab89bda5af763589048307a13b63d2b9051babdb8ce"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1,
+        "Default": 0,
+        "Die_A": 1,
+        "Die_B": 1,
+        "Idle": 2,
+        "Move": 1.067,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "move": "Move",
+        "deploy": "Start",
+        "die": "Die_A",
+        "attack": {
+          "loop": "Attack"
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.367
+        ]
+      },
+      "bounds": {
+        "x": -227.462,
+        "y": -1.426,
+        "width": 455,
+        "height": 377.5
+      },
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
+    },
+    "enemy/enemy_10058_cjfrog/default/default": {
+      "kind": "enemy",
+      "id": "enemy_10058_cjfrog",
+      "variant": "default",
+      "facing": "default",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "refs/arts/enm_art_1.ab",
+          "bytes": 2530435,
+          "md5": "50f31dd6c533f262beeea019497390e2",
+          "sha256": "74eff3a79ca550207cfebe8a02f09c4288e6a24620df291702816b5db10b7d3d",
+          "resourceVersion": "26-09-22-07-47-20_6c71fa",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/refs_arts_enm_art_1.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "refs/arts/enm_art_1.ab",
+        "extractedSkeleton": "enemy_10058_cjfrog.skel",
+        "originalPathIds": {
+          "skeletonDataAssetPathId": "9214608490726141488",
+          "textAssetPathId": "6094035602156761836",
+          "atlasAssetPathId": "-1587641906326924775",
+          "atlasTextAssetPathId": "4261439487783149346",
+          "materials": [
+            {
+              "materialPathId": "-5062308267397528724",
+              "mainTexturePathId": "-7722425093448188162",
+              "alphaTexturePathId": null,
+              "assignedAlphaTexture": {
+                "m_FileID": 0,
+                "m_PathID": "0"
+              },
+              "shader": {
+                "m_FileID": 2,
+                "m_PathID": "-6064382340973850767"
+              },
+              "keywords": [
+                "_USEALPHATEX_OFF",
+                "_USEBLEED_ON"
+              ],
+              "floats": {
+                "_BaselineZ": 0,
+                "_Cutoff": 0.10000000149011612,
+                "_DitherIntensity": 0,
+                "_OutlineMipLevel": 0,
+                "_OutlineReferenceTexWidth": 1024,
+                "_OutlineSmoothness": 1,
+                "_OutlineWidth": 3,
+                "_StencilComp": 8,
+                "_StencilRef": 1,
+                "_StraightAlphaInput": 0,
+                "_ThresholdEnd": 0.25,
+                "_Use8Neighbourhood": 1,
+                "_UseAlphaTex": 0,
+                "_UseBleed": 1,
+                "_UseDither": 0,
+                "_UseFixedFormula": 0,
+                "_UseTintBlack": 0
+              }
+            }
+          ]
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/enemy/enemy_10058_cjfrog/default/default/74eff3a79ca550207cfebe8a02f09c4288e6a24620df291702816b5db10b7d3d/enemy_10058_cjfrog.skel",
+        "bytes": 96511,
+        "sha256": "518ac33f70d410b064b90d7df1a93f39e28c0b5e0b20f6840eddddf0da2ae87f"
+      },
+      "atlas": {
+        "path": "models/enemy/enemy_10058_cjfrog/default/default/74eff3a79ca550207cfebe8a02f09c4288e6a24620df291702816b5db10b7d3d/enemy_10058_cjfrog.atlas",
+        "bytes": 2119,
+        "sha256": "25ec6cee49952495b91eed1c2fa81a8d6a7dbdc89e0cd757e8cfc68985828955"
+      },
+      "textures": [
+        {
+          "path": "models/enemy/enemy_10058_cjfrog/default/default/74eff3a79ca550207cfebe8a02f09c4288e6a24620df291702816b5db10b7d3d/enemy_10058_cjfrog.png",
+          "bytes": 64958,
+          "sha256": "5557bd5c2185241269c8188263bc4d4887e72900c79ec29af2c2038d707da842"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack_a": 1.633,
+        "Attack_b": 1.633,
+        "Default_a": 0,
+        "Default_b": 0,
+        "Die_a": 1,
+        "Die_b": 1,
+        "Idle_a": 2,
+        "Idle_b": 2,
+        "Move_a": 1.367,
+        "Move_b": 1.367,
+        "Skill": 2
+      },
+      "animationRoles": {
+        "idle": "Idle_a",
+        "move": "Move_a",
+        "deploy": null,
+        "die": "Die_a",
+        "attack": {
+          "loop": "Attack_a"
+        }
+      },
+      "hits": {
+        "Attack_a": [
+          0.567
+        ],
+        "Attack_b": [
+          0.567
+        ],
+        "Skill": [
+          0.7
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "e373d75397f711658b455e98656a56f7e8553eb4"
     }
   }
 }
