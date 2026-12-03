@@ -47,6 +47,8 @@ export function bladeNative(r, n) {
 }
 export const BLADE_FEATURES = {
   'skill:AtkDesWeaken': { covers: bladeNative, nativeClaim: () => ({ wrappers: 1 }),
+    stageSkillTimingOverrides: { AtkDesWeaken: { cooldown: v => Number.isFinite(v) && v > 0, initCooldown: v => Number.isFinite(v) && v >= 0 } },
+    stageSkillOverrides: { AtkDesWeaken: { duration: v => Number.isFinite(v) && v > 0 } },
     explains: /^Significantly decreases ATK of the unit with the highest ATK for a period of time$/,
     ability: { kind: 'bladeKnight', params: r => ({
       stat: 'atk', key: 'lfkght_s[weaken]', mods: { atkMul: 1 + r.skills[0].bb.atk },

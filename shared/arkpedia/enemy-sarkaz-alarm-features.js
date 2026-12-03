@@ -92,6 +92,8 @@ export function sentinelNative(r, n) {
 }
 export const SARKAZ_ALARM_FEATURES = Object.freeze({
   'talent:warn': { covers: sentinelNative,
+    // DM-MO-1 injects inert `revive.stop_duration: 400` on enemy_1073_dscout_2; sentinelNative has no Revive component.
+    stageInjectedParameters: { 'revive.stop_duration': { type: 'number', validate: v => Number.isFinite(v) && v >= 0 } },
     explains: text => text === 'When injured, issues an alarm to immediately enhance the ATK and DEF of all enemy units, and makes enemies in Standby immediately enter Combat-Ready mode',
     note: 'Original 0.2-second HP listener switches from protected mode into the one-shot alarm mode.' },
   'skill:Awake': { covers: sentinelNative, nativeClaim: (_p, n) => ({ wrappers: 1, active: Number(!!n.Undead) }),

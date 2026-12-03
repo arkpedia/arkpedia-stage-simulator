@@ -731,11 +731,11 @@
     "stages": {
       "total": 3936,
       "public": 564,
-      "loadable": 1452,
-      "capabilityBlocked": 2484,
+      "loadable": 1454,
+      "capabilityBlocked": 2482,
       "testOnly": 341,
-      "ready": 589,
-      "blocked": 2442,
+      "ready": 591,
+      "blocked": 2440,
       "nonCombat": 318,
       "catalogue": 905,
       "embedded": 1
@@ -763,10 +763,10 @@
         "total": 2166,
         "public": 151,
         "testOnly": 282,
-        "ready": 268,
-        "blocked": 1465,
-        "loadable": 677,
-        "capabilityBlocked": 1489
+        "ready": 269,
+        "blocked": 1464,
+        "loadable": 678,
+        "capabilityBlocked": 1488
       },
       "event": {
         "total": 171,
@@ -799,10 +799,10 @@
         "total": 525,
         "public": 1,
         "testOnly": 0,
-        "ready": 30,
-        "blocked": 494,
-        "loadable": 31,
-        "capabilityBlocked": 494
+        "ready": 31,
+        "blocked": 493,
+        "loadable": 32,
+        "capabilityBlocked": 493
       },
       "contingency_contract": {
         "total": 19,
@@ -59443,14 +59443,8 @@
       "name": "The Town of Taba",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1073_dscout_2",
-          "message": "Unsupported original enemy parameter: enemy_1073_dscout_2.revive.stop_duration"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1006_shield",
@@ -157227,14 +157221,8 @@
       "name": "Reality",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1104_lfkght_2",
-          "message": "Unsupported original enemy skill/SP override: enemy_1104_lfkght_2"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1103_wdkght_2",
@@ -282878,11 +282866,6 @@
             "ability:Will be tripped by a Stabilizer Chain, stunning itself and dealing Physical damage to nearby enemies.",
             "talent:RopeTriggerAbility"
           ]
-        },
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1104_lfkght_2",
-          "message": "Unsupported original enemy skill/SP override: enemy_1104_lfkght_2"
         }
       ],
       "dependencies": {
@@ -320070,18 +320053,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1104_lfkght_2",
-      "stages": [
-        "isw-sp_level_obt_roguelike_ro2_level_rogue2_ev-1",
-        "vec-08_act1vecb_08"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-sp_level_obt_roguelike_ro2_level_rogue2_ev-1"
-      ],
-      "id": "Unsupported original enemy skill/SP override: enemy_1104_lfkght_2"
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_1074_dbskar",
       "stages": [
@@ -322762,17 +322733,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Unsupported original enemy parameter: enemy_1075_dmgswd.revive.hp_ratio"
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1073_dscout_2.revive.stop_duration",
-      "stages": [
-        "dm-mo-1"
-      ],
-      "soleReportedBlockerStages": [
-        "dm-mo-1"
-      ],
-      "id": "Unsupported original enemy parameter: enemy_1073_dscout_2.revive.stop_duration"
     },
     {
       "kind": "enemy-parameters",

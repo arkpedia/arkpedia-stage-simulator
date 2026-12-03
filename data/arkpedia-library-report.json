@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1452,
-  "blocked": 2484,
-  "componentObjects": 9749,
-  "componentBytes": 24559973,
-  "manifestBytes": 1340790,
-  "inlineStageBytes": 33341883,
-  "referencedComponentBytes": 36688620,
+  "available": 1454,
+  "blocked": 2482,
+  "componentObjects": 9766,
+  "componentBytes": 24668847,
+  "manifestBytes": 1340628,
+  "inlineStageBytes": 33463318,
+  "referencedComponentBytes": 36818962,
   "priorities": [
     {
       "kind": "branch-program",
@@ -22218,17 +22218,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1104_lfkght_2",
-      "stages": [
-        "isw-sp_level_obt_roguelike_ro2_level_rogue2_ev-1",
-        "vec-08_act1vecb_08"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-sp_level_obt_roguelike_ro2_level_rogue2_ev-1"
-      ]
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_1074_dbskar",
       "stages": [
@@ -24797,16 +24786,6 @@
         "dm-8"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1073_dscout_2.revive.stop_duration",
-      "stages": [
-        "dm-mo-1"
-      ],
-      "soleReportedBlockerStages": [
-        "dm-mo-1"
-      ]
     },
     {
       "kind": "enemy-parameters",
