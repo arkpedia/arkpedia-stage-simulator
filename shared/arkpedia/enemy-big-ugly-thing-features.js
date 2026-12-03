@@ -59,7 +59,7 @@ export function bigUglyThingParams(r){
  const anim=k=>({dur:CLOCK.durations[k],hit:CLOCK.events[k]});
  return {
   attack:{radius:2.5,speed:8,splashTiles:1,meleeScale:t["combat.attack@mcmstr_rage_attack.atk_scale"],ranged:anim("Attack_2"),melee:anim("Attack_1")},
-  cut:{cooldown:cut.cooldown,initial:cut.initCooldown,radius:f32(1.7999999523162842),preferred:"trap_015_tree",anim:anim("Skill")},
+  cut:{cooldown:cut.cooldown,initial:cut.initCooldown,maxCount:cut.bb.max_cnt??cut.bb.max_cut,radius:f32(1.7999999523162842),preferred:"trap_015_tree",anim:anim("Skill")},
   // The record's 10 s revive; PRTS (and the owner's in-game check of the same field on Emperor's Blade) give full HP,
   // so _hpRechargeRatio 0.5 is not read as revive HP.
   rebirth:t["reborn.duration"],rebornHp:1,
@@ -72,6 +72,10 @@ const lines=new Set(BIG_UGLY_THING_ABILITIES.map(a=>a.text));
 export const BIG_UGLY_THING_FEATURES={
  // ability:First Form, talent:reborn, talent:combat and skill:cuttree are shared keys that defer to this contract.
  "talent:bird_run":{...feature,explains:text=>lines.has(text),nativeClaim:()=>({wrappers:2,active:2}),
+  stageSparseSkills:r=>isBigUglyThing(r)&&r.level===0?r.skills:null,
+  stageSkillSetOverride:(r,keys)=>isBigUglyThing(r)&&r.level===0&&keys.length===1&&keys[0]==="cuttree",
+  stageSkillTimingOverrides:{cuttree:{cooldown:v=>Number.isFinite(v)&&v>0,initCooldown:v=>Number.isFinite(v)&&v>=0}},
+  stageSkillOverrides:{cuttree:{max_cnt:v=>v===1}},
   note:"The Big Ugly Thing: splash shot or heavy melee, mushroom/stump cut, self-destruct revive, High Priest burn",ability:{kind:"bigUglyThing",params:bigUglyThingParams}},
  "skill:cut_tree":{...feature,note:"cut (talent:bird_run)"},
  "skill:bomb[reborning]":{...feature,note:"self-destruct at the revive (talent:bird_run)"},

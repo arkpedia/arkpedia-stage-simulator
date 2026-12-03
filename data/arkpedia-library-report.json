@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1454,
-  "blocked": 2482,
-  "componentObjects": 9766,
-  "componentBytes": 24668847,
-  "manifestBytes": 1340628,
-  "inlineStageBytes": 33463318,
-  "referencedComponentBytes": 36818962,
+  "available": 1462,
+  "blocked": 2474,
+  "componentObjects": 9818,
+  "componentBytes": 24824311,
+  "manifestBytes": 1340479,
+  "inlineStageBytes": 33716530,
+  "referencedComponentBytes": 37100113,
   "priorities": [
     {
       "kind": "branch-program",
@@ -19877,19 +19877,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr",
-      "stages": [
-        "dt-2",
-        "vi-7",
-        "vi-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "vi-7",
-        "vi-7_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1557_trcerb",
       "stages": [
@@ -20388,20 +20375,6 @@
         "level_act1vautochess_03-10"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Reeds rules have no matching terrain",
-      "stages": [
-        "lt-2_lt_10_02",
-        "lt-4_lt_13_04",
-        "lt-4_lt_14_04"
-      ],
-      "soleReportedBlockerStages": [
-        "lt-2_lt_10_02",
-        "lt-4_lt_13_04",
-        "lt-4_lt_14_04"
-      ]
     },
     {
       "kind": "enemy",
@@ -24666,16 +24639,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent addition: enemy_1352_eslime_2.Boom.add_count",
-      "stages": [
-        "cv-ex-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "cv-ex-6_challenge_mode"
-      ]
-    },
-    {
       "kind": "device-instance",
       "reason": "Scripted Waste Heat Vent lesson is not built",
       "stages": [
@@ -25540,26 +25503,6 @@
         "iberia_camp_r_29"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1264_durgrd_2.Rage.duration",
-      "stages": [
-        "ic-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "ic-ex-7_challenge_mode"
-      ]
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1258_durman_2.Evade.duration",
-      "stages": [
-        "ic-s-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "ic-s-1_challenge_mode"
-      ]
     },
     {
       "kind": "device-instance",

@@ -42,6 +42,7 @@ export function radioactiveNative(r,n){
 }
 export const RADIOACTIVE_FEATURES={
  'talent:Boom':{matchesRecord:isRadioactiveSlug,covers:radioactiveNative,explains:text=>text==='When defeated, deals heavy Arts damage in an area and causes all enemies on the field to gain 1 Energy.',
-  ability:{kind:'deathEnergyPulse',params:()=>({delay:.5,radius:1.25,scale:4,type:'arts',program:nativeBuffProgram('enemy_esabr_add_energy'),blackboard:{add_count:1},parentKey:'enemy_eslime_add_energy_global',silenceable:true})}},
+  stageAdditions:{'Boom.add_count':v=>Number.isSafeInteger(v)&&v>=1&&v<=1024},
+  ability:{kind:'deathEnergyPulse',params:r=>({delay:.5,radius:1.25,scale:4,type:'arts',program:nativeBuffProgram('enemy_esabr_add_energy'),blackboard:{add_count:r.talents.bb['Boom.add_count']},parentKey:'enemy_eslime_add_energy_global',silenceable:true})}},
  'native:radioactiveMelee':{matchesRecord:isRadioactiveSlug,covers:radioactiveNative,ability:{kind:'animatedMeleeAttack',params:r=>({type:'arts',animation:{clip:'Attack',duration:clocks.enemies[r.prefabKey].durations.Attack,releases:clocks.enemies[r.prefabKey].events.Attack.map(e=>e.time),maxScale:-1}})}},
 };

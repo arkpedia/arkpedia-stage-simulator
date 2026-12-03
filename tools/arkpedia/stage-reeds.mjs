@@ -34,7 +34,10 @@ export function reedsNativeReviewed(evidence = native) {
 }
 export function compileStageReeds(level, geometry, rules, evidence = native) {
   if (!geometry.tileLegend.some(t => REED_TILE_KEYS.includes(t.key))) {
-    if (Object.keys(rules?.reedTileParameters ?? {}).length || rules?.reedIgnitions?.length) throw Error('Reeds rules have no matching terrain');
+    if (rules?.reedIgnitions?.length) throw Error('Reeds rules have no matching terrain');
+    if (level?.mapData?.tiles?.some(t => REED_TILE_KEYS.includes(t.tileKey))) throw Error('Reeds tile export differs');
+    if (Object.keys(rules?.reedTileParameters ?? {}).some(k => !REED_TILE_KEYS.includes(k))) throw Error('Unsupported Reeds tile selector');
+    for (const bb of Object.values(rules?.reedTileParameters ?? {})) validateReedParameters(bb);
     return null;
   }
   if (!reedsNativeReviewed(evidence)) throw Error('Unreviewed Reeds source');
@@ -72,7 +75,7 @@ export async function prepareStageReeds({ root, rules, compiledRules, geometry }
     && !Object.keys(compiledRules?.reedTileParameters ?? {}).length && !compiledRules?.reedIgnitions?.length) return { reeds: null, sources: [] };
   const { level, source } = await readOriginalLevel(root, rules);
   const reeds = compileStageReeds(level, geometry, compiledRules), sources = [source];
-  for (const path of ['data/arkpedia-device-native-source.json', 'data/arkpedia-device-source.json'])
+  if (reeds) for (const path of ['data/arkpedia-device-native-source.json', 'data/arkpedia-device-source.json'])
     sources.push({ path, sha256: createHash('sha256').update(await readFile(join(root, path))).digest('hex') });
   return { reeds, sources };
 }

@@ -731,11 +731,11 @@
     "stages": {
       "total": 3936,
       "public": 564,
-      "loadable": 1454,
-      "capabilityBlocked": 2482,
+      "loadable": 1462,
+      "capabilityBlocked": 2474,
       "testOnly": 341,
-      "ready": 591,
-      "blocked": 2440,
+      "ready": 597,
+      "blocked": 2434,
       "nonCombat": 318,
       "catalogue": 905,
       "embedded": 1
@@ -763,10 +763,10 @@
         "total": 2166,
         "public": 151,
         "testOnly": 282,
-        "ready": 269,
-        "blocked": 1464,
-        "loadable": 678,
-        "capabilityBlocked": 1488
+        "ready": 274,
+        "blocked": 1459,
+        "loadable": 683,
+        "capabilityBlocked": 1483
       },
       "event": {
         "total": 171,
@@ -817,10 +817,10 @@
         "total": 227,
         "public": 22,
         "testOnly": 0,
-        "ready": 54,
-        "blocked": 151,
-        "loadable": 60,
-        "capabilityBlocked": 167
+        "ready": 55,
+        "blocked": 150,
+        "loadable": 63,
+        "capabilityBlocked": 164
       },
       "reclamation": {
         "total": 106,
@@ -53251,14 +53251,8 @@
       "name": "Slide Recoil",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "cv-ex-6_challenge_mode",
-          "message": "Unsupported enemy talent addition: enemy_1352_eslime_2.Boom.add_count"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1352_eslime_2",
@@ -59603,11 +59597,6 @@
             "skill:StartRun",
             "native-ability-wrappers:enemy_10001_trslim"
           ]
-        },
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1512_mcmstr",
-          "message": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr"
         }
       ],
       "dependencies": {
@@ -86488,14 +86477,8 @@
       "name": "Dangerous Cargo",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "ic-ex-7_challenge_mode",
-          "message": "Unsupported enemy talent multiplier: enemy_1264_durgrd_2.Rage.duration"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1021_bslime_2",
@@ -86873,14 +86856,8 @@
       "name": "Before Restart",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "ic-s-1_challenge_mode",
-          "message": "Unsupported enemy talent multiplier: enemy_1258_durman_2.Evade.duration"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1258_durman_2",
@@ -180838,13 +180815,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "stage-data",
-          "id": "Reeds terrain",
-          "message": "Reeds rules have no matching terrain"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1220_dzoms",
@@ -185279,14 +185250,8 @@
       "name": "Minuetto Doloroso",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "stage-data",
-          "id": "Reeds terrain",
-          "message": "Reeds rules have no matching terrain"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1140_merhd",
@@ -185398,13 +185363,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "stage-data",
-          "id": "Reeds terrain",
-          "message": "Reeds rules have no matching terrain"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1017_defdrn",
@@ -286750,14 +286709,8 @@
       "name": "Dissonant Chord",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1512_mcmstr",
-          "message": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1043_zomsbr",
@@ -286825,14 +286778,8 @@
       "name": "Dissonant Chord",
       "mode": "activity",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "enemy-parameters",
-          "id": "enemy_1512_mcmstr",
-          "message": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1043_zomsbr",
@@ -317632,20 +317579,6 @@
       "id": "Scheduled tide activation requires a controller"
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr",
-      "stages": [
-        "dt-2",
-        "vi-7",
-        "vi-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "vi-7",
-        "vi-7_challenge_mode"
-      ],
-      "id": "Unsupported original enemy skill/SP override: enemy_1512_mcmstr"
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1557_trcerb",
       "stages": [
@@ -318161,21 +318094,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Unsupported original enemy parameter: enemy_1047_sagent_2.stunattack.stun"
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Reeds rules have no matching terrain",
-      "stages": [
-        "lt-2_lt_10_02",
-        "lt-4_lt_13_04",
-        "lt-4_lt_14_04"
-      ],
-      "soleReportedBlockerStages": [
-        "lt-2_lt_10_02",
-        "lt-4_lt_13_04",
-        "lt-4_lt_14_04"
-      ],
-      "id": "Reeds rules have no matching terrain"
     },
     {
       "kind": "enemy",
@@ -322602,17 +322520,6 @@
       "id": "Unknown or duplicate predefined operator: char_235_jesica"
     },
     {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent addition: enemy_1352_eslime_2.Boom.add_count",
-      "stages": [
-        "cv-ex-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "cv-ex-6_challenge_mode"
-      ],
-      "id": "Unsupported enemy talent addition: enemy_1352_eslime_2.Boom.add_count"
-    },
-    {
       "kind": "device-instance",
       "reason": "Scripted Waste Heat Vent lesson is not built",
       "stages": [
@@ -323508,28 +323415,6 @@
         "iberia_camp_r_29"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1264_durgrd_2.Rage.duration",
-      "stages": [
-        "ic-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "ic-ex-7_challenge_mode"
-      ],
-      "id": "Unsupported enemy talent multiplier: enemy_1264_durgrd_2.Rage.duration"
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1258_durman_2.Evade.duration",
-      "stages": [
-        "ic-s-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "ic-s-1_challenge_mode"
-      ],
-      "id": "Unsupported enemy talent multiplier: enemy_1258_durman_2.Evade.duration"
     },
     {
       "kind": "device-instance",

@@ -129,7 +129,7 @@ export function bigUglyThing(p) {
 function validate(p) {
   const pos = v => Number.isFinite(v) && v > 0, anim = x => x && pos(x.dur) && x.hit >= 0 && x.hit <= x.dur;
   if (!p || !p.attack || !pos(p.attack.radius) || !pos(p.attack.speed) || !Number.isInteger(p.attack.splashTiles) || !pos(p.attack.meleeScale)
-    || !anim(p.attack.ranged) || !anim(p.attack.melee) || !p.cut || !pos(p.cut.cooldown) || !(p.cut.initial >= 0) || !pos(p.cut.radius)
+    || !anim(p.attack.ranged) || !anim(p.attack.melee) || !p.cut || !pos(p.cut.cooldown) || !(p.cut.initial >= 0) || p.cut.maxCount !== 1 || !pos(p.cut.radius)
     || !anim(p.cut.anim) || !pos(p.rebirth) || !(p.rebornHp > 0 && p.rebornHp <= 1) || !p.bomb || !(p.bomb.delay >= 0 && p.bomb.delay <= p.rebirth)
     || !pos(p.bomb.radius) || !pos(p.bomb.scale) || !pos(p.bomb.stun) || !p.priest || !Number.isFinite(p.priest.def)
     || !Number.isFinite(p.priest.res) || !Number.isFinite(p.priest.move) || !pos(p.priest.damage) || !pos(p.priest.interval))

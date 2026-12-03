@@ -1007,6 +1007,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   // The same source talent key has distinct reviewed HP-checker programs.
   'talent:Rage': { covers: (r, n) => wakerRageNative(r, n) || sig(r, 'Rage', ['attack_speed', 'move_speed'])
       && r.abilities.some(a => a.text.startsWith('When HP drops to 50%, ASPD and Movement Speed are greatly increased')),
+    stageMultipliers: { 'Rage.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
     ability: r => r.talents.groups.Rage.includes('duration')
       ? { kind: 'oneShotHpBuff', params: r => ({ threshold: 1, duration: r.talents.bb['Rage.duration'],
         aspd: r.talents.bb['Rage.attack_speed'], move: r.talents.bb['Rage.move_speed'], silenceable: true }) }
@@ -1057,6 +1058,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       && r.abilities.some(a => a.text === 'Upon death, deals Physical damage in an area and causes Originium pollution.'))
       || sig(r, 'Boom', ['atk_scale', 'ep_damage_ratio']),
     ability: r => isRadioactiveSlug(r)?RADIOACTIVE_FEATURES['talent:Boom'].ability:isExhaustedFlame(r) ? EXHAUSTED_FLAME_ABILITY : isFlamecaller(r) ? FLAMECALLER_ABILITY : null,
+    stageAdditions: RADIOACTIVE_FEATURES['talent:Boom'].stageAdditions,
     nativeClaim: (_p,n) => n.enemy_1294_duchns ? {active:2} : {},
     note: 'death blast is attached by the handbook-line feature',
     note: 'death blast, pollution and a storm boost when consumed',
@@ -1357,6 +1359,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       if (sig(r, 'Evade', ['duration', 'prob'])) return { mode: 'timed', prob: bb['Evade.prob'], duration: bb['Evade.duration'], silent: true };
       return { mode: 'low', prob: bb['Evade.prob'], duration: bb['Evade.duration'], ratio: bb['Evade.hp_ratio'], silent: true };
     } }),
+    stageMultipliers: { 'Evade.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
     note: 'physical dodge: unblocked, initial timed, or first low-HP', explains: (text, r) => (isPredator(r) && NETHERSEA_EXPLAINS(text, r))
       || text === 'Has a chance to dodge Physical attacks when not blocked'
       || text === 'Initially has 100% Physical Dodge for a period of time'
