@@ -165,6 +165,7 @@ SCOPED_OBJECTS = {
     'enemy_1111_ucommd': ['enemy_1111_ucommd','Default','Attack','Combat','Trigger'],
     'enemy_1111_ucommd_2': ['enemy_1111_ucommd_2','Default','Attack','Combat','Trigger'],
     'enemy_3002_ftrtal': ['enemy_3002_ftrtal','Default','HalfState','Attack','Trigger','DragonFire','DanceFire','DragonFire[Half]','DanceFire[Half]','HalfHp','NeutralTag','Dead','Log'],
+    'enemy_1115_embald': ['enemy_1115_embald','Default','Attack','Trigger','Invincible','BringDown','BlockFree'],
     'enemy_1505_frstar': ['enemy_1505_frstar','Default','Attack','Trigger','ArcticBlast','IceShield','Reborn','SleepImmune'],
     'enemy_2003_rockman': ['enemy_2003_rockman','Default','Combat','Attack','Trigger','StunAttack'],
     'enemy_2004_balloon': ['enemy_2004_balloon','Default','Fly','Combat','Trigger','Attack','Effect','TakeOff','Selector'],

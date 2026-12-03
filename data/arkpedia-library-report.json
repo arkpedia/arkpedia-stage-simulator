@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1362,
-  "blocked": 2574,
-  "componentObjects": 9211,
-  "componentBytes": 22671581,
-  "manifestBytes": 1336876,
-  "inlineStageBytes": 30889781,
-  "referencedComponentBytes": 33986209,
+  "available": 1364,
+  "blocked": 2572,
+  "componentObjects": 9222,
+  "componentBytes": 22702886,
+  "manifestBytes": 1336958,
+  "inlineStageBytes": 30951990,
+  "referencedComponentBytes": 34057211,
   "priorities": [
     {
       "kind": "branch-program",
@@ -23547,18 +23547,6 @@
         "pv-s-5_challenge_mode"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1115_embald",
-      "stages": [
-        "r8-11",
-        "r8-11_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "r8-11",
-        "r8-11_challenge_mode"
-      ]
     },
     {
       "kind": "grid-size",

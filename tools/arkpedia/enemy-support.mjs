@@ -137,6 +137,8 @@ export async function buildEnemySupport() {
       talulahFeatures: { path: 'shared/arkpedia/enemy-talulah-features.js', sha256: sha(await readFile(new URL('shared/arkpedia/enemy-talulah-features.js', root))) },
       frostNovaAnimations: { path: 'data/arkpedia-frostnova-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-frostnova-animations.json', root))) },
       frostNovaFeatures: { path: 'shared/arkpedia/enemy-frostnova-features.js', sha256: sha(await readFile(new URL('shared/arkpedia/enemy-frostnova-features.js', root))) },
+      embaldAnimations: { path: 'data/arkpedia-embald-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-embald-animations.json', root))) },
+      embaldFeatures: { path: 'shared/arkpedia/enemy-embald-features.js', sha256: sha(await readFile(new URL('shared/arkpedia/enemy-embald-features.js', root))) },
       lostColossusAnimations: { path: 'data/arkpedia-lost-colossus-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-lost-colossus-animations.json', root))) },
       jetmanAnimations: { path: 'data/arkpedia-jetman-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-jetman-animations.json', root))) },
       wanderingPuppetAnimations: { path: 'data/arkpedia-wandering-puppet-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-wandering-puppet-animations.json', root))) },

@@ -44,8 +44,9 @@ export function talulahFighter(p) {
       // Hostile ranged selectors take her (PRTS: Ursus crossbowmen prefer her at equal taunt; the Targeteers' shells).
       e.profile.enemyTargetable = true;
       e.base.rangeRadius = p.radius; e.markDirty?.();
-      // NeutralTag: mark_neutral[effect] (BLOCK_FREE, sleep immune), for life.
+      // NeutralTag: mark_neutral[effect] (BLOCK_FREE, sleep immune) and mark_neutral_ftrtal[effect], for life.
       b.addBuff(e, { key: p.mark, persist: true, flags: { unblockable: true } });
+      b.addBuff(e, { key: 'mark_neutral_ftrtal[effect]', persist: true });
       e.def = { ...e.def, immune: new Set([...(e.def.immune ?? []), 'sleep']) };
     },
     tick(b, e, a, dt) {

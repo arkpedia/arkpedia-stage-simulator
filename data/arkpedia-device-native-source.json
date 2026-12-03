@@ -80988,6 +80988,140 @@
     }
    ]
   },
+  "tile_infection": {
+   "bundle": "battle/prefabs/[uc]tiles.ab",
+   "asset": "dyn/battle/prefabs/[uc]tiles/tile_infection.prefab",
+   "components": [
+    {
+     "pathId": "-4592541271076587582",
+     "object": "tile_infection",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "6255163142357956546"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "8764313853837755128"
+      },
+      "m_Name": "",
+      "_tileKey": "tile_infection",
+      "_height": 0,
+      "_locateHeightOffset": 0,
+      "_forceBoxCollider": 0,
+      "_graphic": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_allGraphicList": [],
+      "_effect": "map_promote_01",
+      "_setHoldEffectToEffectHolder": 0,
+      "_data": {
+       "tileKey": "",
+       "heightType": 0,
+       "buildableType": 3,
+       "passableMask": 3,
+       "playerSideMask": 0,
+       "blackboard": [],
+       "effects": []
+      },
+      "_mapLayer": 0,
+      "_injectEnvDmgFlagToBlackboard": 1,
+      "_targetOptions": {
+       "targetSide": 3,
+       "targetMotion": 1,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 1,
+       "ignoreTargetFree": 1,
+       "ignoreAllyTargetFree": 1,
+       "ignoreHealFree": 1,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 1,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_sourceSide": 1,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": [
+          {
+           "attributeType": 1,
+           "formulaItem": 1,
+           "value": 0,
+           "loadFromBlackboard": 1,
+           "fetchBaseValueFromSourceEntity": 0
+          },
+          {
+           "attributeType": 7,
+           "formulaItem": 0,
+           "value": 0,
+           "loadFromBlackboard": 1,
+           "fetchBaseValueFromSourceEntity": 0
+          }
+         ]
+        },
+        "buffKey": "tile_infection",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "periodic_damage",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "common_acute_infection_buff_01",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 1,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 2,
+        "triggerCnt": 0,
+        "triggerInterval": 1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_clearBuffsWhenLeft": 0
+     },
+     "sha256": "3a5b0e17dd4e8db5d9f433cc143dfe78fcaf664081a87118f973013a4064884c"
+    }
+   ]
+  },
   "projectile_trap_allady": {
    "bundle": "battle/prefabs/[uc]projectiles.ab",
    "asset": "dyn/battle/prefabs/[uc]projectiles/projectile_trap_allady.prefab",
@@ -89812,6 +89946,31 @@
       "_undeadable": false,
       "_modifierKey": "",
       "_devideDamageFromAbilityCnt": false
+     }
+    ]
+   }
+  },
+  "periodic_damage": {
+   "templateKey": "periodic_damage",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_TRIGGER": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage, Assembly-CSharp",
+      "_damageType": "PURE",
+      "_damageKey": "damage",
+      "_ignoreForSp": true,
+      "_damageWithoutModify": false,
+      "_attackType": "BUFF",
+      "_isEnvDamage": true,
+      "_isUndeadable": false,
+      "_ignoreCancelReasonMask": "NONE",
+      "_instantKillLikeDamage": false,
+      "_isNotChangeableValue": false,
+      "_multiplierByKey": false,
+      "_multiplierKey": "cnt",
+      "_modifierKey": ""
      }
     ]
    }

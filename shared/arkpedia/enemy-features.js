@@ -21,6 +21,7 @@ import {THERESA_FEATURES,isTheresa,theresaNative} from './enemy-theresa-features
 import {PATRIOT_FEATURES,isPatriot,patriotNative} from './enemy-patriot-features.js';
 import {TALULAH_FEATURES} from './enemy-talulah-features.js';
 import { TALULAH_FIGHTER_FEATURES, isTalulahFighter, talulahFighterNative } from './enemy-talulah-fighter-features.js';
+import { EMBALD_FEATURES } from './enemy-embald-features.js';
 import { BOMB_FEATURES, isBombCart, bombCartNative } from './enemy-bomb-features.js';
 import { BLOOD_COLLECTOR_FEATURES } from './enemy-blood-collector-features.js';
 import { BONEGUARD_FEATURES, isBoneguard, boneguardNative, boneguardParams } from './enemy-boneguard-features.js';
@@ -584,6 +585,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ...(f.nativeClaim ? { nativeClaim: (p, n) => n?.enemy_3002_ftrtal ? {} : f.nativeClaim(p, n) } : {}),
     ...(f.ability ? { ability: r => isTalulahFighter(r) ? null : f.ability } : {}) }])),
   ...TALULAH_FIGHTER_FEATURES,
+  ...EMBALD_FEATURES,
   ...BOMB_FEATURES,
   ...BLOOD_COLLECTOR_FEATURES,
   ...BONEGUARD_FEATURES,

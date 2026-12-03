@@ -65,6 +65,28 @@ test('missing or unknown terrain parameters block compilation', () => {
   assert.throws(()=>compileStageTerrain(geometry),/Unsupported Active Originium/);
 });
 
+test('R8-11 cd_min/cd_max keys are accepted only when retained tile_infection native evidence is intact', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const nativeSource = JSON.parse(await readFile(new URL('../data/arkpedia-device-native-source.json', import.meta.url)));
+  const { geometry } = fixture(), tile = geometry.tileLegend.at(-1);
+  tile.blackboard = { atk: 0.5, attack_speed: 50, cd_max: 12, cd_min: 8, damage: 70, duration: 300 };
+  assert.deepEqual(compileStageTerrain(geometry), [
+    { row: 2, col: 7, kind: 'infection', damage: 70, atk: 0.5, aspd: 50, duration: 300 },
+  ]);
+
+  const badScript = structuredClone(nativeSource);
+  badScript.prefabs.tile_infection.components[0].data.m_Script.m_PathID = '0';
+  assert.throws(() => compileStageTerrain(geometry, { nativeSource: badScript }), /Unsupported Active Originium/);
+
+  const badMod = structuredClone(nativeSource);
+  badMod.prefabs.tile_infection.components[0].data._buffs[0].attributes.attributeModifiers[1].attributeType = 2;
+  assert.throws(() => compileStageTerrain(geometry, { nativeSource: badMod }), /Unsupported Active Originium/);
+
+  const cdTemplate = structuredClone(nativeSource);
+  cdTemplate.templates.periodic_damage.eventToActions.ON_BUFF_TRIGGER[0]._cdKey = 'cd_min';
+  assert.throws(() => compileStageTerrain(geometry, { nativeSource: cdTemplate }), /Unsupported Active Originium/);
+});
+
 test('mixed terrain strengths require a separate priority/replacement implementation', () => {
   const { geometry } = fixture();
   const tile = structuredClone(geometry.tileLegend.at(-1));
