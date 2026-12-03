@@ -32,12 +32,16 @@ function make(id) {
     entry: () => runInContext('selectedEntry()', context) };
 }
 
-test('direct Tentacle drop selects the deployed summon and its Retreat controls; occupied tiles inspect before placement', () => {
+test('direct Tentacle drop clears selection on deploy, then clicking the occupied tile selects the summon; occupied tiles inspect before placement', () => {
   const { battle, context, pick, entry } = make('char_110_deepcl');
   const dp = battle.dp; pick(3, 3);
   const token = battle.allyUnits.find(u => u.kind === 'token');
+  assert.ok(token);
+  assert.equal(context.selected, null); assert.equal(entry(), null);
+  assert.equal(context.pending, null); assert.equal(battle.dp, dp - 5);
+  pick(3, 3);
   assert.equal(context.selected, summonUnitId(token)); assert.equal(entry().kind, 'token');
-  assert.equal(entry().unit, token); assert.equal(context.pending, null); assert.equal(battle.dp, dp - 5);
+  assert.equal(entry().unit, token); assert.equal(context.pending, null);
   const stock = regularSummonCards(battle)[0].stock;
   context.selected = summonCardId('char_110_deepcl'); pick(3, 3);
   assert.equal(context.selected, summonUnitId(token)); assert.equal(context.battleError, '');
@@ -46,7 +50,7 @@ test('direct Tentacle drop selects the deployed summon and its Retreat controls;
   assert.equal(battle.dp, dp - 3); assert.deepEqual(battle.errors, []);
 });
 
-test('Modeler drop keeps facing pending, then facing release selects its actual device without losing source resources', () => {
+test('Modeler drop keeps facing pending, then facing release clears selection until the deployed device is clicked', () => {
   const { battle, context, pick, entry } = make('char_484_robrta');
   const dp = battle.dp; pick(3, 3);
   assert.equal(context.selected, summonCardId('char_484_robrta'));
@@ -54,8 +58,12 @@ test('Modeler drop keeps facing pending, then facing release selects its actual 
   assert.equal(battle.allyUnits.filter(u => u.kind === 'token').length, 0); assert.equal(battle.dp, dp);
   runInContext("confirmFacing('RIGHT')", context);
   const token = battle.allyUnits.find(u => u.kind === 'token');
-  assert.equal(context.selected, summonUnitId(token)); assert.equal(entry().kind, 'token');
+  assert.ok(token);
+  assert.equal(context.selected, null); assert.equal(entry(), null);
   assert.equal(token.dir, 'RIGHT'); assert.equal(context.pending, null); assert.equal(battle.dp, dp - 5);
+  pick(3, 3);
+  assert.equal(context.selected, summonUnitId(token)); assert.equal(entry().kind, 'token');
+  assert.equal(entry().unit, token);
   context.selected = summonCardId('char_484_robrta'); pick(3, 3);
   assert.equal(entry().unit, token); assert.equal(context.battleError, '');
   assert.equal(regularSummonCards(battle)[0].stock, 2); assert.deepEqual(battle.errors, []);
@@ -65,6 +73,9 @@ test('Modeler drop keeps facing pending, then facing release selects its actual 
 test('Mobile Riot Shield selection renders its stats and lifetime without a fictional token skill', () => {
   const { battle, context, pick, entry } = make('char_1034_jesca2');
   pick(3, 4);
+  assert.equal(context.selected, null);
+  pick(3, 4);
+  assert.equal(entry().kind, 'token');
   const token = entry().unit;
   assert.equal(token.defId, 'token_10032_jesca2_jckshd');
   assert.equal(entry().record.skill, null);

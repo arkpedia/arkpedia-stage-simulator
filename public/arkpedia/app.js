@@ -27,6 +27,7 @@ import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
+import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const escape = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -55,6 +56,7 @@ let renderer,
   selected,
   selectedToken,
   pending,
+  inspectingDeployed = false,
   paused = true,
   speed = 1,
   accumulator = 0,
@@ -405,7 +407,10 @@ async function start() {
     }).catch((error) => console.error('chibi preload failed', error));
     battle = new StandardBattle(data, selection, { seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
     metrics = createBattleMetrics(battle);
+    selected = null;
     selectedToken = null;
+    pending = null;
+    inspectingDeployed = false;
     speed = 1;
     showRoutes = false;
     workspace = document.createElement("section");
@@ -546,7 +551,7 @@ async function start() {
     };
     workspace.querySelector("#speed").onclick = () => {
       speed = speed === 1 ? 2 : 1;
-      workspace.querySelector("#speed").textContent = speed + "×";
+      drawHud();
     };
     workspace.querySelector("#restart").onclick = restart;
     workspace.querySelector("#exit").onclick = exit;
@@ -602,6 +607,7 @@ function restart() {
   paused = true;
   accumulator = 0;
   cancelPlacement();
+  inspectingDeployed = false;
   battleError = "";
   renderer.clear();
   workspace.querySelector(".result")?.remove();
@@ -625,7 +631,9 @@ async function exit() {
   landscapeRequired = false;
   battle = null;
   selected = null;
+  selectedToken = null;
   pending = null;
+  inspectingDeployed = false;
   prep();
   document.querySelector("#start").focus();
 }
@@ -640,7 +648,12 @@ function pick(row, col) {
       else { pending = { kind: 'stage-supply', tokenId: selectedToken, row, col, dir: null }; battleError = ''; }
       drawHud(); return;
     }
-    try { const unit = battle.deployToken(selectedToken, row, col); selected = unit.mem.stageSupplyId ?? null; selectedToken = null; }
+    try {
+      battle.deployToken(selectedToken, row, col);
+      selected = null;
+      selectedToken = null;
+      battleError = '';
+    }
     catch (e) { battleError = e.message; }
     pending = null;
     drawHud();
@@ -661,7 +674,10 @@ function pick(row, col) {
   if (occupied && onto?.kind === 'summon' && onto.config.targetsAlly && !onto.unit) {
     const error = placementError(selected, row, col);
     if (error) battleError = error;
-    else try { deployRegularSummon(battle, selected, row, col); } catch (e) { battleError = e.message; }
+    else try {
+      deployRegularSummon(battle, selected, row, col);
+      selected = null;
+    } catch (e) { battleError = e.message; }
     pending = null;
     drawHud();
     return;
@@ -684,7 +700,10 @@ function pick(row, col) {
     const error = placementError(selected, row, col);
     if (error) battleError = error;
     else if (entry.kind === 'summon' && !entry.config.chooseFacing) {
-      try { selected = summonUnitId(deployRegularSummon(battle, selected, row, col)); }
+      try {
+        deployRegularSummon(battle, selected, row, col);
+        selected = null;
+      }
       catch (e) { battleError = e.message; }
       pending = null;
     } else pending = { row, col, dir: null };
@@ -844,6 +863,16 @@ function drawHud() {
   pause.title = pauseLabel;
   pause.querySelector('span').textContent = paused ? '▶' : 'Ⅱ';
   workspace.querySelector("#paused-label").hidden = !paused || battle.finished;
+  const slowed = !paused && !battle.finished && isFocusActive();
+  workspace.querySelector('#battle-board').classList.toggle('slow-motion', slowed);
+  const speedButton = workspace.querySelector('#speed');
+  speedButton.textContent = `${speed}×`;
+  speedButton.classList.toggle('slowed', slowed);
+  const speedLabel = slowed
+    ? `Battle speed ${speed}× (tactical slow-motion ${FOCUS_SPEED}×)`
+    : `Battle speed ${speed}×`;
+  speedButton.title = speedLabel;
+  speedButton.setAttribute('aria-label', speedLabel);
   const tokenStrip = workspace.querySelector("#token-strip");
   const tokenCards = battle.stage.raw?.tokens ?? [];
   tokenStrip.hidden = tokenCards.length === 0;
@@ -896,7 +925,7 @@ function drawHud() {
           catch (e) { battleError = e.message; }
           drawHud(); return;
         }
-        selected = button.dataset.id;
+        selected = selected === button.dataset.id ? null : button.dataset.id;
         selectedToken = null;
         pending = null;
         battleError = "";
@@ -915,6 +944,7 @@ function drawHud() {
         )
           return;
         e.preventDefault();
+        const wasSelected = selected === button.dataset.id;
         selected = button.dataset.id;
         selectedToken = null;
         pending = null;
@@ -925,6 +955,7 @@ function drawHud() {
           x: e.clientX,
           y: e.clientY,
           moved: false,
+          wasSelected,
           over: null,
         };
         button.setPointerCapture(e.pointerId);
@@ -946,11 +977,16 @@ function drawHud() {
       button.onpointerup = (e) => {
         if (dragging?.id !== e.pointerId) return;
         const moved = dragging.moved,
+          wasSelected = dragging.wasSelected,
           tile = renderer.pickAt(e.clientX, e.clientY);
         dragging = null;
         workspace.querySelector(".drag-ghost")?.remove();
-        button.suppressClick = moved;
-        if (moved && tile) pick(tile.row, tile.col);
+        button.suppressClick = true;
+        if (!moved && wasSelected) {
+          selected = null;
+          battleError = "";
+          drawHud();
+        } else if (moved && tile) pick(tile.row, tile.col);
         else drawHud();
       };
       button.onlostpointercapture = (e) => {
@@ -1035,7 +1071,15 @@ function drawHud() {
     }
   }
   updateShelfTrack();
-  const b = selectedEntry(), unit = b?.unit;
+  let b = selectedEntry(), unit = b?.unit;
+  if (inspectingDeployed && (!unit?.alive || b.state === 'spent')) {
+    selected = null;
+    inspectingDeployed = false;
+    b = null;
+    unit = null;
+  } else {
+    inspectingDeployed = Boolean(selected && unit?.alive);
+  }
   let highlights = [];
   const command = workspace.querySelector('#command'), field = workspace.querySelector('#field-command');
   command.hidden = !b || battle.finished || (b.noCard || b.removedFromDeck) && !b.unit;
@@ -1073,6 +1117,8 @@ function drawHud() {
           else if (selectedEntry()?.spec.kind === 'firewall') battle.stageMainline17.activate(selected);
           else if (selectedEntry()?.spec.kind === 'cart-launchpoint') battle.stageCarts.activate(selected);
           else battle.manualStageDevices.activate(selected);
+          selected = null;
+          pending = null;
           battleError = '';
         } catch (e) { battleError = e.message; }
         drawHud();
@@ -1138,11 +1184,24 @@ function drawHud() {
       }
       field.innerHTML = unit ? `<svg class="field-frame" aria-hidden="true" viewBox="-100 -100 200 200"><path d="M0 -95L95 0L0 95L-95 0Z"/></svg><button id="retreat" aria-label="Retreat ${escape(b.name)}" title="${unit.s.flags.noRetreat ? 'Cannot retreat' : 'Retreat'}"${unit.s.flags.noRetreat ? ' disabled' : ''}><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="19" cy="5" r="3"/><path d="M7 12l6-3 5 3 5 3h6M18 12l-5 7 7 3 3 7M13 19l-5 9M4 5h7M4 5l3-3M4 5l3 3"/></svg></button>${!skillUnit.skill.noSkill && skillUnit.skill.kind !== "passive" ? `<button id="skill" aria-label="Activate skill"><img src="${skillIcon(b.kind === 'operator' ? b.build : battle.bench[b.ownerId].build)}" alt=""><span class="field-sp"></span></button>` : ''}${unit.mem?.regularSecondaryAction ? `<button id="secondary" aria-label="${escape(unit.mem.regularSecondaryAction.label)}"><span class="secondary-label">${escape(unit.mem.regularSecondaryAction.label)}</span><span class="field-sp"></span></button>` : ''}` : '';
       field.querySelector('#retreat')?.addEventListener('click', () => {
-        try { if (b.kind === 'token') retreatRegularSummon(battle, selected); else battle.retreatOperator(selected); } catch (e) { battleError = e.message; }
+        try {
+          if (b.kind === 'token') retreatRegularSummon(battle, selected);
+          else battle.retreatOperator(selected);
+          copyFlow?.cancel();
+          copyFlow = null;
+          pending = null;
+          battleError = '';
+        } catch (e) { battleError = e.message; }
         selected = null; drawHud();
       });
       field.querySelector('#secondary')?.addEventListener('click', () => {
-        try { battle.secondaryActionOperator(selected); } catch (e) { battleError = e.message; }
+        try {
+          if (battle.secondaryActionOperator(selected)) {
+            selected = null;
+            pending = null;
+            battleError = '';
+          }
+        } catch (e) { battleError = e.message; }
         drawHud();
       });
       field.querySelector('#skill')?.addEventListener('click', () => {
@@ -1150,7 +1209,11 @@ function drawHud() {
           if (flowingShapeDeck(b) && skillUnit === unit) {
             if (copyFlow?.active) cancelPlacement();
             else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
-          } else battle.activateOperator(skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId);
+          } else if (battle.activateOperator(skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId)) {
+            selected = null;
+            pending = null;
+            battleError = '';
+          }
         } catch (e) { battleError = e.message; }
         drawHud();
       });
@@ -1260,6 +1323,7 @@ function cancelPlacement() {
   selected = null;
   selectedToken = null;
   pending = null;
+  inspectingDeployed = false;
   workspace?.querySelector(".drag-ghost")?.remove();
 }
 function showDragGhost(x, y) {
@@ -1282,10 +1346,14 @@ function confirmFacing(dir) {
       if (!copyFlow?.confirm(dir)) throw Error('Copy selection was interrupted.');
       copyFlow = null;
     } else if (pending.kind === 'stage-supply') {
-      const unit = battle.deployToken(pending.tokenId, pending.row, pending.col, dir);
-      selected = unit.mem.stageSupplyId; selectedToken = null;
-    } else if (selectedEntry()?.kind === 'summon') selected = summonUnitId(deployRegularSummon(battle, selected, pending.row, pending.col, dir));
-    else battle.deployOperator(selected, pending.row, pending.col, dir);
+      battle.deployToken(pending.tokenId, pending.row, pending.col, dir);
+    } else if (selectedEntry()?.kind === 'summon') {
+      deployRegularSummon(battle, selected, pending.row, pending.col, dir);
+    } else {
+      battle.deployOperator(selected, pending.row, pending.col, dir);
+    }
+    selected = null;
+    selectedToken = null;
     pending = null;
     battleError = "";
   } catch (e) {
@@ -1429,17 +1497,37 @@ document.addEventListener("keydown", (e) => {
     drawHud();
   }
 });
+function isFocusActive() {
+  return isBattleFocused({
+    battle,
+    selectedEntry: selectedEntry(),
+    selectedToken,
+    pending,
+    dragging,
+    copyActive: Boolean(copyFlow?.active),
+    landscapeRequired,
+  });
+}
 function tick(now) {
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dt = 0,
     events = [];
   if (battle && !paused && !landscapeRequired && !battle.finished) {
-    accumulator += real * speed;
+    const rate = effectiveBattleSpeed({ baseSpeed: speed, paused: false, focused: isFocusActive() });
+    accumulator += real * rate;
     while (accumulator >= battle.dt && !battle.finished) {
       battle.step();
       accumulator -= battle.dt;
       dt += battle.dt;
+    }
+    if (dt > 0 && inspectingDeployed && selected) {
+      const b = selectedEntry();
+      if (!b?.unit?.alive || b.state === 'spent') {
+        selected = null;
+        inspectingDeployed = false;
+        drawHud();
+      }
     }
     events = battle.drainEvents();
   }
