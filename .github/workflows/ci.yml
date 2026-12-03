@@ -46,9 +46,11 @@ jobs:
       RENDER_E2E: '0'
       NO_COLOR: '1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -90,7 +92,7 @@ jobs:
       - name: Restore verified original level files
         id: original-levels
         if: ${{ inputs.scope != 'atomic-json' }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/arkpedia/original-level-blobs
           key: original-levels-${{ hashFiles('data/stage-rules/levels/*.json') }}
@@ -102,7 +104,7 @@ jobs:
 
       - name: Save verified original level files
         if: ${{ always() && inputs.scope != 'atomic-json' && steps.original-levels.outputs.cache-hit != 'true' && hashFiles('.cache/arkpedia/original-level-blobs/*.json') != '' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/arkpedia/original-level-blobs
           key: original-levels-${{ hashFiles('data/stage-rules/levels/*.json') }}
@@ -151,11 +153,13 @@ jobs:
     env:
       ARKPEDIA_SOURCE_NODE: node
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.13'
           cache: pip
