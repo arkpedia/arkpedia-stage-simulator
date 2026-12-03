@@ -339,3 +339,50 @@ for (const id of ['13-21', '13-21_adverse_environment']) {
     assert.equal(forms, 1);
   });
 }
+
+test('H13-4 adverse: BloodFog drops 2 mists per cast; BloodFog2 spawns Ambers every 2 s with 60 s mists and clears', async () => {
+  const stage = await load('h13-4_adverse_environment');
+  assert.equal(stage.enemies[BLOOD_LORD].skills.length, 2);
+  assert.equal(stage.enemies[BLOOD_LORD].skills[0].bb.max_target, 2);
+  assert.equal(stage.enemies[BLOOD_LORD_TWO].skills.length, 2);
+  assert.equal(stage.enemies[BLOOD_LORD_TWO].skills[0].bb.projectile_life_time, 60);
+  assert.equal(stage.enemies[BLOOD_LORD_TWO].skills[0].bb['enemy_blord2_fog[summon].interval'], 2);
+
+  const b1 = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [defaultBuild(mvp.operators.char_151_myrtle), defaultBuild(mvp.operators.char_123_fang)] }, { seed: 1 });
+  b1.life = 999; b1.step(); b1.setViewport('fullscreen-workspace'); b1.getPlayer('arkpedia').dp = 99;
+  const op1 = deploy(b1);
+  let op2 = null;
+  for (let r = 0; r < b1.regularMapSize.rows && !op2; r++) for (let c = 0; c < b1.regularMapSize.cols && !op2; c++) {
+    try { op2 = b1.deployOperator('char_123_fang', r, c, 'UP'); } catch { /* next tile */ }
+  }
+  assert.ok(op1 && op2);
+  b1.addBuff(op1, { key: 'test:undying', persist: true, flags: { undeadable: true } });
+  b1.addBuff(op2, { key: 'test:undying', persist: true, flags: { undeadable: true } });
+  const one = place(b1, BLOOD_LORD, 5, 5), mists = state(one, 'mists');
+  until(b1, () => b1.time >= 12, 13);
+  assert.equal(mists.mists, 2, 'BloodFog hits 2 operators in H13-4 adverse');
+
+  b1.stageBloodThrone.bombed();
+  until(b1, () => b1.enemies.some(e => e.alive && e.defId === BLOOD_LORD_TWO), b1.time + 1);
+  const two = b1.enemies.find(u => u.alive && u.defId === BLOOD_LORD_TWO), t0 = b1.time, ambers = state(two, 'ambers');
+  b1.addBuff(two, { key: 'test:hold', persist: true, flags: { noMove: true } });
+  until(b1, () => b1.time >= t0 + 28, t0 + 29);
+  assert.equal(ambers.ambers, 8, 'every 2 s over 15 s (0..14 s)');
+  assert.ok(bloodMists(b1).mists.some(m => m.source === two && m.p.lifetime === 60 && m.end - b1.time > 45), 'BloodFog2 mist lasts 60 s');
+
+  const b2 = battle(stage); b2.life = 999;
+  let last = 0, forms = 0;
+  b2.on('enemySpawn', ({ enemy }) => { if (enemy.defId === BLOOD_LORD_TWO) forms++; });
+  while (!b2.finished && b2.time < 900) {
+    b2.step();
+    b2.getPlayer('arkpedia').dp = 99; fullBombs(b2);
+    for (const d of b2.stageBombLoaders.entries.values()) if (d.state === 'ready' && b2.time >= 30) b2.stageBombLoaders.activate(d.id);
+    if (b2.time - last >= 3) { last = b2.time;
+      for (const e of b2.enemies) if (e.alive && !e.mem.stageDeviceId && !e.s.flags.untargetable && !e.s.flags.invulnerable && e.side === 'enemy')
+        strike(b2, e, e.defId === BLOOD_LORD_TWO ? 1e8 : 1e7); }
+  }
+  assert.equal(b2.reason, 'cleared');
+  assert.equal(b2.stageBloodThrone.alive, false);
+  assert.equal(forms, 1);
+});

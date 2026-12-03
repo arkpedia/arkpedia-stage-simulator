@@ -6,7 +6,7 @@ import records from '../data/arkpedia-enemy-records.json' with { type: 'json' };
 import native from '../data/arkpedia-enemy-native-abilities.json' with { type: 'json' };
 import clocks from '../data/arkpedia-enemy-clock-source.json' with { type: 'json' };
 import { enemySupport, nativeComponents } from '../shared/arkpedia/enemy-support.js';
-import { wintersScarNative, wintersScarParams } from '../shared/arkpedia/enemy-wintersscar-features.js';
+import { wintersScarNative, wintersScarParams, wintersScarStoryNative, wintersScarStoryParams } from '../shared/arkpedia/enemy-wintersscar-features.js';
 import { installEnemyFeatures } from '../server/sim/content/arkpedia-enemy-features.js';
 
 const id = 'enemy_1510_frstar2', rec = records.enemies[id].levels[0], p = wintersScarParams(rec);
@@ -96,5 +96,46 @@ test('compiled 6-16: the hidden Ice Crystals appear when she enters her second f
   assert.ok(fs, "Winter's Scar spawns"); assert.equal(active(), 2, 'both crystals active');
   for (const d of b.mvpStageDevices.filter(x => x.key === 'trap_010_frosts')) assert.equal(tileOf(d), 'NONE', 'crystal tile undeployable');
   assert.equal(b.stageBranches.hasNext('frstar_frosts'), false);
+  assert.deepEqual(b.errors, []);
+});
+
+test('story Winter\'s Scar (enemy_1510_frstar2_s): pinned, periodic 2000 pure self-damage, IceBurst (3.3, Skill_3), IceShield, no revive', () => {
+  const sid = 'enemy_1510_frstar2_s', srec = records.enemies[sid].levels[0], sp = wintersScarStoryParams(srec);
+  assert.equal(enemySupport(records.enemies[sid], clocks.prefabs, native).policy, 'stats-attacks-and-features');
+  assert.equal(wintersScarStoryNative(srec, nativeComponents(native, sid)), true);
+  assert.deepEqual([sp.blood.damage, sp.blood.interval, sp.shield.initial, sp.shield.count, sp.burst.initial], [2000, 1, 23, 3, 16]);
+  near(sp.burst.radius, 3.3, 1e-6);
+  const badTpl = structuredClone(native);
+  badTpl.templates.periodic_damage_without_modify.eventToActions.ON_BUFF_TRIGGER[0]._damageType = 'ARTS';
+  assert.equal(enemySupport(records.enemies[sid], clocks.prefabs, badTpl).policy, null);
+
+  const op = chessRec({ id: 'frstar2s-target', stats: { maxHp: 1e8, atk: 0, def: 0, res: 0, blockCnt: 0 }, skill: null });
+  const h = makeBattle({ content: 'none', autoFinish: false, timeLimit: 120,
+    defs: { chess: { [op.chessId]: op }, enemies: { [sid]: structuredClone(srec) } },
+    units: [{ chessId: op.chessId, row: 9, col: 9 }, { chessId: op.chessId, row: 12, col: 2 }, { chessId: op.chessId, row: 10, col: 6 }],
+    setup: installEnemyFeatures });
+  const b = h.b; b.start(); for (const u of b.allyUnits) b.addBuff(u, { key: 'hold', flags: { disarm: true } });
+  const [within, far, frozen] = b.allyUnits;
+  b.applyStatus(frozen, 'freeze', { duration: 40 });
+  const e = b.spawnEnemy(sid, { pos: [9, 6] }); b.addBuff(e, { key: 'hold', persist: true, flags: { noMove: true } });
+  const selfTicks = [], bursts = [];
+  b.on('damaged', c => {
+    if (c.target === e && c.dmg?.tags?.includes('periodic')) selfTicks.push({ t: b.time, amount: c.amount, type: c.type });
+    if (c.source === e && c.dmg?.tags?.includes('frstar2IceBurst')) bursts.push({ u: c.target, t: b.time, amount: c.amount });
+  });
+  h.run(5.1);
+  assert.equal(e.stats.attacks, 0); assert.equal(e.profile.noAttack, true); assert.ok(e.def.immune.has('sleep'));
+  assert.equal(selfTicks.length, 5); assert.ok(selfTicks.every(x => x.amount === 2000 && x.type === 'true'));
+  h.run(sp.burst.initial + sp.burst.anim.hit + .2 - b.time);
+  assert.equal(bursts.filter(x => x.u === within).length, 1, 'radius 3.3 hits distance 3');
+  assert.equal(bursts.filter(x => x.u === far).length, 0, 'distance 5 is outside');
+  assert.equal(bursts.filter(x => x.u === frozen).length, 1);
+  near(bursts.find(x => x.u === within).amount, e.s.atk);
+  near(bursts.find(x => x.u === frozen).amount, e.s.atk * 2);
+  assert.ok(within.s.flags.cold);
+  h.run(sp.shield.initial + sp.shield.anim.hit + .2 - b.time);
+  assert.equal(b.noDeployTiles?.size, 3);
+  b.dealDamage(null, e, { amount: 1e9, type: 'true' }); h.run(.1);
+  assert.equal(e.alive, false, 'no reborn');
   assert.deepEqual(b.errors, []);
 });

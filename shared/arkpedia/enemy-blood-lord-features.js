@@ -178,8 +178,8 @@ export function bloodLordTwoNative(r, n) {
 const surgeCross = () => BLOOD_SURGE_CROSS.map(p => [...p]);
 export function bloodLordParams(r) {
   const [fog, fountain] = r.skills;
-  return { mist: { ...bloodMistParams({ ...fog.bb, ...fog.bbStr }), initial: fog.initCooldown, cooldown: fog.cooldown,
-    cast: clip('A_Skill_1'), release: hit('A_Skill_1') },
+  return { mist: { ...bloodMistParams({ ...fog.bb, ...fog.bbStr }), targets: fog.bb.max_target, initial: fog.initCooldown,
+    cooldown: fog.cooldown, cast: clip('A_Skill_1'), release: hit('A_Skill_1') },
   surge: { duration: fountain.bb.duration, interval: fountain.bb.interval, cast: clip('A_Skill_2'), release: hit('A_Skill_2'), cross: surgeCross() },
   markCheck: .5 };
 }
@@ -204,12 +204,19 @@ export const BLOOD_LORD_FEATURES = Object.freeze({
   'skill:BloodFog': { matchesRecord: isBloodLord, covers: bloodLordNative, nativeClaim: () => ({ wrappers: 2, active: 1 }),
     explains: text => lines.has(text), ability: r => ({ kind: 'bloodLord', params: () => bloodLordParams(r) }),
     dependsOn: r => [r.skills[0].bbStr.enemy_key],
+    stageSparseSkills: r => r.skills,
+    stageSkillSetOverride: (record, keys) => isBloodLord(record) && same(keys, ['BloodFog']),
+    stageSkillOverrides: { BloodFog: { max_target: v => Number.isInteger(v) && v >= 1 } },
     note: 'Duq\'arael, first form: Blood Mist on a random operator; undying, his defeat makes the Throne of Blood surge and revive him' },
   'skill:BloodFountain': { matchesRecord: isBloodLord, covers: bloodLordNative, ability: null,
     note: 'Duq\'arael, first form: Blood Surge from the Throne (implemented with skill:BloodFog, kind bloodLord)' },
   'skill:BloodFog2': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, nativeClaim: () => ({ wrappers: 2, active: 3 }),
     ability: r => ({ kind: 'bloodLordTwo', params: () => bloodLordTwoParams(r) }),
     dependsOn: r => [r.skills[0].bbStr.enemy_key, r.skills[0].bbStr['enemy_blord2_fog[summon].enemy_key']],
+    stageSparseSkills: r => r.skills,
+    stageSkillSetOverride: (record, keys) => isBloodLordTwo(record) && same(keys, ['BloodFog2']),
+    stageSkillOverrides: { BloodFog2: { projectile_life_time: v => Number.isFinite(v) && v > 0,
+      'enemy_blord2_fog[summon].interval': v => Number.isFinite(v) && v > 0 } },
     note: 'Duq\'arael, second form: Crimson Edict, Sunken Death, Blood Affliction and his Sanctuary/heal aura' },
   'skill:BloodFountain2': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, ability: null,
     note: 'Sunken Death (implemented with skill:BloodFog2, kind bloodLordTwo)' },

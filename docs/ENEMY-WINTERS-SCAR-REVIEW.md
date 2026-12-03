@@ -63,5 +63,5 @@ The Ice Crystal, FrostNova, Faust, Turret, reward-device, Power Armor, Twigs and
 ## Boundaries
 
 - **The frozen double** is read as applying to IceBurst only, as the handbook says: its buff component attaches during the cast. Normal attacks are not doubled.
-- **6-17** (`enemy_1510_frstar2_s`: fake attacks, a `blood` periodic-damage talent, one-shot skills) is not admitted yet.
+- **`enemy_1510_frstar2_s` (6-17):** admitted via `wintersScarStoryNative` / `wintersScarStory` (`Fake_Attack`/`Fake_Combat` -> `noAttack`, `SleepImmune`, `blood.damage: 2000` sourceless pure damage every `1` s via `periodic_damage_without_modify`, `IceShield` radius `2`, `IceBurst` radius `f32(3.3)` on `Skill_3`, no revive). Stage `6-17` itself remains parked because `char_002_amiya`, `char_017_huang`, and `char_367_swllow` have `skillIndex: -1` and are actively triggered by `ACTIVATE_PREDEFINED` interleaved with blocking `STORY` actions in wave 1.
 - **Effects.** The crystal-spawn and rebirth effects are not played.

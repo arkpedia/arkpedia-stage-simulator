@@ -173,7 +173,7 @@ This batch publishes 13-21 and 13-21 adverse (1,173 available; main story 442 of
   - A second call while casting is refused.
   - A Point within 2.1 marks itself and starts the next cast.
 - **Blood Affliction:** ticks 1, 2 and 3 s after the hit; the penalty ends with it.
-- **Headless clears:** 13-21 and 13-21 adverse. Bombs held at full SP are sent from 30 s, the Throne falls, and one second form appears and is knocked out.
+- **Headless clears:** 13-21, 13-21 adverse, and H13-4 adverse (`h13-4_adverse_environment`). Bombs held at full SP are sent from 30 s, the Throne falls, and one second form appears and is knocked out. In H13-4 adverse, sparse `overwrittenData.skills` stage overrides update `BloodFog.max_target` to `2` (two distinct targets per cast) and `BloodFog2` (`projectile_life_time: 60`, `enemy_blord2_fog[summon].interval: 2`) while retaining `BloodFountain` and `BloodFountain2`.
 
 ## Not checked
 

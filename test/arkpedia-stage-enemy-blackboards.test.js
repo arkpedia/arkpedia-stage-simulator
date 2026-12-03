@@ -113,3 +113,15 @@ test('DM-EX-6 variants replace corrupt viewer overrides with verified original a
     assert.ok(p.localSources.some(s => s.path.includes('/original-level-blobs/')));
   }
 });
+
+test('JT8-1 sets Ursus Civilian dead.value to 0 and rejects positive, fractional, non-finite or unknown overrides', async () => {
+  const p = await planStage(context, 'jt8-1'); assert.deepEqual(p.blockers, []);
+  assert.equal(p.stage.enemies.enemy_3001_upeopl.talents.bb['dead.value'], 0);
+  const base = ENEMY_RECORDS.enemies.enemy_3001_upeopl.levels[0];
+  const apply = blackboard => applyStageEnemyBlackboard(base, { level: 0, blackboard });
+  assert.equal(apply([{ key: 'dead.value', value: 0 }]).talents.bb['dead.value'], 0);
+  assert.equal(apply([{ key: 'dead.value', value: -2 }]).talents.bb['dead.value'], -2);
+  for (const entries of [[{ key: 'dead.value', value: 1 }], [{ key: 'dead.value', value: -0.5 }],
+    [{ key: 'dead.value', value: Infinity }], [{ key: 'dead.other', value: 0 }]])
+    assert.throws(() => apply(entries), /Unsupported original enemy parameter/);
+});

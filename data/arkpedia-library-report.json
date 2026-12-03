@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1364,
-  "blocked": 2572,
-  "componentObjects": 9222,
-  "componentBytes": 22702886,
-  "manifestBytes": 1336958,
-  "inlineStageBytes": 30951990,
-  "referencedComponentBytes": 34057211,
+  "available": 1366,
+  "blocked": 2570,
+  "componentObjects": 9240,
+  "componentBytes": 22756449,
+  "manifestBytes": 1336863,
+  "inlineStageBytes": 31012478,
+  "referencedComponentBytes": 34126493,
   "priorities": [
     {
       "kind": "branch-program",
@@ -20437,16 +20437,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_3001_upeopl.dead.value",
-      "stages": [
-        "ig-4_act2vmulti_04",
-        "ig-ex-4_act2vmulti_ex04",
-        "jt8-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Unsupported stage-local enemy reference",
       "stages": [
@@ -25760,22 +25750,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1547_blord",
-      "stages": [
-        "h13-4_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_1547_blord_2",
-      "stages": [
-        "h13-4_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "stage-rules",
       "reason": "Unsupported Kindling Revenant beam rule",
       "stages": [
@@ -30646,14 +30620,6 @@
       "id": "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-9-c",
       "stages": [
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-9-c"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3002_ftrtal_s",
-      "stages": [
-        "jt8-1"
       ],
       "soleReportedBlockerStages": []
     },

@@ -8,8 +8,8 @@ import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import native from '../data/arkpedia-enemy-native-abilities.json' with { type: 'json' };
 import { ENEMY_RECORDS } from './helpers/enemyHarness.js';
 import { nativeComponents } from '../shared/arkpedia/enemy-support.js';
-import { talulahFighterNative, talulahFighterParams, patrolCaptainNative, patrolCaptainParams, NEUTRAL_MARK }
-  from '../shared/arkpedia/enemy-talulah-fighter-features.js';
+import { talulahFighterNative, talulahFighterParams, talulahFighterStoryNative, talulahFighterStoryParams,
+  patrolCaptainNative, patrolCaptainParams, NEUTRAL_MARK } from '../shared/arkpedia/enemy-talulah-fighter-features.js';
 import { canTargetEnemy, aggroCmp } from '../server/sim/targeting.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
@@ -107,4 +107,35 @@ test('in R8-8 the Crossbowmen and the Targeteers take her: ranged selectors incl
   const before = []; b.on('death', ({ unit }) => { if (unit === f) before.push(b.life); }, { priority: 1000 });
   assert.ok(until(b, () => !f.alive, 400), 'she falls with no operator to protect her');
   assert.equal(before[0] - atDeath, 2, 'her death costs exactly 2');
+});
+
+test('JT8-1 story Talulah (enemy_3002_ftrtal_s) is pinned and unlocked; civilians cost 0 LP in JT8-1 and she costs 2 LP on death', async () => {
+  const storyId = 'enemy_3002_ftrtal_s', f = record(storyId), n = nativeComponents(native, storyId);
+  assert.equal(talulahFighterStoryNative(f, n), true);
+  assert.equal(talulahFighterStoryNative({ ...f, applyWay: 'RANGED' }, n), false);
+  assert.equal(talulahFighterStoryNative(f, nativeComponents(native, 'enemy_1503_talula')), false);
+  const p = talulahFighterStoryParams(f);
+  assert.deepEqual([p.radius, p.shot, p.lifeOnDeath, p.half.defPct, p.half.resPct], [0, null, -2, .5, .5]);
+  assert.deepEqual([p.skills[0].initial, p.skills[0].cooldown, p.skills[0].add, p.skills[0].ramp, p.skills[0].radius], [5, 100, 200, 15, 100]);
+  assert.deepEqual([p.skills[1].initial, p.skills[1].cooldown, p.skills[1].scale, p.skills[1].radius], [35, 35, 10, 2.5]);
+
+  const b = battle(await load('jt8-1'));
+  b.life = 10;
+  assert.ok(until(b, () => b.enemies.some(e => e.alive && e.defId === storyId), 30), 'story Talulah spawns');
+  const t = b.enemies.find(e => e.alive && e.defId === storyId);
+  const civ = b.enemies.find(e => e.alive && e.defId === 'enemy_3001_upeopl');
+  assert.ok(civ);
+  assert.deepEqual([t.side, t.profile.noAttack, !!t.s.flags.unblockable, t.def.immune.has('sleep')], ['enemy', true, true, true]);
+  const breath = [];
+  b.on('damaged', c => { if (c.dmg?.tags?.includes('talulahFighterBreath') || (c.dmg?.tags?.includes('periodic') && c.target?.defId === 'enemy_3001_upeopl')) breath.push(c); });
+  until(b, () => breath.length > 0, 25);
+  assert.ok(breath.length > 0, 'Burning Breath reaches Ursus Civilians');
+  assert.equal(t.stats.attacks, 0, 'no basic attacks');
+  b.dealDamage(null, t, { amount: t.s.maxHp * 0.6, type: 'true', sourceless: true });
+  b.step();
+  assert.ok(t.findBuff('ftrtal_t_halfhp[up]'), 'half-HP DEF/RES buff activates');
+  assert.equal(b.life, 10, 'spared/burned civilians with dead.value 0 cost 0 LP');
+  b.dealDamage(null, t, { amount: 1e7, type: 'true', sourceless: true });
+  assert.equal(t.alive, false);
+  assert.equal(b.life, 8, 'killing story Talulah still costs 2 LP');
 });

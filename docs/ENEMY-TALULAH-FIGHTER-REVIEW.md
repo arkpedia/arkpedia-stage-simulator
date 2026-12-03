@@ -73,6 +73,7 @@ The 1.2 radius comes from PRTS: the trigger collider is not retained. Her two co
 - **Life points:** killing her takes exactly 2 life points; her exit takes none.
 - **Victory:** the stage clears once every counted enemy is gone.
 - **R8-8:** Crossbowman bolts and Targeteer shells hit her. At equal taunt a Crossbowman ranks her ahead of an operator, but not ahead of a higher-taunt one. With nobody protecting her she falls (exactly 2 life points).
+- **JT8-1 (`enemy_3002_ftrtal_s` + `enemy_3001_upeopl` `dead.value: 0`):** `enemy_3002_ftrtal_s` is pinned on enemy side (`_sideTypeIndex: 1`, `noAttack: true`, `mark_neutral[effect]` unblockable + sleep-immune, `upeople_t` `dead.value: -2`, `halfhp` +50% DEF/RES, `DragonFire` `range_radius: 100` / `DanceFire` `10x` Arts targeting opposing operators, targetable neutrals, and Ursus Civilians). In compiled `jt8-1`, civilians cost `0` LP on death (`dead.value` stage override supports non-positive integers on `talent:dead`) while killing `enemy_3002_ftrtal_s` still costs `2` LP.
 
 Of the published stages, only the Captain and Raider definitions changed (37 bundles, Chapter 8 and events). With no neutral unit on the map their behaviour is unchanged.
 

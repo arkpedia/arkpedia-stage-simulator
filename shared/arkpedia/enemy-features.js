@@ -20,7 +20,7 @@ import {COCOON_CAGE_FEATURES} from './enemy-cocoon-cage-features.js';
 import {THERESA_FEATURES,isTheresa,theresaNative} from './enemy-theresa-features.js';
 import {PATRIOT_FEATURES,isPatriot,patriotNative} from './enemy-patriot-features.js';
 import {TALULAH_FEATURES} from './enemy-talulah-features.js';
-import { TALULAH_FIGHTER_FEATURES, isTalulahFighter, talulahFighterNative } from './enemy-talulah-fighter-features.js';
+import { TALULAH_FIGHTER_FEATURES, isTalulahFighter, talulahFighterNative, isTalulahFighterStory, talulahFighterStoryNative, talulahFighterStoryParams } from './enemy-talulah-fighter-features.js';
 import { EMBALD_FEATURES } from './enemy-embald-features.js';
 import { BOMB_FEATURES, isBombCart, bombCartNative } from './enemy-bomb-features.js';
 import { BLOOD_COLLECTOR_FEATURES } from './enemy-blood-collector-features.js';
@@ -577,13 +577,13 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...THERESA_FEATURES,
   ...PATRIOT_FEATURES,
   ...TALULAH_FEATURES,
-  // Talulah, the Fighter shares Talulah's talent and skill keys; her runtime is on her own Burning Breath line.
+  // Talulah, the Fighter shares Talulah's talent and skill keys; her neutral runtime is on Burning Breath and her JT8-1 story variant is on halfhp.
   ...Object.fromEntries(Object.entries(TALULAH_FEATURES).map(([key, f]) => [key, { ...f,
-    matchesRecord: r => f.matchesRecord(r) || isTalulahFighter(r),
-    covers: (r, n) => isTalulahFighter(r) ? talulahFighterNative(r, n) : f.covers(r, n),
-    ...(f.explains ? { explains: (text, r) => !isTalulahFighter(r) && f.explains(text, r) } : {}),
-    ...(f.nativeClaim ? { nativeClaim: (p, n) => n?.enemy_3002_ftrtal ? {} : f.nativeClaim(p, n) } : {}),
-    ...(f.ability ? { ability: r => isTalulahFighter(r) ? null : f.ability } : {}) }])),
+    matchesRecord: r => f.matchesRecord(r) || isTalulahFighter(r) || isTalulahFighterStory(r),
+    covers: (r, n) => isTalulahFighter(r) ? talulahFighterNative(r, n) : isTalulahFighterStory(r) ? talulahFighterStoryNative(r, n) : f.covers(r, n),
+    ...(f.explains ? { explains: (text, r) => !isTalulahFighter(r) && !isTalulahFighterStory(r) && f.explains(text, r) } : {}),
+    ...(f.nativeClaim ? { nativeClaim: (p, n) => n?.enemy_3002_ftrtal ? {} : n?.enemy_3002_ftrtal_s ? { wrappers: 4, active: 2 } : f.nativeClaim(p, n) } : {}),
+    ...(f.ability ? { ability: r => isTalulahFighter(r) ? null : isTalulahFighterStory(r) ? { kind: 'talulahFighterStory', params: talulahFighterStoryParams } : f.ability } : {}) }])),
   ...TALULAH_FIGHTER_FEATURES,
   ...EMBALD_FEATURES,
   ...BOMB_FEATURES,
@@ -1001,7 +1001,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     note: 'no life loss when spared; one life on death; not counted', nativeClaim: () => ({ active: 1 }),
     explains: text => text === 'Does not deplete Life Points when spared, but will deplete a Life Point upon dying'
       || text === 'Does not count towards the defeated enemies counter' },
-  'talent:dead': { covers: r => sig(r, 'dead', ['value']), note: 'the spared civilian life value' },
+  'talent:dead': { covers: r => sig(r, 'dead', ['value']),
+    stageOverrides: { 'dead.value': v => Number.isSafeInteger(v) && v <= 0 },
+    note: 'the spared civilian life value' },
   // The same source talent key has distinct reviewed HP-checker programs.
   'talent:Rage': { covers: (r, n) => wakerRageNative(r, n) || sig(r, 'Rage', ['attack_speed', 'move_speed'])
       && r.abilities.some(a => a.text.startsWith('When HP drops to 50%, ASPD and Movement Speed are greatly increased')),

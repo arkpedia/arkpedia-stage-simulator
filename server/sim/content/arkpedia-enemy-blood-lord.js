@@ -44,7 +44,8 @@ const unroot = (b, e, a) => {
  * OnAttack. UNDEADABLE: an HP-zero attempt starts BloodFountain instead (INVINCIBLE; the Throne's Blood Surge at the
  * clip's OnAttack; the clip's end kills him). Without the Throne's buff he dies `markCheck` s in. */
 export function bloodLord(p) {
-  if (!(p?.mist && p.surge && p.mist.cooldown > 0 && p.mist.release <= p.mist.cast && p.surge.release <= p.surge.cast))
+  if (!(p?.mist && p.surge && p.mist.cooldown > 0 && p.mist.release <= p.mist.cast && p.surge.release <= p.surge.cast
+    && (p.mist.targets == null || (Number.isInteger(p.mist.targets) && p.mist.targets >= 1))))
     throw Error('Invalid Duq\'arael parameters');
   const fountain = (b, e, a) => {
     if (a.cast) { a.cast = null; unroot(b, e, a); }
@@ -78,15 +79,20 @@ export function bloodLord(p) {
       a.fog -= dt;
       if (a.cast) {
         const c = a.cast; c.t += dt;
-        if (!c.released && c.t + 1e-9 >= p.mist.release) { c.released = true; a.mists++; bloodMists(b).release(e, c.at[1], c.at[0], p.mist); }
+        if (!c.released && c.t + 1e-9 >= p.mist.release) {
+          c.released = true;
+          for (const [r, col] of c.ats) { a.mists++; bloodMists(b).release(e, col, r, p.mist); }
+        }
         if (c.t + 1e-9 >= p.mist.cast) { a.cast = null; unroot(b, e, a); }
         return;
       }
       if (a.fog > 1e-9 || !e.deployed) return;
-      const target = pick(b, b.allies().filter(live));
-      if (!target) return;
+      const pool = b.allies().filter(live);
+      if (!pool.length) return;
+      const n = p.mist.targets ?? 1;
+      const targets = n === 1 ? [pick(b, pool)] : b.rng.shuffle([...pool]).slice(0, n);
       a.fog = p.mist.cooldown;
-      a.cast = { t: 0, released: false, at: [Math.round(target.y), Math.round(target.x)] };
+      a.cast = { t: 0, released: false, ats: targets.map(t => [Math.round(t.y), Math.round(t.x)]) };
       root(b, e, a, 'Skill_1', p.mist.cast);
     },
     death(c, b, e, a) {
