@@ -195,7 +195,7 @@ export async function prepareStageDeviceInstances({ root, rules, compiledRules, 
     const path = 'data/arkpedia-flux-reflector-source.json', bytes = await readFile(join(root, path));
     sources.push({ path, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
-  if (devices.some(d => stageDeviceSpec(d)?.carapace || stageDeviceSpec(d)?.twigs || stageDeviceSpec(d)?.powerArmor || stageDeviceSpec(d)?.reward || stageDeviceSpec(d)?.magicCircuit || stageDeviceSpec(d)?.manual || stageDeviceSpec(d)?.capturable || stageDeviceSpec(d)?.electricCoil || stageDeviceSpec(d)?.turret || stageDeviceSpec(d)?.flowGenerator || stageDeviceSpec(d)?.gramophone || stageDeviceSpec(d)?.demolition || stageDeviceSpec(d)?.scenery || stageDeviceSpec(d)?.mine)) {
+  if (devices.some(d => stageDeviceSpec(d)?.carapace || stageDeviceSpec(d)?.twigs || stageDeviceSpec(d)?.powerArmor || stageDeviceSpec(d)?.reward || stageDeviceSpec(d)?.magicCircuit || stageDeviceSpec(d)?.manual || stageDeviceSpec(d)?.capturable || stageDeviceSpec(d)?.electricCoil || stageDeviceSpec(d)?.turret || stageDeviceSpec(d)?.flowGenerator || stageDeviceSpec(d)?.gramophone || stageDeviceSpec(d)?.demolition || stageDeviceSpec(d)?.scenery || stageDeviceSpec(d)?.mine || stageDeviceSpec(d)?.frostsFriend || stageDeviceSpec(d)?.oreFriend)) {
     const path = 'data/arkpedia-device-native-source.json', bytes = await readFile(join(root, path));
     sources.push({ path, sha256: createHash('sha256').update(bytes).digest('hex') });
   }

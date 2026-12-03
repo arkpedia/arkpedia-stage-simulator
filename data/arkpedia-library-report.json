@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1358,
-  "blocked": 2578,
-  "componentObjects": 9194,
-  "componentBytes": 22616705,
-  "manifestBytes": 1336747,
-  "inlineStageBytes": 30780143,
-  "referencedComponentBytes": 33864343,
+  "available": 1362,
+  "blocked": 2574,
+  "componentObjects": 9211,
+  "componentBytes": 22671581,
+  "manifestBytes": 1336876,
+  "inlineStageBytes": 30889781,
+  "referencedComponentBytes": 33986209,
   "priorities": [
     {
       "kind": "branch-program",
@@ -20557,19 +20557,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "FrostNova's Originium Ice Crystal",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro1_level_rogue1_4-8",
-        "r8-5",
-        "r8-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "r8-5",
-        "r8-5_challenge_mode"
-      ]
-    },
-    {
       "kind": "device-instance",
       "reason": "Scheduled device activation requires a controller: trap_008_farm",
       "stages": [
@@ -23571,18 +23558,6 @@
       "soleReportedBlockerStages": [
         "r8-11",
         "r8-11_challenge_mode"
-      ]
-    },
-    {
-      "kind": "device",
-      "id": "Patriot's Originium Altar",
-      "stages": [
-        "r8-6",
-        "r8-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "r8-6",
-        "r8-6_challenge_mode"
       ]
     },
     {

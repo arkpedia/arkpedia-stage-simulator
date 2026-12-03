@@ -3,6 +3,7 @@ import { stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { readStageOutcomes } from './content/arkpedia-stage-outcomes.js';
 import { spawnWitheredAltar } from './content/arkpedia-stage-withered-altars.js';
 import { altarSelectsUnit } from '../../shared/arkpedia/device-runtime.js';
+import { enemyStealthed } from './targeting.js';
 import { installStageWorker } from './content/arkpedia-stage-workers.js';
 import { installStageMine, installPredefinedMines } from './content/arkpedia-stage-mines.js';
 import { installRangeSupply } from './content/arkpedia-stage-range-supplies.js';
@@ -971,8 +972,7 @@ export class StandardBattle extends Battle {
         while (d.sp + 1e-9 >= cost) {
           d.sp = Math.max(0, d.sp - cost);
           const tiles = pulseTiles(d.row, d.col);
-          for (const unit of this.allies()) {
-            if (unit.hidden || !tiles.some(([r, c]) => r === Math.round(unit.y) && c === Math.round(unit.x))) continue;
+          for (const unit of pulseTargets(this, tiles, spec)) {
             this.applyStatus(unit, spec.status, { duration: spec.duration });
           }
           this.fx('explode', { x: d.col, y: d.row, r: 1, kind: 'cold' });
@@ -980,16 +980,13 @@ export class StandardBattle extends Battle {
       } else if (def.pulse) {
         const spec = def.pulse;
         d.sp += spec.spPerSecond * dt;
-        while (d.sp >= spec.spCost) {
-          d.sp -= spec.spCost;
+        while (d.sp + 1e-9 >= spec.spCost) {
+          d.sp = Math.max(0, d.sp - spec.spCost);
           const tiles = pulseTiles(d.row, d.col);
-          for (const u of this.units) {
-            if (!u.alive || !u.deployed || !altarSelectsUnit(u)) continue;
-            const r = Math.round(u.y), c = Math.round(u.x);
-            if (!tiles.some(([tr, tc]) => tr === r && tc === c)) continue;
+          for (const u of pulseTargets(this, tiles, spec)) {
             this.emit('stagePulse', { unit: u, device: d });
             if (u.mem?.pulseImmune || u.profile?.pulseImmune) continue;
-            this.dealDamage(null, u, { amount: spec.damage, type: 'true', sourceless: true, ignoreSelect: true, tags: ['device', 'pulse'] });
+            this.dealDamage(null, u, { amount: spec.damage, type: 'true', sourceless: true, ignoreSelect: spec.ignoreTargetFree !== false, tags: ['device', 'pulse'] });
           }
           this.fx('explode', { x: d.col, y: d.row, r: 1.5, kind: 'pulse' });
         }
@@ -1025,4 +1022,26 @@ export class StandardBattle extends Battle {
     }
   }
 
+}
+
+function pulseTargets(battle, tiles, spec) {
+  const inRange = u => {
+    const r = Math.round(u.y), c = Math.round(u.x);
+    return tiles.some(([tr, tc]) => tr === r && tc === c);
+  };
+  if (spec.targetSide === 'enemy') {
+    return battle.enemies.filter(u => {
+      if (!u.alive || !u.deployed || u.hidden || u.side !== 'enemy') return false;
+      if (!altarSelectsUnit(u) || u.mem?.stageUnitDevice) return false;
+      if (spec.ignoreTargetFree === false) {
+        const f = u.s.flags;
+        if (f.untargetable || f.targetFree || f.sleep || (f.stealth && enemyStealthed(u))) return false;
+      }
+      return inRange(u);
+    });
+  }
+  if (spec.targetSide === 'ally' || !spec.targetSide && spec.status) {
+    return battle.allies().filter(u => !u.hidden && inRange(u));
+  }
+  return battle.units.filter(u => u.alive && u.deployed && altarSelectsUnit(u) && inRange(u));
 }

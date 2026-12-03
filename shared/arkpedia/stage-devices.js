@@ -28,6 +28,7 @@ import { leakMarkerNativeReviewed } from './stage-mainline17-devices.js';
 import { heatVentNativeReviewed } from './stage-heat-vent.js';
 import { cartsNativeReviewed } from './stage-carts.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
+import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-friendly-devices.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
@@ -74,6 +75,11 @@ export const STAGE_DEVICES = Object.freeze({
     keys: Object.freeze(['trap_010_frosts']), staticLevelReview: true,
     tile: Object.freeze({ pass: 'FLY', build: 'NONE' }),
     statusPulse: Object.freeze({ status: 'cold', duration: 10, spCost: 15, spPerSecond: 1, range: 'x-1' }),
+  }),
+  "FrostNova's Originium Ice Crystal": Object.freeze({
+    keys: Object.freeze(['trap_022_frosts_friend']), staticLevelReview: true, frostsFriend: true,
+    tile: Object.freeze({ pass: 'FLY', build: 'NONE' }),
+    statusPulse: Object.freeze({ status: 'cold', duration: 10, spCost: 15, spPerSecond: 1, range: 'x-1', targetSide: 'enemy', ignoreTargetFree: false }),
   }),
   'EP14 Mechanics Controller': Object.freeze({
     // PRTS: every unit on an Originium pollution tile loses 80% natural SP
@@ -220,6 +226,13 @@ export const STAGE_DEVICES = Object.freeze({
     keys: Object.freeze(['trap_011_ore']), altar: true,
     pulse: Object.freeze({ damage: 500, spCost: 7, spPerSecond: 1, range: 'x-1' }),
   }),
+  "Patriot's Originium Altar": Object.freeze({
+    // PRTS 爱国者的源石祭坛 (R8-6): ally-side auto-recovery/auto-trigger pulse,
+    // initial 0, SP cost 15, 2,000 True damage to enemy characters in x-1, obeying _ignoreTargetFree: 0.
+    keys: Object.freeze(['trap_023_ore_friend']), staticLevelReview: true, oreFriend: true,
+    tile: Object.freeze({ pass: 'FLY', build: 'NONE' }),
+    pulse: Object.freeze({ damage: 2000, spCost: 15, spPerSecond: 1, range: 'x-1', targetSide: 'enemy', ignoreTargetFree: false }),
+  }),
 });
 
 export const SUPPORTED_STAGE_DEVICE_NAMES = Object.freeze(Object.keys(STAGE_DEVICES));
@@ -229,7 +242,7 @@ export function stageDeviceSpec(device) {
   const spec = STAGE_DEVICES[device?.name];
   // A hidden Turret or Ice Crystal is accepted only when an activation branch switches it on (Faust's ballistae).
   if (!spec || spec.keys && !spec.keys.includes(device.key) || spec.staticLevelReview && !spec.scheduled && device.hidden !== false
-    && !((spec.turret || spec.statusPulse || spec.flame || spec.guard) && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
+    && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard) && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
       || spec.activatable && device.hidden === true && device.scheduledActivation === true && typeof device.alias === 'string'
       // A Loading Point a Bloodcalling Altar's ActiveOutset reveals on the Altar's tile.
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
@@ -239,6 +252,8 @@ export function stageDeviceSpec(device) {
     || spec.reward && !rewardDeviceNativeReviewed(device.key)
     || spec.magicCircuit && !(spec.resonator ? resonatorNativeReviewed() : spec.reflector ? fluxReflectorNativeReviewed() : magicCircuitNativeReviewed())
     || spec.altar && !altarSelectorReviewed()
+    || spec.frostsFriend && !frostsFriendNativeReviewed()
+    || spec.oreFriend && !oreFriendNativeReviewed()
     || spec.mine && !mineNativeReviewed()
     || spec.demolition && !demolitionNativeReviewed()
     || spec.scenery && !sceneryNativeReviewed(device.key)
