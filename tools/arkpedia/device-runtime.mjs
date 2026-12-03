@@ -65,6 +65,9 @@ export const DEVICE_FAMILIES = {
   revenantGunDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1], skillLevel: [1], direction: ['LEFT'] }) },
   // The skill level is the unlock order; `branchId?` is the core's branch, if it has one.
   revenantCoreDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1, 2, 3, 4], skillLevel: [1, 2, 3, 4] }, ['branchId?']) },
+  gasControllerDefinition: { module: 'stage-gas-controller', variants: keySet([''], {
+    level: levels(30), skillLevel: [1], skillIndex: [0], direction, interval: [0.5], levelAdd: [1], damage: [7, 10],
+  }) },
 };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 

@@ -17,6 +17,7 @@ export const DEVICE_RUNTIME_INDEX=Object.freeze([
     selected:stage=>has(stage,'cartLaunchpoint')||has(stage,'cartRoad')||token(stage,'cart-road')},
   ordinary('shieldguards','shieldguard','StageShieldguards',()=>import('./arkpedia-stage-shieldguards.js')),
   ordinary('burdenbeasts','burdenbeast','StageBurdenbeasts',()=>import('./arkpedia-stage-burdenbeasts.js')),
+  ordinary('gasControllers','gasController','StageGasControllers',()=>import('./arkpedia-stage-gas-controllers.js')),
   {...ordinary('bloodAltars','bloodAltar','StageBloodAltars',()=>import('./arkpedia-stage-blood-altars.js')),
     create:(m,b,stage)=>new m.StageBloodAltars(b,devices(stage),stage.geometry,stage)},
   {...ordinary('bombLoaders','bombLoader','StageBombLoaders',()=>import('./arkpedia-stage-bomb-loaders.js')),

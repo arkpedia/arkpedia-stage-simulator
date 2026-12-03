@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { compileTwigsInstance } from './stage-twigs.mjs';
+import { GAS_CONTROLLER, GAS_SKILL, GAS_BOSS_BUFF, gasControllerDefinition } from '../../shared/arkpedia/stage-gas-controller.js';
+import DEVICE_SOURCE from '../../data/arkpedia-device-source.json' with { type: 'json' };
 import { stageDeviceSpec } from '../../shared/arkpedia/stage-devices.js';
 import { readOriginalLevel } from './original-level.mjs';
 import { readFile } from 'node:fs/promises';
@@ -105,6 +107,59 @@ function altarRevealsLoader(p, all) {
     && (e.overrideSkillBlackboard ?? []).some(row => row.key === 'ActiveOutset.alias' && strRow(row) === p.alias)).length === 1;
 }
 
+/** Validate a Gas Controller instance, retaining its DB-merged blackboard and reviewing `lt-3_lt_08_03`'s `intervel: 0.5` typo. */
+export function compileGasControllerInstance(p, level) {
+  const inst = p?.inst;
+  if (inst?.characterKey !== GAS_CONTROLLER || !Number.isSafeInteger(inst.level) || inst.level < 1 || inst.level > 30
+    || ![0, 'PHASE_0'].includes(inst.phase) || inst.potentialRank !== 0 || inst.favorPoint !== 0
+    || p.skillIndex !== 0 || p.mainSkillLvl !== 1 || p.hidden !== false
+    || !Number.isInteger(p.position?.row) || !Number.isInteger(p.position?.col)
+    || p.uniEquipIds?.length || p.masterInfos?.length || p.overrideTalents != null)
+    throw Error('Unsupported original Gas Controller instance');
+  const direction = originalDeviceDirection(p.direction);
+  const actions = (level?.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => f.actions ?? []));
+  if (actions.some(a => p.alias && a.key === p.alias || a.key === GAS_CONTROLLER))
+    throw Error('Scheduled device activation requires a controller: trap_115_gasctrl');
+  const levelJson = JSON.stringify(level ?? {});
+  if (levelJson.includes(GAS_BOSS_BUFF) || levelJson.includes('legion_gas_add_damage_level'))
+    throw Error('Unsupported Gas Controller boss level modifier');
+  if (!level?.globalBuffs?.some(g => g.prefabKey === 'legion_mode_enemy_boost'))
+    throw Error('Gas Controller requires legion_mode_enemy_boost stage danger');
+  const defaults = Object.fromEntries((DEVICE_SOURCE.skills?.[GAS_SKILL]?.levels?.[0]?.blackboard ?? []).map(r => [r.key, r.value]));
+  const values = { interval: defaults.interval, level_add: defaults.level_add, damage: defaults.damage };
+  if (p.overrideSkillBlackboard != null) {
+    if (!Array.isArray(p.overrideSkillBlackboard)) throw Error('Malformed Gas Controller blackboard override');
+    const seen = new Set();
+    for (const row of p.overrideSkillBlackboard) {
+      if (!row || typeof row.key !== 'string' || seen.has(row.key))
+        throw Error(`Duplicate or invalid Gas Controller blackboard key: ${row?.key}`);
+      seen.add(row.key);
+      if (row.valueStr != null && row.valueStr !== '' || !Number.isFinite(row.value))
+        throw Error(`Invalid Gas Controller blackboard operand: ${row.key}`);
+      if (row.key === 'intervel') {
+        if (p.overrideSkillBlackboard.some(r => r.key === 'interval') || row.value !== defaults.interval)
+          throw Error('Unsupported Gas Controller blackboard override: intervel');
+        values.interval = row.value;
+        continue;
+      }
+      if (!['interval', 'level_add', 'damage'].includes(row.key))
+        throw Error(`Unsupported Gas Controller blackboard override: ${row.key}`);
+      values[row.key] = row.value;
+    }
+  }
+  const instance = {
+    level: inst.level,
+    skillLevel: p.mainSkillLvl,
+    skillIndex: p.skillIndex,
+    direction,
+    interval: values.interval,
+    levelAdd: values.level_add,
+    damage: values.damage,
+  };
+  gasControllerDefinition(instance);
+  return instance;
+}
+
 /** Static devices need original instances: viewer names omit skill overrides and activation. */
 export function validateStaticDeviceInstances(devices, level, instances = {}) {
   const reviewed = devices.filter(d => stageDeviceSpec(d)?.staticLevelReview);
@@ -114,9 +169,13 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       && (!stageDeviceSpec(d)?.guard || p.alias === d.alias));
     if (matching.length !== 1) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = matching[0];
-    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17;
+    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;
     if (spec.twigs) {
       instances[`${d.key}:${d.row}:${d.col}`] = compileTwigsInstance(p, level);
+      continue;
+    }
+    if (spec.gasController) {
+      instances[`${d.key}:${d.row}:${d.col}`] = compileGasControllerInstance(p, level);
       continue;
     }
     // A training level with Waste Heat Vents (CV-TR-1) is a scripted lesson: its waves place its own operators and it
@@ -195,7 +254,7 @@ export async function prepareStageDeviceInstances({ root, rules, compiledRules, 
     const path = 'data/arkpedia-flux-reflector-source.json', bytes = await readFile(join(root, path));
     sources.push({ path, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
-  if (devices.some(d => stageDeviceSpec(d)?.carapace || stageDeviceSpec(d)?.twigs || stageDeviceSpec(d)?.powerArmor || stageDeviceSpec(d)?.reward || stageDeviceSpec(d)?.magicCircuit || stageDeviceSpec(d)?.manual || stageDeviceSpec(d)?.capturable || stageDeviceSpec(d)?.electricCoil || stageDeviceSpec(d)?.turret || stageDeviceSpec(d)?.flowGenerator || stageDeviceSpec(d)?.gramophone || stageDeviceSpec(d)?.demolition || stageDeviceSpec(d)?.scenery || stageDeviceSpec(d)?.mine || stageDeviceSpec(d)?.frostsFriend || stageDeviceSpec(d)?.oreFriend || stageDeviceSpec(d)?.burdenbeast)) {
+  if (devices.some(d => stageDeviceSpec(d)?.carapace || stageDeviceSpec(d)?.twigs || stageDeviceSpec(d)?.powerArmor || stageDeviceSpec(d)?.reward || stageDeviceSpec(d)?.magicCircuit || stageDeviceSpec(d)?.manual || stageDeviceSpec(d)?.capturable || stageDeviceSpec(d)?.electricCoil || stageDeviceSpec(d)?.turret || stageDeviceSpec(d)?.flowGenerator || stageDeviceSpec(d)?.gramophone || stageDeviceSpec(d)?.demolition || stageDeviceSpec(d)?.scenery || stageDeviceSpec(d)?.mine || stageDeviceSpec(d)?.frostsFriend || stageDeviceSpec(d)?.oreFriend || stageDeviceSpec(d)?.burdenbeast || stageDeviceSpec(d)?.gasController)) {
     const path = 'data/arkpedia-device-native-source.json', bytes = await readFile(join(root, path));
     sources.push({ path, sha256: createHash('sha256').update(bytes).digest('hex') });
   }

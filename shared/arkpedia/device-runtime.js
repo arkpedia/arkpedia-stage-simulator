@@ -66,6 +66,7 @@ export const hiddenTunnelDefinition = single('hiddenTunnelDefinition');
 export const leakMarkerDefinition = single('leakMarkerDefinition');
 export const weakeningNodeDefinition = single('weakeningNodeDefinition');
 export const revenantCoreDefinition = single('revenantCoreDefinition');
+export const gasControllerDefinition = single('gasControllerDefinition');
 export const magicCircuitDefinition = (instance, id = 'trap_062_magicstart') => compiledDeviceDefinition('magicCircuitDefinition', id, instance);
 export const electricCoilDefinition = instance => compiledDeviceDefinition('electricCoilDefinition', '', instance && {
   ...instance, elite: instance.elite ?? 0, potential: instance.potential ?? 0, skill_index: instance.skill_index ?? 0,

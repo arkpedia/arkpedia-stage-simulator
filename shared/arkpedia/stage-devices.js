@@ -30,6 +30,7 @@ import { heatVentNativeReviewed } from './stage-heat-vent.js';
 import { cartsNativeReviewed } from './stage-carts.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-friendly-devices.js';
+import { gasControllerNativeReviewed } from './stage-gas-controller.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
@@ -241,6 +242,11 @@ export const STAGE_DEVICES = Object.freeze({
     tile: Object.freeze({ pass: 'FLY', build: 'NONE' }),
     pulse: Object.freeze({ damage: 2000, spCost: 15, spPerSecond: 1, range: 'x-1', targetSide: 'enemy', ignoreTargetFree: false }),
   }),
+  'Gas Controller': Object.freeze({
+    // PRTS 毒雾塔控制 (Stationary Security Service LT-8): ally-side invincible trap whose global aura inflicts
+    // True environment damage to selectable allied characters every 0.5 s, scaling with Danger Level.
+    keys: Object.freeze(['trap_115_gasctrl']), staticLevelReview: true, gasController: true, maxLevel: 30,
+  }),
 });
 
 export const SUPPORTED_STAGE_DEVICE_NAMES = Object.freeze(Object.keys(STAGE_DEVICES));
@@ -287,6 +293,7 @@ export function stageDeviceSpec(device) {
     || spec.revenantGun && !revenantGunNativeReviewed()
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()
+    || spec.gasController && !gasControllerNativeReviewed()
     || spec.electricCoil && !electricCoilNativeReviewed()) return null;
   return spec;
 }

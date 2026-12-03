@@ -81,6 +81,7 @@ import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-ru
 import { stageEnvironmentEnemyDependencies } from '../../shared/arkpedia/stage-environments.js';
 import { prepareStageEnvironments } from './stage-environments.mjs';
 import { rewardDeviceDefinition } from '../../shared/arkpedia/stage-reward-devices.js';
+import { gasControllerDefinition } from '../../shared/arkpedia/stage-gas-controller.js';
 import { resolveStageRandomWaves } from '../../server/sim/content/arkpedia-stage-random.js';
 import { INDIVIDUAL_STAGE_MODES } from '../../shared/arkpedia/stage-mode-rules.js';
 
@@ -115,6 +116,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   if (devices.some(d => d.key === 'trap_042_tidectrl') && !water) throw Error('Missing original water controller program');
   if (devices.some(d => stageDeviceSpec(d)?.scheduled) && !waveProgram) throw Error('Scheduled devices require the original wave program');
   environment = [...new Map([...environment, ...Object.values(compiledRules?.environmentOverrides ?? {})].map(e => [e.kind, e])).values()];
+  if (devices.some(d => stageDeviceSpec(d)?.gasController) && !environment.some(e => e.kind === 'legion_mode_enemy_boost'))
+    throw Error('Gas Controller requires legion_mode_enemy_boost stage danger');
   for (const [from, to] of Object.entries(compiledRules?.enemyReplacements ?? {})) {
     if (!records.enemies[from] || !records.enemies[to] || !support.enemies[to]?.policy)
       throw Error(`Unsupported stage enemy replacement: ${from} -> ${to}`);
@@ -231,7 +234,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       // paired enemy as its fixed form when the wave action switches it on.
       if (spec?.prtsStatic) return { ...d, staticForm: prtsStaticForm(spec.prtsStatic) };
       // Excrescent Carapaces carry their original instance too (StageCarapaces reads d.instance).
-      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.burdenbeast && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17) return d;
+      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.burdenbeast && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17 && !spec?.gasController) return d;
       const instance = deviceInstances[spec.guard ? `${d.key}:${d.alias}` : `${d.key}:${d.row}:${d.col}`];
       if (spec.carapace) carapaceDefinition(instance);
       else if (spec.twigs) twigsDefinition(instance);
@@ -265,6 +268,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       else if (spec.flowGenerator) flowGeneratorDefinition(instance);
       else if (spec.turret) turretDefinition(instance);
       else if (spec.electricCoil) electricCoilDefinition(instance);
+      else if (spec.gasController) gasControllerDefinition(instance);
       else (spec.capturable ? capturableDeviceDefinition : manualDeviceDefinition)(d.key, instance);
       return { ...d, instance };
     }),

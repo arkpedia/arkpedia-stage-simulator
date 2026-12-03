@@ -342,6 +342,7 @@ export class StandardBattle extends Battle {
     this.stageBurdenbeasts = deviceRuntime.create('burdenbeasts', this, data.stage);
     this.stageMagicCircuit = deviceRuntime.create('magicCircuit', this, data.stage);
     installStageEnvironments(this, data.stage.environment);
+    this.stageGasControllers = deviceRuntime.create('gasControllers', this, data.stage);
     this.stageFlowGenerators = deviceRuntime.create('flow', this, data.stage);
     this.stageGramophones = deviceRuntime.create('gramophones', this, data.stage);
     this.stageDemolition = deviceRuntime.create('demolition', this, data.stage);

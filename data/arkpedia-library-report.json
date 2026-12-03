@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1462,
-  "blocked": 2474,
-  "componentObjects": 9818,
-  "componentBytes": 24824311,
-  "manifestBytes": 1340479,
-  "inlineStageBytes": 33716530,
-  "referencedComponentBytes": 37100113,
+  "available": 1467,
+  "blocked": 2469,
+  "componentObjects": 9843,
+  "componentBytes": 24930748,
+  "manifestBytes": 1340709,
+  "inlineStageBytes": 33841704,
+  "referencedComponentBytes": 37236030,
   "priorities": [
     {
       "kind": "branch-program",
@@ -1179,6 +1179,7 @@
         "lt-1_lt_05_01_ex",
         "lt-1_lt_06_01_ex",
         "lt-1_lt_07_01_ex",
+        "lt-1_lt_08_01_ex",
         "lt-1_lt_09_01_ex",
         "lt-1_lt_11_01_ex",
         "lt-1_lt_13_01_ex",
@@ -1187,6 +1188,7 @@
         "lt-1_lt_18_01_ex",
         "lt-2_lt_06_02_ex",
         "lt-2_lt_07_02_ex",
+        "lt-2_lt_08_02_ex",
         "lt-2_lt_09_02_ex",
         "lt-2_lt_10_02_ex",
         "lt-2_lt_12_02_ex",
@@ -1198,6 +1200,7 @@
         "lt-3_lt_05_03_ex",
         "lt-3_lt_06_03_ex",
         "lt-3_lt_07_03_ex",
+        "lt-3_lt_08_03_ex",
         "lt-3_lt_09_03_ex",
         "lt-3_lt_10_03_ex",
         "lt-3_lt_12_03_ex",
@@ -1207,6 +1210,7 @@
         "lt-4_lt_05_04_ex",
         "lt-4_lt_06_04_ex",
         "lt-4_lt_07_04_ex",
+        "lt-4_lt_08_04_ex",
         "lt-4_lt_09_04_ex",
         "lt-4_lt_11_04_ex",
         "lt-4_lt_12_04_ex",
@@ -1217,6 +1221,7 @@
         "lt-5_lt_05_05_ex",
         "lt-5_lt_06_05_ex",
         "lt-5_lt_07_05_ex",
+        "lt-5_lt_08_05_ex",
         "lt-5_lt_09_05_ex",
         "lt-5_lt_12_05_ex",
         "lt-5_lt_13_05_ex",
@@ -12773,31 +12778,6 @@
         "vec-12_act1break_12"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Gas Controller",
-      "stages": [
-        "lt-1_lt_08_01",
-        "lt-1_lt_08_01_ex",
-        "lt-2_lt_08_02",
-        "lt-2_lt_08_02_ex",
-        "lt-3_lt_08_03",
-        "lt-3_lt_08_03_ex",
-        "lt-4_lt_08_04",
-        "lt-4_lt_08_04_ex",
-        "lt-5_lt_08_05",
-        "lt-5_lt_08_05_ex",
-        "lt-6_lt_08_06",
-        "lt-6_lt_08_06_ex"
-      ],
-      "soleReportedBlockerStages": [
-        "lt-1_lt_08_01",
-        "lt-2_lt_08_02",
-        "lt-3_lt_08_03",
-        "lt-4_lt_08_04",
-        "lt-5_lt_08_05"
-      ]
     },
     {
       "kind": "enemy",
