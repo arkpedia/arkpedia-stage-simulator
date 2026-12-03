@@ -17,6 +17,7 @@ import DEVICE_SOURCE from '../../data/arkpedia-device-source.json' with { type: 
 import { manualDeviceNativeReviewed } from './stage-manual-devices.js';
 import { capturableDeviceNativeReviewed } from './stage-capturable-devices.js';
 import { shieldguardNativeReviewed } from './stage-shieldguard.js';
+import { burdenbeastNativeReviewed } from './stage-burdenbeast.js';
 import { bloodAltarNativeReviewed } from './stage-blood-altar.js';
 import { bloodThroneNativeReviewed } from './stage-blood-throne.js';
 import { lightOfGloryNativeReviewed } from './stage-light-of-glory.js';
@@ -55,6 +56,7 @@ export const STAGE_DEVICES = Object.freeze({
   "'Tuba'": Object.freeze({ keys: Object.freeze(['trap_062_magicstart']), magicCircuit: true, staticLevelReview: true, maxLevel: 30, skillIndices: Object.freeze([-1]) }),
   'Interference Mine': Object.freeze({ keys: Object.freeze(['trap_012_mine']), mine: true, staticLevelReview: true, maxLevel: 30 }),
   'Roadblock': Object.freeze({ keys: Object.freeze(['trap_001_crate']), scenery: true, staticLevelReview: true, maxLevel: 30 }),
+  'Rubble': Object.freeze({ keys: Object.freeze(['trap_027_stone']), scenery: true, staticLevelReview: true, maxLevel: 30, skillIndices: Object.freeze([0, -1]) }),
   'Giant Mushroom': Object.freeze({ keys: Object.freeze(['trap_015_tree']), scenery: true, staticLevelReview: true, maxLevel: 30 }),
   "L-44 'Gramophone'": Object.freeze({ keys: Object.freeze(['trap_014_tower']), staticLevelReview: true, gramophone: true, skillLevels: Object.freeze([1, 2, 3]), tile: Object.freeze({ pass: 'FLY', build: 'NONE' }) }),
   'Originium Flow Generator': Object.freeze({ keys: Object.freeze(['trap_013_blower']), staticLevelReview: true, flowGenerator: true, skillLevels: Object.freeze([1, 2]) }),
@@ -151,6 +153,12 @@ export const STAGE_DEVICES = Object.freeze({
     // PRTS 盾卫: an ally-side placed blocker (stage-shieldguard.js; runtime arkpedia-stage-shieldguards.js). A hidden
     // instance appears when a wave action names its alias (Integrated Strategies).
     keys: Object.freeze(['trap_024_npcsld']), staticLevelReview: true, shieldguard: true, activatable: true, maxLevel: 30,
+  }),
+  'Burdenbeast Traveler': Object.freeze({
+    // PRTS 驮兽旅行家 (IS4): an ally-side placed blocker that recovers 2 DP every 5 s (stage-burdenbeast.js; runtime
+    // arkpedia-stage-burdenbeasts.js). Hidden instances appear when an ACTIVATE_PREDEFINED wave action names their alias.
+    keys: Object.freeze(['trap_764_skzshp']), staticLevelReview: true, burdenbeast: true, activatable: true, maxLevel: 30,
+    skillIndices: Object.freeze([-1]),
   }),
   'Bloodcalling Altar': Object.freeze({
     // PRTS 唤血祭坛 (chapter 13): an enemy-side trap whose pulse turns Blood Amber into Bloodborn Spawn on its own branch
@@ -264,6 +272,7 @@ export function stageDeviceSpec(device) {
     || spec.turret && !turretNativeReviewed()
     || spec.guard && !alladyNativeReviewed()
     || spec.shieldguard && !shieldguardNativeReviewed()
+    || spec.burdenbeast && !burdenbeastNativeReviewed()
     || spec.bloodAltar && !bloodAltarNativeReviewed()
     || spec.bloodThrone && !bloodThroneNativeReviewed()
     || spec.lightOfGlory && !lightOfGloryNativeReviewed()

@@ -8,9 +8,9 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
 | Enemies supported | 946 | 2163 |
-| Capability-checked combat stages | 1430 | 3936 |
+| Capability-checked combat stages | 1441 | 3936 |
 
-The generated library can load 1430 stages; 2506
+The generated library can load 1441 stages; 2495
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
 318 story/non-combat source entries are excluded from the combat target.
@@ -33,13 +33,13 @@ source checks or determine admission to the generated library.
 |---|---:|---:|---:|
 | main | 552 | 12 | 564 |
 | sub | 84 | 2 | 86 |
-| activity | 664 | 1502 | 2166 |
+| activity | 666 | 1500 | 2166 |
 | event | 0 | 171 | 171 |
 | daily | 35 | 0 | 35 |
 | campaign | 12 | 23 | 35 |
-| integrated_strategies | 23 | 502 | 525 |
+| integrated_strategies | 31 | 494 | 525 |
 | contingency_contract | 1 | 18 | 19 |
-| climb_tower | 59 | 168 | 227 |
+| climb_tower | 60 | 167 | 227 |
 | reclamation | 0 | 106 | 106 |
 | guide | 0 | 2 | 2 |
 
@@ -53,7 +53,6 @@ not imply that every listed stage becomes playable.
 | branch-program | Missing or unsupported stage branch binding | 815 |
 | device | Artifact Center | 179 |
 | stage-rules | Invalid or incompatible variant rule receipt | 154 |
-| device | Burdenbeast Traveler | 150 |
 | enemy | enemy_2119_dyshhj_2 | 115 |
 | enemy-alias | Stage-local enemy has unimplemented definition fields | 114 |
 | mode | reclamation | 106 |
@@ -75,6 +74,7 @@ not imply that every listed stage becomes playable.
 | environment | Unsupported stage environment: act27sisde_enemy_global_buff | 60 |
 | device | Entitative Program | 60 |
 | device | Mobile Tactical Hangar | 57 |
+| enemy | enemy_2102_dytmbr | 55 |
 
 ## Workflow
 

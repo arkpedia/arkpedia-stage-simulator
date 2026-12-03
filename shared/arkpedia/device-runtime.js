@@ -49,6 +49,7 @@ export const flameDefinition = single('flameDefinition');
 export const alladyDefinition = single('alladyDefinition');
 export const predefinedMineDefinition = single('predefinedMineDefinition');
 export const shieldguardDefinition = single('shieldguardDefinition');
+export const burdenbeastDefinition = single('burdenbeastDefinition');
 export const bloodAltarDefinition = single('bloodAltarDefinition');
 export const bombLoaderDefinition = single('bombLoaderDefinition');
 export const bloodThroneDefinition = single('bloodThroneDefinition');

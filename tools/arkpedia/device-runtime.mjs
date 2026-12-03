@@ -35,7 +35,7 @@ export const DEVICE_FAMILIES = {
     variants: keySet(['trap_075_bgarmn', 'trap_076_bgarms', 'trap_077_rmtarmn', 'trap_078_rmtarms'], standard, ['branchId', 'actionIndex']) },
   rewardDeviceDefinition: { module: 'stage-reward-devices', keyed: true, variants: {
     ...keySet(['trap_757_skzbox', 'trap_759_skzwyx', 'trap_760_skztzs']), ...keySet(['trap_758_skzmbx'], standard, ['branchId']) } },
-  sceneryDefinition: { module: 'stage-scenery', keyed: true, variants: keySet(['trap_001_crate', 'trap_015_tree']) },
+  sceneryDefinition: { module: 'stage-scenery', keyed: true, variants: keySet(['trap_001_crate', 'trap_015_tree', 'trap_027_stone']) },
   turretDefinition: { module: 'stage-turrets', variants: keySet([''], { ...standard, direction }) },
   artilleryDefinition: { module: 'stage-artillery', variants: keySet([''], { level: [1], skillLevel: [1, 2, 3] }) },
   flameDefinition: { module: 'stage-flames', variants: keySet([''], { level: [1], skillLevel: [1, 2] }) },
@@ -44,6 +44,7 @@ export const DEVICE_FAMILIES = {
     ...keySet(['trap_062_magicstart', 'trap_063_magicturn'], { ...standard, direction }), ...keySet(['trap_064_magiccircle']) } },
   predefinedMineDefinition: { module: 'stage-mines', variants: keySet(['']) },
   shieldguardDefinition: { module: 'stage-shieldguard', variants: keySet([''], { ...standard, direction }) },
+  burdenbeastDefinition: { module: 'stage-burdenbeast', variants: keySet([''], { ...standard, direction }) },
   // Optional bindings: `pilotBranchId?` (Altars on Commander Ulšulah stages) and `outsetAlias?` (an Altar whose
   // destruction reveals a hidden Loading Point).
   bloodAltarDefinition: { module: 'stage-blood-altar', variants: keySet([''], { ...standard, direction }, ['branchId', 'pilotBranchId?', 'outsetAlias?']) },

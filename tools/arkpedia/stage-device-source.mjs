@@ -28,7 +28,7 @@ export async function buildStageDeviceSource() {
     tables[name] = JSON.parse(bytes);
   }
   const devices = {}, skills = {}, ranges = {};
-  for (const id of [...IDS, 'trap_757_skzbox', 'trap_758_skzmbx', 'trap_759_skzwyx', 'trap_760_skztzs']) {
+  for (const id of [...IDS, 'trap_027_stone', 'trap_757_skzbox', 'trap_758_skzmbx', 'trap_759_skzwyx', 'trap_760_skztzs', 'trap_764_skzshp']) {
     const record = tables.character_table[id]; if (!record) throw Error(`Missing device: ${id}`);
     devices[id] = record;
     for (const phase of record.phases) if (phase.rangeId) ranges[phase.rangeId] = tables.range_table[phase.rangeId];

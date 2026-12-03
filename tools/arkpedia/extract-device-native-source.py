@@ -29,10 +29,10 @@ def digest(value):
 
 prefabs, bundles = {}, []
 for path, group, keys in [
-    ('pkgrps/btl_pfb_tokens_0.ab', 'tokens', ['trap_080_garage', 'trap_081_turngear', 'trap_087_allady', 'trap_021_flame', 'trap_022_frosts_friend', 'trap_023_ore_friend', 'trap_025_prison', 'trap_086_larva', 'trap_075_bgarmn', 'trap_076_bgarms', 'trap_077_rmtarmn', 'trap_078_rmtarms', 'trap_050_blizzard', 'trap_002_emp', 'trap_005_sensor', 'trap_008_farm', 'trap_057_wpnsts', 'trap_018_bomb', 'trap_019_electric', 'trap_007_ballis', 'trap_013_blower', 'trap_014_tower', 'trap_009_battery', 'trap_006_antidr', 'trap_043_dupilr', 'trap_044_duruin', 'trap_045_dublst', 'trap_001_crate', 'trap_015_tree', 'trap_016_peon', 'trap_017_wooden_broke', 'trap_012_mine', 'trap_011_ore', 'trap_062_magicstart', 'trap_063_magicturn', 'trap_064_magiccircle', 'trap_024_npcsld']),
+    ('pkgrps/btl_pfb_tokens_0.ab', 'tokens', ['trap_080_garage', 'trap_081_turngear', 'trap_087_allady', 'trap_021_flame', 'trap_022_frosts_friend', 'trap_023_ore_friend', 'trap_025_prison', 'trap_086_larva', 'trap_075_bgarmn', 'trap_076_bgarms', 'trap_077_rmtarmn', 'trap_078_rmtarms', 'trap_050_blizzard', 'trap_002_emp', 'trap_005_sensor', 'trap_008_farm', 'trap_057_wpnsts', 'trap_018_bomb', 'trap_019_electric', 'trap_007_ballis', 'trap_013_blower', 'trap_014_tower', 'trap_009_battery', 'trap_006_antidr', 'trap_043_dupilr', 'trap_044_duruin', 'trap_045_dublst', 'trap_001_crate', 'trap_027_stone', 'trap_015_tree', 'trap_016_peon', 'trap_017_wooden_broke', 'trap_012_mine', 'trap_011_ore', 'trap_062_magicstart', 'trap_063_magicturn', 'trap_064_magiccircle', 'trap_024_npcsld']),
     ('pkgrps/btl_pfb_tokens_2.ab', 'tokens', ['trap_227_mpweak', 'trap_229_mpcata', 'trap_230_mpcatab', 'trap_231_mpgrou', 'trap_232_mpgroub', 'trap_233_mpmage', 'trap_234_mpmageb']),
     ('pkgrps/btl_pfb_tokens_1.ab', 'tokens', ['trap_124_eradio', 'trap_156_dsshell', 'trap_161_lrcage', 'trap_098_mire', 'trap_125_bonore', 'trap_126_outset', 'trap_127_bldore', 'trap_164_lrsiege', 'trap_158_lrsteam', 'trap_159_lrcore', 'trap_160_lrlgun']),
-    ('pkgrps/btl_pfb_tokens_3.ab', 'tokens', ['trap_757_skzbox', 'trap_758_skzmbx', 'trap_759_skzwyx', 'trap_760_skztzs']),
+    ('pkgrps/btl_pfb_tokens_3.ab', 'tokens', ['trap_757_skzbox', 'trap_758_skzmbx', 'trap_759_skzwyx', 'trap_760_skztzs', 'trap_764_skzshp']),
     ('pkgrps/btl_pfb_tokens_4.ab', 'tokens', ['trap_285_tjggt', 'trap_286_tjgsd', 'trap_289_zicai', 'trap_290_zishi', 'trap_291_zibin', 'trap_292_zishan', 'trap_294_ziyou', 'trap_295_ziyin', 'trap_270_spawnp', 'trap_271_fowstn', 'trap_272_nomstn', 'trap_329_rift']),
     ('battle/prefabs/[uc]skills.ab', 'skills', ['sktok_eradio', 'sktok_garage_1', 'sktok_allady', 'sktok_allady_2', 'sktok_flame', 'sktok_frosts_friend', 'sktok_ore_friend', 'sktok_prison', 'sktok_dsshell', 'sktok_larva', 'sktok_bgarmn_1', 'sktok_bgarms_1', 'sktok_rmtarmn_1', 'sktok_rmtarms_1', 'sktok_blizzard', 'sktok_blizzard_2', 'sktok_emp', 'sktok_sensor', 'sktok_farm', 'sktok_wpnsts_1', 'sktok_wpnsts_2', 'sktok_bomb', 'sktok_electric', 'sktok_ballis', 'sktok_blower', 'sktok_tower', 'sktok_antidr', 'sktok_dupilr', 'sktok_dublst', 'sktok_tree', 'sktok_mine', 'sktok_ore', 'sktok_magiccircle', 'sktok_skzmbx', 'sktok_mire', 'sktok_npcsld', 'sktok_bonore', 'sktok_outset', 'sktok_bldore', 'sktok_lrsteam', 'sktok_lrcore', 'sktok_mpweak_1', 'sktok_spawnp', 'sktok_rift']),
     ('battle/prefabs/[uc]tiles.ab', 'tiles', ['tile_mire', 'tile_reed', 'tile_reedf', 'tile_reedw', 'tile_infection']),
@@ -44,6 +44,7 @@ for path, group, keys in [
     bundles.append(row)
     env = UnityPy.load(raw)
     by = {o.path_id: o for o in env.objects}
+    container = {k: by[v.asset.path_id] for k, v in next(o.read() for o in env.objects if o.type.name == 'AssetBundle').m_Container}
     for key in keys:
         components = []
         def walk(go):
@@ -61,7 +62,7 @@ for path, group, keys in [
                     for child in value['m_Children']:
                         walk(by[by[child['m_PathID']].read_typetree()['m_GameObject']['m_PathID']])
         asset = f'dyn/battle/prefabs/[uc]{group}/{key}.prefab'
-        walk(env.container[asset])
+        walk(container[asset])
         prefabs[key] = {'bundle': path, 'asset': asset, 'components': components}
 # Consumers verify sorted JSON with JSON.stringify. Python spells small
 # exponents differently (e-08 vs e-8), so hash with the same numeric serializer.

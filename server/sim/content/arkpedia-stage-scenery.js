@@ -19,7 +19,7 @@ export class StageScenery {
       if (!stageDeviceSpec(d)?.scenery) continue;
       const raw = sceneryDefinition(d.key, d.instance), spec = { ...raw, ...stageDeviceAttributes(b.stageCardRules, d.key, raw) };
       if (spec.kind === 'obstacle') {
-        if (!spawnStageObstacle(b, d.row, d.col, spec)) throw Error('Occupied Roadblock tile');
+        if (!spawnStageObstacle(b, d.row, d.col, spec)) throw Error(`Occupied ${spec.name} tile`);
         continue;
       }
       const unit = b.spawnDevice(d.key, d.row, d.col, { hp: spec.hp, def: spec.def, res: spec.res, blockCnt: spec.block, name: spec.name });

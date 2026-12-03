@@ -43,6 +43,7 @@ import { gramophoneDefinition } from '../../shared/arkpedia/stage-gramophones.js
 import { flowGeneratorDefinition } from '../../shared/arkpedia/stage-flow-generators.js';
 import { turretDefinition } from '../../shared/arkpedia/stage-turrets.js';
 import { shieldguardDefinition } from '../../shared/arkpedia/stage-shieldguard.js';
+import { burdenbeastDefinition } from '../../shared/arkpedia/stage-burdenbeast.js';
 import { bloodAltarDefinition } from '../../shared/arkpedia/stage-blood-altar.js';
 import { bloodThroneDefinition } from '../../shared/arkpedia/stage-blood-throne.js';
 import { lightOfGloryDefinition } from '../../shared/arkpedia/stage-light-of-glory.js';
@@ -230,7 +231,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       // paired enemy as its fixed form when the wave action switches it on.
       if (spec?.prtsStatic) return { ...d, staticForm: prtsStaticForm(spec.prtsStatic) };
       // Excrescent Carapaces carry their original instance too (StageCarapaces reads d.instance).
-      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17) return d;
+      if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.burdenbeast && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17) return d;
       const instance = deviceInstances[spec.guard ? `${d.key}:${d.alias}` : `${d.key}:${d.row}:${d.col}`];
       if (spec.carapace) carapaceDefinition(instance);
       else if (spec.twigs) twigsDefinition(instance);
@@ -244,6 +245,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       else if (spec.flame) flameDefinition(instance);
       else if (spec.guard) alladyDefinition(instance);
       else if (spec.shieldguard) shieldguardDefinition(instance);
+      else if (spec.burdenbeast) burdenbeastDefinition(instance);
       else if (spec.bloodAltar) bloodAltarDefinition(instance);
       else if (spec.bombLoader) bombLoaderDefinition(instance);
       else if (spec.bloodThrone) bloodThroneDefinition(instance);
