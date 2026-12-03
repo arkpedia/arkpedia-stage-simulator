@@ -88,6 +88,13 @@ export function environmentNativeReviewed(key, evidence = native) {
       && modifier?.length === 1 && modifier[0].attributeType === 'SP_RECOVER_RATIO' && modifier[0].formulaItem === 'MULTIPLIER'
       && modifier[0].loadFromBlackboard && leave?.length === 1 && leave[0].$type.endsWith('FinishDerivedBuff, Assembly-CSharp');
   }
+  if (key === 'sp_recovery_reduction') {
+    const a = buff.attributes, m = a?.attributeModifiers;
+    return buff.buffKey === key && buff.templateKey === 'empty' && buff.blackboard?.length === 0
+      && ['abnormalFlags', 'abnormalImmunes', 'abnormalAntis', 'abnormalCombos', 'abnormalComboImmunes'].every(k => a?.[k]?.length === 0)
+      && m?.length === 1 && m[0].attributeType === 14 && m[0].formulaItem === 3
+      && m[0].value === 0 && m[0].loadFromBlackboard === 1 && m[0].fetchBaseValueFromSourceEntity === 0;
+  }
   return false;
 }
 
@@ -134,6 +141,7 @@ export function compileStageEnvironments(instances, evidence = native) {
       return { kind: key, duration: seconds };
     }
     const bb = {}, expected = key === 'periodic_damage' ? ['damage', 'interval'] : key === 'kill_to_add_cost' ? ['cost']
+      : key === 'sp_recovery_reduction' ? ['sp_recovery_per_sec']
       : ['sp_recover_ratio', 'character_in_magiccircuit[normal].sp_recover_ratio'];
     if (!Array.isArray(instance.blackboard)) throw Error(`Missing environment parameters: ${key}`);
     for (const p of instance.blackboard) {

@@ -8,9 +8,9 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
 | Enemies supported | 946 | 2163 |
-| Capability-checked combat stages | 1441 | 3936 |
+| Capability-checked combat stages | 1452 | 3936 |
 
-The generated library can load 1441 stages; 2495
+The generated library can load 1452 stages; 2484
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
 318 story/non-combat source entries are excluded from the combat target.
@@ -33,7 +33,7 @@ source checks or determine admission to the generated library.
 |---|---:|---:|---:|
 | main | 552 | 12 | 564 |
 | sub | 84 | 2 | 86 |
-| activity | 666 | 1500 | 2166 |
+| activity | 677 | 1489 | 2166 |
 | event | 0 | 171 | 171 |
 | daily | 35 | 0 | 35 |
 | campaign | 12 | 23 | 35 |

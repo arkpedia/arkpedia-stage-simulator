@@ -91,7 +91,7 @@ export function compileStageRules(source, receipt) {
   let deployCostDelta = null;
   const reedTileParameters = {}, reedIgnitions = [];
   let enemySkillCooldownScale = 1;
-  const enemySkillPeriodScoped = {};
+  const enemySkillPeriodScoped = {}, enemySkillInitPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
   let excludePredefinedTraps = false, predefinedDeckCards = false;
   const enemyExcluding = [];
@@ -119,9 +119,9 @@ export function compileStageRules(source, receipt) {
       throw Error(`Unsupported rune fields: ${sourceRune.key}`);
     if (sourceRune.key === 'assign_other_rune_blackb') continue;
     let rune = sourceRune;
-    if (!['ALL', 'NORMAL', 'FOUR_STAR', 'EASY', 'SIX_STAR', 'NONE', 0, 2].includes(rune.difficultyMask))
+    if (!['ALL', 'NORMAL', 'FOUR_STAR', 'EASY', 'SIX_STAR', 'NONE', 0, 2, 3].includes(rune.difficultyMask))
       throw Error(`Unsupported rune targeting: ${rune.key}`);
-    const active = rune.difficultyMask === 'ALL'
+    const active = ['ALL', 3].includes(rune.difficultyMask)
       || (rune.difficultyMask === 'NORMAL' && (!source.variant || variation))
       || (rune.difficultyMask === 'SIX_STAR' && sixStar)
       || (['FOUR_STAR', 2].includes(rune.difficultyMask) && (challenge || adverse));
@@ -218,12 +218,16 @@ export function compileStageRules(source, receipt) {
     if (['cbuff_char_cost', 'char_cost_mul', 'cbuff_respawn_time', 'char_respawn_time_mul', 'char_respawntime_mul'].includes(rune.key)) {
       const professionMask = cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023);
       const buildableMask = cardRuleMask(rune.buildableMask, BUILDABLE_BITS, 3);
-      const [entry] = rune.blackboard ?? [];
+      const entries = rune.blackboard ?? [];
+      const scale = entries.find(x => x.key === 'scale'), target = entries.find(x => x.key === 'char');
       if (!professionMask || !buildableMask)
         throw Error(`Unsupported card-rule targeting: ${rune.key}`);
-      if (rune.blackboard?.length !== 1 || entry.key !== 'scale' || !Number.isFinite(entry.value)
-        || entry.value <= 0 || entry.valueStr) throw Error(`Invalid card-rule scale: ${rune.key}`);
-      allyCards.push({ attribute: rune.key.includes('respawn') ? 'respawnTime' : 'cost', professionMask, buildableMask, scale: entry.value });
+      const scopedCost = rune.key === 'char_cost_mul' && target && entries.length === 2
+        && target.value === 0 && target.valueStr === 'trap_286_tjgsd';
+      if ((!scopedCost && entries.length !== 1) || !scale || !Number.isFinite(scale.value)
+        || scale.value <= 0 || scale.valueStr) throw Error(`Invalid card-rule scale: ${rune.key}`);
+      allyCards.push({ attribute: rune.key.includes('respawn') ? 'respawnTime' : 'cost', professionMask, buildableMask,
+        ...(scopedCost ? { ids: [target.valueStr] } : {}), scale: scale.value });
       continue;
     }
     if (rune.key === 'cbuff_excluded' && rune.blackboard?.length === 1
@@ -362,6 +366,21 @@ export function compileStageRules(source, receipt) {
       if (active) { const add = deviceSkillAdd[target.valueStr] ??= {}; add.damage = (add.damage ?? 0) + amount.value; }
       continue;
     }
+    if (rune.key === 'char_skill_cd_mul') {
+      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), scale = entries.find(x => x.key === 'scale');
+      const validScale = scale && Number.isFinite(scale.value) && scale.value > 0 && !scale.valueStr;
+      const allMask = rune.professionMask === 1023 && ['ALL', 3].includes(rune.buildableMask);
+      const trapNone = ['TRAP', PROFESSION_BITS.TRAP].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask);
+      if (entries.length === 1 && validScale && (allMask || trapNone)) {
+        allyCards.push({ attribute: 'skillCost', professionMask: trapNone ? PROFESSION_BITS.TRAP : 1023, buildableMask: trapNone ? 0 : 3, scale: scale.value });
+        continue;
+      }
+      if (!allMask) throw Error('Unsupported rune targeting: char_skill_cd_mul');
+      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm', 'trap_076_bgarms'].includes(target.valueStr) || !validScale)
+        throw Error('Unsupported device skill-cost rule');
+      deviceSkillCost[target.valueStr] = (deviceSkillCost[target.valueStr] ?? 1) * scale.value;
+      continue;
+    }
     // Original enemy-attribute runes also encode NONE/NONE for the unused
     // character selector. Their enemy IDs remain the explicit target selector.
     // Six-star 15-9 writes its four blocked tiles with a Caster selector. The stage's own text (stage_table: "4
@@ -478,7 +497,7 @@ export function compileStageRules(source, receipt) {
     }
     if (rune.key === 'env_gbuff_new') {
       const [entry] = rune.blackboard ?? [];
-      if (entry?.key === 'key' && entry.value === 0 && ['periodic_damage', 'kill_to_add_cost'].includes(entry.valueStr)) {
+      if (entry?.key === 'key' && entry.value === 0 && ['periodic_damage', 'kill_to_add_cost', 'sp_recovery_reduction'].includes(entry.valueStr)) {
         if (!['ALL', 1023].includes(rune.professionMask) || !['ALL', 3].includes(rune.buildableMask)
           || Object.hasOwn(environmentOverrides, entry.valueStr)) throw Error('Unsupported environment buff targeting or duplicate');
         const [compiled] = compileStageEnvironments([{ prefabKey: entry.valueStr, blackboard: rune.blackboard.slice(1) }]);
@@ -517,21 +536,14 @@ export function compileStageRules(source, receipt) {
       enemyReplacements[from.valueStr] = to.valueStr;
       continue;
     }
-    // Six-star 15-6 and 15-7: one enemy's one skill recharges faster (PRTS: its periodic cooldown falls to 80%).
-    if (rune.key === 'enemy_skill_cd_mul') {
+    // Six-star 15-6 and 15-7: one enemy's one skill recharges faster; VI-5 Challenge scales Faust's CriticalHit periodic & initial cooldowns.
+    if (rune.key === 'enemy_skill_cd_mul' || rune.key === 'enemy_skill_init_cd_mul') {
       const bb = rune.blackboard ?? [], enemy = bb.find(x => x.key === 'enemy'), skill = bb.find(x => x.key === 'skill'), scale = bb.find(x => x.key === 'scale');
+      const targetMap = rune.key === 'enemy_skill_init_cd_mul' ? enemySkillInitPeriodScoped : enemySkillPeriodScoped;
       if (bb.length !== 3 || enemy?.value !== 0 || !/^enemy_[a-z0-9_]+$/.test(enemy.valueStr ?? '') || skill?.value !== 0
         || !/^[A-Za-z][A-Za-z0-9_]*$/.test(skill.valueStr ?? '') || !Number.isFinite(scale?.value) || scale.value <= 0 || scale.valueStr
-        || enemySkillPeriodScoped[enemy.valueStr]?.[skill.valueStr] != null) throw Error('Unsupported enemy skill cooldown rule');
-      (enemySkillPeriodScoped[enemy.valueStr] ??= {})[skill.valueStr] = scale.value;
-      continue;
-    }
-    if (rune.key === 'char_skill_cd_mul') {
-      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), scale = entries.find(x => x.key === 'scale');
-      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm'].includes(target.valueStr)
-        || !Number.isFinite(scale?.value) || scale.value <= 0 || scale.valueStr)
-        throw Error('Unsupported device skill-cost rule');
-      deviceSkillCost[target.valueStr] = (deviceSkillCost[target.valueStr] ?? 1) * scale.value;
+        || targetMap[enemy.valueStr]?.[skill.valueStr] != null) throw Error('Unsupported enemy skill cooldown rule');
+      (targetMap[enemy.valueStr] ??= {})[skill.valueStr] = scale.value;
       continue;
     }
     if (rune.key === 'global_squad_num_limit') {
@@ -778,6 +790,7 @@ export function compileStageRules(source, receipt) {
     ...(predefinedDeckCards ? { predefinedDeckCards } : {}),
     ...(enemySkillCooldownScale !== 1 ? { enemySkillCooldownScale } : {}),
     ...(Object.keys(enemySkillPeriodScoped).length ? { enemySkillPeriodScoped } : {}),
+    ...(Object.keys(enemySkillInitPeriodScoped).length ? { enemySkillInitPeriodScoped } : {}),
     ...(Object.keys(predefinedDevices).length ? { predefinedDevices } : {}),
     ...(Object.keys(predefinedOperators).length ? { predefinedOperators } : {}),
     ...(Object.keys(enemyScoped).length ? { enemyScoped } : {}),

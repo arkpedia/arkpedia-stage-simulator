@@ -21,13 +21,29 @@ export function stageCardDeploymentBlocked(rules, record) {
 export function stageCardMultiplier(rules, record, attribute) {
   const profession = PROFESSION_BITS[record.profession ?? record.raw?.profession];
   const position = BUILDABLE_BITS[record.position ?? record.raw?.position];
+  const id = record.id ?? record.unitId;
   return (rules?.allyCards ?? []).reduce((scale, rule) => rule.attribute === attribute && rule.add == null
+    && (!rule.ids || rule.ids.includes(id))
     && (rule.professionMask & profession) !== 0 && (rule.buildableMask === 3 || (rule.buildableMask & position) !== 0) ? scale * rule.scale : scale, 1);
 }
 /** Additive card rules (char_respawntime_add): seconds added after the multipliers. */
 export function stageCardAddition(rules, record, attribute) {
   const profession = PROFESSION_BITS[record.profession ?? record.raw?.profession];
   const position = BUILDABLE_BITS[record.position ?? record.raw?.position];
+  const id = record.id ?? record.unitId;
   return (rules?.allyCards ?? []).reduce((sum, rule) => rule.attribute === attribute && rule.add != null
+    && (!rule.ids || rule.ids.includes(id))
     && (rule.professionMask & profession) !== 0 && (rule.buildableMask === 3 || (rule.buildableMask & position) !== 0) ? sum + rule.add : sum, 0);
+}
+/** Skill SP cost multiplier for a stage device (`char_skill_cd_mul`), combining named device rules with matching TRAP/all-ally rules. */
+export function stageDeviceSkillCost(rules, id, position = 'NONE') {
+  const pos = BUILDABLE_BITS[position] ?? 0;
+  let scale = rules?.deviceSkillCost?.[id] ?? 1;
+  for (const rule of rules?.allyCards ?? []) {
+    if (rule.attribute !== 'skillCost' || rule.add != null) continue;
+    if (rule.ids && !rule.ids.includes(id)) continue;
+    if ((rule.professionMask & PROFESSION_BITS.TRAP) === 0) continue;
+    if (rule.buildableMask === 3 || (pos ? (rule.buildableMask & pos) !== 0 : rule.buildableMask === 0)) scale *= rule.scale;
+  }
+  return scale;
 }

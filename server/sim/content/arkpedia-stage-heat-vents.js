@@ -4,6 +4,7 @@
 // blows for `seconds`: every `every` s each ground unit of either side on its line takes fixed Arts damage; an enemy is
 // also slowed and gains Energy. A hidden one waits for its wave action (ACTIVATE_PREDEFINED on its alias).
 import { heatVentDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
+import { stageDeviceSkillCost } from '../../../shared/arkpedia/stage-card-rules.js';
 import { changeEnemyEnergy } from './arkpedia-enemy-energy.js';
 import { bodyOnTile } from '../body.js';
 
@@ -19,7 +20,8 @@ export class StageHeatVents {
     if (!vents.length) return;
     b.noDeployTiles ??= new Set();
     for (const d of vents) {
-      const spec = heatVentDefinition(d.instance), id = `stage-device:${d.key}:${d.row}:${d.col}`;
+      const raw = heatVentDefinition(d.instance), id = `stage-device:${d.key}:${d.row}:${d.col}`;
+      const spec = { ...raw, spCost: raw.spCost * stageDeviceSkillCost(b.stageCardRules, d.key) };
       const entry = { id, name: d.name, key: d.key, row: d.row, col: d.col, d, unit: null, sp: spec.initSp, left: 0, clock: 0, blasts: 0, casts: 0, hits: 0,
         tiles: spec.range.map(([r, c]) => [d.row + r, d.col + c]).filter(([r, c]) => b.grid.inRect(r, c)),
         spec: { ...spec, passive: true, description: TEXT } };

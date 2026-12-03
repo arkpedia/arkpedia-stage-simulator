@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {powerArmorDeviceDefinition} from '../../../shared/arkpedia/device-runtime.js';
 import {stageDeviceAttributes} from '../../../shared/arkpedia/stage-character-attributes.js';
+import {stageDeviceSkillCost} from '../../../shared/arkpedia/stage-card-rules.js';
 import {SkillRuntime} from '../skills.js';
 import {auraSelectable} from '../targeting.js';
 import {recordStageOutcome} from './arkpedia-stage-outcomes.js';
@@ -11,7 +12,8 @@ export class StagePowerArmor {
   constructor(b,entries=[]){
     this.battle=b;this.entries=[];
     for(const entry of entries){
-      const spec=powerArmorDeviceDefinition(entry.key,entry.instance),stats=stageDeviceAttributes(b.stageCardRules,entry.key,spec);
+      const base=powerArmorDeviceDefinition(entry.key,entry.instance);
+      const spec={...base,spCost:base.spCost*stageDeviceSkillCost(b.stageCardRules,entry.key)},stats=stageDeviceAttributes(b.stageCardRules,entry.key,spec);
       const action=b.stageBranches?.branches[spec.branchId]?.spawns.find(a=>a.order===spec.actionIndex);
       if(!action||action.count!==1||action.offset!==0)throw Error('Unsupported Power Armor branch action');
       const state={entry,spec,unit:null,activated:false,contacts:new Set()};

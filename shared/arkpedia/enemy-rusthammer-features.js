@@ -53,5 +53,7 @@ export const RUSTHAMMER_FEATURES={
   nativeClaim:()=>({active:1}),explains:(text,r)=>isFaust(r)?FAUST_KIT.explains(text):TEXTS.includes(text),
   stageOverrides:{"invincible.duration":v=>Number.isFinite(v)&&v>0},
   note:"INVINCIBLE for invincible.duration, BLOCK_FREE and sleep-immune for life; CriticalHit on the attack clock; Faust also SummonBallis"},
- "skill:CriticalHit":{...shared,nativeClaim:p=>p.rootName.startsWith("enemy_1508_faust")?{}:{wrappers:2},note:"run by talent:invincible's rusthammerWarrior; Rusthammer's SummonBallis has no record skill"},
+ "skill:CriticalHit":{...shared,nativeClaim:p=>p.rootName.startsWith("enemy_1508_faust")?{}:{wrappers:2},
+  stageSkillMultipliers:{CriticalHit:{atk_scale:v=>Number.isFinite(v)&&v>0}},
+  note:"run by talent:invincible's rusthammerWarrior; Rusthammer's SummonBallis has no record skill"},
 };

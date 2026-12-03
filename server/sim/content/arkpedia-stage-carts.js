@@ -9,6 +9,7 @@ import { cartLaunchpointDefinition, cartRoadDefinition, stageDeviceSpec } from '
 import { isCartStoppingEnemy } from '../../../shared/arkpedia/enemy-cart-interactions.js';
 import { canSpendDp, spendDp } from './arkpedia-dp-budget.js';
 import { configureStageSupply } from './arkpedia-stage-supply-account.js';
+import { stageDeviceSkillCost } from '../../../shared/arkpedia/stage-card-rules.js';
 import { canTargetEnemy } from '../targeting.js';
 import { MOVE_SCALE } from '../constants.js';
 
@@ -31,7 +32,7 @@ export class StageCarts {
       if (!unit) throw Error(`Occupied Self-Driving Cart Launchpoint tile: ${d.row},${d.col}`);
       unit.def.profession = 'TRAP'; unit.deploymentSlotCost = 0; unit.mem.stageDeviceId = id; unit.profile.holdsBattle = false;
       b.addBuff(unit, { key: 'stage:cartLaunchpoint', persist: true, flags: { invulnerable: true, untargetable: true, disarm: true, noMove: true, noDisplace: true, noHeal: true } });
-      const cost = spec.spCost * (b.stageCardRules?.deviceSkillCost?.[d.key] ?? 1);
+      const cost = spec.spCost * stageDeviceSkillCost(b.stageCardRules, d.key);
       const entry = { id, name: d.name, key: d.key, row: d.row, col: d.col, unit, sp: spec.initSp, launched: 0,
         spec: { ...spec, spCost: cost, description: LAUNCH_TEXT, range: this.line(d.row, d.col, spec.direction).map(([r, c]) => [r - d.row, c - d.col]) } };
       Object.defineProperty(entry.spec, 'statusLabel', { enumerable: true, get: () => `${Math.floor(entry.sp)} / ${cost} SP · ${spec.dpCost} DP a cart` });

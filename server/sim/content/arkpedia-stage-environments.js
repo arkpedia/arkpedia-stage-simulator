@@ -54,6 +54,15 @@ export function installStageEnvironments(b, environments = []) {
       b.on('death', ({ unit, reason }) => {
         if (reason === 'killed' && unit.side === 'enemy' && unit.kind === 'enemy') b.addDp('arkpedia', environment.cost);
       });
+    } else if (environment.kind === 'sp_recovery_reduction') {
+      const attach = unit => {
+        if (!unit.alive || !unit.deployed || unit.side !== 'ally' || !['op', 'token'].includes(unit.kind)) return;
+        const key = `stage:environment:${i}`;
+        if (unit.findBuff(key)) return;
+        b.addBuff(unit, { key, mods: { spRecoveryMul: environment.sp_recovery_per_sec } });
+      };
+      b.on('deploy', ({ unit }) => attach(unit));
+      for (const unit of b.units) attach(unit);
     } else throw Error(`Unimplemented stage environment runtime: ${environment.kind}`);
   }
 }

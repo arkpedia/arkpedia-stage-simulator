@@ -32,7 +32,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { stageAdapter } from '../../server/sim/arkpedia.js';
-import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
+import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemySkillInitPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
 import { STAGE_TOKEN_UNITS, STAGE_DEVICES } from '../../shared/arkpedia/stage-devices.js';
 import { stageDeviceSpec } from '../../shared/arkpedia/stage-devices.js';
 import { manualDeviceDefinition } from '../../shared/arkpedia/stage-manual-devices.js';
@@ -195,7 +195,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         description: 'A Self-Driving Cart that passes over it turns the way it faces and is faster for a moment.' }) : {};
     // A hidden supply card (validated as revealed by one wave action) starts empty and holds its stock until then.
     return { unitId: t.unit_id, name: token.name, count: t.hidden === true ? 0 : t.count, ...(t.hidden === true ? { hiddenCount: t.count } : {}), ...behavior,
-      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)),
+      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)),
       ...stageDeviceAttributes(compiledRules, t.unit_id, { hp: behavior.hp ?? stats.maxHp, def: stats.def ?? 0, block: stats.block,
         ...(behavior.atk != null ? { atk: behavior.atk } : {}) }, token.position),
       position: token.position, behavior: spec.behavior, obstacle: spec.obstacle,
@@ -379,6 +379,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, compiledRules.enemyTalentAddScoped?.[id]), compiledRules.enemySkillScoped?.[id]),
       compiledRules.enemySkillRadiusScoped?.[id]), compiledRules.enemySkillCooldownScale);
     if (compiledRules.enemySkillPeriodScoped?.[id]) record = applyStageEnemySkillPeriod(record, compiledRules.enemySkillPeriodScoped[id]);
+    if (compiledRules.enemySkillInitPeriodScoped?.[id]) record = applyStageEnemySkillInitPeriod(record, compiledRules.enemySkillInitPeriodScoped[id]);
     for (const [key, multiplier] of Object.entries(compiledRules.enemies)) record.stats[key] *= multiplier;
     for (const [key, multiplier] of Object.entries(compiledRules.enemyScoped?.[id] ?? {})) record.stats[key] *= multiplier;
     for (const rule of compiledRules.enemyExcluding ?? []) if (!rule.exclude.includes(id))

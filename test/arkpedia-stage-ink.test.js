@@ -92,7 +92,7 @@ test('only levels whose characters, enemies and cards are all built are opened',
   assert.equal(inkSupported(level({ enemyDbRefs: [{ id: GIVER, overwrittenData: { attributes: { m_defined: true } } }] })), true);
   // The library: these are open, every other level of the event waits for what it needs.
   const open = manifest.stages.filter(s => /^ta-/.test(s.id) && s.availability === 'available').map(s => s.id).sort();
-  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-ex-4', 'ta-ex-5', 'ta-mo-1', 'ta-s-1', 'ta-s-1_challenge_mode', 'ta-s-2', 'ta-s-3', 'ta-s-3_challenge_mode']);
+  assert.deepEqual(open, ['ta-1', 'ta-2', 'ta-3', 'ta-6', 'ta-9', 'ta-ex-1', 'ta-ex-1_challenge_mode', 'ta-ex-2', 'ta-ex-2_challenge_mode', 'ta-ex-3', 'ta-ex-3_challenge_mode', 'ta-ex-4', 'ta-ex-4_challenge_mode', 'ta-ex-5', 'ta-mo-1', 'ta-s-1', 'ta-s-1_challenge_mode', 'ta-s-2', 'ta-s-2_challenge_mode', 'ta-s-3', 'ta-s-3_challenge_mode']);
   // What the stage's characters summon is in the stage, though no wave sends it.
   const { stage } = await field('ta-1');
   assert.deepEqual(inkSummons(stage.rules.inkPrint, stage.geometry), [INK_FRIEND]);

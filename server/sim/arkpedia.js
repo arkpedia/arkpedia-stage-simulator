@@ -17,7 +17,7 @@ import { customizeRegularOperator, installRegularOperator, operatorServicesFor }
 import { installStageTerrain } from './content/arkpedia-stage-terrain.js';
 import { installStageEnvironments } from './content/arkpedia-stage-environments.js';
 import { stageCardBaseCost, stageCardRespawnTime } from './content/arkpedia-stage-card-cost.js';
-import { stageCardDeploymentBlocked } from '../../shared/arkpedia/stage-card-rules.js';
+import { stageCardDeploymentBlocked, stageCardMultiplier, stageDeviceSkillCost } from '../../shared/arkpedia/stage-card-rules.js';
 import { cardLockError } from './content/arkpedia-card-locks.js';
 import { cardRedeployRatio } from './content/arkpedia-card-redeploy.js';
 import { forbiddenStageTiles, stageBuildableType } from '../../shared/arkpedia/stage-deployment-tiles.js';
@@ -923,6 +923,11 @@ export class StandardBattle extends Battle {
   _deploy(u, opts = {}) {
     const r = opts.tile ? opts.tile[0] : u.homeR, c = opts.tile ? opts.tile[1] : u.homeC;
     if (u.kind === 'op' && this._isFlooded(r, c) && !u.mem?.erosionImmune) { this.log(`high tide blocks deployment at ${r},${c}`); return false; }
+    if (!u._stageSkillCostApplied && u.side === 'ally' && u.kind !== 'device' && u.skill && !u.skill.noSkill && u.skill.kind !== 'passive') {
+      u._stageSkillCostApplied = true;
+      const scale = stageCardMultiplier(this.stageCardRules, u.def, 'skillCost');
+      if (scale !== 1) u.skill.spCostMul *= scale;
+    }
     return super._deploy(u, opts);
   }
 
@@ -969,7 +974,7 @@ export class StandardBattle extends Battle {
       const def = stageDeviceSpec(d);
       if (def.statusPulse) {
         const spec = def.statusPulse;
-        const cost = spec.spCost * (this.stageCardRules?.deviceSkillCost?.[d.key] ?? 1);
+        const cost = spec.spCost * stageDeviceSkillCost(this.stageCardRules, d.key);
         d.sp += spec.spPerSecond * dt;
         while (d.sp + 1e-9 >= cost) {
           d.sp = Math.max(0, d.sp - cost);

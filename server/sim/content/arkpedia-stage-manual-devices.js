@@ -3,6 +3,7 @@ import { manualDeviceDefinition } from '../../../shared/arkpedia/device-runtime.
 import { stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
 import { canSpendDp, spendDp } from './arkpedia-dp-budget.js';
 import { stageDeviceAttributes } from '../../../shared/arkpedia/stage-character-attributes.js';
+import { stageDeviceSkillCost } from '../../../shared/arkpedia/stage-card-rules.js';
 import { canTargetEnemy, characterLikeTarget } from '../targeting.js';
 import { recordStageOutcome } from './arkpedia-stage-outcomes.js';
 
@@ -12,7 +13,7 @@ export class ManualStageDevices {
     for (const d of devices) {
       if (!stageDeviceSpec(d)?.manual) continue;
       const spec = manualDeviceDefinition(d.key, d.instance), id = `stage-device:${d.key}:${d.row}:${d.col}`;
-      spec.spCost *= b.stageCardRules?.deviceSkillCost?.[d.key] ?? 1;
+      spec.spCost *= stageDeviceSkillCost(b.stageCardRules, d.key, spec.position);
       const stats = stageDeviceAttributes(b.stageCardRules, d.key, { hp: 100, atk: spec.damage ?? 0, block: 0, ...spec.stats }, spec.position);
       const unit = b.spawnDevice(d.key, d.row, d.col, { name: d.name, ...stats, blockCnt: stats.block,
         ...(spec.direction ? { dir: spec.direction } : {}) });
