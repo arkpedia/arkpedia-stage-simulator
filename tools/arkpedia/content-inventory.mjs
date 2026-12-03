@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { REGULAR_OPERATORS, assertRegularOperator } from '../../shared/arkpedia/operators.js';
 import { stageDeviceSpec, STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-devices.js';
 import { mergePristineHiddenGroups } from '../../shared/arkpedia/stage-conditional.js';
-import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource, CONTRACT_BASE_LEVELS } from './build-stage.mjs';
+import { compileStage, STANDARD_STAGE_MODES, stageModeOpen, contractStageSource, variationStageSource, CONTRACT_BASE_LEVELS } from './build-stage.mjs';
 import { compileStageContracts, contractHiddenGroups } from '../../shared/arkpedia/stage-contracts.js';
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
@@ -74,6 +74,13 @@ export async function planStage(context, id, { compile = true, waves = false, ex
   if (source.slug !== id) throw Error(`Stage identity mismatch: ${id} != ${source.slug}`);
   // An opened Contingency Contract level takes its code (and name) from the mode's own table.
   if (source.stage_type === 'contingency_contract' && stageModeOpen(source)) source = contractStageSource(source, (await readSource(join(sourceRoot, 'cc-stages.json')))[id]);
+  // Integrated Strategies variations without an own title inherit their parent stage's verified name.
+  if (source.stage_type === 'integrated_strategies' && source.variant?.kind === 'variation'
+    && (typeof source.name !== 'string' || !source.name.trim()) && source.variant.of_stage_id) {
+    const parentSlug = `${(source.variant.of_stage_code || source.code || '').toLowerCase()}_level_${String(source.variant.of_stage_id).replace(/\//g, '_')}`;
+    const parentPath = join(sourceRoot, 'stages', `${parentSlug}.json`);
+    if (/^[a-z0-9_-]+$/i.test(parentSlug) && await exists(parentPath)) source = variationStageSource(source, await readSource(parentPath));
+  }
   const entry = index.stages.find(entry => entry.id === id);
   const blockers = [];
   if (!source.battle) blockers.push({ kind: 'non-combat', id });

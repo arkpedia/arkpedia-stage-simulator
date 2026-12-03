@@ -3,7 +3,7 @@
   "scope": "Compiled execution plans for already-admitted records; source admission remains separate. Plans belong in shared enemy-definition components, not a duplicated global payload.",
   "source": {
     "data/arkpedia-enemy-records.json": "b75ba11f79473268f8408b28df67165101997fbf8ec8bdcfaa6f68354111b3a8",
-    "data/arkpedia-enemy-support.json": "4fe604de8b76481ce40791250f2e14592c08318e2af5b35c485f514739595fb7",
+    "data/arkpedia-enemy-support.json": "f2e449484cc540ba5ce414fccddab47baa85107105e2cf3e7a97dd5e573d77f4",
     "shared/arkpedia/enemy-runtime-compiler.js": "277cdbe67612b39a03bc0ea0cf9dc57a96a05c877e85b3083d5dd2ac67e34bf6",
     "shared/arkpedia/enemy-runtime-plan.js": "854942a6ddfceb1af2a6dba4ba19a9c3fb2db65122e1789e3ebe8186c908471f",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
@@ -42,7 +42,7 @@
     "data/arkpedia-energy-siphons-animations.json": "5c4f075e1c1f10f1e4f6864aad80ccb5c6b234c2f90e9bb0ce85ea934897763a",
     "shared/arkpedia/enemy-energy-siphon-contract.js": "d2d029a20a92dadf09afe90d651b3524f83e2f4d0e6f629616d57b68a1f63f81",
     "shared/arkpedia/enemy-blocker-features.js": "22507c8a88885b966543ae0f6bb4fcb97af5c879dce82b76b4033faadee7af3f",
-    "shared/arkpedia/enemy-radioactive-features.js": "647852ddbce5e1599615dfcfc05377fb53591839702c99e0a9773de57cc5da30",
+    "shared/arkpedia/enemy-radioactive-features.js": "c50eeae26926c642bd74b92aac80ad7cbac81b8527fe0d2612cbc10f62a9632b",
     "data/arkpedia-radioactive-slugs-animations.json": "c0aa6e030a2bf1c4328dfe674c7e529cc63da021240a542483def1270ea2c188",
     "shared/arkpedia/enemy-energy-grant-contract.js": "d3e76793c56e74660b49a19cead2dbba55582c04adc2b42ffd7dbdc04c13f574",
     "shared/arkpedia/enemy-energy-gunner-contract.js": "31809ac6e1ac2de3d1ae3a0b5e2f532725992359bcdbf7c578416b6be95a9fe8",
@@ -94,10 +94,10 @@
     "server/sim/content/arkpedia-enemy-awaken.js": "e8da3806a5b0d2920e013bbefb4baf8049b18a5d6314db34ec8bd2773abab101",
     "shared/arkpedia/enemy-mephisto-features.js": "9e889ab5b3d735f59b72a41fe202ab38de026e6bb47963d62d9a7a7fdab0870e",
     "data/arkpedia-mephisto-animations.json": "2a737d7b35a5ee14b47c2c1b629abf0e6c1bd972e1ffb9c796d036e9cb07fac2",
-    "shared/arkpedia/enemy-big-ugly-thing-features.js": "cbf4251de7a6d20b39c4bea4ff734d2a5b8052be9e47c4c664794a726f978c2d",
+    "shared/arkpedia/enemy-big-ugly-thing-features.js": "8f542040252671ea26391b5bd100962d6169c59da07915863045d74697f9bb71",
     "data/arkpedia-big-ugly-thing-animations.json": "2af1fa883ee892734c5170890c99b25d8175fd0d2947b87a100053ad1dd1cff0",
     "server/sim/content/arkpedia-enemy-mephisto.js": "eba5a4cd11dfae82ffdd2e393db9e61ad7d785abab76c522927f4ff1e8703e8c",
-    "server/sim/content/arkpedia-enemy-big-ugly-thing.js": "86b4066f4f0f7955f32d341c38c0c2d3d96ba1c569ed751273bdfcdb00f91c3b",
+    "server/sim/content/arkpedia-enemy-big-ugly-thing.js": "b8336c24ce80309b6a2804575c9101cc6a0d6625d16855839cac566e3eb5c4e3",
     "shared/arkpedia/enemy-manfred-features.js": "55bba4f8f81f8331ea4a917740033876164be8b8da7570c1457f1e39484a7b98",
     "data/arkpedia-manfred-animations.json": "173bb6e0c4fe843d5e33cee2430042f6e98f2c56cd428301c6c32f3533ef9cff",
     "server/sim/content/arkpedia-enemy-manfred.js": "0373bb2e22460e6851d8415b0d6537d4811bcf6ba92e98941361de8e9077b9a6",
@@ -140,7 +140,7 @@
     "data/arkpedia-leafcarpet-animations.json": "5545b077a0cd8a4bdacc487561ce1dab54fcb968d661bce9d7097be76fa889dc",
     "shared/arkpedia/enemy-uproar-features.js": "2b428b85362f7dfe271e26785928f65ec1012129e300bf1cffebf55cf4fe65db",
     "data/arkpedia-uproar-animations.json": "c0b2476aca88de35f4a9dd6a6a6462b5567d184d7ae9ebf1933eba2637f16292",
-    "shared/arkpedia/enemy-rusthammer-features.js": "e75153283b75e30b7382a989751a613bf290a5880955890c52ed9dcee4ab1fff",
+    "shared/arkpedia/enemy-rusthammer-features.js": "a3e5aa91428356efb71fbe2df7076d7845302539bb30d980d109a8f5e6d143e5",
     "data/arkpedia-rusthammer-animations.json": "4434b6149980d923174bf67267106090549e9250320a824d43b78035603a9a16",
     "shared/arkpedia/enemy-gravestone-features.js": "742b742881ed35353fc4cdca852b0facf9741c0cb74ffd4cdb2cd5d49b760c45",
     "data/arkpedia-gravestone-animations.json": "d842a4d922b9136ef0a3e947607a3bf5338934d571ce74ce4ade0a99ba5005d0",
@@ -167,16 +167,17 @@
     "shared/arkpedia/enemy-famiglia-crossbow-features.js": "e319078ca44290bf28613f2622c6bff6640e71564c03891a636e9a017538babe",
     "data/arkpedia-famiglia-crossbows-animations.json": "989019ef0e10018cbefdb26f0fc7511133e6dce46d2780169da4333246f7d118",
     "shared/arkpedia/enemy-famiglia-basic-features.js": "aef12e24e3d32b82fa1d7cf1c3c286ec161b43b112b40245b3e51f30af79b6ca",
-    "data/arkpedia-famiglia-basics-animations.json": "1566c50c15e3b31c0eea77ed4788ea9a6178dc7b2cfe7ff2f8ab7d06aad11c71"
+    "data/arkpedia-famiglia-basics-animations.json": "1566c50c15e3b31c0eea77ed4788ea9a6178dc7b2cfe7ff2f8ab7d06aad11c71",
+    "shared/arkpedia/enemy-skz-ro4-features.js": "52d39f317684e4f98c2df91842229194e51e29d60a4f0983dd537d309b1fa74e"
   },
   "summary": {
-    "records": 1047,
-    "entries": 1068,
-    "abilities": 1002,
-    "traits": 71,
+    "records": 1051,
+    "entries": 1072,
+    "abilities": 1003,
+    "traits": 74,
     "properties": 6,
-    "serializedBytes": 326003,
-    "plansSha256": "1e258aa3fa0c1e3aaa0b624420cea3aed273a91a51d4e33519c73955e80980b2",
+    "serializedBytes": 326954,
+    "plansSha256": "9095f334f6004ab30a18ff57f35558a5d0fe079c5c7f3f2fa3847bce6cd4f6d0",
     "kinds": [
       {
         "kind": "abandonedSplash",
@@ -1213,6 +1214,10 @@
       {
         "kind": "singleGrenadeInfantry",
         "instances": 2
+      },
+      {
+        "kind": "skzirnAutomaton",
+        "instances": 1
       },
       {
         "kind": "sniperPrisoner",

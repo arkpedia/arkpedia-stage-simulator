@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1467,
-  "blocked": 2469,
-  "componentObjects": 9843,
-  "componentBytes": 24930748,
-  "manifestBytes": 1340709,
-  "inlineStageBytes": 33841704,
-  "referencedComponentBytes": 37236030,
+  "available": 1488,
+  "blocked": 2448,
+  "componentObjects": 9956,
+  "componentBytes": 25392099,
+  "manifestBytes": 1340787,
+  "inlineStageBytes": 34469762,
+  "referencedComponentBytes": 37950244,
   "priorities": [
     {
       "kind": "branch-program",
@@ -1471,7 +1471,11 @@
         "wr-ex-7_challenge_mode",
         "yan_camp_r_26"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_3-2",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-2_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-2_r2"
+      ]
     },
     {
       "kind": "mode",
@@ -3982,63 +3986,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_2093_skzams",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-5",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-7",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_3-8",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-10",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-3_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-5_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-3_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-5_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-6_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-7_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-3_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-5_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-6_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-7_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-8_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-9_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-3_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-5_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-6_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-7_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-8_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-2_r1"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-5",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-5_r2"
-      ]
-    },
-    {
       "kind": "stage-rules",
       "reason": "Missing original level rule receipt",
       "stages": [
@@ -6158,45 +6105,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_2063_skzlch",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_3-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-9",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-4",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-7",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_b-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_b-1-b",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-1_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-2_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-6_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-9_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-7_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-7_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-1-b_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-1_r1"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-2_r1"
-      ]
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1346_ynshp_2",
       "stages": [
         "kr-6",
@@ -7389,7 +7297,11 @@
         "isw-sp_level_obt_roguelike_ro4_level_rogue4_t-6",
         "isw-sp_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-6_r1"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-7",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-7_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-7_r2"
+      ]
     },
     {
       "kind": "stage-rules",
@@ -14117,26 +14029,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy",
-      "id": "enemy_2068_skzirn",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro4_level_rogue4_b-6",
-        "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-6_r1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_6-1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-6_r2",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-1_r2"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_6-1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-1_r1"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Candle Stand",
       "stages": [
@@ -16251,28 +16143,6 @@
         "tn-2_spectacular_trial_act5bossrush_ex02"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Missing stage name",
-      "stages": [
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-4_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-5_r1",
-        "isw-sp_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-3_r1",
-        "unknown_stage_guide_01"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_1-4_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-2_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-5_r1",
-        "isw-sp_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-3_r1",
-        "unknown_stage_guide_01"
-      ]
     },
     {
       "kind": "enemy",
@@ -28576,7 +28446,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-4_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-4_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28594,7 +28466,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-5_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-5_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28652,7 +28526,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-4_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-4_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28742,7 +28618,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-5_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-5_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28760,7 +28638,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-7_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-7_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28826,7 +28706,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-6_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-6_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28852,7 +28734,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-2_r2"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_6-2_r2"
+      ]
     },
     {
       "kind": "conditional",
@@ -28860,7 +28744,9 @@
       "stages": [
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-1_r1"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_7-1_r1"
+      ]
     },
     {
       "kind": "conditional",
@@ -35100,6 +34986,16 @@
       ],
       "soleReportedBlockerStages": [
         "unknown_stage_act2autochess_m04"
+      ]
+    },
+    {
+      "kind": "compile",
+      "reason": "Missing stage name",
+      "stages": [
+        "unknown_stage_guide_01"
+      ],
+      "soleReportedBlockerStages": [
+        "unknown_stage_guide_01"
       ]
     },
     {

@@ -220,7 +220,8 @@ export async function buildEnemySupport() {
       treeShieldAnimations: { path: 'data/arkpedia-tree-shield-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-tree-shield-animations.json', root))) },
       siegebreakerAnimations: { path: 'data/arkpedia-siegebreaker-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-siegebreaker-animations.json', root))) },
       gnawbeastAnimations: { path: 'data/arkpedia-gnawbeasts-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-gnawbeasts-animations.json', root))) },
-      snackAnimations: { path: 'data/arkpedia-snack-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-snack-animations.json', root))) } },
+      snackAnimations: { path: 'data/arkpedia-snack-animations.json', sha256: sha(await readFile(new URL('data/arkpedia-snack-animations.json', root))) },
+      skzRo4Features: { path: 'shared/arkpedia/enemy-skz-ro4-features.js', sha256: sha(await readFile(new URL('shared/arkpedia/enemy-skz-ro4-features.js', root))) } },
     summary: { enemies: Object.keys(enemies).length, supported, unsupported: Object.keys(enemies).length - supported },
     enemies };
 }

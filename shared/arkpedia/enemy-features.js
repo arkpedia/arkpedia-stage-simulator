@@ -7,7 +7,8 @@ import {MATEO_GUARD_FEATURES} from './enemy-mateo-guard-features.js';
 import {SHANHAIZHONG_ASSASSIN_FEATURES} from './enemy-shanhaizhong-assassin-features.js';
 import {NOVA_KNIGHT_FEATURES,isNovaKnight,novaKnightNative} from './enemy-nova-knight-features.js';
 import {DYLNPP_FEATURES} from './enemy-dylnpp-features.js';
-import {DIRESWINE_FEATURES,isDireswine,direswineNative} from './enemy-direswine-features.js';
+import {DIRESWINE_FEATURES,DIRESWINE_DESCRIPTION,direswineParams,isDireswine,direswineNative} from './enemy-direswine-features.js';
+import {SKZ_RO4_FEATURES,SKZIRN_DESCRIPTION,SKZIRN_ABILITY,isSkzirn,skzirnNative} from './enemy-skz-ro4-features.js';
 import {EMPERORS_BLADE_FEATURES,isEmperorsBlade,emperorsBladeNative} from './enemy-emperors-blade-features.js';
 import {ANDOAIN_FEATURES,isAndoain,andoainNative} from './enemy-andoain-features.js';
 import {THE_LEADER_FEATURES,isTheLeader,theLeaderNative} from './enemy-the-leader-features.js';
@@ -565,6 +566,15 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...SHANHAIZHONG_ASSASSIN_FEATURES,
   ...DYLNPP_FEATURES,
   ...DIRESWINE_FEATURES,
+  ...SKZ_RO4_FEATURES,
+  'talent:Rush': {
+    matchesRecord: r => isSkzirn(r) || isDireswine(r),
+    covers: (r, n) => isSkzirn(r) ? skzirnNative(r, n) : direswineNative(r, n),
+    explains: (text, r) => isSkzirn(r) ? text === SKZIRN_DESCRIPTION : text === DIRESWINE_DESCRIPTION,
+    ability: r => isSkzirn(r) ? SKZIRN_ABILITY : { kind: 'direswineRush', params: direswineParams },
+    nativeClaim: (_p, n) => n?.enemy_2068_skzirn ? { active: 1 } : {},
+    note: 'Direswine rush, first-attack packet and contact crash / Holy Automaton Rush speed ramp and REACH_EXIT global Physical boom',
+  },
   ...EMPERORS_BLADE_FEATURES,
   ...ANDOAIN_FEATURES,
   ...THE_LEADER_FEATURES,

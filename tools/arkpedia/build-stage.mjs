@@ -98,6 +98,14 @@ export function contractStageSource(source, row) {
   if (typeof code !== 'string' || !/^CCB#\d+-\d+$/.test(code)) throw Error(`Missing Contingency Contract stage code: ${source.slug}`);
   return { ...source, code, name };
 }
+/** An Integrated Strategies variation without its own title uses its parent stage's verified name. */
+export function variationStageSource(source, parent) {
+  if (source.stage_type !== 'integrated_strategies' || source.variant?.kind !== 'variation'
+    || typeof source.name === 'string' && source.name.trim()) return source;
+  if (!parent || parent.id !== source.variant.of_stage_id || typeof parent.name !== 'string' || !parent.name.trim())
+    return source;
+  return { ...source, name: parent.name, description: source.description ?? '' };
+}
 
 /** Compile one stage without mutating inputs or writing files. Unsupported content
  * fails before an addition can reach the catalogue. */

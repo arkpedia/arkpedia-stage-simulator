@@ -63,6 +63,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-emperors-blade',load:()=>import('./arkpedia-enemy-emperors-blade.js'),exports:{emperorsBlade:'emperorsBlade'}},
   {key:'arkpedia-enemy-death-blast',load:()=>import('./arkpedia-enemy-death-blast.js'),exports:{bothSidesDeathBlast:'bothSidesDeathBlast'}},
   {key:'arkpedia-enemy-direswine',load:()=>import('./arkpedia-enemy-direswine.js'),exports:{direswineRush:'direswineRush'}},
+  {key:'arkpedia-enemy-skzirn',load:()=>import('./arkpedia-enemy-skzirn.js'),exports:{skzirnAutomaton:'skzirnAutomaton'}},
   {key:'arkpedia-enemy-damage-count-burst',load:()=>import('./arkpedia-enemy-damage-count-burst.js'),exports:{damageCountBurst:'damageCountBurst'}},
   {key:'arkpedia-enemy-charged-burst',load:()=>import('./arkpedia-enemy-charged-burst.js'),exports:{chargedTileBurst:'chargedTileBurst'}},
   {key:'arkpedia-enemy-invisible-strike',load:()=>import('./arkpedia-enemy-invisible-strike.js'),exports:{invisibleStrike:'invisibleStrike'}},
