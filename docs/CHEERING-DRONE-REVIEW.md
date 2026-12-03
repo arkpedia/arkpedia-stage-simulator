@@ -38,3 +38,15 @@ and rejection of changed native semantics. MN-5 remains developer-only after
 browser and raised-life wave-schedule checks; those are not playable-clear or
 client-fidelity certification. The distinct token-dropping Sponsor Drone still
 requires its stage-specific drop behavior.
+
+## 60-second Integrated Strategies alias (`enemy_1106_byokai_b`)
+
+`FEATURE_ALIAS_CONTRACTS.enemy_1106_byokai` admits `enemy_1106_byokai_b` with
+`buff.duration: 60` (`+100` ASPD, `+50%` DEF, `notCountInTotal: true`, `lpr: 0`,
+`silenceImmune: true`) while reusing `enemy_1106_byokai`'s native prefab,
+runtime, and artwork (`enemy/enemy_1106_byokai/default/default`). In the five
+Sami IS3 stages (`t-3`, `t-4`, `ev-3`, `ev-4`, `ev-9`), `enemy_1106_byokai_b` is
+verified identically from each stage's original level blob, while its spawns sit
+inside the disabled `totem1` hidden group. `compileStage` omits unspawned
+aliases from `stage.enemyAliases` so `assertRegularEnemies` enforces every
+shipped alias without admitting unused enemy records into `stage.enemies`.

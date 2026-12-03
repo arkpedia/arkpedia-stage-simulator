@@ -731,11 +731,11 @@
     "stages": {
       "total": 3936,
       "public": 564,
-      "loadable": 1425,
-      "capabilityBlocked": 2511,
+      "loadable": 1430,
+      "capabilityBlocked": 2506,
       "testOnly": 341,
-      "ready": 562,
-      "blocked": 2469,
+      "ready": 567,
+      "blocked": 2464,
       "nonCombat": 318,
       "catalogue": 905,
       "embedded": 1
@@ -799,10 +799,10 @@
         "total": 525,
         "public": 1,
         "testOnly": 0,
-        "ready": 17,
-        "blocked": 507,
-        "loadable": 18,
-        "capabilityBlocked": 507
+        "ready": 22,
+        "blocked": 502,
+        "loadable": 23,
+        "capabilityBlocked": 502
       },
       "contingency_contract": {
         "total": 19,
@@ -107937,14 +107937,8 @@
       "name": "Luxurious Fleet",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "isw-df_level_obt_roguelike_ro3_level_rogue3_t-3",
-          "message": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1277_sgman",
@@ -107992,14 +107986,8 @@
       "name": "'Envoy of Justice'",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "isw-df_level_obt_roguelike_ro3_level_rogue3_t-4",
-          "message": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1076_bsthmr_2",
@@ -158500,14 +158488,8 @@
       "name": "Penalty",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3",
-          "message": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1106_byokai_b",
@@ -158564,14 +158546,8 @@
       "name": "Nameless Hero",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4",
-          "message": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1003_ncbow_2",
@@ -158967,14 +158943,8 @@
       "name": "Ancient Enemies",
       "mode": "integrated_strategies",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "compile",
-          "id": "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9",
-          "message": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1016_diaman",
@@ -316598,25 +316568,6 @@
         "tn-4_ultimate_trial_act5bossrush_fin04"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported stage-local enemy alias: enemy_1106_byokai_b",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-3",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-3",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9"
-      ],
-      "id": "Unsupported stage-local enemy alias: enemy_1106_byokai_b"
     },
     {
       "kind": "enemy",

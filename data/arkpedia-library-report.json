@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1425,
-  "blocked": 2511,
-  "componentObjects": 9565,
-  "componentBytes": 24023233,
-  "manifestBytes": 1339522,
-  "inlineStageBytes": 32525981,
-  "referencedComponentBytes": 35801035,
+  "available": 1430,
+  "blocked": 2506,
+  "componentObjects": 9604,
+  "componentBytes": 24123053,
+  "manifestBytes": 1339109,
+  "inlineStageBytes": 32636034,
+  "referencedComponentBytes": 35924991,
   "priorities": [
     {
       "kind": "branch-program",
@@ -17962,24 +17962,6 @@
         "tn-4_ultimate_trial_act5bossrush_fin04"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported stage-local enemy alias: enemy_1106_byokai_b",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-3",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-3",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_t-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9"
-      ]
     },
     {
       "kind": "enemy",

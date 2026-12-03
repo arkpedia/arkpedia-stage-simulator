@@ -347,6 +347,12 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   // The ink event: what a character tile summons when it is printed (stage-ink.js).
   if (compiledRules?.inkPrint) for (const child of inkSummons(compiledRules.inkPrint, inputGeometry, [...enemyIds])) addEnemy(child);
   stage.enemies = Object.fromEntries([...enemyIds].map(id => [id, enemyRuntimeRecord(configured(id))]));
+  // Disabled hidden groups or replacements may validate an alias in enemyConfigurations without spawning it.
+  if (stage.enemyAliases) {
+    const shippedAliases = Object.fromEntries(Object.entries(enemyAliases).filter(([id]) => enemyIds.has(id)));
+    if (Object.keys(shippedAliases).length) stage.enemyAliases = shippedAliases;
+    else delete stage.enemyAliases;
+  }
   for (const id of [...Object.keys(compiledRules?.enemyScoped ?? {}), ...(compiledRules?.enemyExcluding ?? []).flatMap(rule => rule.exclude)])
     if (!records.enemies[id]) throw Error(`Unknown enemy in stage rule: ${id}`);
   for (const id of [...Object.keys(compiledRules?.enemyDynamicAbilities ?? {}), ...Object.keys(compiledRules?.enemyScopedAdd ?? {})])

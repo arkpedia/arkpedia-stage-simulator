@@ -9,6 +9,14 @@ import { assertRegularEnemies } from '../shared/arkpedia/enemies.js';
 import { enemyModelKey } from '../shared/arkpedia/facing.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { compileStage } from '../tools/arkpedia/build-stage.mjs';
+import { prepareStageWaves } from '../tools/arkpedia/stage-waves.mjs';
+import { prepareStageMode } from '../tools/arkpedia/stage-mode-rules.mjs';
+import { prepareStageEnemyAliases } from '../tools/arkpedia/stage-enemy-aliases.mjs';
+import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
+import { mergePristineHiddenGroups } from '../shared/arkpedia/stage-conditional.js';
 const c = await loadContentContext(), { receipt } = await loadStageRuleReceipt(c.root, 'bh-6');
 const { level } = await readOriginalLevel(c.root, receipt), ref = level.enemyDbRefs.find(r => r.useDb === false);
 const id = ref.id, base = ref.overwrittenData.prefabKey.m_value;
@@ -78,4 +86,83 @@ test('the original 60-second Cheering Drone alias extends the shared buff durati
     const changed = structuredClone(ref); change(changed.overwrittenData);
     assert.throws(() => compileStageEnemyAlias(changed, c.records, c.support));
   }
+});
+
+test('five IS3 stages verify enemy_1106_byokai_b identically, omit disabled totem1 aliases, and run cleanly', async () => {
+  const is3Stages = [
+    'isw-df_level_obt_roguelike_ro3_level_rogue3_t-3',
+    'isw-df_level_obt_roguelike_ro3_level_rogue3_t-4',
+    'isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-3',
+    'isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-4',
+    'isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-9',
+  ];
+  const { receipt: b4Receipt } = await loadStageRuleReceipt(c.root, 'isw-df_level_obt_roguelike_ro3_level_rogue3_b-4');
+  const { level: b4Level } = await readOriginalLevel(c.root, b4Receipt);
+  const byokaiRef = b4Level.enemyDbRefs.find(e => e.id === 'enemy_1106_byokai_b');
+  const baseModel = enemyModelKey('enemy_1106_byokai', c.records.enemies.enemy_1106_byokai.levels[0]);
+  for (const slug of is3Stages) {
+    const { receipt: r } = await loadStageRuleReceipt(c.root, slug);
+    const { level: lvl } = await readOriginalLevel(c.root, r);
+    const aliasRef = lvl.enemyDbRefs.find(e => e.id === 'enemy_1106_byokai_b');
+    assert.deepEqual(aliasRef, byokaiRef, `${slug} original enemy_1106_byokai_b`);
+    const { record } = compileStageEnemyAlias(aliasRef, c.records, c.support);
+    assert.equal(enemyModelKey(aliasRef.id, record), baseModel);
+    const plan = await planStage(c, slug, { waves: true });
+    assert.deepEqual(plan.blockers, [], `${slug} blockers`);
+    assert.equal(plan.stage.enemyAliases, undefined, `${slug} disabled totem1 alias omitted`);
+    assert.equal(plan.stage.enemies.enemy_1106_byokai_b, undefined, `${slug} disabled totem1 record omitted`);
+  }
+  const ev9 = await planStage(c, is3Stages[4], { waves: true });
+  const ev9Battle = new StandardBattle({ ...c.mvp, stage: ev9.stage, enemies: { ...c.mvp.enemies, ...ev9.stage.enemies } },
+    { operators: [defaultBuild(c.mvp.operators.char_123_fang)] });
+  ev9Battle.setViewport('fullscreen-workspace');
+  for (let i = 0; i < Math.round(10 / ev9Battle.dt) && !ev9Battle.finished; i++) ev9Battle.step();
+  assert.deepEqual(ev9Battle.errors, []);
+
+  // When a rule enables totem1, compileStage ships both enemy_1106_byokai_b and its stage.enemyAliases entry.
+  const t3Slug = is3Stages[0];
+  const source = JSON.parse(await readFile(join(c.source, 'stages', `${t3Slug}.json`), 'utf8'));
+  const geometry = JSON.parse(await readFile(join(c.source, 'stage-geometry', `${t3Slug}.json`), 'utf8'));
+  const conditional = JSON.parse(await readFile(join(c.source, 'stage-conditional', `${t3Slug}.json`), 'utf8'));
+  const { receipt: t3Receipt } = await loadStageRuleReceipt(c.root, t3Slug);
+  const totemRules = { ...t3Receipt, runes: [{ difficultyMask: 'ALL', key: 'level_hidden_group_enable',
+    professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: 'totem1' }] }] };
+  const compiledRules = compileStageRules(source, totemRules);
+  const localEnemies = await prepareStageEnemyAliases({ root: c.root, rules: t3Receipt, geometry, records: c.records, support: c.support });
+  const records = { ...c.records, enemies: { ...c.records.enemies, ...localEnemies.records } };
+  const support = { ...c.support, enemies: { ...c.support.enemies, ...localEnemies.support } };
+  const mergedGeometry = structuredClone(geometry);
+  assert.equal(mergePristineHiddenGroups(mergedGeometry, conditional, compiledRules.hiddenGroups), true);
+  const { waveProgram, geometry: waveGeometry } = await prepareStageWaves({
+    root: c.root, rules: t3Receipt, compiledRules, geometry: mergedGeometry,
+    operators: { ...c.mvp.operators, ...c.supportOperators.operators }, devices: [],
+  });
+  const { mode } = await prepareStageMode({ root: c.root, rules: t3Receipt, source });
+  const totemStage = compileStage({ ...c, devices: [], records, support, source, geometry: waveGeometry, conditional,
+    rules: totemRules, waveProgram, mode, enemyAliases: localEnemies.aliases });
+  assert.deepEqual(totemStage.enemyAliases, { enemy_1106_byokai_b: 'enemy_1106_byokai' });
+  assert.equal(totemStage.enemies.enemy_1106_byokai_b.talents.bb['buff.duration'], 60);
+  assert.equal(totemStage.enemies.enemy_1106_byokai_b.stats.lpr, 0);
+  assert.equal(totemStage.enemies.enemy_1106_byokai_b.notCountInTotal, true);
+  assert.doesNotThrow(() => assertRegularEnemies({ stage: totemStage, enemies: totemStage.enemies }));
+  const b = new StandardBattle({ ...c.mvp, stage: totemStage, enemies: { ...c.mvp.enemies, ...totemStage.enemies } },
+    { operators: [defaultBuild(c.mvp.operators.char_123_fang)] });
+  b.setViewport('fullscreen-workspace'); b.autoFinish = false; b.life = 1e6;
+  let ally = null;
+  for (let row = 0; row < totemStage.geometry.rows && !ally; row++) {
+    for (let col = 0; col < totemStage.geometry.cols && !ally; col++) {
+      if (b.placementError('char_123_fang', row, col) === null) ally = b.deployOperator('char_123_fang', row, col, 'RIGHT');
+    }
+  }
+  assert.ok(ally, 'deployed Fang on t-3');
+  const baseAspd = ally.s.aspd, baseDef = ally.s.def;
+  const drone = b.spawnEnemy('enemy_1106_byokai_b', { pos: [ally.x, ally.y] });
+  assert.equal(drone.counted, false);
+  b.kill(drone);
+  const buff = ally.findBuff('ab:cheeringDrone');
+  assert.equal(buff.timeLeft, 60);
+  assert.equal(ally.s.aspd, baseAspd + 100);
+  assert.equal(ally.s.def, Math.round(baseDef * 1.5));
+  assert.equal(b.killed, 0);
+  assert.deepEqual(b.errors, []);
 });
