@@ -81,8 +81,9 @@ import { stageEnvironmentEnemyDependencies } from '../../shared/arkpedia/stage-e
 import { prepareStageEnvironments } from './stage-environments.mjs';
 import { rewardDeviceDefinition } from '../../shared/arkpedia/stage-reward-devices.js';
 import { resolveStageRandomWaves } from '../../server/sim/content/arkpedia-stage-random.js';
+import { INDIVIDUAL_STAGE_MODES } from '../../shared/arkpedia/stage-mode-rules.js';
 
-export const STANDARD_STAGE_MODES = new Set(['main', 'sub', 'activity', 'event', 'daily', 'campaign', 'guide', 'integrated_strategies']);
+export const STANDARD_STAGE_MODES = new Set(['main', 'sub', 'activity', 'event', 'daily', 'campaign', 'guide', 'integrated_strategies', 'climb_tower']);
 /** Contingency Contract levels opened one by one as their base level (no contract chosen): the mode itself stays closed. */
 // A level's record has no code or name: the code is the data's `cc-stages.json` row; the name is that row's, or, while
 // the row has none, the one written here (Ink-Stained Archive: the name on the site's Battleplan page).
@@ -127,7 +128,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       throw Error(`Unknown character attribute target: ${id}`);
   if (source.stage_type && !stageModeOpen(source))
     throw Error(`Unsupported stage mode: ${source.stage_type}`);
-  if (source.stage_type === 'integrated_strategies' && (!waveProgram || mode?.kind !== source.stage_type || mode.scope !== 'individual-stage'))
+  if (INDIVIDUAL_STAGE_MODES.has(source.stage_type) && (!waveProgram || mode?.kind !== source.stage_type || mode.scope !== 'individual-stage'))
     throw Error('Missing original individual-stage mode rules');
   const geometry = structuredClone(inputGeometry), playbackFile = structuredClone(playback);
   const configs = new Map((geometry.enemyConfigurations ?? []).map(config => {

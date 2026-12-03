@@ -8,9 +8,9 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
 | Enemies supported | 946 | 2163 |
-| Capability-checked combat stages | 1366 | 3936 |
+| Capability-checked combat stages | 1425 | 3936 |
 
-The generated library can load 1366 stages; 2570
+The generated library can load 1425 stages; 2511
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
 318 story/non-combat source entries are excluded from the combat target.
@@ -39,7 +39,7 @@ source checks or determine admission to the generated library.
 | campaign | 12 | 23 | 35 |
 | integrated_strategies | 18 | 507 | 525 |
 | contingency_contract | 1 | 18 | 19 |
-| climb_tower | 0 | 227 | 227 |
+| climb_tower | 59 | 168 | 227 |
 | reclamation | 0 | 106 | 106 |
 | guide | 0 | 2 | 2 |
 
@@ -51,7 +51,6 @@ not imply that every listed stage becomes playable.
 | Kind | Dependency | Affected stages |
 |---|---|---:|
 | branch-program | Missing or unsupported stage branch binding | 815 |
-| mode | climb_tower | 227 |
 | device | Artifact Center | 179 |
 | stage-rules | Invalid or incompatible variant rule receipt | 154 |
 | device | Burdenbeast Traveler | 150 |
@@ -75,6 +74,7 @@ not imply that every listed stage becomes playable.
 | device | Vengeful Mafioso | 60 |
 | environment | Unsupported stage environment: act27sisde_enemy_global_buff | 60 |
 | device | Entitative Program | 60 |
+| device | Mobile Tactical Hangar | 57 |
 
 ## Workflow
 

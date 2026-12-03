@@ -198,6 +198,7 @@ function prep() {
   const navigationStages = stages.filter(stage => stage.availability !== 'blocked');
   const chapterLabel = (stage) => {
     if (stage.mode === 'integrated_strategies') return 'Integrated Strategies';
+    if (stage.mode === 'climb_tower') return 'Stationary Security Service';
     const code = stage.code;
     if (/^TR-/i.test(code)) return 'Tutorial';
     if (/^S\d/i.test(code)) return 'Side stories';

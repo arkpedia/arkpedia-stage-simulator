@@ -100,8 +100,12 @@ test('verified level admission rejects unreviewed mappings between danger limits
   assert.equal((await prepare(2)).environment[0].limits.length,2);
   await assert.rejects(prepare(3),/wave mapping/);
 });
-test('the environment component does not accidentally advertise complete Security Service mode support',async()=>{
+test('climb_tower individual-stage admission includes Danger Level while Legion configBlackBoard stages remain refused',async()=>{
   const context=await loadContentContext(),plan=await planStage(context,'lt-1_lt_01_01',{waves:true});
-  assert.ok(plan.blockers.some(b=>b.kind==='mode'&&b.id==='climb_tower'));
-  assert.equal(plan.blockers.some(b=>b.kind==='environment'),false);
+  assert.deepEqual(plan.blockers,[]);
+  assert.deepEqual(plan.stage.mode,{kind:'climb_tower',scope:'individual-stage'});
+  assert.equal(plan.stage.environment?.some(e=>e.kind==='legion_mode_enemy_boost'),true);
+  const legion=await planStage(context,'lt-1_lt_12_01',{waves:true});
+  assert.ok(legion.blockers.some(b=>b.kind==='mode'&&b.id==='climb_tower'));
+  assert.equal(legion.blockers.some(b=>b.kind==='environment'),false);
 });

@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1366,
-  "blocked": 2570,
-  "componentObjects": 9240,
-  "componentBytes": 22756449,
-  "manifestBytes": 1336863,
-  "inlineStageBytes": 31012478,
-  "referencedComponentBytes": 34126493,
+  "available": 1425,
+  "blocked": 2511,
+  "componentObjects": 9565,
+  "componentBytes": 24023233,
+  "manifestBytes": 1339522,
+  "inlineStageBytes": 32525981,
+  "referencedComponentBytes": 35801035,
   "priorities": [
     {
       "kind": "branch-program",
@@ -831,303 +831,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "mode",
-      "id": "climb_tower",
-      "stages": [
-        "lt-1_lt_01_01",
-        "lt-1_lt_02_01",
-        "lt-1_lt_03_01",
-        "lt-1_lt_04_01",
-        "lt-1_lt_05_01",
-        "lt-1_lt_05_01_ex",
-        "lt-1_lt_06_01",
-        "lt-1_lt_06_01_ex",
-        "lt-1_lt_07_01",
-        "lt-1_lt_07_01_ex",
-        "lt-1_lt_08_01",
-        "lt-1_lt_08_01_ex",
-        "lt-1_lt_09_01",
-        "lt-1_lt_09_01_ex",
-        "lt-1_lt_10_01",
-        "lt-1_lt_10_01_ex",
-        "lt-1_lt_11_01",
-        "lt-1_lt_11_01_ex",
-        "lt-1_lt_12_01",
-        "lt-1_lt_12_01_ex",
-        "lt-1_lt_13_01",
-        "lt-1_lt_13_01_ex",
-        "lt-1_lt_14_01",
-        "lt-1_lt_14_01_ex",
-        "lt-1_lt_15_01",
-        "lt-1_lt_15_01_ex",
-        "lt-1_lt_16_01",
-        "lt-1_lt_16_01_ex",
-        "lt-1_lt_17_01",
-        "lt-1_lt_17_01_ex",
-        "lt-1_lt_18_01",
-        "lt-1_lt_18_01_ex",
-        "lt-1_lt_19_01",
-        "lt-1_lt_19_01_ex",
-        "lt-1_lt_20_01",
-        "lt-1_lt_20_01_ex",
-        "lt-2_lt_01_02",
-        "lt-2_lt_02_02",
-        "lt-2_lt_03_02",
-        "lt-2_lt_04_02",
-        "lt-2_lt_05_02",
-        "lt-2_lt_05_02_ex",
-        "lt-2_lt_06_02",
-        "lt-2_lt_06_02_ex",
-        "lt-2_lt_07_02",
-        "lt-2_lt_07_02_ex",
-        "lt-2_lt_08_02",
-        "lt-2_lt_08_02_ex",
-        "lt-2_lt_09_02",
-        "lt-2_lt_09_02_ex",
-        "lt-2_lt_10_02",
-        "lt-2_lt_10_02_ex",
-        "lt-2_lt_11_02",
-        "lt-2_lt_11_02_ex",
-        "lt-2_lt_12_02",
-        "lt-2_lt_12_02_ex",
-        "lt-2_lt_13_02",
-        "lt-2_lt_13_02_ex",
-        "lt-2_lt_14_02",
-        "lt-2_lt_14_02_ex",
-        "lt-2_lt_15_02",
-        "lt-2_lt_15_02_ex",
-        "lt-2_lt_16_02",
-        "lt-2_lt_16_02_ex",
-        "lt-2_lt_17_02",
-        "lt-2_lt_17_02_ex",
-        "lt-2_lt_18_02",
-        "lt-2_lt_18_02_ex",
-        "lt-2_lt_19_02",
-        "lt-2_lt_19_02_ex",
-        "lt-2_lt_20_02",
-        "lt-2_lt_20_02_ex",
-        "lt-3_lt_01_03",
-        "lt-3_lt_02_03",
-        "lt-3_lt_03_03",
-        "lt-3_lt_04_03",
-        "lt-3_lt_05_03",
-        "lt-3_lt_05_03_ex",
-        "lt-3_lt_06_03",
-        "lt-3_lt_06_03_ex",
-        "lt-3_lt_07_03",
-        "lt-3_lt_07_03_ex",
-        "lt-3_lt_08_03",
-        "lt-3_lt_08_03_ex",
-        "lt-3_lt_09_03",
-        "lt-3_lt_09_03_ex",
-        "lt-3_lt_10_03",
-        "lt-3_lt_10_03_ex",
-        "lt-3_lt_11_03",
-        "lt-3_lt_11_03_ex",
-        "lt-3_lt_12_03",
-        "lt-3_lt_12_03_ex",
-        "lt-3_lt_13_03",
-        "lt-3_lt_13_03_ex",
-        "lt-3_lt_14_03",
-        "lt-3_lt_14_03_ex",
-        "lt-3_lt_15_03",
-        "lt-3_lt_15_03_ex",
-        "lt-3_lt_16_03",
-        "lt-3_lt_16_03_ex",
-        "lt-3_lt_17_03",
-        "lt-3_lt_17_03_ex",
-        "lt-3_lt_18_03",
-        "lt-3_lt_18_03_ex",
-        "lt-3_lt_19_03",
-        "lt-3_lt_19_03_ex",
-        "lt-3_lt_20_03",
-        "lt-3_lt_20_03_ex",
-        "lt-4_lt_01_04",
-        "lt-4_lt_02_04",
-        "lt-4_lt_03_04",
-        "lt-4_lt_04_04",
-        "lt-4_lt_05_04",
-        "lt-4_lt_05_04_ex",
-        "lt-4_lt_06_04",
-        "lt-4_lt_06_04_ex",
-        "lt-4_lt_07_04",
-        "lt-4_lt_07_04_ex",
-        "lt-4_lt_08_04",
-        "lt-4_lt_08_04_ex",
-        "lt-4_lt_09_04",
-        "lt-4_lt_09_04_ex",
-        "lt-4_lt_10_04",
-        "lt-4_lt_10_04_ex",
-        "lt-4_lt_11_04",
-        "lt-4_lt_11_04_ex",
-        "lt-4_lt_12_04",
-        "lt-4_lt_12_04_ex",
-        "lt-4_lt_13_04",
-        "lt-4_lt_13_04_ex",
-        "lt-4_lt_14_04",
-        "lt-4_lt_14_04_ex",
-        "lt-4_lt_15_04",
-        "lt-4_lt_15_04_ex",
-        "lt-4_lt_16_04",
-        "lt-4_lt_16_04_ex",
-        "lt-4_lt_17_04",
-        "lt-4_lt_17_04_ex",
-        "lt-4_lt_18_04",
-        "lt-4_lt_18_04_ex",
-        "lt-4_lt_19_04",
-        "lt-4_lt_19_04_ex",
-        "lt-4_lt_20_04",
-        "lt-4_lt_20_04_ex",
-        "lt-5_lt_01_05",
-        "lt-5_lt_02_05",
-        "lt-5_lt_03_05",
-        "lt-5_lt_04_05",
-        "lt-5_lt_05_05",
-        "lt-5_lt_05_05_ex",
-        "lt-5_lt_06_05",
-        "lt-5_lt_06_05_ex",
-        "lt-5_lt_07_05",
-        "lt-5_lt_07_05_ex",
-        "lt-5_lt_08_05",
-        "lt-5_lt_08_05_ex",
-        "lt-5_lt_09_05",
-        "lt-5_lt_09_05_ex",
-        "lt-5_lt_10_05",
-        "lt-5_lt_10_05_ex",
-        "lt-5_lt_11_05",
-        "lt-5_lt_11_05_ex",
-        "lt-5_lt_12_05",
-        "lt-5_lt_12_05_ex",
-        "lt-5_lt_13_05",
-        "lt-5_lt_13_05_ex",
-        "lt-5_lt_14_05",
-        "lt-5_lt_14_05_ex",
-        "lt-5_lt_15_05",
-        "lt-5_lt_15_05_ex",
-        "lt-5_lt_16_05",
-        "lt-5_lt_16_05_ex",
-        "lt-5_lt_17_05",
-        "lt-5_lt_17_05_ex",
-        "lt-5_lt_18_05",
-        "lt-5_lt_18_05_ex",
-        "lt-5_lt_19_05",
-        "lt-5_lt_19_05_ex",
-        "lt-5_lt_20_05",
-        "lt-5_lt_20_05_ex",
-        "lt-6_lt_01_06",
-        "lt-6_lt_02_06",
-        "lt-6_lt_03_06",
-        "lt-6_lt_04_06",
-        "lt-6_lt_05_06",
-        "lt-6_lt_05_06_ex",
-        "lt-6_lt_06_06",
-        "lt-6_lt_06_06_ex",
-        "lt-6_lt_07_06",
-        "lt-6_lt_07_06_ex",
-        "lt-6_lt_08_06",
-        "lt-6_lt_08_06_ex",
-        "lt-6_lt_09_06",
-        "lt-6_lt_09_06_ex",
-        "lt-6_lt_10_06",
-        "lt-6_lt_10_06_ex",
-        "lt-6_lt_11_06",
-        "lt-6_lt_11_06_ex",
-        "lt-6_lt_12_06",
-        "lt-6_lt_12_06_ex",
-        "lt-6_lt_13_06",
-        "lt-6_lt_13_06_ex",
-        "lt-6_lt_14_06",
-        "lt-6_lt_14_06_ex",
-        "lt-6_lt_15_06",
-        "lt-6_lt_15_06_ex",
-        "lt-6_lt_16_06",
-        "lt-6_lt_16_06_ex",
-        "lt-6_lt_17_06",
-        "lt-6_lt_17_06_ex",
-        "lt-6_lt_18_06",
-        "lt-6_lt_18_06_ex",
-        "lt-6_lt_19_06",
-        "lt-6_lt_19_06_ex",
-        "lt-6_lt_20_06",
-        "lt-6_lt_20_06_ex",
-        "lt-7_lt_01_07",
-        "lt-7_lt_02_07",
-        "lt-7_lt_03_07",
-        "lt-7_lt_04_07",
-        "lt-8_lt_01_08",
-        "lt-8_lt_02_08",
-        "lt-8_lt_03_08",
-        "lt-8_lt_04_08",
-        "tr-1_lt_tr_01",
-        "tr-2_lt_tr_02",
-        "tr-3_lt_tr_03"
-      ],
-      "soleReportedBlockerStages": [
-        "lt-1_lt_01_01",
-        "lt-1_lt_02_01",
-        "lt-1_lt_03_01",
-        "lt-1_lt_05_01",
-        "lt-1_lt_06_01",
-        "lt-1_lt_07_01",
-        "lt-1_lt_09_01",
-        "lt-1_lt_11_01",
-        "lt-1_lt_12_01",
-        "lt-1_lt_13_01",
-        "lt-1_lt_14_01",
-        "lt-1_lt_15_01",
-        "lt-1_lt_17_01",
-        "lt-1_lt_18_01",
-        "lt-1_lt_20_01",
-        "lt-2_lt_01_02",
-        "lt-2_lt_02_02",
-        "lt-2_lt_03_02",
-        "lt-2_lt_06_02",
-        "lt-2_lt_07_02",
-        "lt-2_lt_09_02",
-        "lt-2_lt_11_02",
-        "lt-2_lt_12_02",
-        "lt-2_lt_13_02",
-        "lt-2_lt_14_02",
-        "lt-2_lt_17_02",
-        "lt-2_lt_18_02",
-        "lt-2_lt_19_02",
-        "lt-3_lt_02_03",
-        "lt-3_lt_03_03",
-        "lt-3_lt_05_03",
-        "lt-3_lt_06_03",
-        "lt-3_lt_07_03",
-        "lt-3_lt_09_03",
-        "lt-3_lt_10_03",
-        "lt-3_lt_12_03",
-        "lt-3_lt_13_03",
-        "lt-3_lt_14_03",
-        "lt-3_lt_19_03",
-        "lt-4_lt_05_04",
-        "lt-4_lt_06_04",
-        "lt-4_lt_07_04",
-        "lt-4_lt_09_04",
-        "lt-4_lt_11_04",
-        "lt-4_lt_12_04",
-        "lt-4_lt_15_04",
-        "lt-4_lt_18_04",
-        "lt-5_lt_02_05",
-        "lt-5_lt_03_05",
-        "lt-5_lt_05_05",
-        "lt-5_lt_06_05",
-        "lt-5_lt_07_05",
-        "lt-5_lt_09_05",
-        "lt-5_lt_12_05",
-        "lt-5_lt_13_05",
-        "lt-5_lt_14_05",
-        "lt-5_lt_15_05",
-        "lt-5_lt_18_05",
-        "lt-6_lt_01_06",
-        "lt-6_lt_02_06",
-        "lt-7_lt_02_07",
-        "lt-7_lt_03_07"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Artifact Center",
       "stages": [
@@ -1472,7 +1175,55 @@
         "tn-4_ultimate_trial_act5bossrush_fin04",
         "tn-4_ultimate_trial_act6bossrush_fin04"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-1_lt_05_01_ex",
+        "lt-1_lt_06_01_ex",
+        "lt-1_lt_07_01_ex",
+        "lt-1_lt_09_01_ex",
+        "lt-1_lt_11_01_ex",
+        "lt-1_lt_13_01_ex",
+        "lt-1_lt_15_01_ex",
+        "lt-1_lt_17_01_ex",
+        "lt-1_lt_18_01_ex",
+        "lt-2_lt_06_02_ex",
+        "lt-2_lt_07_02_ex",
+        "lt-2_lt_09_02_ex",
+        "lt-2_lt_10_02_ex",
+        "lt-2_lt_12_02_ex",
+        "lt-2_lt_13_02_ex",
+        "lt-2_lt_14_02_ex",
+        "lt-2_lt_17_02_ex",
+        "lt-2_lt_18_02_ex",
+        "lt-2_lt_19_02_ex",
+        "lt-3_lt_05_03_ex",
+        "lt-3_lt_06_03_ex",
+        "lt-3_lt_07_03_ex",
+        "lt-3_lt_09_03_ex",
+        "lt-3_lt_10_03_ex",
+        "lt-3_lt_12_03_ex",
+        "lt-3_lt_13_03_ex",
+        "lt-3_lt_14_03_ex",
+        "lt-3_lt_19_03_ex",
+        "lt-4_lt_05_04_ex",
+        "lt-4_lt_06_04_ex",
+        "lt-4_lt_07_04_ex",
+        "lt-4_lt_09_04_ex",
+        "lt-4_lt_11_04_ex",
+        "lt-4_lt_12_04_ex",
+        "lt-4_lt_13_04_ex",
+        "lt-4_lt_14_04_ex",
+        "lt-4_lt_15_04_ex",
+        "lt-4_lt_18_04_ex",
+        "lt-5_lt_05_05_ex",
+        "lt-5_lt_06_05_ex",
+        "lt-5_lt_07_05_ex",
+        "lt-5_lt_09_05_ex",
+        "lt-5_lt_12_05_ex",
+        "lt-5_lt_13_05_ex",
+        "lt-5_lt_14_05_ex",
+        "lt-5_lt_15_05_ex",
+        "lt-5_lt_18_05_ex"
+      ]
     },
     {
       "kind": "device",
@@ -5905,7 +5656,8 @@
       "soleReportedBlockerStages": [
         "isw-du_level_obt_roguelike_ro2_level_rogue2_t-2",
         "kr-1",
-        "kr-1_challenge_mode"
+        "kr-1_challenge_mode",
+        "lt-7_lt_01_07"
       ]
     },
     {
@@ -6025,7 +5777,9 @@
         "vec-08_act1vecb_08",
         "vec-c_act1break_h03"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-5_lt_17_05"
+      ]
     },
     {
       "kind": "enemy",
@@ -11850,7 +11604,9 @@
         "od-ex-8_challenge_mode",
         "sargon_camp_r_06"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-3_lt_01_03"
+      ]
     },
     {
       "kind": "enemy",
@@ -12794,6 +12550,30 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "mode",
+      "reason": "Unsupported individual-stage mode options",
+      "stages": [
+        "lt-1_lt_12_01",
+        "lt-1_lt_12_01_ex",
+        "lt-1_lt_14_01",
+        "lt-1_lt_14_01_ex",
+        "lt-1_lt_20_01",
+        "lt-1_lt_20_01_ex",
+        "lt-3_lt_20_03",
+        "lt-3_lt_20_03_ex",
+        "lt-5_lt_20_05",
+        "lt-5_lt_20_05_ex",
+        "tr-1_lt_tr_01",
+        "tr-2_lt_tr_02",
+        "tr-3_lt_tr_03"
+      ],
+      "soleReportedBlockerStages": [
+        "lt-1_lt_12_01",
+        "lt-1_lt_14_01",
+        "lt-1_lt_20_01"
+      ]
+    },
+    {
       "kind": "environment",
       "reason": "Unsupported danger-limit wave mapping",
       "stages": [
@@ -13212,7 +12992,13 @@
         "lt-6_lt_08_06",
         "lt-6_lt_08_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-1_lt_08_01",
+        "lt-2_lt_08_02",
+        "lt-3_lt_08_03",
+        "lt-4_lt_08_04",
+        "lt-5_lt_08_05"
+      ]
     },
     {
       "kind": "enemy",
@@ -15020,7 +14806,9 @@
         "lt-1_lt_19_01",
         "lt-1_lt_19_01_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-1_lt_19_01"
+      ]
     },
     {
       "kind": "enemy",
@@ -19615,7 +19403,9 @@
         "tn-3_orientation_trial_act6bossrush_tm03",
         "tn-3_spectacular_trial_act6bossrush_ex03"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-8_lt_02_08"
+      ]
     },
     {
       "kind": "enemy-parameters",
@@ -20804,7 +20594,11 @@
         "lt-4_lt_13_04",
         "lt-4_lt_14_04"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-2_lt_10_02",
+        "lt-4_lt_13_04",
+        "lt-4_lt_14_04"
+      ]
     },
     {
       "kind": "enemy",
@@ -23003,7 +22797,9 @@
         "lt-6_lt_06_06",
         "lt-6_lt_06_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_06_06"
+      ]
     },
     {
       "kind": "device",
@@ -23120,7 +22916,9 @@
         "lt-6_lt_12_06",
         "lt-6_lt_12_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_12_06"
+      ]
     },
     {
       "kind": "token",
@@ -23228,7 +23026,9 @@
         "lt-6_lt_19_06",
         "lt-6_lt_19_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_19_06"
+      ]
     },
     {
       "kind": "enemy",
@@ -24302,20 +24102,14 @@
       ]
     },
     {
-      "kind": "enemy",
-      "id": "enemy_1510_frstar2_s",
-      "stages": [
-        "6-17"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "wave-program",
       "reason": "Unsupported predefined operator skill selection: char_002_amiya",
       "stages": [
         "6-17"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "6-17"
+      ]
     },
     {
       "kind": "conditional",

@@ -46,3 +46,25 @@ test('a real mode battle applies chosen budgets, DP rate and enemy stats without
   assert.equal(b.modeRules.dpRate, 0); assert.deepEqual(b.errors, []);
   assert.equal(data.stage.battle.initial_dp, 10);
 });
+
+test('an individual climb_tower stage admits configurable mode rules and Danger Level while refusing Legion configBlackBoard stages', async () => {
+  const sssPlan = await planStage(context, 'lt-1_lt_01_01', { waves: true });
+  assert.deepEqual(sssPlan.blockers, []);
+  assert.deepEqual(sssPlan.stage.mode, { kind: 'climb_tower', scope: 'individual-stage' });
+  assert.ok(sssPlan.stage.waveProgram);
+  assert.equal(sssPlan.stage.environment?.some(e => e.kind === 'legion_mode_enemy_boost'), true);
+  const sssData = { ...context.mvp, stage: sssPlan.stage, enemies: { ...context.mvp.enemies, ...sssPlan.stage.enemies } };
+  const options = { life: 8, initialDp: 25, deploymentLimit: 6, dpRate: 0, enemyHp: 2, enemyAtk: 1.5, enemyDef: 0.5 };
+  const b = new StandardBattle(sssData, { operators: [defaultBuild(sssData.operators.char_123_fang)], modeRules: options });
+  b.setViewport('fullscreen-workspace'); let first;
+  b.on('enemySpawn', ({ enemy }) => { first ??= enemy; });
+  for (let i = 0; i < 900 && !first && !b.finished; i++) b.step();
+  assert.ok(first); assert.equal(b.dp, 25); assert.equal(b.unitLimit, 6); assert.equal(b.life, 8);
+  assert.equal(first.base.maxHp, sssData.enemies[first.defId].stats.maxHp * 2);
+  assert.equal(first.base.atk, sssData.enemies[first.defId].stats.atk * 1.5);
+  assert.equal(first.base.def, sssData.enemies[first.defId].stats.def * 0.5);
+  assert.equal(b.modeRules.dpRate, 0); assert.deepEqual(b.errors, []);
+  assert.equal(sssData.stage.battle.initial_dp, 20);
+  const legionPlan = await planStage(context, 'lt-1_lt_12_01', { waves: true });
+  assert.ok(legionPlan.blockers.some(blocker => blocker.kind === 'mode' && blocker.id === 'climb_tower' && /mode options/.test(blocker.message ?? '')));
+});

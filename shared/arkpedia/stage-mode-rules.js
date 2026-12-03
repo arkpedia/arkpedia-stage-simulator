@@ -11,8 +11,10 @@ export const STAGE_MODE_FIELDS = Object.freeze([
   { key: 'enemyDef', label: 'Enemy DEF multiplier', min: 0, max: 100, step: 0.1, attribute: 'def' },
 ].map(Object.freeze));
 
+export const INDIVIDUAL_STAGE_MODES = new Set(['integrated_strategies', 'climb_tower']);
+
 export function stageModeDefaults(stage) {
-  if (stage.mode?.kind !== 'integrated_strategies' || stage.mode.scope !== 'individual-stage')
+  if (!INDIVIDUAL_STAGE_MODES.has(stage.mode?.kind) || stage.mode.scope !== 'individual-stage')
     throw Error('This stage does not support configurable mode rules');
   return Object.fromEntries(STAGE_MODE_FIELDS.map(f => [f.key, f.battle ? stage.battle[f.battle] : 1]));
 }

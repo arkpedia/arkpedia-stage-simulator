@@ -731,11 +731,11 @@
     "stages": {
       "total": 3936,
       "public": 564,
-      "loadable": 1366,
-      "capabilityBlocked": 2570,
+      "loadable": 1425,
+      "capabilityBlocked": 2511,
       "testOnly": 341,
-      "ready": 509,
-      "blocked": 2522,
+      "ready": 562,
+      "blocked": 2469,
       "nonCombat": 318,
       "catalogue": 905,
       "embedded": 1
@@ -817,10 +817,10 @@
         "total": 227,
         "public": 22,
         "testOnly": 0,
-        "ready": 0,
-        "blocked": 205,
-        "loadable": 0,
-        "capabilityBlocked": 227
+        "ready": 53,
+        "blocked": 152,
+        "loadable": 59,
+        "capabilityBlocked": 168
       },
       "reclamation": {
         "total": 106,
@@ -179444,13 +179444,8 @@
       "name": "Mine #5",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1008_ghost",
@@ -179487,13 +179482,8 @@
       "name": "Good Neighbor",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1000_gopro",
@@ -179531,13 +179521,8 @@
       "name": "Right of Way",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1009_lurker",
@@ -179578,10 +179563,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -179637,12 +179618,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1013_airdrp",
@@ -179680,10 +179656,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -179726,12 +179698,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1004_mslime",
@@ -179770,10 +179737,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -179816,13 +179779,8 @@
       "name": "I Know the Risks",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1009_lurker",
@@ -179860,10 +179818,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -179908,10 +179862,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Gas Controller"
         }
@@ -179955,10 +179905,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180007,12 +179953,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1015_litamr",
@@ -180051,10 +179992,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180099,10 +180036,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Emergency Aid Building"
@@ -180159,10 +180092,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -180214,13 +180143,8 @@
       "name": "Patrolling Task",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1005_yokai",
@@ -180283,10 +180207,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180357,7 +180277,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -180399,13 +180320,14 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -180445,12 +180367,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1165_duhond",
@@ -180488,10 +180405,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180537,7 +180450,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -180579,13 +180493,14 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -180624,13 +180539,8 @@
       "name": "Casters' Charge",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1008_ghost",
@@ -180668,10 +180578,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180715,10 +180621,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mire Controller"
@@ -180766,10 +180668,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180820,13 +180718,8 @@
       "name": "First Movement of the Barrens",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1017_defdrn",
@@ -180878,10 +180771,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -180937,13 +180826,8 @@
       "name": "In the Alley",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1123_spsbr",
@@ -180982,10 +180866,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181030,10 +180910,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_1402_tgshd",
@@ -181080,10 +180956,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181137,7 +181009,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -181177,13 +181050,14 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -181220,13 +181094,8 @@
       "name": "Mercenary",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1046_agent",
@@ -181263,13 +181132,8 @@
       "name": "Groundbreaking Ceremony",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1002_nsabr",
@@ -181309,13 +181173,8 @@
       "name": "Coming Prepared",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1009_lurker",
@@ -181355,10 +181214,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -181416,10 +181271,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "environment",
           "id": "lt-2_lt_05_02",
           "message": "Unsupported danger-limit wave mapping"
@@ -181466,10 +181317,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -181514,12 +181361,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1007_slime_2",
@@ -181561,10 +181403,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181610,13 +181448,8 @@
       "name": "Barrenlands Business",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1000_gopro_2",
@@ -181656,10 +181489,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181706,10 +181535,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Gas Controller"
         }
@@ -181754,10 +181579,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181806,13 +181627,8 @@
       "name": "Sweet Party",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1072_dlancer",
@@ -181852,10 +181668,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -181902,10 +181714,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-data",
           "id": "Reeds terrain",
           "message": "Reeds rules have no matching terrain"
@@ -181950,10 +181758,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -181995,13 +181799,8 @@
       "name": "Glade Collaboration Task",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1017_defdrn",
@@ -182049,10 +181848,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -182099,13 +181894,8 @@
       "name": "Pronounced Cheering",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1039_breakr",
@@ -182145,10 +181935,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182192,13 +181978,8 @@
       "name": "Sonata Triste",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1016_diaman",
@@ -182239,10 +182020,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182287,13 +182064,8 @@
       "name": "Citywide Bounty",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1159_swfmob",
@@ -182339,10 +182111,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182394,10 +182162,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "branch-program",
           "id": "lt-2_lt_15_02",
@@ -182456,10 +182220,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182523,10 +182283,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mire Controller"
@@ -182609,10 +182365,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182698,13 +182450,8 @@
       "name": "Arrangement of the Statue",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1005_yokai",
@@ -182756,10 +182503,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182815,13 +182558,8 @@
       "name": "By the Heights",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1123_spsbr",
@@ -182864,10 +182602,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -182914,13 +182648,8 @@
       "name": "Graffiti Kitchen",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1166_dusbr",
@@ -182959,10 +182688,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183007,10 +182732,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_1384_winfrz",
@@ -183101,10 +182822,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183201,10 +182918,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_1136_redace_2",
           "reasons": [
@@ -183254,13 +182967,8 @@
       "name": "Wanderers' Shelter",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1006_shield",
@@ -183302,13 +183010,8 @@
       "name": "Organized Ranks",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1002_nsabr",
@@ -183350,10 +183053,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -183407,13 +183106,8 @@
       "name": "Industrial Improvement",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1099_nbkght",
@@ -183474,10 +183168,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183542,13 +183232,8 @@
       "name": "Adaptation",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1058_traink",
@@ -183588,10 +183273,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183635,13 +183316,8 @@
       "name": "Numb Way Forward",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1014_rogue",
@@ -183692,10 +183368,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183753,10 +183425,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Gas Controller"
         }
@@ -183806,10 +183474,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183863,13 +183527,8 @@
       "name": "Cheesy Lockdown",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1058_traink",
@@ -183911,10 +183570,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -183960,13 +183615,8 @@
       "name": "Banishment",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1159_swfmob",
@@ -184013,10 +183663,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184069,10 +183715,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mobile Tactical Hangar"
@@ -184166,10 +183808,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184266,13 +183904,8 @@
       "name": "Breaking Barriers",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1116_liprr",
@@ -184313,10 +183946,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184361,13 +183990,8 @@
       "name": "Adagio Dolente",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1086_ltsodr",
@@ -184420,10 +184044,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184480,13 +184100,8 @@
       "name": "'Prize Claim'",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1029_shdsbr",
@@ -184525,10 +184140,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184573,10 +184184,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Combat Special Barricade"
@@ -184631,10 +184238,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184694,10 +184297,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Roadblocks"
@@ -184763,10 +184362,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -184837,10 +184432,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy-alias",
           "id": "enemy_1303_mhshep_3",
@@ -184952,10 +184543,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -185073,10 +184660,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy-alias",
           "id": "enemy_1138_tumor_b",
           "message": "Stage-local enemy has unimplemented definition fields"
@@ -185131,10 +184714,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -185193,13 +184772,8 @@
       "name": "Thermostat Boiler",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1353_esabr",
@@ -185243,10 +184817,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -185298,7 +184868,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         },
         {
           "kind": "enemy",
@@ -185348,13 +184919,14 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         },
         {
           "kind": "enemy",
@@ -185403,10 +184975,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_6001_trsgst",
@@ -185488,10 +185056,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_6002_trswlf",
           "reasons": [
@@ -185571,10 +185135,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_6003_trsslm",
@@ -185671,10 +185231,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -185778,13 +185334,8 @@
       "name": "Bad Company",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1159_swfmob",
@@ -185835,10 +185386,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -185893,13 +185440,8 @@
       "name": "Glade",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1006_shield",
@@ -185940,10 +185482,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -185988,13 +185526,8 @@
       "name": "Chaotic Party",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1158_divman",
@@ -186048,10 +185581,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186112,10 +185641,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Gas Controller"
         }
@@ -186160,10 +185685,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186212,13 +185733,8 @@
       "name": "Advanced Artisanship",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1076_bsthmr",
@@ -186264,10 +185780,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186319,10 +185831,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy-parameters",
           "id": "enemy_1288_duskls",
@@ -186384,10 +185892,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -186447,13 +185951,8 @@
       "name": "Sowing Task",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1005_yokai_2",
@@ -186506,10 +186005,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186566,13 +186061,8 @@
       "name": "Growing Vociferation",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1353_esabr",
@@ -186616,10 +186106,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186669,10 +186155,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-data",
           "id": "Reeds terrain",
@@ -186733,10 +186215,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -186796,10 +186274,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-data",
           "id": "Reeds terrain",
           "message": "Reeds rules have no matching terrain"
@@ -186846,10 +186320,6 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -186893,13 +186363,8 @@
       "name": "Massive Swarm",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1010_demon",
@@ -186943,10 +186408,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -186996,10 +186457,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Vengeful Mafioso"
@@ -187065,10 +186522,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -187139,10 +186592,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_1415_mmkabi",
@@ -187223,10 +186672,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -187310,13 +186755,8 @@
       "name": "On Stage",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1123_spsbr_2",
@@ -187361,10 +186801,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -187415,10 +186851,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mobile Tactical Hangar"
@@ -187482,10 +186914,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -187555,10 +186983,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Rubble"
         },
@@ -187620,10 +187044,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -187692,10 +187112,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_1136_redace",
           "reasons": [
@@ -187756,13 +187172,8 @@
       "name": "Leaving Home",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1061_zomshd_2",
@@ -187801,13 +187212,8 @@
       "name": "'Undisciplined Rabble'",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1006_shield",
@@ -187849,10 +187255,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -187930,13 +187332,8 @@
       "name": "Tipsy Trip",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1160_hvyslr_2",
@@ -187982,10 +187379,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188036,12 +187429,7 @@
       "mode": "climb_tower",
       "combat": true,
       "status": "public",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1081_sotisd_2",
@@ -188082,10 +187470,6 @@
       "combat": true,
       "status": "public",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188130,13 +187514,8 @@
       "name": "Messenger",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1058_traink",
@@ -188181,10 +187560,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188235,10 +187610,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Gas Controller"
@@ -188300,10 +187671,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188368,13 +187735,8 @@
       "name": "Cream Overflow",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1021_bslime",
@@ -188413,10 +187775,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188461,10 +187819,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Nethersea Brand"
@@ -188532,10 +187886,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188609,10 +187959,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Mobile Tactical Hangar"
         },
@@ -188676,10 +188022,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188747,13 +188089,8 @@
       "name": "Bleachers Outrush",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1108_uterer",
@@ -188796,10 +188133,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188846,13 +188179,8 @@
       "name": "Andante Lacrimoso",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1086_ltsodr_2",
@@ -188913,10 +188241,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -188981,13 +188305,8 @@
       "name": "'Shopping Spree'",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1076_bsthmr",
@@ -189027,10 +188346,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189074,13 +188389,8 @@
       "name": "The Advance of the Flesh",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1071_dftman_2",
@@ -189131,10 +188441,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189191,10 +188497,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Roadblocks"
@@ -189258,10 +188560,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189331,10 +188629,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_1415_mmkabi_2",
           "reasons": [
@@ -189395,10 +188689,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189463,13 +188753,8 @@
       "name": "Under the Gates",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1123_spsbr_2",
@@ -189516,10 +188801,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189572,10 +188853,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy",
           "id": "enemy_1405_boomer",
@@ -189660,10 +188937,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -189755,7 +189028,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         },
         {
           "kind": "enemy",
@@ -189814,13 +189088,14 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         },
         {
           "kind": "enemy",
@@ -189876,13 +189151,8 @@
       "name": "Equipment Acceptance Testing",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1078_sotisc_2",
@@ -189925,13 +189195,8 @@
       "name": "Originium Pollution",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1001_bigbo_2",
@@ -189973,10 +189238,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mobile Tactical Hangar"
@@ -190044,10 +189305,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "City Neon"
         },
@@ -190104,10 +189361,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "enemy-alias",
           "id": "enemy_6010_boxing_1",
@@ -190206,10 +189459,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -190314,10 +189563,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_6011_planty",
           "reasons": [
@@ -190374,10 +189619,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -190440,10 +189681,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Post-Firing Debt Relief Program"
@@ -190515,10 +189752,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "hard_mode",
           "message": "Invalid or incompatible variant rule receipt"
@@ -190588,10 +189821,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Gas Controller"
@@ -190774,10 +190003,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -190966,10 +190191,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "token",
           "id": "trap_730_truamr"
         },
@@ -191110,10 +190331,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -191260,10 +190477,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "environment",
           "id": "lt-6_lt_10_06",
@@ -191516,10 +190729,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -191778,10 +190987,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Mobile Tactical Hangar"
         },
@@ -191853,10 +191058,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -191935,10 +191136,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_6020_orang",
           "reasons": [
@@ -191992,10 +191189,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -192055,10 +191248,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "token",
           "id": "trap_755_cdsoul"
@@ -192203,10 +191392,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -192357,10 +191542,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "token",
           "id": "trap_756_cdnest"
         },
@@ -192476,10 +191657,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -192602,10 +191779,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "environment",
           "id": "lt-6_lt_15_06",
           "message": "Unsupported danger-limit wave mapping"
@@ -192682,10 +191855,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -192768,10 +191937,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Mire Controller"
@@ -192897,10 +192062,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -193032,10 +192193,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "L-44 'Gramophone'"
         },
@@ -193141,10 +192298,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -193257,10 +192410,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "environment",
           "id": "lt-6_lt_18_06",
           "message": "Unsupported danger-limit wave mapping"
@@ -193328,10 +192477,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -193406,10 +192551,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_6032_fxdjj",
           "reasons": [
@@ -193471,10 +192612,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -193542,10 +192679,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Roadblocks"
@@ -193657,10 +192790,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "stage-rules",
           "id": "hard_mode",
@@ -193778,10 +192907,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "device",
           "id": "Rubble"
         }
@@ -193827,13 +192952,8 @@
       "name": "Vicious Competition",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1037_lunsbr",
@@ -193872,13 +192992,8 @@
       "name": "Sudden Visit",
       "mode": "climb_tower",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_1009_lurker",
@@ -193922,10 +193037,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -194013,10 +193124,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "environment",
           "id": "lt-8_lt_01_08",
           "message": "Unsupported danger-limit wave mapping"
@@ -194082,10 +193189,6 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "enemy",
           "id": "enemy_6005_llstone",
           "reasons": [
@@ -194141,10 +193244,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "Rubble"
@@ -194203,10 +193302,6 @@
       "combat": true,
       "status": "blocked",
       "blockers": [
-        {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
         {
           "kind": "device",
           "id": "City Neon"
@@ -277738,7 +276833,8 @@
       "blockers": [
         {
           "kind": "mode",
-          "id": "climb_tower"
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         },
         {
           "kind": "wave-program",
@@ -278208,13 +277304,14 @@
       "status": "public",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "level",
           "message": "Invalid rune parameter: env_gbuff_new_with_verify.key"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -278284,13 +277381,14 @@
       "status": "blocked",
       "blockers": [
         {
-          "kind": "mode",
-          "id": "climb_tower"
-        },
-        {
           "kind": "stage-rules",
           "id": "level",
           "message": "Invalid rune parameter: env_gbuff_new_with_verify.key"
+        },
+        {
+          "kind": "mode",
+          "id": "climb_tower",
+          "message": "Unsupported individual-stage mode options"
         }
       ],
       "dependencies": {
@@ -300277,303 +299375,6 @@
       "id": "Missing or unsupported stage branch binding"
     },
     {
-      "kind": "mode",
-      "id": "climb_tower",
-      "stages": [
-        "lt-1_lt_01_01",
-        "lt-1_lt_02_01",
-        "lt-1_lt_03_01",
-        "lt-1_lt_04_01",
-        "lt-1_lt_05_01",
-        "lt-1_lt_05_01_ex",
-        "lt-1_lt_06_01",
-        "lt-1_lt_06_01_ex",
-        "lt-1_lt_07_01",
-        "lt-1_lt_07_01_ex",
-        "lt-1_lt_08_01",
-        "lt-1_lt_08_01_ex",
-        "lt-1_lt_09_01",
-        "lt-1_lt_09_01_ex",
-        "lt-1_lt_10_01",
-        "lt-1_lt_10_01_ex",
-        "lt-1_lt_11_01",
-        "lt-1_lt_11_01_ex",
-        "lt-1_lt_12_01",
-        "lt-1_lt_12_01_ex",
-        "lt-1_lt_13_01",
-        "lt-1_lt_13_01_ex",
-        "lt-1_lt_14_01",
-        "lt-1_lt_14_01_ex",
-        "lt-1_lt_15_01",
-        "lt-1_lt_15_01_ex",
-        "lt-1_lt_16_01",
-        "lt-1_lt_16_01_ex",
-        "lt-1_lt_17_01",
-        "lt-1_lt_17_01_ex",
-        "lt-1_lt_18_01",
-        "lt-1_lt_18_01_ex",
-        "lt-1_lt_19_01",
-        "lt-1_lt_19_01_ex",
-        "lt-1_lt_20_01",
-        "lt-1_lt_20_01_ex",
-        "lt-2_lt_01_02",
-        "lt-2_lt_02_02",
-        "lt-2_lt_03_02",
-        "lt-2_lt_04_02",
-        "lt-2_lt_05_02",
-        "lt-2_lt_05_02_ex",
-        "lt-2_lt_06_02",
-        "lt-2_lt_06_02_ex",
-        "lt-2_lt_07_02",
-        "lt-2_lt_07_02_ex",
-        "lt-2_lt_08_02",
-        "lt-2_lt_08_02_ex",
-        "lt-2_lt_09_02",
-        "lt-2_lt_09_02_ex",
-        "lt-2_lt_10_02",
-        "lt-2_lt_10_02_ex",
-        "lt-2_lt_11_02",
-        "lt-2_lt_11_02_ex",
-        "lt-2_lt_12_02",
-        "lt-2_lt_12_02_ex",
-        "lt-2_lt_13_02",
-        "lt-2_lt_13_02_ex",
-        "lt-2_lt_14_02",
-        "lt-2_lt_14_02_ex",
-        "lt-2_lt_15_02",
-        "lt-2_lt_15_02_ex",
-        "lt-2_lt_16_02",
-        "lt-2_lt_16_02_ex",
-        "lt-2_lt_17_02",
-        "lt-2_lt_17_02_ex",
-        "lt-2_lt_18_02",
-        "lt-2_lt_18_02_ex",
-        "lt-2_lt_19_02",
-        "lt-2_lt_19_02_ex",
-        "lt-2_lt_20_02",
-        "lt-2_lt_20_02_ex",
-        "lt-3_lt_01_03",
-        "lt-3_lt_02_03",
-        "lt-3_lt_03_03",
-        "lt-3_lt_04_03",
-        "lt-3_lt_05_03",
-        "lt-3_lt_05_03_ex",
-        "lt-3_lt_06_03",
-        "lt-3_lt_06_03_ex",
-        "lt-3_lt_07_03",
-        "lt-3_lt_07_03_ex",
-        "lt-3_lt_08_03",
-        "lt-3_lt_08_03_ex",
-        "lt-3_lt_09_03",
-        "lt-3_lt_09_03_ex",
-        "lt-3_lt_10_03",
-        "lt-3_lt_10_03_ex",
-        "lt-3_lt_11_03",
-        "lt-3_lt_11_03_ex",
-        "lt-3_lt_12_03",
-        "lt-3_lt_12_03_ex",
-        "lt-3_lt_13_03",
-        "lt-3_lt_13_03_ex",
-        "lt-3_lt_14_03",
-        "lt-3_lt_14_03_ex",
-        "lt-3_lt_15_03",
-        "lt-3_lt_15_03_ex",
-        "lt-3_lt_16_03",
-        "lt-3_lt_16_03_ex",
-        "lt-3_lt_17_03",
-        "lt-3_lt_17_03_ex",
-        "lt-3_lt_18_03",
-        "lt-3_lt_18_03_ex",
-        "lt-3_lt_19_03",
-        "lt-3_lt_19_03_ex",
-        "lt-3_lt_20_03",
-        "lt-3_lt_20_03_ex",
-        "lt-4_lt_01_04",
-        "lt-4_lt_02_04",
-        "lt-4_lt_03_04",
-        "lt-4_lt_04_04",
-        "lt-4_lt_05_04",
-        "lt-4_lt_05_04_ex",
-        "lt-4_lt_06_04",
-        "lt-4_lt_06_04_ex",
-        "lt-4_lt_07_04",
-        "lt-4_lt_07_04_ex",
-        "lt-4_lt_08_04",
-        "lt-4_lt_08_04_ex",
-        "lt-4_lt_09_04",
-        "lt-4_lt_09_04_ex",
-        "lt-4_lt_10_04",
-        "lt-4_lt_10_04_ex",
-        "lt-4_lt_11_04",
-        "lt-4_lt_11_04_ex",
-        "lt-4_lt_12_04",
-        "lt-4_lt_12_04_ex",
-        "lt-4_lt_13_04",
-        "lt-4_lt_13_04_ex",
-        "lt-4_lt_14_04",
-        "lt-4_lt_14_04_ex",
-        "lt-4_lt_15_04",
-        "lt-4_lt_15_04_ex",
-        "lt-4_lt_16_04",
-        "lt-4_lt_16_04_ex",
-        "lt-4_lt_17_04",
-        "lt-4_lt_17_04_ex",
-        "lt-4_lt_18_04",
-        "lt-4_lt_18_04_ex",
-        "lt-4_lt_19_04",
-        "lt-4_lt_19_04_ex",
-        "lt-4_lt_20_04",
-        "lt-4_lt_20_04_ex",
-        "lt-5_lt_01_05",
-        "lt-5_lt_02_05",
-        "lt-5_lt_03_05",
-        "lt-5_lt_04_05",
-        "lt-5_lt_05_05",
-        "lt-5_lt_05_05_ex",
-        "lt-5_lt_06_05",
-        "lt-5_lt_06_05_ex",
-        "lt-5_lt_07_05",
-        "lt-5_lt_07_05_ex",
-        "lt-5_lt_08_05",
-        "lt-5_lt_08_05_ex",
-        "lt-5_lt_09_05",
-        "lt-5_lt_09_05_ex",
-        "lt-5_lt_10_05",
-        "lt-5_lt_10_05_ex",
-        "lt-5_lt_11_05",
-        "lt-5_lt_11_05_ex",
-        "lt-5_lt_12_05",
-        "lt-5_lt_12_05_ex",
-        "lt-5_lt_13_05",
-        "lt-5_lt_13_05_ex",
-        "lt-5_lt_14_05",
-        "lt-5_lt_14_05_ex",
-        "lt-5_lt_15_05",
-        "lt-5_lt_15_05_ex",
-        "lt-5_lt_16_05",
-        "lt-5_lt_16_05_ex",
-        "lt-5_lt_17_05",
-        "lt-5_lt_17_05_ex",
-        "lt-5_lt_18_05",
-        "lt-5_lt_18_05_ex",
-        "lt-5_lt_19_05",
-        "lt-5_lt_19_05_ex",
-        "lt-5_lt_20_05",
-        "lt-5_lt_20_05_ex",
-        "lt-6_lt_01_06",
-        "lt-6_lt_02_06",
-        "lt-6_lt_03_06",
-        "lt-6_lt_04_06",
-        "lt-6_lt_05_06",
-        "lt-6_lt_05_06_ex",
-        "lt-6_lt_06_06",
-        "lt-6_lt_06_06_ex",
-        "lt-6_lt_07_06",
-        "lt-6_lt_07_06_ex",
-        "lt-6_lt_08_06",
-        "lt-6_lt_08_06_ex",
-        "lt-6_lt_09_06",
-        "lt-6_lt_09_06_ex",
-        "lt-6_lt_10_06",
-        "lt-6_lt_10_06_ex",
-        "lt-6_lt_11_06",
-        "lt-6_lt_11_06_ex",
-        "lt-6_lt_12_06",
-        "lt-6_lt_12_06_ex",
-        "lt-6_lt_13_06",
-        "lt-6_lt_13_06_ex",
-        "lt-6_lt_14_06",
-        "lt-6_lt_14_06_ex",
-        "lt-6_lt_15_06",
-        "lt-6_lt_15_06_ex",
-        "lt-6_lt_16_06",
-        "lt-6_lt_16_06_ex",
-        "lt-6_lt_17_06",
-        "lt-6_lt_17_06_ex",
-        "lt-6_lt_18_06",
-        "lt-6_lt_18_06_ex",
-        "lt-6_lt_19_06",
-        "lt-6_lt_19_06_ex",
-        "lt-6_lt_20_06",
-        "lt-6_lt_20_06_ex",
-        "lt-7_lt_01_07",
-        "lt-7_lt_02_07",
-        "lt-7_lt_03_07",
-        "lt-7_lt_04_07",
-        "lt-8_lt_01_08",
-        "lt-8_lt_02_08",
-        "lt-8_lt_03_08",
-        "lt-8_lt_04_08",
-        "tr-1_lt_tr_01",
-        "tr-2_lt_tr_02",
-        "tr-3_lt_tr_03"
-      ],
-      "soleReportedBlockerStages": [
-        "lt-1_lt_01_01",
-        "lt-1_lt_02_01",
-        "lt-1_lt_03_01",
-        "lt-1_lt_05_01",
-        "lt-1_lt_06_01",
-        "lt-1_lt_07_01",
-        "lt-1_lt_09_01",
-        "lt-1_lt_11_01",
-        "lt-1_lt_12_01",
-        "lt-1_lt_13_01",
-        "lt-1_lt_14_01",
-        "lt-1_lt_15_01",
-        "lt-1_lt_17_01",
-        "lt-1_lt_18_01",
-        "lt-1_lt_20_01",
-        "lt-2_lt_01_02",
-        "lt-2_lt_02_02",
-        "lt-2_lt_03_02",
-        "lt-2_lt_06_02",
-        "lt-2_lt_07_02",
-        "lt-2_lt_09_02",
-        "lt-2_lt_11_02",
-        "lt-2_lt_12_02",
-        "lt-2_lt_13_02",
-        "lt-2_lt_14_02",
-        "lt-2_lt_17_02",
-        "lt-2_lt_18_02",
-        "lt-2_lt_19_02",
-        "lt-3_lt_02_03",
-        "lt-3_lt_03_03",
-        "lt-3_lt_05_03",
-        "lt-3_lt_06_03",
-        "lt-3_lt_07_03",
-        "lt-3_lt_09_03",
-        "lt-3_lt_10_03",
-        "lt-3_lt_12_03",
-        "lt-3_lt_13_03",
-        "lt-3_lt_14_03",
-        "lt-3_lt_19_03",
-        "lt-4_lt_05_04",
-        "lt-4_lt_06_04",
-        "lt-4_lt_07_04",
-        "lt-4_lt_09_04",
-        "lt-4_lt_11_04",
-        "lt-4_lt_12_04",
-        "lt-4_lt_15_04",
-        "lt-4_lt_18_04",
-        "lt-5_lt_02_05",
-        "lt-5_lt_03_05",
-        "lt-5_lt_05_05",
-        "lt-5_lt_06_05",
-        "lt-5_lt_07_05",
-        "lt-5_lt_09_05",
-        "lt-5_lt_12_05",
-        "lt-5_lt_13_05",
-        "lt-5_lt_14_05",
-        "lt-5_lt_15_05",
-        "lt-5_lt_18_05",
-        "lt-6_lt_01_06",
-        "lt-6_lt_02_06",
-        "lt-7_lt_02_07",
-        "lt-7_lt_03_07"
-      ]
-    },
-    {
       "kind": "device",
       "id": "Artifact Center",
       "stages": [
@@ -300918,7 +299719,55 @@
         "tn-4_ultimate_trial_act5bossrush_fin04",
         "tn-4_ultimate_trial_act6bossrush_fin04"
       ],
-      "soleReportedBlockerStages": [],
+      "soleReportedBlockerStages": [
+        "lt-1_lt_05_01_ex",
+        "lt-1_lt_06_01_ex",
+        "lt-1_lt_07_01_ex",
+        "lt-1_lt_09_01_ex",
+        "lt-1_lt_11_01_ex",
+        "lt-1_lt_13_01_ex",
+        "lt-1_lt_15_01_ex",
+        "lt-1_lt_17_01_ex",
+        "lt-1_lt_18_01_ex",
+        "lt-2_lt_06_02_ex",
+        "lt-2_lt_07_02_ex",
+        "lt-2_lt_09_02_ex",
+        "lt-2_lt_10_02_ex",
+        "lt-2_lt_12_02_ex",
+        "lt-2_lt_13_02_ex",
+        "lt-2_lt_14_02_ex",
+        "lt-2_lt_17_02_ex",
+        "lt-2_lt_18_02_ex",
+        "lt-2_lt_19_02_ex",
+        "lt-3_lt_05_03_ex",
+        "lt-3_lt_06_03_ex",
+        "lt-3_lt_07_03_ex",
+        "lt-3_lt_09_03_ex",
+        "lt-3_lt_10_03_ex",
+        "lt-3_lt_12_03_ex",
+        "lt-3_lt_13_03_ex",
+        "lt-3_lt_14_03_ex",
+        "lt-3_lt_19_03_ex",
+        "lt-4_lt_05_04_ex",
+        "lt-4_lt_06_04_ex",
+        "lt-4_lt_07_04_ex",
+        "lt-4_lt_09_04_ex",
+        "lt-4_lt_11_04_ex",
+        "lt-4_lt_12_04_ex",
+        "lt-4_lt_13_04_ex",
+        "lt-4_lt_14_04_ex",
+        "lt-4_lt_15_04_ex",
+        "lt-4_lt_18_04_ex",
+        "lt-5_lt_05_05_ex",
+        "lt-5_lt_06_05_ex",
+        "lt-5_lt_07_05_ex",
+        "lt-5_lt_09_05_ex",
+        "lt-5_lt_12_05_ex",
+        "lt-5_lt_13_05_ex",
+        "lt-5_lt_14_05_ex",
+        "lt-5_lt_15_05_ex",
+        "lt-5_lt_18_05_ex"
+      ],
       "id": "Invalid or incompatible variant rule receipt"
     },
     {
@@ -305370,7 +304219,8 @@
       "soleReportedBlockerStages": [
         "isw-du_level_obt_roguelike_ro2_level_rogue2_t-2",
         "kr-1",
-        "kr-1_challenge_mode"
+        "kr-1_challenge_mode",
+        "lt-7_lt_01_07"
       ]
     },
     {
@@ -305490,7 +304340,9 @@
         "vec-08_act1vecb_08",
         "vec-c_act1break_h03"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-5_lt_17_05"
+      ]
     },
     {
       "kind": "enemy",
@@ -311332,7 +310184,9 @@
         "od-ex-8_challenge_mode",
         "sargon_camp_r_06"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-3_lt_01_03"
+      ]
     },
     {
       "kind": "enemy",
@@ -312279,6 +311133,31 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "mode",
+      "reason": "Unsupported individual-stage mode options",
+      "stages": [
+        "lt-1_lt_12_01",
+        "lt-1_lt_12_01_ex",
+        "lt-1_lt_14_01",
+        "lt-1_lt_14_01_ex",
+        "lt-1_lt_20_01",
+        "lt-1_lt_20_01_ex",
+        "lt-3_lt_20_03",
+        "lt-3_lt_20_03_ex",
+        "lt-5_lt_20_05",
+        "lt-5_lt_20_05_ex",
+        "tr-1_lt_tr_01",
+        "tr-2_lt_tr_02",
+        "tr-3_lt_tr_03"
+      ],
+      "soleReportedBlockerStages": [
+        "lt-1_lt_12_01",
+        "lt-1_lt_14_01",
+        "lt-1_lt_20_01"
+      ],
+      "id": "Unsupported individual-stage mode options"
+    },
+    {
       "kind": "environment",
       "reason": "Unsupported danger-limit wave mapping",
       "stages": [
@@ -312702,7 +311581,13 @@
         "lt-6_lt_08_06",
         "lt-6_lt_08_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-1_lt_08_01",
+        "lt-2_lt_08_02",
+        "lt-3_lt_08_03",
+        "lt-4_lt_08_04",
+        "lt-5_lt_08_05"
+      ]
     },
     {
       "kind": "enemy",
@@ -314519,7 +313404,9 @@
         "lt-1_lt_19_01",
         "lt-1_lt_19_01_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-1_lt_19_01"
+      ]
     },
     {
       "kind": "enemy",
@@ -319181,7 +318068,9 @@
         "tn-3_orientation_trial_act6bossrush_tm03",
         "tn-3_spectacular_trial_act6bossrush_ex03"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-8_lt_02_08"
+      ]
     },
     {
       "kind": "enemy-parameters",
@@ -320406,7 +319295,11 @@
         "lt-4_lt_13_04",
         "lt-4_lt_14_04"
       ],
-      "soleReportedBlockerStages": [],
+      "soleReportedBlockerStages": [
+        "lt-2_lt_10_02",
+        "lt-4_lt_13_04",
+        "lt-4_lt_14_04"
+      ],
       "id": "Reeds rules have no matching terrain"
     },
     {
@@ -322681,7 +321574,9 @@
         "lt-6_lt_06_06",
         "lt-6_lt_06_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_06_06"
+      ]
     },
     {
       "kind": "device",
@@ -322800,7 +321695,9 @@
         "lt-6_lt_12_06",
         "lt-6_lt_12_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_12_06"
+      ]
     },
     {
       "kind": "token",
@@ -322908,7 +321805,9 @@
         "lt-6_lt_19_06",
         "lt-6_lt_19_06_ex"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "lt-6_lt_19_06"
+      ]
     },
     {
       "kind": "enemy",

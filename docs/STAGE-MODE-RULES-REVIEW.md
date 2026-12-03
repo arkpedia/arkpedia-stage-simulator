@@ -26,3 +26,19 @@ contract in `tools/arkpedia/stage-mode-rules.mjs`, extend the shared validator a
 preparation controls only when necessary, and rebuild the library. Do not add a
 special battle implementation or a manual list of allowed stage IDs. Full runs,
 carried state and automatic collectible effects remain outside the agreed scope.
+
+## Stationary Security Service (`climb_tower`)
+
+Stationary Security Service stages (`stage_type: 'climb_tower'`) share the
+`INDIVIDUAL_STAGE_MODES` contract (`scope: 'individual-stage'`) alongside
+`integrated_strategies`. Each stage compiles through the standard compiler and
+carries its reviewed `legion_mode_enemy_boost` Danger Level environment (see
+`shared/arkpedia/stage-danger.js`) and wave program, with the same seven
+user-supplied preparation controls and strict original-option / budget checks.
+
+Stages whose original `level.options.configBlackBoard` is non-null (Legion
+card-cycling mechanics, e.g. `lt-1_lt_12_01`, `lt-1_lt_14_01`, `lt-1_lt_20_01`)
+remain explicitly refused (`Unsupported individual-stage mode options`) rather than
+silently dropping mode-specific cycling rules. Carried deck state, tactical
+equipment progression and multi-floor run state remain outside the individual-stage
+scope.
