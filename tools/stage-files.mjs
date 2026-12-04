@@ -11,12 +11,12 @@ import { StandardBattle, stageAdapter } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { assertRegularEnemies } from '../shared/arkpedia/enemies.js';
 import { excludedStageOperators, stageSquadLimit } from '../shared/arkpedia/stage-roster.js';
+import { isStageFile } from './arkpedia/stage-index.mjs';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 
 const dataDir = new URL('../data/', import.meta.url);
-// Review receipts share the stage prefix but are evidence, not battle bundles.
-export const fileBackedStages = (await readdir(dataDir)).filter(name => /^arkpedia-stage-.+\.json$/.test(name)
-  && !name.endsWith('-review.json')).sort();
+// Review receipts and stage art manifests share the stage prefix but are not battle bundles.
+export const fileBackedStages = (await readdir(dataDir)).filter(isStageFile).sort();
 
 export const STAGE_FILE_GROUPS = 4;
 export function stageFileCases(group) {
