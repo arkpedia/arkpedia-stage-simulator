@@ -39,7 +39,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         # 22 and 24 = the maintained LTS lines (24 is what `winget install OpenJS.NodeJS.LTS` installs today)
         node: [22, 24]
-        shard: [0, 1]
+        shard: [0, 1, 2, 3]
     env:
       # Browser/E2E suites gate themselves on these (and on a local Chrome + downloaded game assets, which CI never
       # has): keep them off explicitly. Suites that need .cache/gamedata, public/assets or data/local-assets.json skip.
@@ -59,8 +59,18 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
 
-      - name: Install (npm ci → postinstall copies public/vendor)
+      - name: Cache node_modules and vendored assets
+        id: node-modules
         if: ${{ inputs.scope != 'atomic-json' || matrix.shard == 0 }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            node_modules
+            public/vendor
+          key: ${{ runner.os }}-node-modules-v1-node${{ matrix.node }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install (npm ci → postinstall copies public/vendor)
+        if: ${{ (inputs.scope != 'atomic-json' || matrix.shard == 0) && steps.node-modules.outputs.cache-hit != 'true' }}
         run: npm ci --no-audit --no-fund
 
       - name: Setup check (no downloads)
@@ -73,6 +83,14 @@ jobs:
 
       # Stage tests read the raw stage sources from a sibling arkpedia-data checkout, at the exact commit the
       # committed stage library and content inventory were compiled from (data/arkpedia-library.json source.commit).
+      - name: Cache pinned arkpedia-data snapshot
+        id: arkpedia-data-cache
+        if: ${{ inputs.scope != 'atomic-json' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ../arkpedia-data
+          key: ${{ runner.os }}-arkpedia-data-v1-${{ hashFiles('data/arkpedia-library.json') }}
+
       - name: Check out the pinned arkpedia-data snapshot beside the simulator
         if: ${{ inputs.scope != 'atomic-json' }}
         shell: bash
@@ -80,6 +98,11 @@ jobs:
           set -euo pipefail
           commit=$(node -p "require('./data/arkpedia-library.json').source.commit")
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          if [ -d ../arkpedia-data/.git ] && [ "$(git -C ../arkpedia-data rev-parse HEAD 2>/dev/null || true)" = "$commit" ]; then
+            echo "Using cached arkpedia-data snapshot at $commit"
+            exit 0
+          fi
+          rm -rf ../arkpedia-data
           git init -q ../arkpedia-data
           # Keep the data files byte-identical to the commit on Windows runners too.
           git -C ../arkpedia-data config core.autocrlf false
@@ -119,7 +142,7 @@ jobs:
         if: ${{ inputs.scope != 'atomic-json' }}
         env:
           SHARD_INDEX: ${{ matrix.shard }}
-          SHARD_TOTAL: 2
+          SHARD_TOTAL: 4
         run: node tools/run-tests.mjs
 
       - name: Atomic replacement tests including real Windows sharing locks
