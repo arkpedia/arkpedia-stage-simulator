@@ -13,8 +13,10 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 const root = new URL('../../', import.meta.url);
 const INDEX = new URL('data/arkpedia-stages.json', root);
 const DATA = new URL('data/', root);
-// Review receipts share the stage prefix but are evidence, not battle bundles.
-export const isStageFile = name => /^arkpedia-stage-.+\.json$/.test(name) && !name.endsWith('-review.json');
+// Review receipts and stage art manifests share the stage prefix but are not battle bundles.
+export const isStageFile = name => /^arkpedia-stage-.+\.json$/.test(name)
+  && !name.endsWith('-review.json')
+  && name !== 'arkpedia-stage-art.json';
 
 export async function buildStageIndex() {
   const current = JSON.parse(await readFile(INDEX, 'utf8'));
