@@ -77,7 +77,7 @@ test('every selected operator and skill keeps the eager registry battle state wi
   assert.deepEqual(failures, []);
   const isolated = createOperatorRuntime(); await isolated.prepare(['char_123_fang']);
   const unloaded = OPERATOR_RUNTIME_INDEX.filter(e => e.ids ? !e.ids.includes('char_123_fang') : e.id && e.id !== 'char_123_fang').map(e => e.key);
-  assert.deepEqual(isolated.stats().loaded, [], 'basic Fang needs no specialized adapter');
+  assert.deepEqual(isolated.stats().loaded, ['arkpedia-fang'], 'Fang loads only her source attack clock');
   assert.ok(unloaded.length > 100); assert.ok(unloaded.every(key => !isolated.stats().loaded.includes(key)));
 });
 

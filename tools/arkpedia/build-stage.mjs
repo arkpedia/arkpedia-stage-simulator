@@ -288,7 +288,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       producer: 'Arkpedia stage browser / buildPlaybackPaths',
       stage: source.code,
       geometryHash: createHash('sha256').update(JSON.stringify(geometry)).digest('hex'),
-      moveScale: 0.65,
+      moveScale: waveProgram?.movement?.multiplier ?? 0.65,
       paths,
     },
     art: null,

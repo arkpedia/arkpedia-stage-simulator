@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "scope": "Opt-in reviewed source clocks; validationStatus distinguishes pending game checks. Not blanket stage fidelity.",
+  "analysis": "https://github.com/SusieGlitter/arknights-timeline/blob/main/HAND-COMPUTE.md",
+  "sources": {
+    "02bade7de3df7e4667124b4a65f3b634767ac71f": {
+      "stage": "0-1",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1002_nsabr": 0
+      },
+      "validation": "docs/validation/0-1-timing.md"
+    },
+    "446385a4b828329cb45456b2277425d446719346": {
+      "stage": "0-2",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1002_nsabr": 0
+      },
+      "movement": true,
+      "validation": "docs/validation/chapter-0.md"
+    },
+    "ade4df051537b5f3ed87daf2688a3f50ee13e729": {
+      "stage": "0-3",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "b63127ca5dfcfc5ac4a9cc4874ff457a8912fe13": {
+      "stage": "0-4",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "f926abe37e68ea7167346df210fd4faab8ed3d8a": {
+      "stage": "0-5",
+      "birthDelays": {
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "e0daa6e91d7b1544c850a114d41c54e2681a57db": {
+      "stage": "0-6",
+      "birthDelays": {
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check",
+      "completedStories": [
+        "obt/tutorial/level/main_00-06"
+      ]
+    },
+    "ab6334a70473c67a6af3c24efca06d3f90d8481c": {
+      "stage": "0-7",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1029_shdsbr": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check-target-phase-unresolved"
+    }
+  }
+}
