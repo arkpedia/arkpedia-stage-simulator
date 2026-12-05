@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from "/vendor/three.module.js";
-import { artBase, fetchArtFile } from "/shared/arkpedia/stage-art.js";
-import { gateTiles, validateGatePack } from "/shared/arkpedia/gates.js";
+import { artBase, fetchArtFile, withLocalArtBase } from "/shared/arkpedia/stage-art.js";
+import { gateArtFor, gateTiles, validateGatePack } from "/shared/arkpedia/gates.js";
 import { gateMaterial } from "/js/render/board3d/materials.js";
 
-export async function loadGates(stage, heightAt) {
-  const art = stage.gates, base = artBase(art);
+export async function loadGates(stage, heightAt, sd) {
+  const tiles = gateTiles(stage.geometry, heightAt);
+  if (!tiles.length) return null;
+  const art = withLocalArtBase(await gateArtFor(stage), sd);
+  const base = artBase(art);
   const pack = JSON.parse(new TextDecoder().decode(await fetchArtFile(base, art.pack)));
   validateGatePack(pack);
   const files = base + art.pack.path.slice(0, art.pack.path.lastIndexOf('/') + 1);
@@ -40,7 +43,7 @@ export async function loadGates(stage, heightAt) {
       materials.push(material);
       return { part, geometry, material };
     });
-    for (const tile of gateTiles(stage.geometry, heightAt)) {
+    for (const tile of tiles) {
       for (const { part, geometry, material } of parts.filter(p => p.part.kind === tile.kind)) {
         const mesh = new THREE.Mesh(geometry, material);
         // The source effect faces north after a half-turn in the board frame;

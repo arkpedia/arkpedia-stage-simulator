@@ -150,7 +150,8 @@ export class StageRenderer {
     await this.artReady;
     if (this.destroyed) return;
     try {
-      const gates = await loadGates({ ...this.data.stage, gates: withLocalArtBase(this.data.stage.gates, this.data.sd) }, this.heightAt);
+      const gates = await loadGates(this.data.stage, this.heightAt, this.data.sd);
+      if (!gates) return;
       if (this.destroyed) { gates.dispose(); return; }
       this.gates = gates;
       this.scene.add(gates.group);
@@ -162,6 +163,10 @@ export class StageRenderer {
     }
   }
   async loadArt() {
+    if (!this.data.stage.art) {
+      this.artStatus.textContent = "Simplified terrain";
+      return;
+    }
     try {
       const art = await loadStageArt({ ...this.data.stage, art: withLocalArtBase(this.data.stage.art, this.data.sd) });
       if (this.destroyed) { art.dispose(); return; }

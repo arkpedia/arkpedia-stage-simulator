@@ -7,10 +7,21 @@ const PARTS = {
 export function gateTiles(geometry, heightAt) {
   return geometry.tileGrid.flatMap((row, r) => row.flatMap((type, c) => {
     const key = geometry.tileLegend[type].key;
-    return key === "tile_start" || key === "tile_end"
-      ? [{ row: r, col: c, kind: key === "tile_start" ? "start" : "end", height: heightAt(r, c) }]
+    const entry = key === "tile_start" || key === "tile_flystart";
+    return entry || key === "tile_end"
+      ? [{ row: r, col: c, kind: entry ? "start" : "end", height: heightAt(r, c) }]
       : [];
   }));
+}
+
+// The gate pack is shared even when a level has no exported scenery.
+export async function gateArtFor(stage, fetcher = fetch) {
+  if (stage.gates) return stage.gates;
+  const response = await fetcher('/data/arkpedia-stage-art.json');
+  if (!response.ok) throw Error('Standard gate manifest unavailable (' + response.status + ')');
+  const { repository, commit, gates } = await response.json();
+  if (!gates?.path) throw Error('Missing standard gate pack');
+  return { repository, commit, pack: gates };
 }
 
 export function validateGatePack(pack) {
