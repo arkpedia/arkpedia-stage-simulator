@@ -11,7 +11,10 @@ try {
   const page = await browser.newPage(), errors = [], requests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => requests.push(new URL(request.url()).pathname));
-  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  const phone = { isMobile: true, hasTouch: true };
+  const portrait = { ...phone, width: 390, height: 844 };
+  const landscape = { ...phone, width: 844, height: 390 };
+  await page.setViewport(portrait);
   await page.goto(new URL('/arkpedia/', origin).href, { waitUntil: 'domcontentloaded' });
   const tap = async selector => { await page.waitForSelector(selector, { visible: true }); await page.tap(selector); };
   await page.waitForSelector('#start:not(:disabled)');
@@ -19,7 +22,14 @@ try {
   assert.ok(!requests.some(path => path.startsWith('/vendor/') || path.endsWith('/renderer.js')));
   assert.equal(await page.$('#roster button'), null);
   await tap('#start');
-  await tap('#portrait-play');
+  await page.waitForSelector('#orientation-gate:not([hidden])');
+  assert.equal(await page.$('#battle-board'), null);
+  assert.ok(!requests.some(path => path.startsWith('/vendor/') || path.endsWith('/renderer.js')));
+  await tap('#portrait-exit');
+  assert.equal(await page.$eval('#start', button => button === document.activeElement), true);
+  await tap('#start');
+  await page.setViewport(landscape);
+  await page.waitForSelector('#pause');
 
   async function deploy(id, tile, facing) {
     await tap(`#deployment button[data-id="${id}"]`);
@@ -31,6 +41,20 @@ try {
     await page.waitForFunction(n => Number(document.querySelector('#dp-count').textContent) >= n, { timeout: 60000 }, cost);
     await tap('#pause');
   }
+  const fang = '#deployment button[data-id="char_123_fang"]';
+  await tap(fang);
+  await tap('.tile-hit[aria-label="Ground tile, row 4, column 2"]');
+  await page.waitForSelector('.facing-picker:not([hidden])');
+  await page.setViewport(portrait);
+  await page.waitForSelector('#orientation-gate:not([hidden])');
+  assert.equal(await page.$eval('.battle-content', el => el.inert), true);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await page.setViewport(landscape);
+  await page.waitForSelector('#orientation-gate[hidden]');
+  assert.equal(await page.$eval('.facing-picker', picker => picker.hidden), true);
+  assert.equal(await page.$eval('#dp-count', el => el.textContent), '10');
+
   await deploy('char_123_fang', 'Ground tile, row 4, column 2', 'RIGHT');
   await tap('#speed');
   await runUntilDp(11);
@@ -47,14 +71,38 @@ try {
   await page.waitForSelector('#start:not(:disabled)');
   assert.equal(await page.$eval('h1', e => e.textContent), '0-2 Protection');
   await tap('#start');
-  await tap('#portrait-play');
+  await page.waitForSelector('#pause');
+  await tap('#speed');
   await tap('#pause');
   await page.waitForFunction(() => document.querySelector('#battle-time').textContent !== '0:00');
+  await page.setViewport(portrait);
+  await page.waitForSelector('#orientation-gate:not([hidden])');
+  await page.keyboard.press('Space');
+  const readClock = () => page.$eval('#battle-time', el => el.textContent);
+  await page.setViewport(landscape);
+  await page.waitForSelector('#orientation-gate[hidden]');
+  assert.equal(await page.$eval('#pause', el => el.getAttribute('aria-label')), 'Resume');
+  assert.equal(await page.$eval('#speed', el => el.textContent), '2×');
+  const saved = await readClock();
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  assert.equal(await readClock(), saved);
+  await tap('#pause');
+  await page.waitForFunction(t => document.querySelector('#battle-time').textContent !== t, {}, saved);
   await tap('#settings');
   await tap('#restart');
   assert.equal(await page.$eval('#battle-time', e => e.textContent), '0:00');
+  await tap('#settings');
+  await tap('#exit');
+  await page.setViewport({ width: 820, height: 1180 });
+  await page.waitForSelector('#start:not(:disabled)');
+  await page.click('#start');
+  await page.waitForSelector('#orientation-gate:not([hidden])');
+  assert.equal(await page.$('#battle-board'), null);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#orientation-gate[hidden]');
   assert.deepEqual(errors, []);
-  console.log('Portrait touch · 0-1 cleared 11/11 with zero escapes · 0-2 opened and restarted.');
+  console.log('Landscape touch · 0-1 cleared 11/11 with zero escapes · 0-2 rotated, resumed and restarted · portrait touch and desktop play gated.');
 } finally {
   await browser.close();
 }

@@ -29,6 +29,7 @@ import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const app = document.querySelector("#app");
+const orientationGate = document.querySelector("#orientation-gate");
 let StandardBattle, prepareRegularOperatorRuntime, operatorRuntime, prepareRegularEnemyRuntime, enemyRuntime, prepareRegularDeviceRuntime, deviceRuntime, regularSummonCards, selectedRegularSummon,
   summonPlacementError, deployRegularSummon, retreatRegularSummon;
 async function loadBattleRuntime() {
@@ -62,8 +63,7 @@ let loading = false,
   dragging = null,
   aimPointer = null,
   showRoutes = false,
-  landscapeRequired = false,
-  allowPortrait = false;
+  landscapeRequired = false;
 let operatorTab = "skill";
 let copyFlow = null;
 let metrics, damagePanel;
@@ -381,8 +381,17 @@ async function loadRenderer() {
   })().catch(error => { rendererModule = null; throw error; });
   return rendererModule;
 }
+function needsRotation() {
+  return requiresLandscape({ width: window.innerWidth, height: window.innerHeight });
+}
 async function start() {
   if (loading) return;
+  if (needsRotation()) {
+    app.inert = true;
+    orientationGate.hidden = false;
+    orientationGate.querySelector("h2").focus();
+    return;
+  }
   loading = true;
   const lobby = document.querySelector('.mission-layout');
   lobby.inert = true;
@@ -434,7 +443,8 @@ async function start() {
       <div class="token-strip" id="token-strip" aria-label="Deployable tokens" hidden></div>
       <div class="deployment-wrap"><button id="shelf-left" aria-label="Scroll operators left">‹</button><div class="deployment" id="deployment"></div><button id="shelf-right" aria-label="Scroll operators right">›</button><div class="shelf-track" aria-hidden="true"><span></span></div></div>
       <p class="status-note" id="battle-message" role="status" aria-live="polite"></p>
-      </div></div><div class="orientation-gate" id="orientation-gate" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" hidden><svg class="rotate-device" aria-hidden="true" viewBox="0 0 100 100"><rect x="33" y="22" width="34" height="56" rx="5"/><path d="M18 55A34 34 0 0 1 60 17M60 17l-13-3M60 17l-7 12M82 45A34 34 0 0 1 40 83M40 83l13 3M40 83l7-12"/></svg><h2 id="orientation-title">Choose your battle view</h2><p id="orientation-description">Rotate for a wider battlefield or play in portrait.</p><button class="primary" id="portrait-play">Play in portrait</button><button id="portrait-exit">Back to squad</button></div>`;
+      </div></div>`;
+    workspace.append(orientationGate);
     document.body.append(workspace);
     const board = workspace.querySelector("#battle-board");
     damagePanel = createDamagePanel(board, Object.fromEntries(ops.map(op => [op.id, op.name])));
@@ -443,6 +453,7 @@ async function start() {
       damagePanel.update(metrics.read());
     };
     renderer = new StageRenderer(board, data, pick);
+    workspace.querySelector("#battle-settings p").after(renderer.artStatus);
     const loadingRenderer = renderer;
     void operatorLibrary.ensureModels(battleIds).then(() => {
       if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});
@@ -553,8 +564,6 @@ async function start() {
     };
     workspace.querySelector("#restart").onclick = restart;
     workspace.querySelector("#exit").onclick = exit;
-    workspace.querySelector("#portrait-exit").onclick = exit;
-    workspace.querySelector("#portrait-play").onclick = () => { allowPortrait = true; syncOrientation(); };
     workspace.querySelector("#shelf-left").onclick = () =>
       workspace
         .querySelector("#deployment")
@@ -571,21 +580,23 @@ async function start() {
     app.hidden = true;
     // An optional browser fullscreen request may remain pending. The battle
     // workspace is ready now; do not keep preparation locked behind that API.
-    if (window.matchMedia("(min-width: 761px)").matches && window.self === window.top)
+    if (!needsRotation() && window.matchMedia("(min-width: 761px)").matches && window.self === window.top)
       void requestBattleFullscreen(workspace, battle);
     battle.setViewport(landscapeRequired ? "preview" : viewport);
     syncOrientation();
     renderer.resize();
     last = performance.now();
     drawHud();
-    animationFrame = requestAnimationFrame(tick);
-    workspace
-      .querySelector(landscapeRequired ? "#portrait-play" : "#pause")
-      .focus();
+    if (!landscapeRequired) {
+      animationFrame = requestAnimationFrame(tick);
+      workspace.querySelector("#pause").focus();
+    }
   } catch (error) {
     cancelAnimationFrame(animationFrame);
     if (workspace) {
       renderer?.destroy(); renderer = null;
+      closeOrientationGate();
+      landscapeRequired = false;
       workspace.remove(); workspace = null;
       app.hidden = false; app.inert = false;
       battle = null; metrics?.dispose(); metrics = null; damagePanel = null;
@@ -637,6 +648,7 @@ async function exit() {
   cancelPlacement();
   renderer.destroy();
   renderer = null;
+  closeOrientationGate();
   workspace.remove();
   app.inert = false;
   app.hidden = false;
@@ -1440,31 +1452,50 @@ function layoutFacing() {
     if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(active));
   }
 }
+function closeOrientationGate() {
+  orientationGate.hidden = true;
+  if (orientationGate.parentNode !== document.body) document.body.append(orientationGate);
+}
+orientationGate.querySelector("#portrait-exit").onclick = () => {
+  if (workspace) { void exit(); return; }
+  closeOrientationGate();
+  app.inert = false;
+  document.querySelector("#start").focus();
+};
 function syncOrientation() {
-  if (!workspace || !battle) return;
-  const required = !allowPortrait && requiresLandscape({
-    width: window.innerWidth,
-    height: window.innerHeight,
-    coarsePointer: window.matchMedia("(any-pointer: coarse)").matches,
-  });
+  const required = needsRotation();
+  if (!workspace) {
+    // A portrait briefing defers the renderer and combat downloads until rotation.
+    if (!orientationGate.hidden && !required) {
+      closeOrientationGate();
+      app.inert = false;
+      void start();
+    }
+    return;
+  }
   if (required === landscapeRequired) return;
   landscapeRequired = required;
-  // Rotation never spends DP or catches up combat time. Resume is always explicit.
+  // Rotation cancels any unconfirmed action. Returning to landscape resumes at
+  // the same tick, with the player in control of when to restart the clock.
   paused = true;
   accumulator = 0;
   cancelPlacement();
   workspace.querySelector(".battle-content").inert = required;
-  workspace.querySelector("#orientation-gate").hidden = !required;
+  orientationGate.hidden = !required;
   renderer.controls.inert = required;
   battle.setViewport(required ? "preview" : viewport);
+  if (required) {
+    cancelAnimationFrame(animationFrame);
+    orientationGate.querySelector("h2").focus();
+    return;
+  }
+  last = performance.now();
   renderer.resize();
   drawHud();
-  workspace.querySelector(required ? "#portrait-play" : "#pause").focus();
+  animationFrame = requestAnimationFrame(tick);
+  (workspace.querySelector(".result .next-mission, .result #again") ?? workspace.querySelector("#pause")).focus();
 }
 window.addEventListener("resize", syncOrientation);
-window
-  .matchMedia("(any-pointer: coarse)")
-  .addEventListener("change", syncOrientation);
 document.addEventListener("fullscreenchange", () => {
   if (
     workspace &&
@@ -1488,7 +1519,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "")) {
+  if (!workspace && orientationGate.hidden && e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "")) {
     const search = document.querySelector("#stage-search");
     if (search) { e.preventDefault(); search.focus(); }
   }
@@ -1539,7 +1570,7 @@ function isFocusActive() {
   });
 }
 function tick(now) {
-  if (!workspace || !renderer) return;
+  if (!workspace || !renderer || landscapeRequired) return;
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dt = 0,

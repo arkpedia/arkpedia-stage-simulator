@@ -273,10 +273,10 @@ a {
 .battle-content, .battle-board { width: 100%; height: 100%; min-height: 0; border-radius: 0; }
 .workspace { --shelf-height: clamp(100px, 18vh, 150px); --inspector-width: clamp(280px, 30vw, 410px); user-select: none; -webkit-user-select: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.orientation-gate { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: var(--bg); text-align: center; }
+.orientation-gate { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: var(--bg); text-align: center; }
 .rotate-device { width: 100px; height: 100px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px; }
 .orientation-gate p { line-height: 1.6; margin: 12px 0 24px; max-width: 30ch; }
-.orientation-gate button { min-height: 44px; }
+.orientation-gate button { min-height: 44px; background: var(--bg); color: var(--text); }
 .battle-header { position: absolute; inset: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) auto max(18px, env(safe-area-inset-left)); z-index: 9; display: flex; justify-content: space-between; pointer-events: none; }
 .battle-header button, .battle-settings { pointer-events: auto; }
 .battle-header button { border: 0; border-radius: 0; color: #fff; background: #202326ca; }
@@ -539,6 +539,7 @@ footer {
 
 .stage-art-status { position:absolute; left:12px; bottom:10px; color:#d0dce0; background:#10191de6; font-size:12px; pointer-events:none; }
 .stage-art-status:empty { display:none; }
+.battle-settings .stage-art-status { position: static; background: transparent; line-height: 1.4; }
 .heart-candle-status { bottom:30px; }
 
 @media (max-height: 550px) and (orientation: landscape) {
@@ -704,26 +705,3 @@ footer {
 .operator-details { position: relative; background: #1e3139; color: white; border-color: #73858c; font-size: 12px; padding: 4px 8px; min-height: 32px; }
 .status-note:empty { display: none; }
 .battle-board:has(.command[data-alive="false"]:not(.expanded)) .status-note { left: 12px; max-width: 44%; }
-.orientation-gate button + button { margin-top: 8px; }
-@media (max-width: 650px) and (orientation: portrait) {
-  .workspace { --shelf-height: 82px; --inspector-width: min(80vw,310px); }
-  .battle-header { inset: max(8px,env(safe-area-inset-top)) 8px auto; }
-  #settings { width: 44px; height: 44px; font-size: 26px; }
-  .battle-controls button,.battle-controls #damage,.battle-controls #routes { width: auto; min-width: 44px; height: 44px; min-height: 44px; padding: 0 8px; font-size: 15px; }
-  .battle-status-plate { top: 65px; }
-  .simulation-label { top: 108px; }
-  .battle-resources { right: 8px; }
-  .battle-reading { padding: 0 9px; gap: 6px; }
-  .battle-reading img,.dp-reading img { width: 23px; height: 23px; }
-  .battle-reading strong,.dp-reading strong { font-size: 26px; }
-  .deployment-wrap { grid-template-columns: 26px minmax(0,1fr) 26px; gap: 4px; left: 6px; right: 6px; }
-  .deployment .cost { font-size: 18px; }
-  .bench-class { width: 20px; height: 20px; }
-  .pause-label { top: 60px; right: 8px; }
-  .battle-settings { top: 48px; }
-  .command.expanded,.command[data-alive="true"] { max-height: 37vh; top: 122px; bottom: auto; padding: 8px; background: #121c24eb; overflow: auto; }
-  .command .operator-heading h2 { font-size: 20px; }
-  .operator-heading img,.command .operator-portrait { display: none; }
-  .command .inspector-close { top: 0; right: 0; }
-  .command .command-copy { overflow: visible; }
-}
