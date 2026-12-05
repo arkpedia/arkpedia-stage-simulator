@@ -29,7 +29,7 @@ import { StagePrtsControl, placePrtsStatic } from './content/arkpedia-stage-prts
 import { StageOriginiumBursts } from './content/arkpedia-stage-originium-bursts.js';
 import { StageBranchScheduler } from './content/arkpedia-stage-branches.js';
 import { resolveStageRandomWaves } from './content/arkpedia-stage-random.js';
-import { stageRouteClockWaits } from '../../shared/arkpedia/stage-path.js';
+import { stageRouteClockWaits, syntheticRoutePath } from '../../shared/arkpedia/stage-path.js';
 import { SkillRuntime } from './skills.js';
 import { applyStageModeRules } from '../../shared/arkpedia/stage-mode-rules.js';
 import { DataSource } from './simdata.js';
@@ -108,11 +108,14 @@ export function stageAdapter(source) {
   // A route no wave spawns on never has to walk, so a viewer export may omit it. Only refuse a missing path
   // for a route the stage actually uses.
   const usedRoutes = new Set(g.waves.flatMap(wave => (wave.spawns || []).map(spawn => spawn.route)));
+  const sourceMovement = source.waveProgram?.movement;
+  if (sourceMovement && (!Number.isFinite(sourceMovement.multiplier) || sourceMovement.multiplier <= 0
+    || sourceMovement.routes !== 'original-checkpoints')) throw Error('Invalid source movement program');
   for (const branch of Object.values(source.waveProgram?.branches ?? {})) for (const spawn of branch.spawns) usedRoutes.add(spawn.routeIndex);
   const routes = g.routes.map((route, index) => {
     if (!route || route.placeholder)
       return { start: [0, 0], end: [0, 0], checkpoints: [] };
-    const path = source.pathing?.paths?.[index];
+    const path = sourceMovement ? syntheticRoutePath(route) : source.pathing?.paths?.[index];
     if (!path && !usedRoutes.has(index))
       return { motion: route.motion, start: pair(route.start), end: pair(route.end), checkpoints: [] };
     if (path) {
@@ -272,7 +275,7 @@ export class StandardBattle extends Battle {
         ...(Number.isSafeInteger(config.max_dp_ceil) ? { dpMaxCeil: config.max_dp_ceil } : {}),
         dpPerSec: config.dp_per_second,
         startOpCooldown: 0,
-        moveScale: data.stage.pathing?.moveScale ?? 0.65,
+        moveScale: data.stage.waveProgram?.movement?.multiplier ?? data.stage.pathing?.moveScale ?? 0.65,
       },
       players: [
         { playerId: "arkpedia", side: "L", coords: "field", units: [] },

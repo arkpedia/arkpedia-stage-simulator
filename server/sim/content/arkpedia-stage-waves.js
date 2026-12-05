@@ -31,11 +31,23 @@ export class StageWaveScheduler {
     }
     for (const [wi, wave] of program.waves.entries()) for (const [fi, fragment] of wave.fragments.entries()) {
       const group = [];
+      const clock = fragment.executionClock;
+      if (clock && (clock.fps !== 30 || !Number.isSafeInteger(clock.durationFrames) || clock.durationFrames < 0
+        || !Array.isArray(clock.spawnFrames) || clock.spawnFrames.length !== fragment.spawns.length
+        || fragment.activations?.length || fragment.emptyChoices?.length)) throw Error('Invalid stage execution clock');
+      const occupiedFrames = new Set();
       for (const [ai, action] of fragment.spawns.entries()) {
         const tag = tagFor(wi, fi, ai); this.flags.set(tag, action);
-        for (const pending of byTag.get(tag) ?? []) {
+        const entries = byTag.get(tag) ?? [];
+        const frames = clock?.spawnFrames[ai];
+        if (clock && (!Array.isArray(frames) || frames.length !== entries.length
+          || frames.some((frame, i) => !Number.isSafeInteger(frame) || frame < 0 || frame >= clock.durationFrames
+            || i > 0 && frame <= frames[i - 1] || occupiedFrames.has(frame))))
+          throw Error('Invalid stage spawn execution frames');
+        for (const frame of frames ?? []) occupiedFrames.add(frame);
+        for (const [i, pending] of entries.entries()) {
           pending.stageOrder = action.order ?? ai;
-          group.push({ pending, offset: pending.time }); pending.time = Infinity;
+          group.push({ pending, offset: clock ? clock.spawnFrames[ai][i] / clock.fps : pending.time }); pending.time = Infinity;
         }
       }
       for (const action of fragment.activations ?? []) for (let i = 0; i < action.count; i++) {
@@ -145,13 +157,16 @@ export class StageWaveScheduler {
     if (fragment) {
       if (fragment.empty) { this.fragment++; return true; }
       if (!this.armed) {
-        const start = this.end + fragment.preDelay;
+        // A compiled execution clock includes preDelay, presentation actions,
+        // generated previews and coroutine yields. Its origin is the start of
+        // fragment processing, before the opening delay, not after it.
+        const start = this.end + (fragment.executionClock ? 0 : fragment.preDelay);
         if (now + 1e-9 < start) return false;
         for (const { pending, offset } of this.groups.get(`${this.wave}:${this.fragment}`)) {
           pending.time = start + offset;
           pending.routeClock = Object.freeze({ wave: this.origin, fragment: start });
         }
-        this.end = start + fragment.duration; this.armed = true;
+        this.end = start + (fragment.executionClock ? fragment.executionClock.durationFrames / fragment.executionClock.fps : fragment.duration); this.armed = true;
         this.sort();
         return true;
       }

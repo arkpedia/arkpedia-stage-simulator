@@ -10,6 +10,7 @@ import { originalDeviceDirection } from './stage-device-instances.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import actionClockReviews from '../../data/arkpedia-stage-action-clock-reviews.json' with { type: 'json' };
 
 const actionNames = { 0: 'SPAWN', 1: 'PREVIEW_CURSOR', 2: 'STORY', 4: 'PLAY_BGM', 5: 'DISPLAY_ENEMY_INFO', 6: 'ACTIVATE_PREDEFINED', 8: 'TRIGGER_PREDEFINED' };
 const presentation = new Set(['PREVIEW_CURSOR', 'STORY', 'PLAY_BGM', 'DISPLAY_ENEMY_INFO', 'PLAY_OPERA', 'DIALOG']);
@@ -19,6 +20,102 @@ const delay = value => {
   return value;
 };
 const point = p => p == null ? null : { row: p.row, col: p.col };
+
+/** Opt-in client queue clock for reviewed unconditional waves.
+ * Delays alone are not execution times: each queued action yields one 30-Hz
+ * frame, including generated route previews; fragment handoff costs two.
+ * See docs/validation/0-1-timing.md for source and independent game evidence.
+ * Larger equal-time queues require an explicit Mono-sort review; other
+ * unreviewed controls are refused instead of guessing their clocks. */
+export function withStageActionClock(level, program, { birthDelays = {}, movement = false, queueOrder = 'stable-small', completedStories = [] } = {}) {
+  if (!['stable-small', 'mono-quick'].includes(queueOrder)) throw Error('Unreviewed client queue sort');
+  if (program.schemaVersion !== 1 || !level.waves.length || level.waves.length !== program.waves.length
+    || level.waves.some(wave => wave.preDelay !== 0) || program.branches || program.predefined || program.prts)
+    throw Error('Client action clock needs reviewed unconditional waves with zero opening delay');
+  const timed = structuredClone(program);
+  if (movement) {
+    if (!Number.isFinite(level.options?.moveMultiplier) || level.options.moveMultiplier <= 0
+      || level.routes.some(route => route.checkpoints?.some(cp => !['MOVE', 0, 'WAIT_FOR_SECONDS', 1,
+        'WAIT_CURRENT_FRAGMENT_TIME', 3, 'WAIT_CURRENT_WAVE_TIME', 4].includes(cp.type))))
+      throw Error('Unreviewed source movement options or checkpoints');
+    timed.movement = { multiplier: level.options.moveMultiplier, routes: 'original-checkpoints' };
+  }
+  for (const [wi, wave] of level.waves.entries()) {
+    if (wave.fragments.length !== program.waves[wi].fragments.length)
+      throw Error('Client queue fragment identities differ');
+    for (const [fi, raw] of wave.fragments.entries()) {
+      const fragment = timed.waves[wi].fragments[fi], queue = [], spawnFrames = [];
+      if (!fragment || fragment.activations || fragment.emptyChoices || fragment.fixedDuration != null)
+        throw Error('Unsupported client action clock fragment');
+      let spawnIndex = 0;
+      for (const action of raw.actions) {
+        const type = actionNames[action.actionType] ?? action.actionType;
+        const completedStory = type === 'STORY' && completedStories.includes(action.key)
+          && action.count === 1 && action.preDelay === 0;
+        if (action.hiddenGroup || action.randomSpawnGroupKey || action.randomSpawnGroupPackKey
+          || action.useExtraRoute || action.forceBlockWaveInBranch || action.blockFragment && !completedStory)
+          throw Error('Unsupported conditional client action clock');
+        if (!['SPAWN', 'PREVIEW_CURSOR', 'STORY', 'PLAY_BGM', 'DISPLAY_ENEMY_INFO'].includes(type))
+          throw Error(`Unsupported client clock action: ${type}`);
+        let time = Math.round((delay(raw.preDelay) + delay(action.preDelay)) * 30000);
+        if (type === 'SPAWN') {
+          const born = birthDelays[action.key];
+          if (!Number.isFinite(born) || born < 0) throw Error(`Unreviewed enemy birth delay: ${action.key}`);
+          time = Math.max(0, time - Math.round(born * 30000));
+          const spawn = fragment.spawns[spawnIndex];
+          if (!spawn || spawn.enemyKey !== action.key || spawn.count !== action.count)
+            throw Error('Client queue and compiled spawn identities differ');
+          const frames = []; spawnFrames.push(frames);
+          for (let i = 0; i < action.count; i++) queue.push({ time: time + i * Math.round(delay(action.interval) * 30000), frames });
+          if (action.autoPreviewRoute) {
+            queue.push({ time: time - 90000 }, { time: time - 81000 });
+          }
+          if (action.autoDisplayEnemyInfo) queue.push({ time });
+          spawnIndex++;
+        } else if (type === 'PREVIEW_CURSOR') {
+          queue.push({ time }, { time: time + 9000 });
+        } else queue.push({ time });
+      }
+      if (spawnIndex !== fragment.spawns.length || queue.length > 16 && queueOrder !== 'mono-quick')
+        throw Error('Unreviewed client queue shape or equal-time sorting');
+      if (queueOrder === 'mono-quick') sortClientQueue(queue);
+      else queue.sort((a, b) => a.time - b.time);
+      let previous = 0, cursor = 0, last = -2;
+      for (const entry of queue) {
+        const delta = entry.time - previous;
+        if (delta > 0) cursor += Math.max(1, Math.round(delta / 1000));
+        last = cursor; entry.frames?.push(cursor); cursor++;
+        previous = entry.time;
+      }
+      fragment.executionClock = { fps: 30, durationFrames: Math.max(0, last + 2), spawnFrames };
+    }
+  }
+  return timed;
+}
+
+/** Classic Mono midpoint-pivot partitioning compares time alone and swaps
+ * equal keys. Keep the reviewed small-queue clock as a separate option until
+ * native captures can distinguish its one-frame ties. See chapter-0.md. */
+export function sortClientQueue(queue) {
+  const swap = (a, b) => { [queue[a], queue[b]] = [queue[b], queue[a]]; };
+  const partition = (lo, hi) => {
+    let left = lo, right = hi;
+    const pivot = queue[(lo + hi) >>> 1].time;
+    while (left <= right) {
+      while (queue[left].time < pivot) left++;
+      while (queue[right].time > pivot) right--;
+      if (left <= right) { swap(left++, right--); }
+    }
+    return [left, right];
+  };
+  const pending = queue.length > 1 ? [[0, queue.length - 1]] : [];
+  while (pending.length) {
+    const [lo, hi] = pending.pop(), [left, right] = partition(lo, hi);
+    if (lo < right) pending.push([lo, right]);
+    if (left < hi) pending.push([left, hi]);
+  }
+  return queue;
+}
 const routeShape = route => JSON.stringify([route?.motion, [route?.start?.row, route?.start?.col], [route?.end?.row, route?.end?.col],
   route?.checkpoints?.map(c => [c.type, c.position.row, c.position.col]) ?? [],
   route?.waits?.map(w => [w.after_checkpoint, w.type, w.seconds]) ?? []]);
@@ -230,7 +327,13 @@ export async function prepareStageWaves({ root, rules, compiledRules, geometry, 
   // A hidden supply card is revealed by its own key (validated in stage-supply-cards.mjs).
   const hiddenCards = (resolved.suppliedUnits?.deployable_tokens ?? []).filter(t => t.hidden === true && STAGE_TOKEN_UNITS[t.unit_id]?.supplyCard).map(t => t.unit_id);
   const deviceAliases = [...devices.filter(d => stageDeviceSpec(d)?.scheduled || d.scheduledActivation && stageDeviceSpec(d)?.activatable).map(d => d.alias), ...turrets.devices.map(d => d.alias), ...hiddenCards];
-  const waveProgram = compileStageWaves(level, resolved, compiledRules, predefined, deviceAliases);
+  let waveProgram = compileStageWaves(level, resolved, compiledRules, predefined, deviceAliases);
   if (Object.keys(compiledBranches).length) waveProgram.branches = compiledBranches;
+  const clockReview = actionClockReviews.sources[rules.source.gitBlob];
+  if (clockReview) {
+    waveProgram = withStageActionClock(level, waveProgram, clockReview);
+    const path = 'data/arkpedia-stage-action-clock-reviews.json';
+    sources.push({ path, sha256: createHash('sha256').update(await readFile(join(root, path))).digest('hex') });
+  }
   return { waveProgram, geometry: resolved, sources, hiddenTurrets: turrets };
 }

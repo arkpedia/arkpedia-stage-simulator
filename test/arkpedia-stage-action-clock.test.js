@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { withStageActionClock, sortClientQueue } from '../tools/arkpedia/stage-waves.mjs';
+import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
+import { StandardBattle } from '../server/sim/arkpedia.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
+import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
+import original from './fixtures/arkpedia-0-1-wave-actions.json' with { type: 'json' };
+import reviews from '../data/arkpedia-stage-action-clock-reviews.json' with { type: 'json' };
+import original02 from './fixtures/arkpedia-0-2-wave-actions.json' with { type: 'json' };
+import original05 from './fixtures/arkpedia-0-5-wave-actions.json' with { type: 'json' };
+
+const root = new URL('../', import.meta.url);
+const manifest = JSON.parse(await readFile(new URL('data/arkpedia-library.json', root)));
+const stage = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+  .load(manifest.stages.find(entry => entry.id === '0-1'));
+const legacy = structuredClone(stage.waveProgram);
+for (const fragment of legacy.waves[0].fragments) delete fragment.executionClock;
+const options = reviews.sources[original.sourceBlob];
+
+test('reviewed client sorting preserves time order but exchanges equal-time identities', () => {
+  const queue = [{time: 1, id: 'a'}, {time: 0, id: 'b'}, {time: 1, id: 'c'}, {time: 0, id: 'd'}];
+  sortClientQueue(queue);
+  assert.deepEqual(queue.map(x => x.time), [0, 0, 1, 1]);
+  assert.deepEqual(queue.map(x => x.id), ['d', 'b', 'a', 'c']);
+  assert.deepEqual(sortClientQueue([]), []);
+});
+
+test('a blocking story needs an explicit completed-story receipt', () => {
+  const level = structuredClone(original);
+  level.waves[0].fragments[0].actions.unshift({actionType: 'STORY', key: 'reviewed/story', count: 1, preDelay: 0, blockFragment: true});
+  assert.throws(() => withStageActionClock(level, legacy, options), /conditional/);
+  const accepted = withStageActionClock(level, legacy, {...options, completedStories: ['reviewed/story']});
+  assert.equal(accepted.waves[0].fragments[0].executionClock.durationFrames,
+    stage.waveProgram.waves[0].fragments[0].executionClock.durationFrames + 1,
+    'the completed story still consumes one action frame');
+  level.waves[0].fragments[0].actions[0].preDelay = 1;
+  assert.throws(() => withStageActionClock(level, legacy, {...options, completedStories: ['reviewed/story']}), /conditional/);
+});
+
+test('0-1 queue frames include generated previews, information entries and fragment handoffs', () => {
+  const program = withStageActionClock(original, legacy, options);
+  let origin = 0;
+  const frames = program.waves[0].fragments.flatMap(fragment => {
+    const arrivals = fragment.executionClock.spawnFrames.flat().map(frame => origin + frame);
+    origin += fragment.executionClock.durationFrames;
+    return arrivals;
+  });
+  // Fixed 30-Hz client execution predictions, checked independently in game.
+  // The old flattened program produced 1911 for the soldier (63.7 s).
+  assert.deepEqual(frames, [155, 489, 550, 884, 906, 1036, 1370, 1392, 1582, 1604, 1939]);
+  assert.deepEqual(program, stage.waveProgram, 'published 0-1 uses the reproducible source clock');
+  assert.equal(legacy.waves[0].fragments[0].executionClock, undefined, 'input remains untouched');
+});
+
+test('the real battle consumes each compiled spawn frame without reapplying fragment preDelay', () => {
+  const data = { ...structuredClone(mvp), stage: structuredClone(stage), enemies: { ...mvp.enemies, ...stage.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  const frames = [];
+  battle.on('enemySpawn', ({ enemy }) => {
+    frames.push(Math.round(battle.time * 30));
+    enemy.base.moveSpeed = 0; enemy.markDirty();
+  });
+  while (battle.time < 65 && !battle.finished) battle.step();
+  assert.deepEqual(frames, [155, 489, 550, 884, 906, 1036, 1370, 1392, 1582, 1604, 1939]);
+  assert.deepEqual(battle.errors, []);
+});
+
+test('client clock refuses unsupported controls, unknown birth delays and unstable-sort sized queues', () => {
+  assert.throws(() => withStageActionClock(original, legacy), /Unreviewed enemy birth delay/);
+  assert.throws(() => withStageActionClock(original, { ...legacy, branches: {} }, options), /reviewed unconditional/);
+  const conditional = structuredClone(original);
+  conditional.waves[0].fragments[1].actions[1].randomSpawnGroupKey = 'unreviewed';
+  assert.throws(() => withStageActionClock(conditional, legacy, options), /conditional/);
+  const large = structuredClone(original);
+  large.waves[0].fragments[0].actions = Array.from({ length: 17 }, () => original.waves[0].fragments[0].actions[0]);
+  assert.throws(() => withStageActionClock(large, legacy, options), /queue shape/);
+});
+
+test('runtime rejects malformed execution clock entries instead of silently using flattened offsets', () => {
+  const corrupt = structuredClone(stage);
+  corrupt.waveProgram.waves[0].fragments[1].executionClock.spawnFrames[0][0] = -1;
+  const data = { ...structuredClone(mvp), stage: corrupt, enemies: { ...mvp.enemies, ...stage.enemies } };
+  assert.throws(() => new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] }), /spawn execution frames/);
+});
+
+test('runtime rejects simultaneous, unordered and out-of-fragment client spawn frames', () => {
+  const rejects = mutate => {
+    const corrupt = structuredClone(stage);
+    const fragment = corrupt.waveProgram.waves[0].fragments[3];
+    mutate(fragment.executionClock);
+    const data = { ...structuredClone(mvp), stage: corrupt, enemies: { ...mvp.enemies, ...stage.enemies } };
+    assert.throws(() => new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] }), /spawn execution frames/);
+  };
+  rejects(clock => { clock.spawnFrames[1][0] = clock.spawnFrames[0][0]; });
+  rejects(clock => { clock.spawnFrames[0].reverse(); });
+  rejects(clock => { clock.spawnFrames[0][0] = clock.durationFrames; });
+});
+
+test('0-2 compiles independent wave queues and reads the original movement multiplier', async () => {
+  const second = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '0-2'));
+  const program = withStageActionClock(original02, second.waveProgram, reviews.sources[original02.sourceBlob]);
+  assert.deepEqual(program, second.waveProgram);
+  assert.deepEqual(program.waves[0].fragments[1].executionClock.spawnFrames, [[152], [363, 394], [575, 636]]);
+  assert.deepEqual(program.waves[1].fragments[0].executionClock.spawnFrames, [[122], [485], [486]]);
+  assert.equal(program.movement.multiplier, original02.options.moveMultiplier);
+  const data = { ...structuredClone(mvp), stage: second, enemies: { ...mvp.enemies, ...second.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  while (battle.time < 10) battle.step();
+  const enemy = battle.enemies[0];
+  assert.equal(battle.flags.moveScale, 0.5);
+  assert.deepEqual(enemy.route.legs.filter(l => l.t === 'move').map(l => [l.c, l.r]), [[6, 2], [3, 3], [0, 2], [0, 2]]);
+  const bad = structuredClone(original02); bad.options.moveMultiplier = NaN;
+  assert.throws(() => withStageActionClock(bad, second.waveProgram, reviews.sources[original02.sourceBlob]), /source movement/);
+});
+
+test('0-5 large client queues require the reviewed sort and reproduce the published clock', async () => {
+  const fifth = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '0-5'));
+  const review = reviews.sources[original05.sourceBlob];
+  assert.throws(() => withStageActionClock(original05, fifth.waveProgram, { ...review, queueOrder: 'stable-small' }), /queue shape/);
+  assert.deepEqual(withStageActionClock(original05, fifth.waveProgram, review), fifth.waveProgram);
+  const data = { ...structuredClone(mvp), stage: fifth, enemies: { ...mvp.enemies, ...fifth.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  const arrivals = [];
+  battle.on('enemySpawn', ({ enemy }) => {
+    arrivals.push(battle.time); enemy.base.moveSpeed = 0; enemy.markDirty();
+  });
+  while (battle.time < 97 && !battle.finished) battle.step();
+  assert.equal(arrivals.length, 24);
+  assert.equal(Math.round(arrivals[0] * 30), 92);
+  assert.equal(Math.round(arrivals[11] * 30), 1883, 'drone checkpoint independently observed near 62.8s');
+  assert.deepEqual(battle.errors, []);
+});

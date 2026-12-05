@@ -6,6 +6,9 @@ import { customizeCasterKit, installCaster } from './arkpedia-casters.js';
 import { customizeGuardKit, installGuard } from './arkpedia-guards.js';
 import { customizeSniperKit, installSniper } from './arkpedia-snipers.js';
 import { customizeVanguardKit, installVanguard } from './arkpedia-vanguards.js';
+import { customizeFangKit } from './arkpedia-fang.js';
+import { customizeRangersKit } from './arkpedia-rangers.js';
+import { customizeStewardKit } from './arkpedia-steward.js';
 import { customizeDefenderKit, installDefender } from './arkpedia-defenders.js';
 import { customizeAdvancedSniperKit, installAdvancedSniper } from './arkpedia-advanced-snipers.js';
 import { customizeSupportKit, installSupport } from './arkpedia-supporters.js';
@@ -250,6 +253,9 @@ export const REGULAR_OPERATOR_ADAPTERS = Object.freeze([
   Object.freeze({ key: 'arkpedia-guards', customize: customizeGuardKit, install: installGuard }),
   Object.freeze({ key: 'arkpedia-snipers', customize: customizeSniperKit, install: installSniper }),
   Object.freeze({ key: 'arkpedia-vanguards', customize: customizeVanguardKit, install: installVanguard }),
+  Object.freeze({ key: 'arkpedia-fang', customize: customizeFangKit }),
+  Object.freeze({ key: 'arkpedia-rangers', customize: customizeRangersKit }),
+  Object.freeze({ key: 'arkpedia-steward', customize: customizeStewardKit }),
   Object.freeze({ key: 'arkpedia-defenders', customize: customizeDefenderKit, install: installDefender }),
   Object.freeze({ key: 'arkpedia-advanced-snipers', customize: customizeAdvancedSniperKit, install: installAdvancedSniper }),
   Object.freeze({ key: 'arkpedia-supporters', customize: customizeSupportKit, install: installSupport }),
