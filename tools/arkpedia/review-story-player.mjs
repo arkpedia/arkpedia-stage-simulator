@@ -21,6 +21,23 @@ try {
   assert.equal(await page.$eval('h1', e => e.textContent), '0-1 Collapse');
   assert.ok(!requests.some(path => path.startsWith('/vendor/') || path.endsWith('/renderer.js')));
   assert.equal(await page.$('#roster button'), null);
+  async function editOperator(id) {
+    await tap(`.roster-item[data-id="${id}"]`);
+    await page.waitForSelector('#toggle');
+  }
+  await tap('#edit-squad');
+  await editOperator('char_210_stward');
+  await tap('#toggle');
+  await editOperator('char_122_beagle');
+  await page.$eval('#trust', input => {
+    input.value = '42';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.select('#support', 'char_002_amiya');
+  await tap('#edit-squad');
+  const squadNames = () => page.$$eval('#squad-strip .squad-chip span', els => els.map(el => el.textContent));
+  const prepared = await squadNames();
+  assert.ok(!prepared.includes('Steward') && prepared.includes('Amiya'));
   await tap('#start');
   await page.waitForSelector('#orientation-gate:not([hidden])');
   assert.equal(await page.$('#battle-board'), null);
@@ -70,6 +87,12 @@ try {
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('.next-mission')]);
   await page.waitForSelector('#start:not(:disabled)');
   assert.equal(await page.$eval('h1', e => e.textContent), '0-2 Protection');
+  assert.deepEqual(await squadNames(), prepared);
+  await tap('#edit-squad');
+  await editOperator('char_122_beagle');
+  assert.equal(await page.$eval('#trust', input => input.value), '42');
+  assert.equal(await page.$eval('#support', select => select.value), 'char_002_amiya');
+  await tap('#edit-squad');
   await tap('#start');
   await page.waitForSelector('#pause');
   await tap('#speed');

@@ -7,6 +7,7 @@ import {
   skillRankCap,
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
+import { fitStorySquad, queueStorySquad, readStorySquad } from "./story-squad.js";
 import { briefingMap, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
@@ -194,9 +195,13 @@ const fixedCards = data.stage.waveProgram?.predefined?.entries.filter(e => e.kin
   ?? data.stage.fixedSquad?.map(entry => entry.unit_id) ?? [];
 const starterIds = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_210_stward'];
 const candidates = [...new Set([...starterIds, ...ops.map(op => op.id)])].filter(id => data.operators[id] && !excludedOperators.has(id));
-const chosen = new Set(hasFixedSquad ? fixedCards : candidates.slice(0, Math.min(6, squadLimit)));
+const incomingSquad = readStorySquad(activeStage.id);
+const carried = hasFixedSquad ? null : fitStorySquad(incomingSquad, catalogue, excludedOperators, squadLimit);
+const chosen = new Set(hasFixedSquad ? fixedCards : carried?.operators.map(op => op.id) ?? candidates.slice(0, Math.min(6, squadLimit)));
+for (const build of carried?.operators ?? []) builds[build.id] = { ...build };
+if (carried?.support) supportSkills[carried.support.id] = carried.support.skillId;
 let editing = ops[0].id,
-  supportId = "",
+  supportId = carried?.support?.id ?? "",
   rosterQuery = "";
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
@@ -1332,6 +1337,12 @@ function drawHud() {
       const link = document.createElement('a');
       link.className = 'next-mission'; link.href = stageHref(next);
       link.textContent = 'Next stage · ' + next.code + ' →';
+      link.onclick = event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        // Supplied squads apply only for that battle. A player arriving with
+        // a custom squad can use it again after a fixed-squad mission.
+        queueStorySquad(next.id, hasFixedSquad ? incomingSquad : selection);
+      };
       result.querySelector('#again').before(link);
       result.querySelector('#again').classList.remove('primary');
     }
