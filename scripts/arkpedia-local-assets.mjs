@@ -11,26 +11,38 @@ const shaPattern = /^[a-f0-9]{40}$/;
 const safeFile = file => /^(models|stages|effects)\/[\w./-]+\.(skel|atlas|png|webp|json|bin)$/.test(file)
   && file.split('/').every(segment => segment && segment !== '.' && segment !== '..');
 
+export function modelRevisions(models) {
+  return [...new Set(Object.values(models ?? {}).map(model => model.assetsCommit).filter(Boolean))];
+}
+
 export function createLocalAssets(assetRoot) {
-  const revisions = new Map();
-  const git = async args => (await run('git', args, { cwd: assetRoot,
-    encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 })).stdout;
-  async function revision(commit) {
-    if (!shaPattern.test(commit)) throw Error('Local assets require a full immutable commit');
-    if (!revisions.has(commit)) revisions.set(commit, (async () => {
-      const origin = (await git(['config', '--get', 'remote.origin.url'])).toString().trim();
-      if (!/^git@github\.com:arkpedia\/arkpedia-sd-assets(?:\.git)?$/.test(origin)
-        && !/^https:\/\/github\.com\/arkpedia\/arkpedia-sd-assets(?:\.git)?$/.test(origin))
-        throw Error('Unexpected local asset repository');
-      const files = new Set((await git(['ls-tree', '-r', '--name-only', commit])).toString().trim()
-        .split('\n').filter(safeFile));
-      return { files };
-    })());
-    return revisions.get(commit);
+  const revisions = new Set();
+  let verifiedOrigin;
+  const git = async (args, input) => {
+    const result = run('git', args, { cwd: assetRoot, encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 });
+    result.child.stdin.end(input);
+    return (await result).stdout;
+  };
+  async function verifyOrigin() {
+    const origin = (await git(['config', '--get', 'remote.origin.url'])).toString().trim();
+    if (!/^git@github\.com:arkpedia\/arkpedia-sd-assets(?:\.git)?$/.test(origin)
+      && !/^https:\/\/github\.com\/arkpedia\/arkpedia-sd-assets(?:\.git)?$/.test(origin))
+      throw Error('Unexpected local asset repository');
+  }
+  async function register(commits) {
+    verifiedOrigin ??= verifyOrigin();
+    await verifiedOrigin;
+    const pending = [...new Set(commits)].filter(commit => shaPattern.test(commit) && !revisions.has(commit));
+    if (!pending.length) return;
+    // Check published revisions in one batch. Resolve the actual blob when it is
+    // requested rather than enumerating every file in every historical tree.
+    const types = (await git(['cat-file', '--batch-check=%(objecttype)'], pending.join('\n') + '\n')).toString().split('\n');
+    pending.forEach((commit, i) => { if (types[i] === 'commit') revisions.add(commit); });
   }
   async function snapshot(data) {
       if (data.sd.repository !== repository) throw Error('Unexpected snapshot asset repository');
-      await revision(data.sd.commit);
+      await register([data.sd.commit, ...modelRevisions(data.sd.models)]);
+      if (!revisions.has(data.sd.commit)) throw Error('Pinned snapshot revision unavailable');
       const local = structuredClone(data);
       const base = `/arkpedia-assets/${data.sd.commit}/`;
       for (const descriptor of [local.sd, local.stage.art, local.stage.gates, local.skillEffects, ...Object.values(local.nativeEffects ?? {})]) {
@@ -39,16 +51,9 @@ export function createLocalAssets(assetRoot) {
       }
       // Additive artwork releases retain their own immutable pins. Never use
       // the main snapshot's local URL for a model from another revision.
-      const modelRevisions = [...new Set(Object.values(local.sd.models ?? {})
-        .map(model => model.assetsCommit).filter(Boolean))];
-      const available = new Set();
-      for (const commit of modelRevisions) {
-        try { await revision(commit); available.add(commit); }
-        catch { /* A partial checkout can still use this model's published URL. */ }
-      }
       for (const model of Object.values(local.sd.models ?? {})) if (model.assetsCommit) {
         delete model.localBase;
-        if (available.has(model.assetsCommit)) model.localBase = `/arkpedia-assets/${model.assetsCommit}/`;
+        if (revisions.has(model.assetsCommit)) model.localBase = `/arkpedia-assets/${model.assetsCommit}/`;
       }
       for (const token of Object.values(local.tokens ?? {})) {
         const remote = `https://raw.githubusercontent.com/${repository}/${data.sd.commit}/`;
@@ -59,17 +64,14 @@ export function createLocalAssets(assetRoot) {
   }
   return {
     snapshot,
-    async library(index, models, stageArtCommit = null) {
-      const common = await snapshot({ ...index.common, stage: {}, sd: { ...index.common.sd, models } });
-      const localModelBases = Object.fromEntries(Object.values(common.sd.models)
-        .filter(model => model.assetsCommit && model.localBase).map(model => [model.assetsCommit, model.localBase]));
-      // Model objects remain byte-identical to their content hashes. Transport
-      // configuration belongs to the mutable bootstrap, never its components.
-      // A stage scene of another revision is served locally too, when this checkout has that revision.
-      if (stageArtCommit && !localModelBases[stageArtCommit]) {
-        try { await revision(stageArtCommit); localModelBases[stageArtCommit] = `/arkpedia-assets/${stageArtCommit}/`; }
-        catch { /* The published URL serves it. */ }
-      }
+    async library(index, modelCommits, stageArtCommit = null) {
+      const pins = [...modelCommits, stageArtCommit].filter(Boolean);
+      await register([index.common.sd.commit, ...pins]);
+      const common = await snapshot({ ...index.common, stage: {} });
+      // Transport configuration belongs to the mutable bootstrap. Model
+      // components remain byte-identical to their published hashes.
+      const localModelBases = Object.fromEntries(pins.filter(commit => revisions.has(commit))
+        .map(commit => [commit, `/arkpedia-assets/${commit}/`]));
       delete common.stage;
       common.sd = { ...common.sd, models: {}, localModelBases };
       return { ...index, common };
@@ -80,14 +82,18 @@ export function createLocalAssets(assetRoot) {
       const commit = parts.shift();
       let file;
       try { file = decodeURIComponent(parts.join('/')); } catch { file = ''; }
-      const pending = revisions.get(commit);
       if (!['GET', 'HEAD'].includes(req.method) || !shaPattern.test(commit ?? '') || !safeFile(file)
-        || !pending || !(await pending).files.has(file)) {
+        || !revisions.has(commit)) {
         res.writeHead(404); res.end('Unknown pinned asset'); return true;
       }
       // Git's immutable tree is the source; modified/untracked working files
       // cannot replace a battle's assets. Avoid retaining the full roster in RAM.
-      const bytes = await git(['show', `${commit}:${file}`]);
+      let bytes;
+      try { bytes = await git(['cat-file', 'blob', `${commit}:${file}`]); }
+      catch (error) {
+        if (error.code !== 128) throw error;
+        res.writeHead(404); res.end('Unknown pinned asset'); return true;
+      }
       res.writeHead(200, { 'Content-Type': MIME[path.extname(file)],
         'Content-Length': bytes.length, 'Cache-Control': 'public, max-age=31536000, immutable' });
       res.end(req.method === 'HEAD' ? undefined : bytes);

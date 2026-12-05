@@ -27,8 +27,9 @@ try {
       errors = []; requested = []; console.error('Reviewing', mobile ? 'touch' : 'desktop', id);
       await page.goto(`${origin}/arkpedia/?stage=${id}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForSelector('#start:not(:disabled)', { timeout: 60000 });
-      const options = await page.$$eval('#stage-select option', rows => rows.length);
-      assert.equal(options, manifest.stages.length);
+      const selected = await page.$eval('#missions [aria-current="page"]', link => new URL(link.href).searchParams.get('stage'));
+      assert.equal(selected, id);
+      assert.ok(manifest.stages.some(stage => stage.id === selected));
       await page.evaluate(async () => {
         const { StandardBattle } = await import('/sim/arkpedia.js');
         const previous = StandardBattle.prototype.setViewport;

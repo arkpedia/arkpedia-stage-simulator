@@ -53,6 +53,8 @@ export class StageRenderer {
     this.scene.background = new THREE.Color("#10191d");
     this.camera = new THREE.PerspectiveCamera();
     this.three = new THREE.WebGLRenderer({ antialias: true });
+    this.invalidateBoard = () => { this.boardDirty = true; };
+    this.three.domElement.addEventListener("webglcontextrestored", this.invalidateBoard);
     this.three.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.three.domElement.setAttribute("aria-hidden", "true");
     host.append(this.three.domElement);
@@ -148,17 +150,23 @@ export class StageRenderer {
     await this.artReady;
     if (this.destroyed) return;
     try {
-      const gates = await loadGates({ ...this.data.stage, gates: withLocalArtBase(this.data.stage.gates, this.data.sd) }, this.heightAt);
+      const gates = await loadGates(this.data.stage, this.heightAt, this.data.sd);
+      if (!gates) return;
       if (this.destroyed) { gates.dispose(); return; }
       this.gates = gates;
       this.scene.add(gates.group);
-      this.render(null, 0, []);
+      this.boardDirty = true;
+      this.render(this.currentBattle, 0, []);
     } catch (error) {
       if (!this.destroyed) this.artStatus.textContent += " · Entry/defence artwork unavailable";
       console.warn("Could not load original entry/defence boxes", error);
     }
   }
   async loadArt() {
+    if (!this.data.stage.art) {
+      this.artStatus.textContent = "Simplified terrain";
+      return;
+    }
     try {
       const art = await loadStageArt({ ...this.data.stage, art: withLocalArtBase(this.data.stage.art, this.data.sd) });
       if (this.destroyed) { art.dispose(); return; }
@@ -219,16 +227,22 @@ export class StageRenderer {
       ...stageDeviceModelKeys(this.data.stage),
     ])].filter((key) => this.data.sd.models[key]);
     let done = 0;
-    // Small concurrency cap; renderer waits for the complete selected squad rather than drawing missing operators.
+    // Stream the selected models at bounded concurrency. A missing model keeps its fallback marker.
     const pending = keys.filter((k) => !this.preloaded.has(k));
     const workers = Array.from(
       { length: Math.min(3, pending.length) },
       async () => {
-        while (pending.length) {
+        while (pending.length && !this.destroyed) {
           const key = pending.shift(),
             entry = this.entry(key);
-          const skeleton = await models.spine.acquire(entry);
-          this.preloaded.set(key, { entry, skeleton });
+          try {
+            const skeleton = await models.spine.acquire(entry);
+            if (this.destroyed) { models.spine.release(entry); return; }
+            this.preloaded.set(key, { entry, skeleton });
+          } catch (error) {
+            models.spine.release(entry);
+            if (!this.destroyed) console.warn(`Chibi artwork unavailable: ${key}`, error);
+          }
           onProgress?.(++done, keys.length);
         }
       },
@@ -245,6 +259,7 @@ export class StageRenderer {
   resize() {
     const width = Math.max(1, this.host.clientWidth),
       height = Math.max(1, this.host.clientHeight);
+    this.boardDirty = true;
     this.three.setSize(width, height, false);
     this.pixi.renderer.resize(width, height);
     this.projection = fitCamera(
@@ -788,10 +803,18 @@ export class StageRenderer {
       this.fx.beginFill(projectile.color ?? 0xfbd29a, 0.85).drawCircle(point.x, point.y, 3).endFill();
     }
     for(const pass of nativePasses)if(pass.updateAfterActors===true)pass.update(battle);
-    this.gates?.update(battle?.time ?? 0);
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
-    this.three.render(this.scene, this.camera);
-    for(const pass of nativePasses)pass.render(this.three, this.camera);
+    // The underlying map and camera are static. Gate animation uses the battle
+    // clock; unit animation, selection and placement live on the Pixi canvas.
+    const gateTime = this.gates ? battle?.time ?? 0 : 0;
+    if (this.boardDirty || gateTime !== this.lastGateTime || nativePasses.length) {
+      this.gates?.update(gateTime);
+      this.three.render(this.scene, this.camera);
+      for (const pass of nativePasses) pass.render(this.three, this.camera);
+      this.lastGateTime = gateTime;
+      // Draw the bare map once more if a native effect pass is removed.
+      this.boardDirty = nativePasses.length > 0;
+    }
     this.pixi.renderer.render(this.pixi.stage);
   }
   destroy() {
@@ -811,6 +834,7 @@ export class StageRenderer {
       o.geometry?.dispose();
       o.material?.dispose();
     });
+    this.three.domElement.removeEventListener("webglcontextrestored", this.invalidateBoard);
     this.three.dispose();
     this.pixi.destroy(true, {
       children: true,

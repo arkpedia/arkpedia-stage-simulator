@@ -80,6 +80,19 @@ test('stage-local records, predefined cards and actors override the free squad; 
   assert.deepEqual(stageOperatorIds({ fixedSquad: [{ unit_id: card }] }, { operators: [{ id: ignored }] }), [card]);
 });
 
+test('Closure loads the Command Center record and its reviewed animation models', async () => {
+  const { library } = fixture(), owner = 'char_4228_closur', token = 'token_10066_closur_ourbase';
+  library.data.stage = source.stage;
+  const ids = await library.prepareBattle({ operators: [{ id: owner }] });
+  await library.ensureModels(ids);
+  assert.equal(library.data.tokens[token].name, 'Command Center');
+  for (const facing of ['front', 'back']) {
+    const key = `operator/${token}/default/${facing}`;
+    assert.ok(library.data.sd.models[key], key);
+    assert.deepEqual(library.data.sd.models[key], source.sd.models[key]);
+  }
+});
+
 test('model metadata follows selected operators, summons and explicit enemy model aliases', async () => {
   const { library, requests } = fixture(), id = 'char_2023_ling';
   library.data.enemies = source.enemies;

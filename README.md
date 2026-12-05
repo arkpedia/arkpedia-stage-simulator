@@ -11,7 +11,13 @@ npm ci
 npm run start:arkpedia
 ```
 
-Open `http://localhost:3000/arkpedia/`. The root redirects there.
+Open `http://127.0.0.1:3182/arkpedia/` (or set `PORT` to use another port). Choose an episode and stage, then **Enter battle** with the starting squad or select **Edit squad**. Training stages that supply their operators show the stage squad. Search across the full catalogue for events, variants and other modes.
+
+On the battlefield, select an operator, tap a highlighted tile and choose a facing arrow. **Play** starts the clock, **1× / 2×** changes speed, and **Paths** shows the incoming routes. The result offers a retry and the next available story stage. **Next stage** carries your squad, builds, and support into the next briefing when its rules allow them. Browse missions and edit your squad in either orientation. Battle requires a landscape window. Rotating to portrait pauses combat and cancels unconfirmed placements. Return to landscape and press **Play** to continue.
+
+Run the story-player browser check against a running local server with `ARKPEDIA_REVIEW_CHROME=/path/to/chrome node tools/arkpedia/review-story-player.mjs`. Set `ARKPEDIA_REVIEW_ORIGIN` for a custom host or port. The check deploys operators, clears 0-1, opens 0-2 and restarts it using only the player controls.
+
+To run a recorded operator browser review, start a separate loopback preview with `PORT=3183 npm run start:arkpedia -- --operator-review`. Pass `ARKPEDIA_REVIEW_ORIGIN=http://127.0.0.1:3183` and `ARKPEDIA_REVIEW_CHROME` to the operator's review script. This mode opens the roster editor, reads the fixture snapshot, waits for the animation models, and keeps the operator inspector open after skill activation for the recorded checks. The story-player check above exercises the normal controls.
 
 ## Data
 
@@ -42,6 +48,8 @@ totals. The results screen also offers **View damage**.
 ```bash
 npm test
 ```
+
+The [TR-15 replay](docs/TR-15-REPLAY.md) gives a fixed-squad clear with timed placements and retreats that you can repeat in the simulator and compare with Arknights.
 
 All checks run on GitHub-hosted runners only.
 
