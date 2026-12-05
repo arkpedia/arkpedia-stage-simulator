@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createLocalAssets } from '../scripts/arkpedia-local-assets.mjs';
+import { createLocalAssets, modelRevisions } from '../scripts/arkpedia-local-assets.mjs';
 import { modelEntry } from '../shared/arkpedia/model-entry.js';
 import { artBase } from '../shared/arkpedia/stage-art.js';
 
@@ -45,7 +45,7 @@ test('loopback assets serve only pinned public asset-tree blobs and ignore check
     assert.equal(artBase({ ...snapshot.sd, commit: secondCommit, localBase: snapshot.sd.models.later.localBase }),
       `/arkpedia-assets/${secondCommit}/`);
     const index = { common: { sd: { repository: source.sd.repository, commit, models: {} } }, models: { later: 'unchanged-hash' } };
-    const library = await local.library(index, source.sd.models);
+    const library = await local.library(index, modelRevisions(source.sd.models));
     assert.equal(library.models.later, 'unchanged-hash');
     assert.deepEqual(library.common.sd.models, {});
     assert.equal(index.common.sd.localModelBases, undefined);
