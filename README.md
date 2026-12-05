@@ -43,6 +43,8 @@ totals. The results screen also offers **View damage**.
 npm test
 ```
 
+The [TR-15 replay](docs/TR-15-REPLAY.md) gives a fixed-squad clear with timed placements and retreats that you can repeat in the simulator and compare with Arknights.
+
 All checks run on GitHub-hosted runners only.
 
 ### Stage library
