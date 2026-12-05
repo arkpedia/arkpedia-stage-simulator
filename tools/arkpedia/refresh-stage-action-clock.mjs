@@ -8,7 +8,7 @@ import { withStageActionClock } from './stage-waves.mjs';
 import { publishComponentObjects } from './component-store.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
 import { validateStageLibrary } from '../../shared/arkpedia/stage-library.js';
-import reviews from '../../data/arkpedia-stage-action-clock-reviews.json' with { type: 'json' };
+import reviews from '../../data/arkpedia-stage-action-clock-review.json' with { type: 'json' };
 
 /** Replace only a reviewed clock and its parent graph. Preserve all other
  * components, stage availability and already-open clients' immutable objects. */

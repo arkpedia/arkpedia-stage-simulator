@@ -8,7 +8,7 @@ import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import original from './fixtures/arkpedia-0-1-wave-actions.json' with { type: 'json' };
-import reviews from '../data/arkpedia-stage-action-clock-reviews.json' with { type: 'json' };
+import reviews from '../data/arkpedia-stage-action-clock-review.json' with { type: 'json' };
 import original02 from './fixtures/arkpedia-0-2-wave-actions.json' with { type: 'json' };
 import original05 from './fixtures/arkpedia-0-5-wave-actions.json' with { type: 'json' };
 

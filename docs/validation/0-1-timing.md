@@ -39,7 +39,7 @@ The frame accounting is: 2 frames after the opening story fragment, then
 execution frames before the soldier in the final fragment. Their sum is 28.
 
 The reviewed source is opted in through
-`data/arkpedia-stage-action-clock-reviews.json`. Other published stages retain
+`data/arkpedia-stage-action-clock-review.json`. Other published stages retain
 their existing timing pending review. The initial 0-1 compiler refused multiwave clocks. The subsequent 0-2 review
 adds small unconditional multiwave queues (see chapter-0.md). It still refuses
 nonzero opening delays, branches, predefined controls, conditional/random

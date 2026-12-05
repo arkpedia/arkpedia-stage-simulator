@@ -10,7 +10,7 @@ import { originalDeviceDirection } from './stage-device-instances.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import actionClockReviews from '../../data/arkpedia-stage-action-clock-reviews.json' with { type: 'json' };
+import actionClockReviews from '../../data/arkpedia-stage-action-clock-review.json' with { type: 'json' };
 
 const actionNames = { 0: 'SPAWN', 1: 'PREVIEW_CURSOR', 2: 'STORY', 4: 'PLAY_BGM', 5: 'DISPLAY_ENEMY_INFO', 6: 'ACTIVATE_PREDEFINED', 8: 'TRIGGER_PREDEFINED' };
 const presentation = new Set(['PREVIEW_CURSOR', 'STORY', 'PLAY_BGM', 'DISPLAY_ENEMY_INFO', 'PLAY_OPERA', 'DIALOG']);
@@ -332,7 +332,7 @@ export async function prepareStageWaves({ root, rules, compiledRules, geometry, 
   const clockReview = actionClockReviews.sources[rules.source.gitBlob];
   if (clockReview) {
     waveProgram = withStageActionClock(level, waveProgram, clockReview);
-    const path = 'data/arkpedia-stage-action-clock-reviews.json';
+    const path = 'data/arkpedia-stage-action-clock-review.json';
     sources.push({ path, sha256: createHash('sha256').update(await readFile(join(root, path))).digest('hex') });
   }
   return { waveProgram, geometry: resolved, sources, hiddenTurrets: turrets };
