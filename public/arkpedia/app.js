@@ -7,7 +7,7 @@ import {
   skillRankCap,
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
-import { StageRenderer } from "./renderer.js";
+import { briefingMap, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
 import { swipeFacing } from "/shared/arkpedia/placement.js";
@@ -28,14 +28,6 @@ import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
-const escape = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 const app = document.querySelector("#app");
 let StandardBattle, prepareRegularOperatorRuntime, operatorRuntime, prepareRegularEnemyRuntime, enemyRuntime, prepareRegularDeviceRuntime, deviceRuntime, regularSummonCards, selectedRegularSummon,
   summonPlacementError, deployRegularSummon, retreatRegularSummon;
@@ -61,7 +53,8 @@ let renderer,
   speed = 1,
   accumulator = 0,
   last = performance.now(),
-  lastHud = 0;
+  lastHud = 0,
+  animationFrame = 0;
 let loading = false,
   viewport = "preview",
   battleError = "",
@@ -69,7 +62,8 @@ let loading = false,
   dragging = null,
   aimPointer = null,
   showRoutes = false,
-  landscapeRequired = false;
+  landscapeRequired = false,
+  allowPortrait = false;
 let operatorTab = "skill";
 let copyFlow = null;
 let metrics, damagePanel;
@@ -77,7 +71,10 @@ const query = new URLSearchParams(location.search);
 const [operatorLibrary, stageIndex] = await Promise.all([
   loadOperatorData(fetch, { snapshot: query.get('snapshot') === '1' }),
   loadStageCatalogue(),
-]);
+]).catch(error => {
+  app.innerHTML = '<div class="frame"><h1>Stage player unavailable</h1><p class="notice">The stage catalogue could not be loaded.</p><button onclick="location.reload()">Retry</button></div>';
+  throw error;
+});
 const data = operatorLibrary.data;
 const experimental = query.get("experimental") === "1";
 const requested = query.get("stage");
@@ -95,6 +92,11 @@ try {
   }
 } catch (error) {
   if (error.contracts) throw error;
+  if (!['STAGE_NOT_FOUND', 'STAGE_TEST_ONLY', 'STAGE_UNSUPPORTED'].includes(error.code)) {
+    app.innerHTML = '<div class="frame"><h1>Could not load this stage</h1><p class="notice">Check your connection and retry.</p><button id="reload-stage">Retry</button></div>';
+    document.querySelector('#reload-stage').onclick = () => location.reload();
+    throw error;
+  }
   const available = (error.stages ?? stageIndex.stages.filter(stage => !stage.testOnly) ?? []).slice(0, 12).map(stage =>
     `<a href="${stageHref(stage)}">${escape(stage.code)} ${escape(stage.name)}</a>`).join(', ');
   const hint = error.code === 'STAGE_TEST_ONLY'
@@ -106,6 +108,7 @@ try {
   app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}Stage not supported yet</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="/arkpedia/">Open ${escape(stageIndex.defaultStage)}</a></div>`;
   throw error;
 }
+const missions = missionDirectory(stageIndex.stages, experimental);
 const catalogue = catalogueFor(data);
 const squadLimit = stageSquadLimit(data.stage);
 const excludedOperators = excludedStageOperators(data.stage, data.operators);
@@ -189,79 +192,53 @@ const rankLabel = (rank) => rank > 7 ? `M${rank - 7}` : `Rank ${rank}`;
 const hasFixedSquad = stageUsesFixedSquad(data.stage);
 const fixedCards = data.stage.waveProgram?.predefined?.entries.filter(e => e.kind === 'card').map(e => e.build.id)
   ?? data.stage.fixedSquad?.map(entry => entry.unit_id) ?? [];
-const chosen = new Set(hasFixedSquad ? fixedCards : ops.slice(0, Math.min(5, squadLimit)).map((o) => o.id));
+const starterIds = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_210_stward'];
+const candidates = [...new Set([...starterIds, ...ops.map(op => op.id)])].filter(id => data.operators[id] && !excludedOperators.has(id));
+const chosen = new Set(hasFixedSquad ? fixedCards : candidates.slice(0, Math.min(6, squadLimit)));
 let editing = ops[0].id,
   supportId = "",
   rosterQuery = "";
 function prep() {
-  const stages = stageIndex.stages.filter(stage => !stage.testOnly || experimental);
-  const navigationStages = stages.filter(stage => stage.availability !== 'blocked');
-  const chapterLabel = (stage) => {
-    if (stage.mode === 'integrated_strategies') return 'Integrated Strategies';
-    if (stage.mode === 'climb_tower') return 'Stationary Security Service';
-    const code = stage.code;
-    if (/^TR-/i.test(code)) return 'Tutorial';
-    if (/^S\d/i.test(code)) return 'Side stories';
-    if (/^M\d/i.test(code)) return 'Mini events';
-    if (/^\d+-/.test(code)) return `Chapter ${code.split('-')[0]}`;
-    return 'Events';
-  };
-  const groupedStages = new Map();
-  for (const stage of stages) {
-    const label = chapterLabel(stage);
-    if (!groupedStages.has(label)) groupedStages.set(label, []);
-    groupedStages.get(label).push(stage);
-  }
-  const stageOptions = [...groupedStages].map(([label, list]) => `<optgroup label="${escape(label)}">${list.map(stage => `<option value="${escape(stageHref(stage))}"${stage.id === activeStage.id ? ' selected' : ''}>${escape(stage.code)} ${escape(stage.name)}${stage.availability === 'blocked' ? ' · unavailable' : stage.testOnly ? ' · test' : ''}</option>`).join('')}</optgroup>`).join('');
-  const stagePicker = stages.length > 1
-    ? `<label class="stage-picker">Stage <button type="button" id="stage-prev" aria-label="Previous stage">‹</button><input id="stage-search" type="search" placeholder="Find a stage" autocomplete="off" aria-label="Find a stage"><span id="stage-search-count" class="stage-search-count" role="status" aria-live="polite"></span><select id="stage-select" aria-label="Stages">${stageOptions}</select><button type="button" id="stage-next" aria-label="Next stage">›</button></label>`
-    : '';
-  app.innerHTML = `<div class="frame"><header class="topline"><div><p class="eyebrow">Arkpedia · prototype</p><h1>Stage simulator</h1></div><span class="muted">${escape(data.stage.code)} ${escape(data.stage.name)}</span></header>
- <div class="prep">${stagePicker}<section class="preview"><div class="stage-title"><span class="stage-code">${escape(data.stage.code)}</span><h2>${escape(data.stage.name)}</h2></div><p class="help">${escape(data.stage.description)}</p><p class="stage-meta">${Object.keys(data.stage.enemies ?? {}).length} enemy types · ${data.stage.geometry?.waves?.length ?? 0} waves · ${data.stage.battle?.max_life ?? '–'} life</p><div class="board" id="board"></div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>Raised tiles: ranged operators</span></div>
- ${excludedOperators.size ? `<p class="notice">Unavailable in this stage: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
- ${data.stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(data.stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}. These operators can remain in your squad for squad talents.</p>` : ''}
- ${hasFixedSquad ? `<p class="notice">This stage supplies its operators (${fixedCards.length} deployment cards); squad choices below are ignored in battle.</p>` : ''}<div class="panel help"><h3>How to play</h3><p>Choose your squad, then open the battle workspace. On mobile, rotate to landscape for battle. Drag an operator onto a tile, then choose its facing on the map. You can also select the operator and click a tile. Select a deployed operator to activate a ready skill or retreat.</p></div>
- <p class="notice">${squadLimit < 13 ? `This stage allows ${squadLimit} operators, including support.` : 'Squad capacity is 12 + one distinct maxed support.'} Stages with missing mechanics are marked unavailable. Modules are not simulated.</p></section>
- <section class="panel"><h2>Prepare your squad</h2><p class="help">Select an operator to adjust their build.</p><label class="roster-search">Find an operator<input id="roster-search" type="search" placeholder="Name or class" value="${escape(rosterQuery)}" autocomplete="off" aria-controls="roster"></label><div class="roster" id="roster" aria-label="Available operators"><p class="roster-empty" hidden>No operators match this search.</p></div><div id="build"></div><label class="support">Support · optional, fully maxed<select id="support"><option value="">No support</option></select></label><div id="support-build"></div><div class="prepare-actions"><button class="primary" id="start">Open battle workspace</button></div><p class="error" id="prep-error" role="status" aria-live="polite"></p></section></div>
- <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later. Unofficial fan simulator; timings are not yet verified frame-for-frame against the game.<div class="links"><a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets & credits</a></div></footer></div>`;
-  renderer = new StageRenderer(
-    document.querySelector("#board"),
-    data,
-    () => {},
-  );
-  document
-    .querySelector("#support")
-    .addEventListener("change", (e) => { supportId = e.target.value; renderPrep(); });
-  document.querySelector("#stage-search")?.addEventListener("input", (e) => {
-    const query = e.target.value.trim().toLowerCase(), options = [...document.querySelectorAll("#stage-select option")];
-    for (const option of options) option.hidden = !!query && !option.textContent.toLowerCase().includes(query);
-    const count = options.filter(option => !option.hidden).length;
-    const counter = document.querySelector("#stage-search-count");
-    if (counter) counter.textContent = query ? `${count} match${count === 1 ? "" : "es"}` : "";
+  const stage = data.stage, group = missions.group(activeStage);
+  const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
+  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span></header>
+  <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
+  <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
+  <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
+  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1></div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
+  <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
+  <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>
+  <p class="error" id="prep-error" role="status" aria-live="polite"></p>
+  ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
+  ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
+  <div class="squad-section"><div class="squad-heading"><h2>${hasFixedSquad ? 'Stage squad' : 'Your squad'}</h2>${hasFixedSquad ? '' : '<button type="button" id="edit-squad" aria-expanded="false" aria-controls="squad-editor">Edit squad</button>'}</div><div id="squad-strip"></div>
+  ${hasFixedSquad ? '' : `<section class="squad-editor" id="squad-editor" aria-label="Edit squad" hidden><label class="roster-search">Find an operator<input id="roster-search" type="search" placeholder="Name or class" value="${escape(rosterQuery)}" autocomplete="off" aria-controls="roster"></label><div class="roster" id="roster" aria-label="Available operators"></div><div id="build"></div><label class="support">Support · optional<select id="support"><option value="">No support</option></select></label><div id="support-build"></div></section>`}</div>
+  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section></div>
+  <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later. Unofficial fan simulator.<div class="links"><a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets &amp; credits</a></div></footer></div>`;
+  missionPicker(app, missions, activeStage, stageHref);
+  const toggle = document.querySelector('#edit-squad');
+  toggle?.addEventListener('click', () => {
+    const editor = document.querySelector('#squad-editor');
+    editor.hidden = !editor.hidden;
+    toggle.setAttribute('aria-expanded', String(!editor.hidden));
+    toggle.textContent = editor.hidden ? 'Edit squad' : 'Done';
+    renderPrep();
   });
-  const activeIndex = navigationStages.findIndex(stage => stage.id === activeStage.id);
-  document.querySelector("#stage-prev")?.addEventListener("click", () => { if (activeIndex > 0) location.href = stageHref(navigationStages[activeIndex - 1]); });
-  document.querySelector("#stage-next")?.addEventListener("click", () => { if (activeIndex >= 0 && activeIndex < navigationStages.length - 1) location.href = stageHref(navigationStages[activeIndex + 1]); });
-  document.querySelector("#stage-search")?.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.target.value = ""; e.target.dispatchEvent(new Event("input", { bubbles: true })); }
-    if (e.key === "Enter") {
-      const first = [...document.querySelectorAll("#stage-select option")].find(option => !option.hidden);
-      if (first) location.href = first.value;
-    }
-  });
-  document.querySelector("#stage-select")?.addEventListener("change", (e) => { location.href = e.target.value; });
+  document.querySelector("#support")?.addEventListener("change", e => { supportId = e.target.value; renderPrep(); });
   document.querySelector("#start").addEventListener("click", start);
   if (data.stage.mode) {
     const defaults = stageModeDefaults(data.stage), controls = document.createElement('fieldset');
     controls.id = 'mode-rules';
     controls.innerHTML = `<legend>Individual-stage rules</legend><p class="help">Use the values for your run. Collectibles, squad bonuses and progression are not applied automatically.</p><div class="build-form">${STAGE_MODE_FIELDS.map(f => `<label>${f.label}<input type="number" data-mode-rule="${f.key}" min="${f.min}" max="${f.key === 'initialDp' ? data.stage.battle.max_dp : f.max}" step="${f.step}" value="${defaults[f.key]}" required></label>`).join('')}</div>`;
-    document.querySelector('.prepare-actions').before(controls);
+    document.querySelector('.field-manual').before(controls);
   }
-  document.querySelector("#roster-search").addEventListener("input", (e) => {
+  document.querySelector("#roster-search")?.addEventListener("input", (e) => {
     rosterQuery = e.target.value;
     filterRoster();
   });
-  renderPrep();
+  // Operator review snapshots open directly on the supplied roster.
+  if (toggle && query.get('snapshot') === '1') toggle.click();
+  else renderPrep();
 }
 function filterRoster() {
   const query = rosterQuery.trim().toLocaleLowerCase();
@@ -278,6 +255,20 @@ function filterRoster() {
 let prepRevision = 0;
 async function renderPrep() {
   const revision = ++prepRevision;
+  const ids = [...chosen, ...(supportId ? [supportId] : [])];
+  const strip = document.querySelector('#squad-strip');
+  strip.innerHTML = ids.map(id => {
+    const op = data.operators[id];
+    return op ? `<div class="squad-chip"><img src="${icon(op)}" alt="" decoding="async"><span>${escape(op.name)}</span></div>` : '';
+  }).join('') || (hasFixedSquad ? 'This stage provides its forces on the field.' : 'Choose an operator to enter battle.');
+  const startButton = document.querySelector('#start');
+  const overLimit = !hasFixedSquad && ids.length > squadLimit;
+  const limitError = `This stage allows at most ${squadLimit} operators, including support.`;
+  const prepError = document.querySelector('#prep-error');
+  if (overLimit) prepError.textContent = limitError;
+  else if (prepError.textContent === limitError) prepError.textContent = '';
+  startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
+  if (!document.querySelector('#squad-editor') || document.querySelector('#squad-editor').hidden) return;
   const active = document.activeElement;
   const focusId = active?.id;
   const focusOperator = active?.classList.contains("roster-item") ? active.dataset.id : null;
@@ -295,7 +286,6 @@ async function renderPrep() {
       }),
   );
   filterRoster();
-  document.querySelector('#start').disabled = true;
   if (data.operators[editing].summaryOnly) {
     document.querySelector('#build').textContent = 'Loading operator…';
     try { await operatorLibrary.ensureOperators([editing]); }
@@ -368,25 +358,42 @@ async function renderPrep() {
     supportSkills[supportId] = e.target.value;
     renderPrep();
   });
-  const overLimit = !hasFixedSquad && chosen.size + (supportId ? 1 : 0) > squadLimit;
-  const limitError = `This stage allows at most ${squadLimit} operators, including support.`;
-  const prepError = document.querySelector('#prep-error');
-  if (overLimit) prepError.textContent = limitError;
-  else if (prepError.textContent === limitError) prepError.textContent = '';
-  document.querySelector("#start").disabled = !hasFixedSquad && chosen.size === 0 || loading || overLimit;
+  startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
   const restoredFocus = focusOperator
     ? document.querySelector(`.roster-item[data-id="${focusOperator}"]`)
     : focusId ? document.getElementById(focusId) : null;
   restoredFocus?.focus({ preventScroll: true });
 }
+let rendererModule;
+async function loadRenderer() {
+  async function script(src) {
+    await new Promise((resolve, reject) => {
+      const element = document.createElement('script');
+      element.src = src; element.onload = resolve;
+      element.onerror = () => { element.remove(); reject(Error('Cannot load battlefield graphics. Retry to reconnect.')); };
+      document.head.append(element);
+    });
+  }
+  rendererModule ??= (async () => {
+    if (!globalThis.PIXI) await script('/vendor/pixi.min.js');
+    if (!globalThis.PIXI.spine) await script('/vendor/pixi-spine.js');
+    return (await import('./renderer.js')).StageRenderer;
+  })().catch(error => { rendererModule = null; throw error; });
+  return rendererModule;
+}
 async function start() {
   if (loading) return;
   loading = true;
-  renderPrep();
+  const lobby = document.querySelector('.mission-layout');
+  lobby.inert = true;
+  const startButton = document.querySelector('#start');
+  const startLabel = startButton.innerHTML;
+  startButton.disabled = true;
+  startButton.textContent = 'Opening…';
   const status = document.querySelector("#prep-error");
   status.textContent = "Preparing battlefield…";
   try {
-    await Promise.all([renderer.artReady, loadBattleRuntime()]);
+    const [StageRenderer] = await Promise.all([loadRenderer(), loadBattleRuntime()]);
     selection = {
       operators: [...chosen].map((id) => builds[id]),
       support: supportId
@@ -402,10 +409,6 @@ async function start() {
     // Never gate the battle on optional chibi downloads: start the simulation now, let the
     // skeletons stream in behind it. A missing/slow chibi uses a visible marker
     // which the renderer replaces when the original model arrives.
-    const loadingRenderer = renderer;
-    void operatorLibrary.ensureModels(battleIds).then(() => {
-      if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});
-    }).catch((error) => console.error('chibi preload failed', error));
     battle = new StandardBattle(data, selection, { seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
     metrics = createBattleMetrics(battle);
     selected = null;
@@ -420,10 +423,10 @@ async function start() {
     workspace.innerHTML = `<div class="battle-content"><div class="board battle-board" id="battle-board">
       <header class="battle-header">
         <button id="settings" aria-label="Battle settings" aria-expanded="false" aria-controls="battle-settings">⚙</button>
-        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)} <span id="battle-time" aria-label="Battle time"></span></p><button id="routes" aria-pressed="false">Paths</button><button id="restart">Restart</button><button id="exit">Back to squad</button></div>
-        <div class="battle-controls"><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
+        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="exit">Back to squad</button></div>
+        <div class="battle-controls"><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
       </header>
-      ${battleReadouts()}<span class="simulation-label">Simulation · ${escape(data.stage.code)}<span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
+      ${battleReadouts()}<span class="simulation-label">${escape(data.stage.code)} · <span id="battle-time" aria-label="Battle time"></span><span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
       <aside class="command" id="command" aria-label="Selected operator" hidden></aside>
       <div class="field-command" id="field-command" aria-label="Operator actions" hidden></div>
       <button class="facing-cancel" id="facing-cancel" hidden><span aria-hidden="true">×</span>Cancel</button>
@@ -431,7 +434,7 @@ async function start() {
       <div class="token-strip" id="token-strip" aria-label="Deployable tokens" hidden></div>
       <div class="deployment-wrap"><button id="shelf-left" aria-label="Scroll operators left">‹</button><div class="deployment" id="deployment"></div><button id="shelf-right" aria-label="Scroll operators right">›</button><div class="shelf-track" aria-hidden="true"><span></span></div></div>
       <p class="status-note" id="battle-message" role="status" aria-live="polite"></p>
-      </div></div><div class="orientation-gate" id="orientation-gate" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" hidden><svg class="rotate-device" aria-hidden="true" viewBox="0 0 100 100"><rect x="33" y="22" width="34" height="56" rx="5"/><path d="M18 55A34 34 0 0 1 60 17M60 17l-13-3M60 17l-7 12M82 45A34 34 0 0 1 40 83M40 83l13 3M40 83l7-12"/></svg><h2 id="orientation-title">Rotate to landscape</h2><p id="orientation-description">Turn your device sideways to deploy and play.<br>Your battle is paused and your squad is saved.</p><button id="portrait-exit">Back to squad</button></div>`;
+      </div></div><div class="orientation-gate" id="orientation-gate" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-description" hidden><svg class="rotate-device" aria-hidden="true" viewBox="0 0 100 100"><rect x="33" y="22" width="34" height="56" rx="5"/><path d="M18 55A34 34 0 0 1 60 17M60 17l-13-3M60 17l-7 12M82 45A34 34 0 0 1 40 83M40 83l13 3M40 83l7-12"/></svg><h2 id="orientation-title">Choose your battle view</h2><p id="orientation-description">Rotate for a wider battlefield or play in portrait.</p><button class="primary" id="portrait-play">Play in portrait</button><button id="portrait-exit">Back to squad</button></div>`;
     document.body.append(workspace);
     const board = workspace.querySelector("#battle-board");
     damagePanel = createDamagePanel(board, Object.fromEntries(ops.map(op => [op.id, op.name])));
@@ -439,17 +442,11 @@ async function start() {
       damagePanel.toggle(event.currentTarget);
       damagePanel.update(metrics.read());
     };
-    // Move canvases to a full-viewport battle container; preview has no deployment handler.
-    renderer.observer.unobserve(renderer.host);
-    renderer.host = board;
-    board.prepend(
-      renderer.three.domElement,
-      renderer.pixi.view,
-      renderer.controls,
-      renderer.artStatus,
-    );
-    renderer.observer.observe(board);
-    renderer.onPick = pick;
+    renderer = new StageRenderer(board, data, pick);
+    const loadingRenderer = renderer;
+    void operatorLibrary.ensureModels(battleIds).then(() => {
+      if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});
+    }).catch((error) => console.error('chibi preload failed', error));
     renderer.controls.inert = false;
     const picker = document.createElement("div");
     picker.className = "facing-picker";
@@ -557,6 +554,7 @@ async function start() {
     workspace.querySelector("#restart").onclick = restart;
     workspace.querySelector("#exit").onclick = exit;
     workspace.querySelector("#portrait-exit").onclick = exit;
+    workspace.querySelector("#portrait-play").onclick = () => { allowPortrait = true; syncOrientation(); };
     workspace.querySelector("#shelf-left").onclick = () =>
       workspace
         .querySelector("#deployment")
@@ -578,16 +576,27 @@ async function start() {
     battle.setViewport(landscapeRequired ? "preview" : viewport);
     syncOrientation();
     renderer.resize();
+    last = performance.now();
     drawHud();
+    animationFrame = requestAnimationFrame(tick);
     workspace
-      .querySelector(landscapeRequired ? "#portrait-exit" : "#pause")
+      .querySelector(landscapeRequired ? "#portrait-play" : "#pause")
       .focus();
   } catch (error) {
+    cancelAnimationFrame(animationFrame);
+    if (workspace) {
+      renderer?.destroy(); renderer = null;
+      workspace.remove(); workspace = null;
+      app.hidden = false; app.inert = false;
+      battle = null; metrics?.dispose(); metrics = null; damagePanel = null;
+    }
     status.textContent = "Could not start: " + error.message;
     console.error(error);
   } finally {
     loading = false;
-    if (!workspace) renderPrep();
+    lobby.inert = false;
+    startButton.innerHTML = startLabel;
+    if (!workspace) startButton.disabled = false;
   }
 }
 async function requestBattleFullscreen(openedWorkspace, openedBattle) {
@@ -612,9 +621,13 @@ function restart() {
   battleError = "";
   renderer.clear();
   workspace.querySelector(".result")?.remove();
+  workspace.querySelector("#battle-settings").hidden = true;
+  workspace.querySelector("#settings").setAttribute('aria-expanded', 'false');
   drawHud();
+  workspace.querySelector("#pause").focus();
 }
 async function exit() {
+  cancelAnimationFrame(animationFrame);
   paused = true;
   metrics?.dispose();
   battle?.setViewport("preview");
@@ -623,6 +636,7 @@ async function exit() {
     await document.exitFullscreen().catch(() => {});
   cancelPlacement();
   renderer.destroy();
+  renderer = null;
   workspace.remove();
   app.inert = false;
   app.hidden = false;
@@ -914,7 +928,7 @@ function drawHud() {
     if ([...shelf.children].some(button => button.dataset.id === id)) continue;
     const entry = selectedEntry(id), button = document.createElement('button');
     button.dataset.id = id; button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `${id === supportId ? '<span class="support-marker" aria-hidden="true">SUP</span>' : ''}<img class="bench-portrait" src="${entry.icon}" alt="" draggable="false">${classImage(entry.record, 'bench-class')}<span class="bench-name sr-only">${escape(entry.name)}</span><span class="cost"></span>`;
+    button.innerHTML = `${id === supportId ? '<span class="support-marker" aria-hidden="true">SUP</span>' : ''}<img class="bench-portrait" src="${entry.icon}" alt="" draggable="false">${classImage(entry.record, 'bench-class')}<span class="bench-name">${escape(entry.name)}</span><span class="cost"></span>`;
     shelf.append(button);
       button.onclick = () => {
         if (button.suppressClick) {
@@ -1156,11 +1170,19 @@ function drawHud() {
       command.innerHTML = `<div class="operator-portrait"><img src="${b.art}" alt="${escape(b.name)} ${b.kind === 'operator' ? 'base artwork' : 'original avatar'}" draggable="false"></div>
         <button class="inspector-close" aria-label="Close operator details">×</button>
         <div class="operator-heading">${classImage(b.record)}<h2>${escape(b.name)}</h2></div>
+        ${!unit ? '<button type="button" class="operator-details" aria-expanded="false">Details</button>' : ''}
         <div class="command-stats"></div>
         <div class="operator-tabs" role="tablist" aria-label="Operator information">${['skill','trait','talent'].map(tab => `<button role="tab" id="operator-tab-${tab}" aria-controls="operator-tabpanel" data-tab="${tab}" aria-selected="${tab === operatorTab}" tabindex="${tab === operatorTab ? 0 : -1}">${tab[0].toUpperCase()+tab.slice(1)}</button>`).join('')}</div>
         <div class="command-copy" id="operator-tabpanel" role="tabpanel" aria-labelledby="operator-tab-skill" tabindex="0"></div>`;
       command.dataset.selection = selected;
       command.dataset.alive = String(!!unit);
+      command.classList.remove('expanded');
+      const details = command.querySelector('.operator-details');
+      if (details) details.onclick = () => {
+        const expanded = command.classList.toggle('expanded');
+        details.setAttribute('aria-expanded', String(expanded));
+        details.textContent = expanded ? 'Hide details' : 'Details';
+      };
       command.querySelector('.inspector-close').onclick = () => { cancelPlacement(); drawHud(); };
       command.querySelector('.operator-tabs').hidden = b.kind !== 'operator';
       const selectTab = tab => {
@@ -1276,13 +1298,11 @@ function drawHud() {
   layoutFacing();
   workspace.querySelector("#battle-message").textContent =
     battleError ||
-    (pending?.kind === 'copy' ? 'Choose the copy’s facing, then release to confirm · Escape: cancel'
-      : copyFlow?.active ? 'Choose an undeployed squad operator to copy · Escape: cancel'
-      : pending ? "Drag from the direction picker's centre, then release to deploy · Escape: cancel"
-      : selected && !unit ? b?.kind === 'summon' && !b.config.chooseFacing
-        ? 'Drag the summon onto a valid tile, then release to deploy · Escape: cancel'
-        : "Drag onto a valid tile, or click a tile to choose facing · Escape: cancel"
-      : "Drag to deploy · Click an operator to inspect · Space: pause · Escape: cancel");
+    (copyFlow?.active && !pending ? 'Choose an undeployed operator to copy.'
+      : pending ? 'Choose a facing arrow to confirm.'
+      : selected && !unit ? 'Choose a highlighted tile.'
+      : paused && battle.time === 0 ? 'Choose an operator or press Play to start.'
+      : '');
   if (battle.finished && !workspace.querySelector(".result")) {
     paused = true;
     const result = document.createElement("div");
@@ -1295,6 +1315,14 @@ function drawHud() {
       summary.textContent = text;
       result.querySelector('.panel').append(summary);
     }
+    const next = battle.reason === 'cleared' && missions.next(activeStage);
+    if (next) {
+      const link = document.createElement('a');
+      link.className = 'next-mission'; link.href = stageHref(next);
+      link.textContent = 'Next stage · ' + next.code + ' →';
+      result.querySelector('#again').before(link);
+      result.querySelector('#again').classList.remove('primary');
+    }
     result.querySelector("#again").onclick = restart;
     result.querySelector("#back").onclick = exit;
     const damage = document.createElement('button');
@@ -1303,6 +1331,7 @@ function drawHud() {
     damage.setAttribute('aria-controls', 'damage-panel');
     damage.onclick = () => { damagePanel.toggle(damage); damagePanel.update(metrics.read()); };
     result.querySelector('.panel').append(damage);
+    result.querySelector('.next-mission, #again').focus();
   }
 }
 function cancelPlacement() {
@@ -1413,7 +1442,7 @@ function layoutFacing() {
 }
 function syncOrientation() {
   if (!workspace || !battle) return;
-  const required = requiresLandscape({
+  const required = !allowPortrait && requiresLandscape({
     width: window.innerWidth,
     height: window.innerHeight,
     coarsePointer: window.matchMedia("(any-pointer: coarse)").matches,
@@ -1430,7 +1459,7 @@ function syncOrientation() {
   battle.setViewport(required ? "preview" : viewport);
   renderer.resize();
   drawHud();
-  workspace.querySelector(required ? "#portrait-exit" : "#pause").focus();
+  workspace.querySelector(required ? "#portrait-play" : "#pause").focus();
 }
 window.addEventListener("resize", syncOrientation);
 window
@@ -1510,6 +1539,7 @@ function isFocusActive() {
   });
 }
 function tick(now) {
+  if (!workspace || !renderer) return;
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dt = 0,
@@ -1537,12 +1567,11 @@ function tick(now) {
     drawHud();
     lastHud = now;
   }
-  requestAnimationFrame(tick);
+  animationFrame = requestAnimationFrame(tick);
 }
 try {
   prep();
-  requestAnimationFrame(tick);
 } catch (e) {
-  app.innerHTML = `<div class="frame"><h1>Cannot open the stage viewer</h1><p class="notice">${escape(e.message)}. This preview requires WebGL.</p></div>`;
+  app.innerHTML = `<div class="frame"><h1>Cannot open the stage viewer</h1><p class="notice">${escape(e.message)}</p></div>`;
   console.error(e);
 }

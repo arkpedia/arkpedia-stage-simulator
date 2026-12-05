@@ -11,7 +11,11 @@ npm ci
 npm run start:arkpedia
 ```
 
-Open `http://localhost:3000/arkpedia/`. The root redirects there.
+Open `http://127.0.0.1:3182/arkpedia/` (or set `PORT` to use another port). Choose an episode and stage, then **Enter battle** with the starting squad or select **Edit squad**. Training stages that supply their operators show the stage squad. Search across the full catalogue for events, variants and other modes.
+
+On the battlefield, select an operator, tap a highlighted tile and choose a facing arrow. **Play** starts the clock, **1× / 2×** changes speed, and **Paths** shows the incoming routes. The result offers a retry and the next available story stage. The battle also supports touch in portrait and landscape.
+
+Run the story-player browser check against a running local server with `ARKPEDIA_REVIEW_CHROME=/path/to/chrome node tools/arkpedia/review-story-player.mjs`. Set `ARKPEDIA_REVIEW_ORIGIN` for a custom host or port. The check deploys operators, clears 0-1, opens 0-2 and restarts it using only the player controls.
 
 ## Data
 
