@@ -12,7 +12,7 @@ from the export, so native roster/battle panels supply the missing stat checks.
 | 0-4 | One clear, 24 defeated, no leaks, 15 life; wave-gated drone arrival checked | Within capture uncertainty at checked checkpoint |
 | 0-5 | Matched late deployment: 23 kills, one leak, 14 life; first drone arrival checked | Approximately62.8s versus62.7667s |
 | 0-6 | 31 kills, no leaks, 15 life; first drone arrival checked | Approximately51.8s versus51.8667s |
-| 0-7 | 20 kills, no leaks, 15 life; Steward cast release checked | Release fixed; target sequence differs, requiring further investigation |
+| 0-7 | 20 kills, no leaks, 15 life | Steward cast release and the first Shielded Soldier's route hold and hit checked |
 | 0-8 | 40 kills, no leaks, 15 life | First Soldier appeared at about 35.4 s, compared with 35.43 s on the reviewed clock |
 | 0-9 | 64 kills, no leaks, 15 life | First Shielded Soldier and Soldier both within capture uncertainty of the reviewed clock |
 | 0-10 | 35 kills, no leaks, 10 life | First Junkman within capture uncertainty of the reviewed clock. The previous simulator leaked one Slug |
@@ -160,11 +160,18 @@ by15/30s scaled by ASPD, preserving S1, flight and cadence. Source hashes are in
 In the native cast clip beginning at video246.7s, idle changes to cast at
 approximately+0.167s and the projectile appears at+0.700s:16 captured frames,
 consistent with15 authored frames within one-frame observation uncertainty.
-This verifies the release delay. The first shielded target instead receives a
-normal attack at about battle84.1s, whereas the centered simulation chooses it
-for an empowered hit at82.4667s. Acquisition, deploy animation and earlier
-target-death/skill-charge phase require investigation; no whole-sequence parity
-is claimed and no fitted target offset is introduced.
+The first Shielded Soldier received a normal hit around 84.1 s. The simulator
+previously hit it at 82.47 s with Steward's empowered attack.
+
+A new Practice run showed the Soldier leave its initial checkpoint at the
+49-DP tick, corresponding to 66.0 s with two Fang S1 activations and 39 DP
+spent. The previous compiled scheduler ended the hold at 64.0 s. The authored
+fragment has a 2-second opening delay. The compiled spawn offsets already
+include that delay, and the route's 64-second fragment-relative hold starts
+counting after it. Using the correct route clock origin moves the departure to
+66.0 s and Steward's first hit to 84.07 s, an ordinary attack. Its impact was
+visible around 84.2 s in the repeat. Both runs cleared all 20 enemies with
+15 life.
 
 ## Saved stopping point — 2026-12-05
 
@@ -179,9 +186,10 @@ checks passed before Steward addition; then4 Steward checks and all5 runtime
 checks passed. Source refresh/setup outside these targeted checks still requires
 the absent sibling data source. No blanket Chapter0 fidelity claim.
 
-Remaining investigations:0-2 spawn-offset/wave-clear sensitivity;0-7 Steward
-target acquisition/skill-charge phase despite verified0.5s projectile release;
-complete live0-8 through0-11 comparisons. Cleanup is recorded below once checked.
+At this stopping point the open investigations were 0-2 spawn-offset and
+wave-clear sensitivity, 0-7 Steward's first Shielded Soldier hit, and the live
+comparisons for 0-8 through 0-11. The follow-up resolved the checked 0-7 hit
+and completed the live comparisons.
 
 Cleanup verified at stopping point: FFmpeg capture stopped; all temporary
 validation videos and extracted images removed after numerical extraction;

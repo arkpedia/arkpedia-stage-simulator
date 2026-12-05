@@ -70,10 +70,36 @@ test('arrival-relative pauses adjacent to a clock wait retain original ordering 
   ]);
 });
 
-test('0-11 challenge captures original thirty-second fragment waits before later scheduler transitions', async () => {
+async function loadStage(id) {
   const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
   const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
-  const stage = await loader.load(manifest.stages.find(e => e.id === '0-11_challenge_mode'));
+  return loader.load(manifest.stages.find(e => e.id === id));
+}
+
+test('0-7 compiled spawns and fragment-relative route holds use distinct clock origins', async () => {
+  const stage = await loadStage('0-7');
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  let waitingSoldier;
+  b.on('enemySpawn', ({ enemy }) => {
+    const hold = enemy.route.legs.find(leg => leg.t === 'deadline');
+    if (!hold) return;
+    close(b.time, 62 / 30);
+    close(enemy.routeClock.fragment, 2);
+    close(hold.time, 66);
+    waitingSoldier = enemy;
+  });
+  b.life = 1000;
+  while (b.time < 65) b.step();
+  assert.ok(waitingSoldier);
+  close(waitingSoldier.x, 1);
+  while (b.time < 67) b.step();
+  assert.ok(waitingSoldier.x > 1);
+  assert.deepEqual(b.errors, []);
+});
+
+test('0-11 challenge captures original thirty-second fragment waits before later scheduler transitions', async () => {
+  const stage = await loadStage('0-11_challenge_mode');
   const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
   b.life = 1e6; const captured = [];
   b.on('enemySpawn', ({ enemy }) => {
