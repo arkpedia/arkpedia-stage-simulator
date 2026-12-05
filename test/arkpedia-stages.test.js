@@ -56,6 +56,7 @@ test('stage file filter ignores review receipts and scene art manifests', () => 
   assert.equal(isStageFile('arkpedia-stage-0-2.json'), true);
   assert.equal(isStageFile('arkpedia-stage-branches-review.json'), false);
   assert.equal(isStageFile('arkpedia-stage-art.json'), false);
+  assert.equal(isStageFile('arkpedia-stage-action-clock-review.json'), false);
 });
 test('the reviewed stages are public', () => {
   for (const id of ['0-2', '0-11', '1-1', '1-3', '1-4', '1-5', '1-7', '1-8', '1-9', '1-10', '2-1', '2-2', '2-4', '2-5', '2-6', '2-7', '2-8', '2-9', '3-1', '3-2', '3-4', '3-5', '3-6', '3-8', '4-1', '4-2', '4-3', '4-5', '4-6', '5-1', '5-2', '5-3', '5-8', '5-9', '6-1', '6-2', '6-3', '6-4', '6-5', '6-8', '6-9', '6-10', '6-11', '6-12', '7-2', '7-3', '9-2', '9-3', '9-4', 's2-1', 's2-2', 's2-5', 's2-6', 's2-7', 's2-8', 's2-9', 's2-10', 's2-11', 's2-12', '10-2', '10-3', '10-4', '4-7', '5-8', '9-3', 's2-12']) assert.equal(resolveStage(index, id).id, id);
