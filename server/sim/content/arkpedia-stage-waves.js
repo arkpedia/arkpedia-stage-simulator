@@ -157,14 +157,14 @@ export class StageWaveScheduler {
     if (fragment) {
       if (fragment.empty) { this.fragment++; return true; }
       if (!this.armed) {
-        // A compiled execution clock includes preDelay, presentation actions,
-        // generated previews and coroutine yields. Its origin is the start of
-        // fragment processing, before the opening delay, not after it.
-        const start = this.end + (fragment.executionClock ? 0 : fragment.preDelay);
+        // Compiled action offsets include the opening delay. Route checkpoints
+        // count fragment time from the end of that delay.
+        const fragmentOrigin = this.end + fragment.preDelay;
+        const start = fragment.executionClock ? this.end : fragmentOrigin;
         if (now + 1e-9 < start) return false;
         for (const { pending, offset } of this.groups.get(`${this.wave}:${this.fragment}`)) {
           pending.time = start + offset;
-          pending.routeClock = Object.freeze({ wave: this.origin, fragment: start });
+          pending.routeClock = Object.freeze({ wave: this.origin, fragment: fragmentOrigin });
         }
         this.end = start + (fragment.executionClock ? fragment.executionClock.durationFrames / fragment.executionClock.fps : fragment.duration); this.armed = true;
         this.sort();
