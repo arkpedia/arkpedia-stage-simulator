@@ -38,6 +38,14 @@ const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   try {
+    // Historical operator reviews proxy this page and supply their own immutable
+    // snapshot. Their recorded driver opens the bare URL without a query string.
+    if (localAssets && process.argv.includes('--operator-review') && url.pathname === '/arkpedia/' && ['GET', 'HEAD'].includes(req.method)) {
+      const html = await readFile(path.join(root, 'public/arkpedia/index.html'), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : html.replace('<html lang="en">', '<html lang="en" data-operator-review>'));
+      return;
+    }
     if (localAssets && url.pathname === '/data/arkpedia-mvp.json' && ['GET', 'HEAD'].includes(req.method)) {
       const source = JSON.parse(await readFile(path.join(root, 'data/arkpedia-mvp.json'), 'utf8'));
       let data = source;

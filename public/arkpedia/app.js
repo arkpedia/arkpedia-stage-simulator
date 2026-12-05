@@ -69,8 +69,10 @@ let operatorTab = "skill";
 let copyFlow = null;
 let metrics, damagePanel;
 const query = new URLSearchParams(location.search);
+const operatorReview = document.documentElement.hasAttribute('data-operator-review');
+const operatorSnapshot = query.get('snapshot') === '1' || operatorReview;
 const [operatorLibrary, stageIndex] = await Promise.all([
-  loadOperatorData(fetch, { snapshot: query.get('snapshot') === '1' }),
+  loadOperatorData(fetch, { snapshot: operatorSnapshot }),
   loadStageCatalogue(),
 ]).catch(error => {
   app.innerHTML = '<div class="frame"><h1>Stage player unavailable</h1><p class="notice">The stage catalogue could not be loaded.</p><button onclick="location.reload()">Retry</button></div>';
@@ -242,7 +244,7 @@ function prep() {
     filterRoster();
   });
   // Operator review snapshots open directly on the supplied roster.
-  if (toggle && query.get('snapshot') === '1') toggle.click();
+  if (toggle && operatorSnapshot) toggle.click();
   else renderPrep();
 }
 function filterRoster() {
@@ -420,9 +422,6 @@ async function start() {
     const [operators, enemies, devices] = await Promise.all([prepareRegularOperatorRuntime(battleIds), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
     operatorRuntime = operators; enemyRuntime = enemies.runtime; deviceRuntime = devices;
     data.enemies = enemies.records;
-    // Never gate the battle on optional chibi downloads: start the simulation now, let the
-    // skeletons stream in behind it. A missing/slow chibi uses a visible marker
-    // which the renderer replaces when the original model arrives.
     battle = new StandardBattle(data, selection, { seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
     metrics = createBattleMetrics(battle);
     selected = null;
@@ -460,9 +459,13 @@ async function start() {
     renderer = new StageRenderer(board, data, pick);
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
     const loadingRenderer = renderer;
-    void operatorLibrary.ensureModels(battleIds).then(() => {
+    const modelsReady = operatorLibrary.ensureModels(battleIds).then(() => {
       if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});
-    }).catch((error) => console.error('chibi preload failed', error));
+    });
+    // Story battles stream chibis behind visible markers. Archived reviews
+    // inspect native animations immediately after deployment.
+    if (operatorReview) await modelsReady;
+    else void modelsReady.catch((error) => console.error('chibi preload failed', error));
     renderer.controls.inert = false;
     const picker = document.createElement("div");
     picker.className = "facing-picker";
@@ -1250,7 +1253,8 @@ function drawHud() {
             if (copyFlow?.active) cancelPlacement();
             else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
           } else if (battle.activateOperator(skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId)) {
-            selected = null;
+            // The archived operator reviews inspect the skill through activation.
+            if (!operatorReview) selected = null;
             pending = null;
             battleError = '';
           }

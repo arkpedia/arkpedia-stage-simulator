@@ -112,6 +112,8 @@ export const REGULAR_AUTOMATIC_TOKENS = Object.freeze({
   char_4179_monstr: Object.freeze(['token_10050_monstr_prosts']),
   // Aphrissa's relay deck places this passive token; it is not a generic summon.
   char_4229_aphris: Object.freeze(['token_10070_aphris_pc']),
+  // Closure's controller owns the Command Center card and its recovery.
+  char_4228_closur: Object.freeze(['token_10066_closur_ourbase']),
   // The dedicated S2 deck owns the lure; S3 cages render as effects, not Spine.
   char_1042_phatm2: Object.freeze(['token_10054_phatm2_encdool']),
   // Enemy-death factory servants have no manual deployment card.

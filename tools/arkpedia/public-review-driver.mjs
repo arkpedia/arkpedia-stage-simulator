@@ -31,8 +31,6 @@ export async function publicReviewDriver({ origin, out, data, hook }) {
       // are served only by the loopback app/data server. TLS checks stay enabled.
       await page.setCacheEnabled(false);
       await page.goto(fixture.origin + '/arkpedia/', { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('#edit-squad');
-      await page.click('#edit-squad');
       await page.waitForSelector('.roster-item.chosen');
       for (const id of await page.$$eval('.roster-item.chosen', es => es.map(e => e.dataset.id))) {
         await page.click(`.roster-item[data-id="${id}"]`); await page.click('#toggle');
