@@ -82,6 +82,58 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-0.md",
       "validationStatus": "recorded-game-check-target-phase-unresolved"
+    },
+    "e4252d1b42a8123f00e77bbdc604ccf1e6fc89dc": {
+      "stage": "0-8",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1002_nsabr": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "0db060d09a9f1b0ab87cb9725330de29c60cf9d1": {
+      "stage": "0-9",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1002_nsabr": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "bb4c8f7924595025915bd8eda11fb0c1e4d9e4a1": {
+      "stage": "0-10",
+      "birthDelays": {
+        "enemy_1000_gopro": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1030_wteeth": 0,
+        "enemy_1007_slime": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "79acfd65f5721f9311932526e26f03a1c8a1f227": {
+      "stage": "0-11",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1030_wteeth": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-0.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }

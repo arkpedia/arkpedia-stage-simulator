@@ -13,7 +13,10 @@ from the export, so native roster/battle panels supply the missing stat checks.
 | 0-5 | Matched late deployment: 23 kills, one leak, 14 life; first drone arrival checked | Approximately62.8s versus62.7667s |
 | 0-6 | 31 kills, no leaks, 15 life; first drone arrival checked | Approximately51.8s versus51.8667s |
 | 0-7 | 20 kills, no leaks, 15 life; Steward cast release checked | Release fixed; target sequence differs, requiring further investigation |
-| 0-8 through 0-11 | Source clocks and headless plans prepared | Pending game comparison |
+| 0-8 | 40 kills, no leaks, 15 life | First Soldier appeared at about 35.4 s, compared with 35.43 s on the reviewed clock |
+| 0-9 | 64 kills, no leaks, 15 life | First Shielded Soldier and Soldier both within capture uncertainty of the reviewed clock |
+| 0-10 | 35 kills, no leaks, 10 life | First Junkman within capture uncertainty of the reviewed clock. The previous simulator leaked one Slug |
+| 0-11 | 37 kills, no leaks, 10 life | Third-wave handoff within capture uncertainty of the reviewed clock. The previous simulator leaked one enemy |
 
 ## Matching the operator builds
 
@@ -188,10 +191,9 @@ folder contains no recording files. The game remains paused in0-8.
 
 ## Engine integration
 
-The merge publishes reviewed clocks only for0-1 through0-7. Exploratory
-0-8 through0-11 clocks remain in the local validation checkout, outside this
-merge. The latest primary-branch catalogue and all unrelated stage entries
-are preserved. Runtime validation now rejects duplicate, unordered and
+The initial merge published reviewed clocks for 0-1 through 0-7. The follow-up
+publishes reviewed clocks for the existing 0-8 through 0-11 stages. Runtime
+validation rejects duplicate, unordered and
 out-of-fragment spawn frames instead of running malformed compiled clocks.
 
 Integration validation: all1,488 available stage graphs passed the10-second
@@ -199,3 +201,25 @@ constructor/runtime smoke check. Focused clock, wave, path, stage-library,
 operator-release and demand-loading checks passed. This is a runtime regression
 check, not proof of whole-stage timing parity. Personal build exports and
 emulator configuration remain local.
+
+## 0-8 through 0-11 checkpoints
+
+The Practice runs used Fang, Rangers, Steward and Hibiscus from the matched
+operator profile, with Beagle added for 0-11. Placements were made while paused.
+DP ticks anchor estimates to battle time at 1× speed. Native observations
+measure the first visible frame. Foreground scenery can obscure a spawn.
+
+| Stage | Checkpoint | Practice | Previous clock | Reviewed clock |
+| --- | --- | ---: | ---: | ---: |
+| 0-8 | First Soldier | ~35.4 s | 35.00 s | 35.43 s |
+| 0-9 | First Shielded Soldier | ~43.2 s | 42.00 s | 43.10 s |
+| 0-9 | First Soldier | ~64.3 s | 63.00 s | 64.33 s |
+| 0-10 | First Junkman | ~49.8 s | 49.00 s | 49.83 s |
+| 0-11 | First Soldier, behind foreground scenery | ~36.6 s | 32.33 s | 36.30 s |
+| 0-11 | Third-wave Junkman after the final second-wave kill | ~5.3 s | 5.00 s | 5.17 s |
+
+Capture uncertainty is approximately 0.15 s for unobscured entries. In 0-11
+the final second-wave kill occurred around 90.0 s in Practice and at 89.43 s
+in the reviewed simulation with estimated deployment times. The resulting
+third-wave Junkman appeared around 95.1 s in Practice, compared with 94.60 s
+on the reviewed clock and 85.73 s on the previous clock.
