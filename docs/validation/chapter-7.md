@@ -118,9 +118,13 @@ The previous bundle gave 24.60, 28.60 and 35.60 seconds.
 
 Without deployments, Practice held three lives at 35 DP, two at 37 and
 one at 40. The original queue and routes put the first two Hound exits
-at 25.93 and 29.00 seconds, within the observed intervals. A repeat run
-reached defeat around 54 DP, before the candidate's 56.17 DP final
-Fighter exit. This stage's timing remains open.
+at 25.93 and 29.00 seconds, within the observed intervals. In a repeat
+run the final Fighter was inside the exit late in the 53 DP interval
+and Practice ended around 54 DP, roughly 44 seconds. The source queue
+and route replay leaked the Fighter at 46.13 seconds. Keeping the old
+queue with the original routes gave 45.80 seconds, and switching the
+replay to the official flow-field waypoint chain gave essentially the
+same result. The remaining route timing discrepancy is open.
 
 ## 7-17 Aegis of the Infected-2
 
@@ -169,3 +173,24 @@ Four other seeds put the first Shadow on a different tile and reached
 the same final set. In the matching replay the stage had one kill and
 two leaks at about 36.5 seconds, matching the live count. The native
 tie-break rule and projectile timing still need further samples.
+
+A second control put Fang at row 4, column 4 before deploying Wiš’adel
+in the same position. The passive Shadow appeared to the right at row 5,
+column 5. S3 added one at row 6, column 4 and one at row 4, column 5.
+The upper Shadow was obscured by Wiš’adel's animation and confirmed by
+selecting it. All three positions matched a seeded replay. Available
+deployment slots stayed at seven during the passive summon and S3.
+
+## Shu S3 on 7-17
+
+Shu faced right at row 4, column 4 beside the left Originium Altar.
+S3 activated around 28.7 seconds. Two later Fighters walking freely
+through row 3 returned to column 4 when they entered column 6 and
+resumed walking right. The replay reproduced that return tile and
+distance, with the first of those later returns at 53.27 seconds
+against approximately 52.8–53.3 seconds in Practice.
+
+The replay also teleported an earlier Fighter that passed through in
+Practice. The replay had applied one additional 500-point Altar hit
+to Shu by activation. The opening Altar cadence and early sowing
+sequence still need a timed control.
