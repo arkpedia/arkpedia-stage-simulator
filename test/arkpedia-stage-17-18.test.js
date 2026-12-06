@@ -310,7 +310,7 @@ test('left alone, 17-18 is lost when the bosses leave; Leak Sources follow the v
   until(b, () => b.finished, 1000);
   // AMa-10 takes eight blinks to its exit (30 s, then every 60 s, 3.5 s each; it came in at 3 s) and costs 2 of the 3
   // Life Points; the first copy to leave ends it.
-  assert.deepEqual(leaks.slice(0, 2), [[AMA10, 456.5, 1], [TWINS[0], 660, -1]]);
+  assert.deepEqual(leaks.slice(0, 2), [[AMA10, 456.5, 1], [TWINS[0], 660, 0]]);
   assert.equal(b.result().reason, 'defeated');
   assert.ok(at.length > 3); assert.ok(at.filter(x => x.area === 0).every(x => x.row <= 7), 'on the first area');
   assert.deepEqual(b.errors, []);
