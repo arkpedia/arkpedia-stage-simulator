@@ -863,7 +863,7 @@ export class StandardBattle extends Battle {
   _recordLeak(enemy, timeout) {
     if (enemy.mem.stageWaveUnharmful) return;
     super._recordLeak(enemy, timeout);
-    if (!timeout) this.life -= enemy.lpr;
+    if (!timeout) this.life = Math.max(0, this.life - enemy.lpr);
   }
   _checkEnd() {
     if (this.life <= 0) return this._finish("defeated");
