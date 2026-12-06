@@ -70,6 +70,21 @@ for (const { id, time, life, column, row } of [
   });
 }
 
+test('5-1 has one objective loss at the live 50-DP checkpoint with no deployments', async () => {
+  const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '5-1'));
+  const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  const leaks = [];
+  battle.on('enemyLeak', ({ enemy }) => leaks.push({ id: enemy.defId, row: Math.round(enemy.y) }));
+
+  while (battle.time < 40.5 && !battle.finished) battle.step();
+
+  assert.equal(battle.life, 4);
+  assert.deepEqual(leaks, [{ id: 'enemy_1037_lunsbr', row: 4 }]);
+  assert.deepEqual(battle.errors, []);
+});
+
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);
   level.waves[0].fragments[0].actions.unshift({actionType: 'STORY', key: 'reviewed/story', count: 1, preDelay: 0, blockFragment: true});
