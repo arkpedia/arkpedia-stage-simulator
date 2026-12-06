@@ -170,3 +170,16 @@ reached the exit before the next checkpoint, about five seconds later.
 The original queue and movement reproduce those windows at 19.97,
 21.00 and 28.10 seconds. The previous bundle used 15.93, 16.93 and
 23.93 seconds.
+
+## 6-16 Black Rabbit, White Rabbit
+
+With no deployments and 10 initial DP, Practice held all three lives
+at 42 DP, two at 45 DP, and one at 49 and 55 DP. The next sample, about
+five seconds later, showed the defeat transition. The previous bundle
+leaked at 29.37, 32.80 and 43.37 seconds. Original route movement yields
+34.00, 38.43 and 48.00 seconds, consistent with all samples. The existing
+wave schedule is retained for this scripted stage.
+
+Practice showed FrostNova seal two tiles between 45 and 49 DP. In the
+replay she sealed two tiles at 36.83 seconds. The exact tile selection,
+second phase and live skill damage were not compared.
