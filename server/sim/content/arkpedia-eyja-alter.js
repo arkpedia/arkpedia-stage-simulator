@@ -61,7 +61,7 @@ function normalFlight(b, u, a, def, p) {
   const targetSeq = a.deploySeq;
   b.addProjectile({ from: u, target: a, source: u, speed: 7, visual: 'orb',
     data: { arkpediaTrackedVisual: true }, onHit: ({ target }) => {
-      if (target.deploySeq !== targetSeq || !healable(b, u, target)) return;
+      if (!target || target.deploySeq !== targetSeq || !healable(b, u, target)) return;
       heal(b, u, target); healingOverTime(b, u, target, def);
     } });
 }

@@ -78,6 +78,8 @@ export function enemyStealthed(e) {
 
 /** Can `attacker` (ally) target enemy `e` at all (ignoring range)? */
 export function canTargetEnemy(attacker, e, profile) {
+  // A projectile whose target died in its arrival frame reports target: null.
+  if (!e) return false;
   if (e.side === 'neutral') return false;
   if (e.profile?.friendly) return false;
   if (!e.alive || e.hidden || !e.deployed) return false;
