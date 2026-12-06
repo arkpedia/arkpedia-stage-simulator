@@ -158,6 +158,21 @@ test("escaping enemies consume life and zero life ends in defeat", () => {
   assert.equal(b.life, 0);
   assert.equal(b.leakedCount, 1);
 });
+test("simultaneous leaks keep the final life total at zero", () => {
+  const stage = structuredClone(data.stage);
+  const spawn = { enemy_id: "enemy_1007_slime", count: 1, time: 0, route: 1 };
+  stage.geometry.waves = [{
+    index: 0, duration: 0, pre_delay: 0, post_delay: 0,
+    spawns: [spawn, { ...spawn }],
+  }];
+  const b = new StandardBattle({ ...data, stage }, selection);
+  b.life = 1;
+  advance(b, 50);
+
+  assert.equal(b.reason, "defeated");
+  assert.equal(b.life, 0);
+  assert.equal(b.leakedCount, 2);
+});
 test("every spawn names a route index, never an explicit numeric route", () => {
   const a = stageAdapter(data.stage);
   for (const spawn of a.spawns) {
