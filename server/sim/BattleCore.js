@@ -1,4 +1,5 @@
 // Shared combat engine; Battle.js prepares the public full-content entry point.
+import { COMBAT_STEP } from './native-combat.js';
 import {blockerBuffPairsMatch} from './blocker-buff-pairs.js';
 // server/sim/Battle.js — one field simulation (normal / unite / boss / hidden). Public API: DESIGN §5.1.
 //
@@ -123,7 +124,8 @@ export class Battle {
     this.routes = (opts.routes ?? []).map((r) => normalizeRoute(r));
     /** Per-template enemy overrides `{ [enemyKey]: { stats: {…partial} } }` (waves.json `overrides`). */
     this.enemyOverrides = opts.enemyOverrides ?? {};
-    this.dt = TICK;
+    this.nativeCombat = opts.nativeCombat === true;
+    this.dt = this.nativeCombat ? COMBAT_STEP : TICK;
     this.time = 0;
     this.tickCount = 0;
     this.finished = false;
@@ -144,6 +146,7 @@ export class Battle {
     this._frameCtx = new Array(MAX_HOOK_DEPTH).fill(null);
     this._toRelease = [];   // permanently removed units whose hooks / periodic timers are dropped at step end
     this._sched = [];
+    this._playerOperations = [];
     this._evq = [];
     this.projectiles = new ProjectileSystem(this);
     this._occ = new Array(ROWS * COLS).fill(null);
@@ -305,6 +308,7 @@ export class Battle {
   _makePlacedUnit(ps, def, kind, r, c, extra = {}, side = 'ally') {
     const st = def.stats;
     const u = new Unit({
+      nativeCombat: this.nativeCombat,
       id: ++this._idSeq, side, kind, def, defId: def.id, name: def.name, ownerId: ps ? ps.playerId : null,
       uid: extra.uid ?? null, ownerUnit: extra.ownerUnit ?? null, x: c, y: r, tileR: r, tileC: c,
       tags: def.tags ?? [],
@@ -431,6 +435,18 @@ export class Battle {
     }
   }
 
+  queuePlayerOperation(operation) {
+    if (!this.finished && typeof operation === 'function') this._playerOperations.push(operation);
+  }
+
+  drainPlayerOperations() {
+    const operations = this._playerOperations.splice(0);
+    for (const operation of operations) {
+      if (this.finished || this._endReq) break;
+      this._safe(operation, 'playerOperation');
+    }
+  }
+
   step() {
     if (this.finished || this._stepping) return; // re-entrant step() from a hook is a no-op
     // forceEnd() requested while stepping (content hook, repeated engine errors) is deferred to the end of the
@@ -439,6 +455,7 @@ export class Battle {
     try {
       if (!this.started) this._phase('start', () => this.start());
       const dt = this.dt;
+      if (this.nativeCombat) this.time = ++this.tickCount * dt;
       this._phase('scheduled', () => this._runScheduled());
       this._phase('spawns', () => this._processSpawns());
       this._phase('dp', () => {
@@ -448,46 +465,56 @@ export class Battle {
           ps.dp = Math.min(this.flags.dpMax, ps.dp + gain);
         }
       });
-      this._phase('buffs', () => this._tickBuffs(dt));
-      this._phase('enemies', () => {
-        // enemies spawned by hooks during this loop start moving next tick (a leak hook that spawns an enemy which
-        // leaks at once would otherwise loop forever inside a single tick)
-        const list = this.neutralUnits.length ? [...this.enemies, ...this.neutralUnits] : this.enemies;
-        for (let i = 0, n = list.length; i < n && !this._endReq; i++) {
-          const e = list[i];
-          if (!e.alive) continue;
-          try {
-            // Enemy-targetable placed tokens own their combat controller.
-            // They charge normally, but never route, block, attack as enemies
-            // or touch the objective merely because their target side is red.
-            if (e.kind === 'token' || e.kind === 'device') { if (e.skill && e.deployed) e.skill.tick(dt); }
-            else updateEnemy(this, e, dt);
-          } catch (err) { this._internalError('updateEnemy', err); }
-          this._clampPos(e);
-        }
-      });
-      this._compactEnemies();
-      this._phase('enemyIndex', () => this._buildEnemyIndex());
-      this._phase('allies', () => {
-        const list = this.allyUnits;
-        for (let i = 0; i < list.length && !this._endReq; i++) {
-          const u = list[i];
-          if (!u.alive || !u.deployed) continue;
-          try {
-            if (u.skill) u.skill.tick(dt);
-            if (u.alive && u.kind !== 'device') updateAlly(this, u, dt);
-          } catch (err) { this._internalError('updateAlly', err); }
-        }
-      });
+      if (this.nativeCombat) {
+        this._phase('entities', () => this._updateRegularEntities(dt));
+      } else {
+        this._phase('buffs', () => this._tickBuffs(dt));
+        this._phase('enemies', () => {
+          // enemies spawned by hooks during this loop start moving next tick (a leak hook that spawns an enemy which
+          // leaks at once would otherwise loop forever inside a single tick)
+          const list = this.neutralUnits.length ? [...this.enemies, ...this.neutralUnits] : this.enemies;
+          for (let i = 0, n = list.length; i < n && !this._endReq; i++) {
+            const e = list[i];
+            if (!e.alive) continue;
+            try {
+              // Enemy-targetable placed tokens own their combat controller.
+              // They charge normally, but never route, block, attack as enemies
+              // or touch the objective merely because their target side is red.
+              if (e.kind === 'token' || e.kind === 'device') { if (e.skill && e.deployed) e.skill.tick(dt); }
+              else updateEnemy(this, e, dt);
+            } catch (err) { this._internalError('updateEnemy', err); }
+            this._clampPos(e);
+          }
+        });
+        this._compactEnemies();
+        this._phase('enemyIndex', () => this._buildEnemyIndex());
+        this._phase('allies', () => {
+          const list = this.allyUnits;
+          for (let i = 0; i < list.length && !this._endReq; i++) {
+            const u = list[i];
+            if (!u.alive || !u.deployed) continue;
+            try {
+              if (u.skill) u.skill.tick(dt);
+              if (u.alive && u.kind !== 'device') updateAlly(this, u, dt);
+            } catch (err) { this._internalError('updateAlly', err); }
+          }
+        });
+      }
+      if (this._playerOperations.length) this._phase('playerOperations', () => this.drainPlayerOperations());
       this._phase('projectiles', () => this.projectiles.update(dt));
       this._phase('redeploy', () => this._checkRedeploys());
       this._phase('boss', () => this._bossSync());
       if (this._hooks.tick) this._phase('tickHook', () => this.emit('tick', { dt }));
+      if (this.nativeCombat && this._hooks.entityLateTick?.length) this._phase('lateEntities', () => {
+        for (const unit of this._regularEntitySnapshot()) {
+          if (this._endReq) break;
+          this.emit('entityLateTick', { unit, dt });
+        }
+      });
       this._compactEnemies();
       if (this._toRelease.length) this._releaseRemoved();
       if (!this._endReq && !this.finished) {
-        this.tickCount++;
-        this.time = this.tickCount * dt; // no floating drift over long battles
+        if (!this.nativeCombat) this.time = ++this.tickCount * dt;
         this._phase('endCheck', () => this._checkEnd());
       }
     } finally {
@@ -731,7 +758,7 @@ export class Battle {
   }
 
   every(seconds, fn, opts = {}) {
-    const iv = Math.max(TICK, Number(seconds) || TICK);
+    const iv = Math.max(this.dt, Number(seconds) || this.dt);
     const s = { due: this.time + (opts.immediate ? 0 : iv), fn, owner: opts.owner ?? null, interval: iv, seq: ++schedSeq, cancelled: false, count: 0, holdsBattle: false };
     s.cancel = () => { s.cancelled = true; };
     this._sched.push(s);
@@ -858,6 +885,7 @@ export class Battle {
     const m0 = opts.mods || {};
     const m = { hpMul: mm(m0.hpMul, true), atkMul: mm(m0.atkMul), defMul: mm(m0.defMul), resMul: mm(m0.resMul), speedMul: mm(m0.speedMul) };
     const e = new Unit({
+      nativeCombat: this.nativeCombat,
       id: ++this._idSeq, side: def.side ?? 'enemy', kind: 'enemy', def, defId: def.key ?? enemyKey, name: def.name,
       tags: def.tags ?? [],
       x: start[1], y: start[0], motion: def.motion,
@@ -1449,8 +1477,38 @@ export class Battle {
     if (callRemove && b.onRemove) this._safe(() => b.onRemove({ battle: this, unit, buff: b }), 'buff.onRemove', unit);
   }
 
-  _tickBuffs(dt) {
-    const units = this.units;
+  _regularEntitySnapshot() {
+    return this.units.filter(unit => unit.deployed && unit.alive && !unit.removed)
+      .sort((a, b) => (b.fixedPriority ?? 0) - (a.fixedPriority ?? 0) || (a.id >>> 0) - (b.id >>> 0));
+  }
+
+  _updateRegularEntities(dt) {
+    // The native fixed pass snapshots born objects before invoking callbacks.
+    // A simulator Unit receives its id at allocation, independently of its side.
+    const members = this._regularEntitySnapshot();
+    this._buildEnemyIndex();
+    let indexDirty = false;
+    for (const unit of members) {
+      if (this._endReq) break;
+      if (indexDirty && unit.kind !== 'enemy') { this._buildEnemyIndex(); indexDirty = false; }
+      this._tickBuffs(dt, [unit]);
+      if (!unit.alive || !unit.deployed || unit.removed) continue;
+      if (unit.kind === 'enemy') {
+        this._safe(() => updateEnemy(this, unit, dt), 'updateEnemy', unit);
+        this._clampPos(unit);
+        indexDirty = true;
+      } else {
+        this._safe(() => {
+          unit.skill?.tick(dt);
+          if (unit.side === 'ally' && unit.alive && unit.kind !== 'device') updateAlly(this, unit, dt);
+        }, 'updateAlly', unit);
+      }
+    }
+    this._compactEnemies();
+    this._buildEnemyIndex();
+  }
+
+  _tickBuffs(dt, units = this.units) {
     for (let i = 0, n = units.length; i < n; i++) { // units created by onTick handlers start ticking next tick
       const u = units[i];
       if (!u.alive || u.removed) continue;

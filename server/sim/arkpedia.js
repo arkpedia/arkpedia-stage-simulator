@@ -194,7 +194,7 @@ export function stageAdapter(source) {
 }
 
 export class StandardBattle extends Battle {
-  constructor(data, selection, { seed = 1, operatorRuntime = null, enemyRuntime = null, deviceRuntime = null } = {}) {
+  constructor(data, selection, { seed = 1, operatorRuntime = null, enemyRuntime = null, deviceRuntime = null, nativeCombat = false } = {}) {
     data = applyStageModeRules(data, selection?.modeRules);
     const waveProgram = resolveStageRandomWaves(data.stage.waveProgram, seed);
     if (waveProgram !== data.stage.waveProgram) data = { ...data, stage: { ...data.stage, waveProgram } };
@@ -263,6 +263,7 @@ export class StandardBattle extends Battle {
       && !(Number.isFinite(config.max_play_time) && config.max_play_time > 0)) throw Error('Invalid stage time limit');
     super({
       ...stageAdapter(data.stage),
+      nativeCombat,
       seed,
       data: new DataSource({ chess, enemies: Object.fromEntries(Object.entries(data.enemies)
         .map(([id, record]) => [id, enemyRuntime.record(record)])), tokens: data.tokens }),

@@ -9,6 +9,7 @@
 //   massLevel     = max(0, base + ΣmassFlat)                (重量: displacement, 浮空 halving; 失重 = massFlat −1)
 // Changing maxHp keeps the HP ratio. The sim keeps floats; rounding happens only in snapshots.
 
+import { attackInterval, combatAttribute, roundCombatInt } from './native-combat.js';
 import { aggregateMods } from './buffs.js';
 import { flagsOf } from './snapshot.js';
 import { ASPD_MIN, ASPD_MAX, ELEMENT_GAUGE_MAX, ELEMENT_GAUGE_MAX_LEADER } from './constants.js';
@@ -29,6 +30,7 @@ export class Unit {
       Object.defineProperty(this, k, { value: null, writable: true, enumerable: false, configurable: true });
     }
     this.id = init.id;
+    this.nativeCombat = init.nativeCombat === true;
     this.side = init.side;            // 'ally' | 'enemy'
     this.kind = init.kind;            // 'op' | 'token' | 'enemy' | 'device'
     this.def = init.def;              // normalised def (chess / token / enemy / device)
@@ -119,9 +121,11 @@ export class Unit {
     const m = (k) => mul[k] ?? 1;
     const b = this.base;
     const bHp = fin(b.maxHp, 1) > 0 ? fin(b.maxHp, 1) : 1;
-    const maxHp = Math.max(1, fin((bHp + a('hpFlat')) * Math.max(0, 1 + a('hpPct')) * m('hpMul') + a('hpFinalFlat'), bHp));
-    const atk = Math.max(0, fin((b.atk + a('atkFlat')) * Math.max(0, 1 + a('atkPct')) * m('atkMul') + a('atkFinalFlat'), fin(b.atk, 0)));
-    const def = Math.max(0, fin((b.def + a('defFlat')) * Math.max(0, 1 + a('defPct')) * m('defMul') + a('defFinalFlat'), fin(b.def, 0)));
+    const attribute = this.nativeCombat ? combatAttribute
+      : (base, flat, multiplier, finalFlat, scale) => (base + flat) * Math.max(0, multiplier) * scale + finalFlat;
+    const maxHp = Math.max(1, fin(attribute(bHp, a('hpFlat'), 1 + a('hpPct'), a('hpFinalFlat'), m('hpMul')), bHp));
+    const atk = Math.max(0, fin(attribute(b.atk, a('atkFlat'), 1 + a('atkPct'), a('atkFinalFlat'), m('atkMul')), fin(b.atk, 0)));
+    const def = Math.max(0, fin(attribute(b.def, a('defFlat'), 1 + a('defPct'), a('defFinalFlat'), m('defMul')), fin(b.def, 0)));
     const res = clamp(fin((b.res + a('resFlat')) * Math.max(0, 1 + a('resPct')) * m('resMul'), fin(b.res, 0)), 0, 100);
     const aspd = clamp(fin((b.aspd + a('aspd')) * Math.max(0, 1 + a('aspdPct')) * m('aspdMul'), 100), ASPD_MIN, ASPD_MAX);
     const bBat = fin(b.bat, 1) > 0 ? fin(b.bat, 1) : 1;
@@ -131,8 +135,8 @@ export class Unit {
     const s = {
       maxHp, atk, def, res, aspd, bat,
       slowDownRate: clamp(fin(m('slowDownMul'), 1), 0, 1),
-      interval: (bat * 100) / aspd,
-      blockCnt: Math.max(0, fin(Math.round((b.blockCnt + a('blockCnt')) * m('blockCntMul')), 0)),
+      interval: this.nativeCombat ? attackInterval(bat, aspd) : (bat * 100) / aspd,
+      blockCnt: Math.max(0, fin((this.nativeCombat ? roundCombatInt : Math.round)((b.blockCnt + a('blockCnt')) * m('blockCntMul')), 0)),
       // BLOCK_RADIUS_SCALE (ADDITION): the block contact radius x (1 + scale) (Battle._checkBlock).
       blockRadiusScale: Math.max(0, fin(a('blockRadiusScale'), 0)),
       moveSpeed: Math.max(0, fin(this.profile?.minimumMoveSpeed, 0), fin((b.moveSpeed + a('moveFlat')) * Math.max(0, 1 + a('movePct')) * m('moveMul'), fin(b.moveSpeed, 0))),

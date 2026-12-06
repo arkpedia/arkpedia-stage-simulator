@@ -49,6 +49,7 @@
 // = "一次等同于自身最大元素值的全类型元素损伤治疗"). Sleeping units (沉睡: 无敌) take no damage unless the attacker's profile
 // has `hitSleep` or the damage carries `ignoreSleep`.
 
+import { combatMitigation } from './native-combat.js';
 import { MIN_DAMAGE_RATIO, ELEMENT, ELEMENT_ORDER, PALSY_MAX } from './constants.js';
 import { BOSS_HIT_LIMIT } from '../../shared/constants.js';
 import { evadesGround } from './targeting.js';
@@ -416,7 +417,8 @@ export function dealDamage(battle, source, target, dmgIn) {
     pairScale = ctx.scale; ts = target.s;
   }
   if (!dmg.unmodified) {
-    final = mitigate(dmg.amount * pairScale, type, ts, {
+    const formula = battle.nativeCombat ? combatMitigation : mitigate;
+    final = formula(dmg.amount * pairScale, type, ts, {
       defIgnorePct: dmg.defIgnorePct + (ss ? ss.defIgnorePct : 0),
       defIgnoreFlat: dmg.defIgnoreFlat + (ss ? ss.defIgnoreFlat : 0),
       resIgnorePct: dmg.resIgnorePct + (ss ? ss.resIgnorePct : 0),

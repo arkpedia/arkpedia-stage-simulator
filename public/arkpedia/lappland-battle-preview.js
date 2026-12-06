@@ -26,7 +26,7 @@ function draw(dt=0){
 async function reset(){
  playing=false;last=undefined;accumulator=0;document.querySelector('#play').textContent='Play';
  pass.clear();stage.clear();const d=structuredClone(data);d.stage.geometry.waves[0].spawns=[];d.stage.battle.dp_per_second=0;
- battle=new StandardBattle(d,{operators:[defaultBuild(d.operators.char_289_gyuki)]});battle.autoFinish=false;battle.recordEvents=true;battle.rng=()=>.99;battle.setViewport('fullscreen-workspace');
+ battle=new StandardBattle(d,{operators:[defaultBuild(d.operators.char_289_gyuki)]},{nativeCombat:true});battle.autoFinish=false;battle.recordEvents=true;battle.rng=()=>.99;battle.setViewport('fullscreen-workspace');
  const build={elite:2,level:90,potential:1,trust:0,skillId:'skchr_whitw2_3',skillRank:10},r=selectedLapplandBuild(build),c=evidence.tables.character;
  const def=normalizeChess({chessId:ID,charId:ID,name:c.name,profession:c.profession,position:c.position,subProfessionId:c.subProfessionId,stats:r.stats,rangeGrid:r.rangeGrid,talents:r.talents,
   tags:[c.nationId,c.groupId,c.teamId].filter(v=>typeof v==='string'&&v),skill:{...r.source,...r.source.spData,skillId:build.skillId,rangeGrid:r.source.rangeId?evidence.tables.ranges[r.source.rangeId].grids.map(v=>[v.row,v.col]):[],trigger:{rule:'NEVER'}},arkpedia:build});

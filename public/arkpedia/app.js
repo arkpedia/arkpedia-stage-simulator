@@ -422,7 +422,7 @@ async function start() {
     const [operators, enemies, devices] = await Promise.all([prepareRegularOperatorRuntime(battleIds), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
     operatorRuntime = operators; enemyRuntime = enemies.runtime; deviceRuntime = devices;
     data.enemies = enemies.records;
-    battle = new StandardBattle(data, selection, { seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
+    battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
     metrics = createBattleMetrics(battle);
     selected = null;
     selectedToken = null;
@@ -630,7 +630,7 @@ function restart() {
   workspace.querySelector("#deployment").innerHTML = "";
   damagePanel.close();
   metrics.dispose();
-  battle = new StandardBattle(data, selection, { seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
+  battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
   metrics = createBattleMetrics(battle);
   battle.setViewport(landscapeRequired ? "preview" : viewport);
   paused = true;
@@ -672,6 +672,18 @@ async function exit() {
   prep();
   document.querySelector("#start").focus();
 }
+// During play, run accepted inputs at the controller's operation phase.
+function submitBattleInput(operation) {
+  const current = battle;
+  const run = () => {
+    if (battle !== current || current.finished) return;
+    try { operation(current); }
+    catch (error) { battleError = error.message; }
+    drawHud();
+  };
+  current.queuePlayerOperation(run);
+  if (paused) current.drainPlayerOperations();
+}
 function pick(row, col) {
   if (!battle || battle.finished || landscapeRequired) return;
   if (copyFlow?.active) return;
@@ -683,14 +695,12 @@ function pick(row, col) {
       else { pending = { kind: 'stage-supply', tokenId: selectedToken, row, col, dir: null }; battleError = ''; }
       drawHud(); return;
     }
-    try {
-      battle.deployToken(selectedToken, row, col);
-      selected = null;
-      selectedToken = null;
+    const token = selectedToken;
+    submitBattleInput(current => {
+      current.deployToken(token, row, col);
+      if (selectedToken === token) { selected = null; selectedToken = null; pending = null; }
       battleError = '';
-    }
-    catch (e) { battleError = e.message; }
-    pending = null;
+    });
     drawHud();
     return;
   }
@@ -1227,39 +1237,38 @@ function drawHud() {
       }
       field.innerHTML = unit ? `<svg class="field-frame" aria-hidden="true" viewBox="-100 -100 200 200"><path d="M0 -95L95 0L0 95L-95 0Z"/></svg><button id="retreat" aria-label="Retreat ${escape(b.name)}" title="${unit.s.flags.noRetreat ? 'Cannot retreat' : 'Retreat'}"${unit.s.flags.noRetreat ? ' disabled' : ''}><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="19" cy="5" r="3"/><path d="M7 12l6-3 5 3 5 3h6M18 12l-5 7 7 3 3 7M13 19l-5 9M4 5h7M4 5l3-3M4 5l3 3"/></svg></button>${!skillUnit.skill.noSkill && skillUnit.skill.kind !== "passive" ? `<button id="skill" aria-label="Activate skill"><img src="${skillIcon(b.kind === 'operator' ? b.build : battle.bench[b.ownerId].build)}" alt=""><span class="field-sp"></span></button>` : ''}${unit.mem?.regularSecondaryAction ? `<button id="secondary" aria-label="${escape(unit.mem.regularSecondaryAction.label)}"><span class="secondary-label">${escape(unit.mem.regularSecondaryAction.label)}</span><span class="field-sp"></span></button>` : ''}` : '';
       field.querySelector('#retreat')?.addEventListener('click', () => {
-        try {
-          if (b.kind === 'token') retreatRegularSummon(battle, selected);
-          else battle.retreatOperator(selected);
-          copyFlow?.cancel();
-          copyFlow = null;
-          pending = null;
+        const id = selected, life = unit.deploySeq;
+        submitBattleInput(current => {
+          if (!unit.alive || unit.deploySeq !== life) return;
+          if (b.kind === 'token') retreatRegularSummon(current, id);
+          else current.retreatOperator(id);
+          if (selected === id) { copyFlow?.cancel(); copyFlow = null; selected = pending = null; }
           battleError = '';
-        } catch (e) { battleError = e.message; }
-        selected = null; drawHud();
+        });
       });
       field.querySelector('#secondary')?.addEventListener('click', () => {
-        try {
-          if (battle.secondaryActionOperator(selected)) {
-            selected = null;
-            pending = null;
-            battleError = '';
+        const id = selected, life = unit.deploySeq;
+        submitBattleInput(current => {
+          if (unit.alive && unit.deploySeq === life && current.secondaryActionOperator(id) && selected === id) {
+            selected = pending = null; battleError = '';
           }
-        } catch (e) { battleError = e.message; }
-        drawHud();
+        });
       });
       field.querySelector('#skill')?.addEventListener('click', () => {
-        try {
-          if (flowingShapeDeck(b) && skillUnit === unit) {
-            if (copyFlow?.active) cancelPlacement();
-            else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
-          } else if (battle.activateOperator(skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId)) {
-            // The archived operator reviews inspect the skill through activation.
+        if (flowingShapeDeck(b) && skillUnit === unit) {
+          if (copyFlow?.active) cancelPlacement();
+          else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
+          drawHud(); return;
+        }
+        const id = selected, life = skillUnit.deploySeq;
+        const target = skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId;
+        submitBattleInput(current => {
+          if (skillUnit.alive && skillUnit.deploySeq === life && current.activateOperator(target) && selected === id) {
             if (!operatorReview) selected = null;
             pending = null;
             battleError = '';
           }
-        } catch (e) { battleError = e.message; }
-        drawHud();
+        });
       });
     }
     command.querySelector('.command-stats').innerHTML = b.kind === 'operator' ? operatorDetails(b.build, unit) : '';
@@ -1398,25 +1407,21 @@ function showDragGhost(x, y) {
 }
 function confirmFacing(dir) {
   if (!pending || landscapeRequired) return;
-  try {
-    if (pending.kind === 'copy') {
-      if (!copyFlow?.confirm(dir)) throw Error('Copy selection was interrupted.');
-      copyFlow = null;
-    } else if (pending.kind === 'stage-supply') {
-      battle.deployToken(pending.tokenId, pending.row, pending.col, dir);
-    } else if (selectedEntry()?.kind === 'summon') {
-      deployRegularSummon(battle, selected, pending.row, pending.col, dir);
+  const placement = pending, id = selected, flow = copyFlow, summon = selectedEntry()?.kind === 'summon';
+  submitBattleInput(current => {
+    if (placement.kind === 'copy') {
+      if (!flow?.confirm(dir)) throw Error('Copy selection was interrupted.');
+      if (copyFlow === flow) copyFlow = null;
+    } else if (placement.kind === 'stage-supply') {
+      current.deployToken(placement.tokenId, placement.row, placement.col, dir);
+    } else if (summon) {
+      deployRegularSummon(current, id, placement.row, placement.col, dir);
     } else {
-      battle.deployOperator(selected, pending.row, pending.col, dir);
+      current.deployOperator(id, placement.row, placement.col, dir);
     }
-    selected = null;
-    selectedToken = null;
-    pending = null;
-    battleError = "";
-  } catch (e) {
-    battleError = e.message;
-  }
-  drawHud();
+    if (pending === placement) { selected = null; selectedToken = null; pending = null; }
+    battleError = '';
+  });
 }
 function layoutFacing() {
   if (!workspace || !battle) return;

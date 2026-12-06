@@ -21,7 +21,7 @@ const selection = { operators: Object.values(mvp.operators).slice(0, 12).map(def
 const results = [];
 for (let run = 0; run < runs; run++) {
   const data = { ...structuredClone(mvp), stage, enemies: { ...mvp.enemies, ...stage.enemies } };
-  const t0 = performance.now(), battle = new StandardBattle(data, selection);
+  const t0 = performance.now(), battle = new StandardBattle(data, selection, { nativeCombat: true });
   battle.setViewport('fullscreen-workspace');
   let steps = 0;
   while (!battle.finished && battle.time < seconds) { battle.step(); steps++; }

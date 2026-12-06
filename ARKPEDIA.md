@@ -2,6 +2,10 @@
 
 Public GPL-3.0-or-later fork of [Stronghold Protocol](https://github.com/sganggs/Stronghold-Protocol), initially based on `19a89085a4c9a773a7b88437d7cd79c3e7131cfd`. Preserve LICENSE, NOTICE.md, THIRD-PARTY-NOTICES.md, the Spine linking permission and upstream contributor credit. The private Arkpedia app embeds this separately served application; it contains no copied private application code or account data.
 
+The playable regular-stage client uses the V074 combat rules. Each frame advances the battle clock by 143165440 Q32.32 units. Time-based skills gain whole SP when their recovery timer expires. Units process their buffs, recovery and actions in allocation order within a priority. Running battles apply queued player commands after this pass. Paused placement still takes effect while the clock is stopped.
+
+Programmatic callers select this ruleset with `new StandardBattle(data, selection, { nativeCombat: true })`. Omitting the option preserves the earlier simulation for existing fixtures. The fixed-point formulas cover shared mitigation, ordinary attack intervals and mapped attribute channels. Individual ability callbacks, animation release and game-mode overrides retain their existing adapters. See the [live clock observations](docs/REA-DECODED-LUA-TIMING.md) and [compiled formulas](docs/REA-COMPILED-COMBAT-REVIEW.md).
+
 ## Run the playable MVP
 
 ```sh

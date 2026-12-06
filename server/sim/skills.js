@@ -48,6 +48,7 @@
 // Emitted skillStart/skillEnd receipts retain their numeric `activation` before
 // callbacks; their shared SkillRuntime may already hold a later reentrant cast.
 
+import { RecoveryTimer } from './native-combat.js';
 import { absoluteRangeKeys, canTargetEnemy } from './targeting.js';
 import { AUTO_OP_COOLDOWN, COLS, ROWS } from './constants.js';
 
@@ -246,6 +247,7 @@ export class SkillRuntime {
    * had left (spent at its activation: 0 for a one-charge skill — PRTS 技能 "触发技能后…消耗相应的技力").
    */
   reset(carry = null) {
+    this.recoveryTimer = null;
     this.active = false;
     this.pending = false;
     this.timeLeft = 0;
@@ -352,6 +354,13 @@ export class SkillRuntime {
     if (this.noSkill) return;
     const u = this.unit;
     if (this.kind !== 'passive' && this.sp > this.spCost) this._normalize();
+    if (this.battle.nativeCombat && this.spType === 'time' && this.kind !== 'passive'
+      && u.alive && u.deployed && !u.hidden && !this.holdsSp && !u.s.flags.noSp && this.charges < this.maxCharges) {
+      this.recoveryTimer ??= new RecoveryTimer();
+      const recovered = this.recoveryTimer.update(u.s.spRecovery, dt);
+      if (recovered) this.gainSp(recovered, 'time');
+      if (!u.alive || !u.deployed || u.skill !== this) return;
+    }
     if (this.active && this.kind !== 'passive') {
       if (this.spec.onTick) this._call('onTick', { dt });
       if (this.kind === 'duration' || (this.kind === 'ammo' && Number.isFinite(this.timeLeft))) {
@@ -365,7 +374,7 @@ export class SkillRuntime {
     // natural SP recovery stops only under 阻回 (noSp; a running timed skill holds it too) — not while 晕眩 / 冻结 / 浮空
     // keep the unit from acting: PRTS 技能 "在阻回状态或技力条已满时，保留剩余冷却时间，计时暂停"; PRTS 异常效果 STUNNED
     // "无法攻击、释放技能、阻挡敌人类单位" says nothing of SP (community report #18: 洛洛's S2 self-stun froze her SP)
-    if (this.spType === 'time' && !this.holdsSp && !u.s.flags.noSp && u.alive && u.deployed && !u.hidden) {
+    if (!this.battle.nativeCombat && this.spType === 'time' && !this.holdsSp && !u.s.flags.noSp && u.alive && u.deployed && !u.hidden) {
       const rate = u.s.spRecovery;
       if (rate > 0) this.gainSp(rate * dt, 'time');
     }

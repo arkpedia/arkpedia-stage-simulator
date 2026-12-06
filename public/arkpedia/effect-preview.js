@@ -11,7 +11,7 @@ async function reset(){
   play.disabled=true;time.disabled=true;select.disabled=true;playing=false;
   renderer.clear();await renderer.preload([select.value]);await Promise.all([renderer.artReady,renderer.gatesReady]);
   const source=structuredClone(data);source.stage.geometry.waves[0].spawns=[];
-  battle=new StandardBattle(source,{operators:[defaultBuild(data.operators[select.value])]});
+  battle=new StandardBattle(source,{operators:[defaultBuild(data.operators[select.value])]},{nativeCombat:true});
   battle.autoFinish=false;battle.setViewport('fullscreen-workspace');battle.addDp('arkpedia',40);
   const unit=battle.deployOperator(select.value,2,7,'RIGHT');
   previewUnit=unit;lastAge=-1;

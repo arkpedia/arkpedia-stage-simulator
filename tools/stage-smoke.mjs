@@ -24,7 +24,7 @@ export function registerStageSmoke(group) {
       const excluded = excludedStageOperators(stage, data.operators);
       const selection = { operators: Object.values(data.operators).filter(op => !excluded.has(op.id))
         .slice(0, Math.min(12, stageSquadLimit(stage))).map(defaultBuild) };
-      const battle = new StandardBattle(data, selection);
+      const battle = new StandardBattle(data, selection, { nativeCombat: true });
       battle.setViewport('fullscreen-workspace');
       while (!battle.finished && battle.time < 2) battle.step();
       assert.deepEqual(battle.errors, []);
