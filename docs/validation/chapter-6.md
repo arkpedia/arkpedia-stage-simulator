@@ -161,3 +161,12 @@ With no deployments and 10 initial DP, Practice had three lives at
 28 DP, two at 36 DP and one at 44 DP. The original queue and movement
 put the first three Soldier exits at 20.67, 26.90 and 39.10 seconds.
 The previous bundle used 17.17, 23.17 and 35.17 seconds.
+
+## 6-15 Nostalgia
+
+In no-deployment Practice with 10 initial DP, all three lives
+remained at 28 DP and one remained at 34 DP. The third Frostfang
+reached the exit before the next checkpoint, about five seconds later.
+The original queue and movement reproduce those windows at 19.97,
+21.00 and 28.10 seconds. The previous bundle used 15.93, 16.93 and
+23.93 seconds.
