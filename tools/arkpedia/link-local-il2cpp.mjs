@@ -22,7 +22,8 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 console.log('Decoding IL2CPP metadata for native linking');
 const parsed=consume(readIl2cppMetadataForLinkingSteps(metaBytes));
 console.log('Linking native method pointers and types');
-const linked=consume(linkIl2cppBinarySteps(binaryBytes,parsed.metadata,parsed.link,{}));
+const genericInstances=args.includes('--generic-instances');
+const linked=consume(linkIl2cppBinarySteps(binaryBytes,parsed.metadata,parsed.link,{genericInstances}));
 const meta=parsed.metadata;
 const qualified=index=>{
   const row=meta.types[index];
@@ -63,6 +64,25 @@ const offsetOf=(address,length)=>{
 };
 const u32=address=>binaryBytes.readUInt32LE(offsetOf(address,4));
 const u64=address=>binaryBytes.readBigUInt64LE(offsetOf(address,8));
+const usages=args.flatMap((v,i)=>v==='--generic-usage'?[BigInt(args[i+1])]:[]);
+const usageNames=[];
+if(usages.length){
+ const {openImageSteps}=await load('dist/il2cpp/Il2cppBinaryImage.js');
+ const {createMethodSpecNamer}=await load('dist/il2cpp/Il2cppBinaryTypes.js');
+ const image=consume(openImageSteps(binaryBytes));
+ const nameSpec=createMethodSpecNamer(image,meta,parsed.link,meta.metadata_version);
+ const registration=linked.types_field-48n;
+ const specs=u64(registration+72n),insts=u64(registration+24n);
+ for(const address of usages){
+  const handle=u32(address);assert.equal(handle>>>29,6,'Expected encoded MethodRef usage');
+  const spec=(handle&0x1fffffff)>>>1;assert(spec<u32(registration+64n));
+  const at=specs+BigInt(spec)*12n;
+  const method=binaryBytes.readInt32LE(offsetOf(at,4));
+  const instance=offset=>{const index=binaryBytes.readInt32LE(offsetOf(at+offset,4));return index===-1?null:u64(insts+BigInt(index)*8n);};
+  const name=consume(nameSpec(method,instance(4n),instance(8n)));
+  usageNames.push({address:`0x${address.toString(16)}`,encodedHandle:`0x${handle.toString(16)}`,methodSpec:spec,method,name});
+ }
+}
 const fieldOffsets=new Map();
 if(linked.types_field!==null){
  const registration=linked.types_field-48n;
@@ -85,6 +105,15 @@ const fieldAttributes=index=>{
  return {attributes:`0x${attrs.toString(16)}`,isStatic:!!(attrs&0x10),isLiteral:!!(attrs&0x40)};
 };
 const fields=meta.fields.flatMap((f,index)=>selected.has(f.declaring_type)?[{index,type:types.get(f.declaring_type),name:f.name,valueType:linked.field_types[index]?.name??null,...fieldAttributes(index),...fieldOffsets.get(index)}]:[]);
+if(genericInstances){
+ for(const row of linked.generic_methods.instances.filter(r=>r.name?.startsWith('Torappu.PriorityQueue<object>'))){
+  const definition=meta.methods[row.method];
+  methods.push({index:row.method,type:'Torappu.PriorityQueue<object>',name:definition.name,
+   token:`0x${parsed.link.methodTokens[row.method].toString(16)}`,genericMethodSpec:row.method_spec,
+   genericName:row.name,state:row.state,address:row.address,rva:row.rva,
+   returnType:linked.return_types[row.method]?.name??null,parameters:parameters.get(row.method)??[]});
+ }
+}
 const states={};for(const m of methods)states[m.state]=(states[m.state]??0)+1;
 const result={schemaVersion:1,producer:'REA shipped decoder/linker invoked as a library; not MCP Evidence',
   sources:{metadata:{path:metadataPath,sha256:digest(metaBytes)},binary:{path:binaryPath,sha256:digest(binaryBytes)}},
@@ -92,9 +121,18 @@ const result={schemaVersion:1,producer:'REA shipped decoder/linker invoked as a 
     typesField:linked.types_field===null?null:`0x${linked.types_field.toString(16)}`,typesCount:linked.types_count},
   counts:{methods:methods.length,states,fields:fields.length},
   limitations:['Caller-selected binary/metadata pair; structurally validated linkage is not runtime observation.',
-    'Shared addresses can represent folded bodies. No generic-instance collection was requested.',
+    genericInstances?'Shared generic addresses are canonical code instances; callsite MethodInfo can supply different concrete type arguments.':'Shared addresses can represent folded bodies. No generic-instance collection was requested.',
     'Native addresses are link-image virtual addresses, not runtime ASLR addresses.'],methods,fields};
 await mkdir(cache,{recursive:true});
+if(usageNames.length)await writeFile(join(cache,'generic-usage-names.json'),JSON.stringify({producer:'REA shipped MethodSpec namer, direct library call; encoded v29 callsite usage selected by analyst',sources:result.sources,usages:usageNames},null,2)+'\n');
+if(genericInstances){
+ const generics=linked.generic_methods;
+ await writeFile(join(cache,'queue-generic-methods.json'),JSON.stringify({
+  producer:'REA shipped generic method linker invoked as a library; not MCP Evidence',
+  sources:result.sources,instances:generics.instances.filter(row=>row.name?.includes('Torappu.PriorityQueue<')),
+  totalInstances:generics.instances.length,issues:generics.issues
+ },null,2)+'\n');
+}
 await writeFile(join(cache,'linked-battle-methods.json'),JSON.stringify(result,null,2)+'\n');
 const symbols=meta.methods.flatMap((m,index)=>linked.method_addresses[index].state==='code'?[{
  index,address:linked.method_addresses[index].address,type:types.get(m.declaring_type)??null,name:m.name,

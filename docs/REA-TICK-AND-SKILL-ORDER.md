@@ -2,6 +2,11 @@
 
 Research date: 2026-12-06. Continues [the compiled combat review](REA-COMPILED-COMBAT-REVIEW.md). This is a research commit; it does not change simulator execution or content admission.
 
+Follow-up: [Lua timing overrides and entity ordering](REA-LUA-AND-ENTITY-ORDER.md)
+recovers the object comparator, insertion and early/late snapshot rules, and
+traces Lua's loader/decoding dependency. The queue-tie unknowns below describe
+this earlier phase; live Lua timing overrides remain unverified.
+
 ## Result and limits
 
 The shipped Windows configuration uses a nominal 30 Hz fixed timestep, serialized as float32 **0.03333330154418945 seconds**. The compiled initialization converts Unity's current `fixedDeltaTime` to Q32.32, yielding **143165440** raw (`0x08888800`) for that shipped setting. This is not exact rational `1/30`, nor the float32 result of computing `1/30` at runtime (raw 143165584).
