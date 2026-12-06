@@ -151,10 +151,44 @@ for (const [dir, dr, dc] of [['RIGHT', 0, 1], ['UP', 1, 0], ['LEFT', 0, -1], ['D
     assert.equal(higher.mem.regularFormVisual.clip, 'Idle_02'); assert.equal(higher.mem.regularFormVisual.die, 'Die_02');
     near(higher.s.blockCnt, 4); near(higher.hp, higher.s.maxHp);
     const dp = b.dp, slots = b.deployedSlots(); retreatRegularSummon(b, `token:${higher.id}`);
-    assert.equal(b.deployedSlots(), slots - 2); near(b.dp, dp + Math.floor(u.mem.lingController.deck.record.stats.cost * .5));
+    assert.equal(b.deployedSlots(), slots - 2); near(b.dp, dp);
     assert.equal(higher.mem.regularDeathVisual.clip, 'Die_02'); assert.equal(higher.mem.regularDeathVisual.duration, 1);
     b._finish('victory');
   });
+
+test('Thunderer manual retreat returns slots without giving Ling DP or a departure bonus', () => {
+  const { b } = make({ skill: 3, level: 60, potential: 2, trust: 100 });
+  const ling = b.deployOperator(ID, 5, 5, 'RIGHT');
+  const baseAtk = ling.s.atk;
+  const ordinary = deployRegularSummon(b, CARD, 12, 8, 'RIGHT');
+  const afterPayment = b.dp;
+  const sp = ling.skill.spTotal;
+  retreatRegularSummon(b, `token:${ordinary.id}`);
+  advance(b, .2);
+  near(b.dp, afterPayment);
+  near(ling.s.atk, baseAtk);
+  near(ling.skill.spTotal, sp + .2);
+  assert.equal(b.deployedSlots(), 1);
+
+  b.getPlayer('arkpedia').dp = 99;
+  advance(b, 20);
+  const forward = deployRegularSummon(b, CARD, 12, 11, 'RIGHT');
+  advance(b, 20);
+  const material = deployRegularSummon(b, CARD, 12, 10, 'RIGHT');
+  until(b, () => !material.alive, 1);
+  advance(b, .2);
+  assert.equal(forward.deploymentSlotCost, 2);
+  assert.deepEqual([forward.hp, forward.s.atk, forward.s.def, forward.s.res, forward.s.blockCnt].map(Math.round),
+    [6946, 1426, 733, 20, 4]);
+  near(ling.s.atk, baseAtk * 1.03);
+  const beforeRetreat = b.dp;
+  retreatRegularSummon(b, `token:${forward.id}`);
+  near(b.dp, beforeRetreat);
+  near(ling.s.atk, baseAtk * 1.03);
+  assert.equal(b.deployedSlots(), 1);
+  assert.equal(b.activateOperator(ID), true);
+  assert.deepEqual([ling.s.atk, ling.s.def].map(Math.round), [985, 260]);
+});
 
 test('public Ling S2 retrieves low-HP dragons at the native delay without retrieving exactly half HP', () => {
   const { b } = make({ skill: 2 }), u = b.deployOperator(ID, 5, 5, 'RIGHT');

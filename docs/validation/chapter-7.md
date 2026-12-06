@@ -89,3 +89,68 @@ With no deployments and 10 initial DP, Practice held three lives at
 reviewed queue and movement places the three Fighter exits at 19.97,
 25.00 and 37.10 seconds. The previous bundle gave 17.50, 22.50 and
 34.50 seconds. The thirteen deployable obstacles were unused.
+
+## 7-13 Aegis of the Infected-1
+
+Without deployments, Practice had three lives at 24 DP, two at 31 and 39,
+and one at 44. Defeat followed within about five seconds. The simulator's
+original queue and routes move the three exits from 17.57, 25.37 and 33.37
+seconds to 21.53, 30.30 and 38.33. The first observed exit may precede the
+candidate by part of a second. This stage's timing is still open.
+
+## 7-14 Guerilla-1
+
+Practice started at 10 DP with no deployments. It held two lives at 38 DP
+and one at 43, 44 and 46. Defeat followed within about one second of the
+last sample. The original queue and routes place the Hound exits at 21.57,
+28.63 and 36.77 seconds. The previous bundle gave 19.07, 26.07 and 34.07
+seconds.
+
+## 7-15 Guerilla-2
+
+With 10 initial DP and no deployments, Practice held three lives late in
+the 37 DP interval, two late in the 40 DP interval, and one late in the
+45 DP interval. Defeat followed within about six seconds. The original
+queue and routes place the Hound exits at 30.43, 34.53 and 41.57 seconds.
+The previous bundle gave 24.60, 28.60 and 35.60 seconds.
+
+## 7-16 Unrivaled
+
+Without deployments, Practice held three lives at 35 DP, two at 37 and
+one at 40. The original queue and routes put the first two Hound exits
+at 25.93 and 29.00 seconds, within the observed intervals. The final
+Fighter exit needs a narrower comparison before applying this change.
+
+## 7-17 Aegis of the Infected-2
+
+Practice held two lives at 50 DP. The original queue and routes place
+the first two Fighter exits at 33.07 and 42.13 seconds, consistent with
+that sample. The previous bundle had already lost two lives by that
+point. The later screenshots were interrupted, so timing is still open.
+
+## 7-18 Death of a Patriot
+
+Without deployments, Practice held one life late in the 46 DP interval
+and at 53 DP. Defeat followed within about three and a half battle
+seconds. The original queue and routes place the three Fighter exits at
+28.40, 36.43 and 45.70 seconds. The previous bundle gave 23.93, 31.93 and
+40.17 seconds. Patriot was still in his opening phase.
+
+## Ling S3 on 7-13 and 7-15
+
+With E2 level 60 Ling, S3 mastery 3 and the Original branch, an ordinary
+Thunderer cost 23 DP and displayed 3,473 HP, 792 ATK, 407 DEF, 10 RES and
+two block. A newly deployed Thunderer facing an existing adjacent one
+fused into the existing summon. The higher form displayed full 6,946 HP,
+1,426 ATK, 733 DEF, 20 RES and four block.
+
+Manually retreating the higher form freed two slots. The ordinary form
+freed one in the 7-15 control. DP advanced by one point of natural
+recovery during each withdrawal. The previous simulator gave an extra
+11 DP per withdrawal and granted Ling a departure bonus. The live
+ordinary retreat left Ling at 485 ATK. After one fusion and one manual
+higher-form retreat she had 500 ATK, consistent with one talent stack.
+With S3 active she displayed 985 ATK and 260 DEF. The remaining summon
+stock rose from two to three after S3 ended. These observations cover
+Thunderer withdrawal and fusion. Aura hit timing and equipped module
+behavior still need live comparisons.

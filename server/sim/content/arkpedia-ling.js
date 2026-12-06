@@ -217,7 +217,7 @@ export class LingDragonDeck {
     this.stock = 0; this.readyAt = Infinity; this.attacks = new Map();
     this.state = { key: summonCardId(ID), ownerId: ID, owner: this.u, tokenId: this.record.id,
       record: this.record, deck: this, config: Object.freeze({ deploymentSlotCost: 1, chooseFacing: true,
-        noAttack: false, healFree: true, refundRatio: .5 }), unit: null,
+        noAttack: false, healFree: true, refundRatio: core.record.index === 2 ? 0 : .5 }), unit: null,
       get stock() { return core.deck.stock; }, get readyAt() { return core.deck.readyAt; } };
   }
   own() { return [...this.attacks.keys()].filter(present); }
@@ -266,7 +266,10 @@ export class LingDragonDeck {
     const attack = this.attacks.get(t); if (!attack) return;
     attack.stop(); this.attacks.delete(t);
     this.core.skills?.removed(t);
-    if (this.core.valid()) this.core.departed(t);
+    // A manual Thunderer retreat frees its slots without granting the talent.
+    // Fusion still counts as a forced removal of the material dragon.
+    const manualThundererRetreat = this.core.record.index === 2 && t.removeReason === 'retreat';
+    if (!manualThundererRetreat && this.core.valid()) this.core.departed(t);
   }
   tick() { for (const attack of this.attacks.values()) attack.tick(); }
   stop() {
