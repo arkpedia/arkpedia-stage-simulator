@@ -55,3 +55,10 @@ The replay displayed the same HP values and recorded 114.2 damage.
 The late fight remains unmatched. Practice lost all three lives after
 reaching 47 of 55 with three lives, while the approximate replay cleared
 all 55.
+
+## 6-5 Who to Kill?
+
+Without deployments, Practice had no leaks at 31 DP, one at 35 and
+42 DP, two at 46 DP, and then ended. The original action queue and
+movement give arrivals at 28.20, 39.30 and 44.33 seconds. The previous
+bundle gave 24.17, 32.90 and 37.90 seconds.
