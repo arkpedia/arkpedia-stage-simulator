@@ -110,7 +110,9 @@ export function stageAdapter(source) {
   const usedRoutes = new Set(g.waves.flatMap(wave => (wave.spawns || []).map(spawn => spawn.route)));
   const sourceMovement = source.waveProgram?.movement;
   if (sourceMovement && (!Number.isFinite(sourceMovement.multiplier) || sourceMovement.multiplier <= 0
-    || sourceMovement.routes !== 'original-checkpoints')) throw Error('Invalid source movement program');
+    || sourceMovement.routes !== 'original-checkpoints'
+    || sourceMovement.touchBlockedCorner != null && sourceMovement.touchBlockedCorner !== true))
+    throw Error('Invalid source movement program');
   for (const branch of Object.values(source.waveProgram?.branches ?? {})) for (const spawn of branch.spawns) usedRoutes.add(spawn.routeIndex);
   const routes = g.routes.map((route, index) => {
     if (!route || route.placeholder)
@@ -276,6 +278,7 @@ export class StandardBattle extends Battle {
         dpPerSec: config.dp_per_second,
         startOpCooldown: 0,
         moveScale: data.stage.waveProgram?.movement?.multiplier ?? data.stage.pathing?.moveScale ?? 0.65,
+        touchBlockedCorner: data.stage.waveProgram?.movement?.touchBlockedCorner === true,
       },
       players: [
         { playerId: "arkpedia", side: "L", coords: "field", units: [] },

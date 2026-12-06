@@ -116,15 +116,20 @@ The previous bundle gave 24.60, 28.60 and 35.60 seconds.
 
 ## 7-16 Unrivaled
 
-Without deployments, Practice held three lives at 35 DP, two at 37 and
-one at 40. The original queue and routes put the first two Hound exits
-at 25.93 and 29.00 seconds, within the observed intervals. In a repeat
-run the final Fighter was inside the exit late in the 53 DP interval
-and Practice ended around 54 DP, roughly 44 seconds. The source queue
-and route replay leaked the Fighter at 46.13 seconds. Keeping the old
-queue with the original routes gave 45.80 seconds, and switching the
-replay to the official flow-field waypoint chain gave essentially the
-same result. The remaining route timing discrepancy is open.
+With no deployments and 10 initial DP, Practice held three lives at
+35 DP and two early in the 37 DP interval. A repeat captured the second
+Hound entering the exit about 27.43 seconds in and the life dropping
+before 27.9 seconds. The Fighter reached the exit around 44 seconds.
+
+With the original queue and strict corner clearance, the replay took
+extra turns through the center corridor. It reached the exit at 46.13
+seconds, and replacing just the queue moved it by only 0.33 seconds.
+The reviewed movement allows ground routes on this stage to touch a
+blocked tile at a corner when the other side is open. Segments still
+require clear tile interiors. The revised route runs closer to the live
+Fighter's position through the corridor and reaches the exit at 44.00
+seconds. Hound exits at 25.93 and 27.50 seconds match the observed
+checkpoints. The live comparison covers these opening leaks.
 
 ## 7-17 Aegis of the Infected-2
 
