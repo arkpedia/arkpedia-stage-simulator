@@ -35,3 +35,31 @@ dialogue was skipped on this already-cleared stage. Plume's Swift Strike α
 raised her displayed ATK from 253 to 268. The simulator applied 268.18 ATK,
 the rank-one attack-speed bonus, and the 25-second duration. The two route
 groups were covered by the supplied operators on both sides.
+
+## 1-3 two-lane replay
+
+The timed repeat cleared 36 enemies with zero leaks and 10 life in LDPlayer
+and in the simulator. Fang held the north lane and Shu held the south.
+Rangers and Wis'adel covered the approach from the middle platform. The
+first slug in the final group became visible around 112.6 s. The final
+soldier and second slug appeared around 113.6–113.7 s. The source action
+clock schedules those three births at 112.53, 113.57 and 113.60 s. The
+previous clock scheduled them at 111, 112 and 112 s. The repeat's third
+star was confirmed after the result animation settled.
+
+Wis'adel's S3 again loaded six rounds and summoned two additional Shadows.
+The late ammo sequence still differs. Several simulator seeds with the
+observed initial Shadow tile reproduce the clear, but the tested seeds
+expend only four or five rounds before battle end. The capture shows the
+game using all six. This result verifies the stage's spawn checkpoints and
+clear, with the later shot timing left open.
+
+## 1-4 three-lane replay
+
+Both runs cleared 39 enemies with zero leaks and 10 life. La Pluma used
+Elite 2 level 65, potential 6 and Reap at Mastery 3. Build values matched
+in both runs (706 ATK, 464 DEF, 2,177 HP and 20 DP). Reap was ready with
+40 SP, raised her displayed ATK to 1,200 and locked recovery at 0/40
+during the skill. The simulator applied 1,200.2 ATK and a 25-second
+duration. The focused engine tests also passed for the strict per-target
+below-half-HP bonus, kill-based ASPD stacks and the Reaper self-heal.
