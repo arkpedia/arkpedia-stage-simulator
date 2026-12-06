@@ -23,7 +23,7 @@ export function predefinedTrust(points) {
 
 /** Source-owned cards and actors share normal operator records and kits. Reject
  * duplicate identities and unimplemented instance overrides before publication. */
-export function compilePredefinedOperators(level, geometry, operators, rules = {}) {
+export function compilePredefinedOperators(level, geometry, operators, rules = {}, cardFavorPhase = null) {
   const pre = level.predefines ?? {}, sourceCards = pre.characterCards ?? [], sourceActors = pre.characterInsts ?? [];
   const toggles = rules?.predefinedOperators ?? {}, sourceEntries = [...sourceCards, ...sourceActors];
   for (const [key, enabled] of Object.entries(toggles)) {
@@ -33,12 +33,15 @@ export function compilePredefinedOperators(level, geometry, operators, rules = {
   const initial = p => Object.hasOwn(toggles, p.alias || p.inst?.characterKey)
     ? { ...p, hidden: !toggles[p.alias || p.inst.characterKey] } : p;
   const cards = sourceCards.map(initial);
+  if (cardFavorPhase != null && (!Number.isInteger(cardFavorPhase) || cardFavorPhase < 0 || cardFavorPhase > 50
+    || !cards.length || cards.some(p => p.inst?.favorPoint !== cardFavorPhase)))
+    throw Error('Reviewed predefined card favor phase differs from original cards');
   const actions = (level.waves ?? []).flatMap(w => w.fragments.flatMap(f => f.actions));
   const activated = new Set(actions.filter(a => [6, 'ACTIVATE_PREDEFINED'].includes(a.actionType)).map(a => a.key));
   // Initial enable rules run before scheduled actions; inactive actors without
   // a later activation never enter this variant. Source records stay unchanged.
   const actors = sourceActors.map(initial).filter(p => !p.hidden || activated.has(p.alias || p.inst?.characterKey));
-  const needsControl = Object.keys(toggles).length || actors.length || cards.some(p => p.hidden) || actions.some(a => [6, 'ACTIVATE_PREDEFINED'].includes(a.actionType)
+  const needsControl = cardFavorPhase != null || Object.keys(toggles).length || actors.length || cards.some(p => p.hidden) || actions.some(a => [6, 'ACTIVATE_PREDEFINED'].includes(a.actionType)
     && [...cards, ...actors].some(p => (p.alias || p.inst?.characterKey) === a.key));
   if (!needsControl) return null;
   if (!operators) throw Error('Missing predefined operator records');
@@ -62,7 +65,8 @@ export function compilePredefinedOperators(level, geometry, operators, rules = {
     const disableSkill = p.skillIndex === -1 && op.skills.length > 0;
     const skill = p.skillIndex === -1 ? op.skills[0] ?? null : op.skills[p.skillIndex];
     if (p.skillIndex >= 0 && !skill) throw Error(`Missing predefined operator skill: ${id}`);
-    const build = { id, elite, level: raw.level, potential: raw.potentialRank + 1, trust: predefinedTrust(raw.favorPoint),
+    const trust = kind === 'card' && cardFavorPhase != null ? cardFavorPhase * 2 : predefinedTrust(raw.favorPoint);
+    const build = { id, elite, level: raw.level, potential: raw.potentialRank + 1, trust,
       skillId: skill?.id ?? null, skillRank: skill ? disableSkill ? 1 : p.mainSkillLvl : null };
     validateLoadout(build, catalogue);
     // A worn module is accepted only when shared/arkpedia/predefined-modules.js has reviewed it at this stage and build.

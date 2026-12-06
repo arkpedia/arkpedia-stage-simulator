@@ -62,3 +62,21 @@ Without deployments, Practice had no leaks at 31 DP, one at 35 and
 42 DP, two at 46 DP, and then ended. The original action queue and
 movement give arrivals at 28.20, 39.30 and 44.33 seconds. The previous
 bundle gave 24.17, 32.90 and 37.90 seconds.
+
+## 6-7 Broken Strings
+
+The zero-Sanity control started with 20 lives. With no deployments,
+there were no leaks at 53 DP, two at 60 and 65, and three at 70 and 75.
+Original movement gives arrivals at 44.77, 49.77 and 58.77 seconds,
+compared with 36.03, 41.03 and 50.03 for the previous bundle. The
+existing Faust branches retain their wave schedule.
+
+The fixed squad in the game also showed deployment costs of 8 for
+Fang, 16 for Beagle and 28 for Lava. Their stage entries carry original
+potential rank 5. Translating that to operator potential 6 gives the
+same deployment costs in the simulator.
+
+Fixed-squad previews gave Fang 330 DEF, GreyThroat 523 ATK, Blaze
+691 ATK and 366 DEF, Gavial 424 ATK and 162 DEF, and Amiya 644 ATK
+and 1,684 HP. These values match the full combat trust phase.
+The reviewed 6-7 card data uses that phase for its supplied operators.
