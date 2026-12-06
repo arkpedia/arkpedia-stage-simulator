@@ -6533,8 +6533,476 @@
       "signedDefaultOptions": 1
     }
   },
-  "runtimeObservation": null,
-  "runtimeStatus": "not-observed-awaiting-running-native-client",
+  "runtimeObservation": {
+    "schemaVersion": 1,
+    "producer": "Windows read-only process observation with REA-derived static slots",
+    "pid": 48336,
+    "source": {
+      "path": "D:\\YostarGames\\Arknights_EN\\GameAssembly.dll",
+      "sha256": "496be6f7bfe29f4b42c2a62269199e6fed697183086be773885fbe26474d8a26"
+    },
+    "processAccessMask": "0x410",
+    "targetMutation": false,
+    "tokenValueRead": false,
+    "samples": [
+      {
+        "timeUtc": "2026-12-06T21:13:34.779382+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 157,
+        "playTimeRaw": "22476974080",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 157,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:35.781111+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 187,
+        "playTimeRaw": "26771937280",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 187,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:36.781688+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 217,
+        "playTimeRaw": "31066900480",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 217,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:37.782576+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 247,
+        "playTimeRaw": "35361863680",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 247,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:38.783559+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 277,
+        "playTimeRaw": "39656826880",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 277,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:39.784190+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 307,
+        "playTimeRaw": "43951790080",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 307,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:40.785147+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 337,
+        "playTimeRaw": "48246753280",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 337,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:41.786061+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 367,
+        "playTimeRaw": "52541716480",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 367,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:42.786731+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 397,
+        "playTimeRaw": "56836679680",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 397,
+        "frameCounterStableWithinSample": true
+      },
+      {
+        "timeUtc": "2026-12-06T21:13:43.787559+00:00",
+        "battleClassResolved": true,
+        "frameCounter": 427,
+        "playTimeRaw": "61131642880",
+        "storedDeltaRaw": "143165440",
+        "battleHooks": {
+          "__Hotfix0_get_deltaPlayTimeFP": false,
+          "__Hotfix0_get_deltaPlayTime": false,
+          "__Hotfix0_RestoreDeltaTimeScale": false,
+          "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+          "__Hotfix0_FixedUpdate": false,
+          "__Hotfix0_OnTick": false
+        },
+        "defaultGameModeTickHook": {
+          "Tick": false
+        },
+        "chatMaskGetterHook": {
+          "get_chatMask": false
+        },
+        "nativeFunctionVersion": "V074",
+        "frameCounterAfterRead": 427,
+        "frameCounterStableWithinSample": true
+      }
+    ],
+    "frameCounterAdvanced": true,
+    "limitations": [
+      "A bounded snapshot, not a complete callback execution trace.",
+      "Null hook slots do not exclude indirect Lua actions or native game-mode timing changes.",
+      "Actual game-mode instance, Lua globals and full active module list were not read.",
+      "Reads are not atomic; per-sample frame counters flag crossing a tick during collection.",
+      "storedDeltaRaw is the static backing field, not the evaluated result of a hotfixed getter.",
+      "Class slots can be unresolved before initialization; no zero/default inference from missing state."
+    ]
+  },
+  "priorRuntimeObservations": [
+    {
+      "schemaVersion": 1,
+      "producer": "Windows read-only process observation with REA-derived static slots",
+      "pid": 48336,
+      "source": {
+        "path": "D:\\YostarGames\\Arknights_EN\\GameAssembly.dll",
+        "sha256": "496be6f7bfe29f4b42c2a62269199e6fed697183086be773885fbe26474d8a26"
+      },
+      "processAccessMask": "0x410",
+      "targetMutation": false,
+      "tokenValueRead": false,
+      "samples": [
+        {
+          "timeUtc": "2026-12-06T21:12:02.167934+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        },
+        {
+          "timeUtc": "2026-12-06T21:12:02.669389+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        },
+        {
+          "timeUtc": "2026-12-06T21:12:03.170121+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        },
+        {
+          "timeUtc": "2026-12-06T21:12:03.671362+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        },
+        {
+          "timeUtc": "2026-12-06T21:12:04.171879+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        },
+        {
+          "timeUtc": "2026-12-06T21:12:04.672460+00:00",
+          "battleClassResolved": true,
+          "frameCounter": 5,
+          "playTimeRaw": "715827200",
+          "storedDeltaRaw": "143165440",
+          "battleHooks": {
+            "__Hotfix0_get_deltaPlayTimeFP": false,
+            "__Hotfix0_get_deltaPlayTime": false,
+            "__Hotfix0_RestoreDeltaTimeScale": false,
+            "__Hotfix0_ReqChangeDeltaTimeFPInStepMode": false,
+            "__Hotfix0_FixedUpdate": false,
+            "__Hotfix0_OnTick": false
+          },
+          "defaultGameModeTickHook": {
+            "Tick": false
+          },
+          "chatMaskGetterHook": {
+            "get_chatMask": false
+          },
+          "nativeFunctionVersion": "V074",
+          "frameCounterAfterRead": 5,
+          "frameCounterStableWithinSample": true
+        }
+      ],
+      "frameCounterAdvanced": false,
+      "limitations": [
+        "A bounded snapshot, not a complete callback execution trace.",
+        "Null hook slots do not exclude indirect Lua actions or native game-mode timing changes.",
+        "Actual game-mode instance, Lua globals and full active module list were not read.",
+        "Reads are not atomic; per-sample frame counters flag crossing a tick during collection.",
+        "storedDeltaRaw is the static backing field, not the evaluated result of a hotfixed getter.",
+        "Class slots can be unresolved before initialization; no zero/default inference from missing state."
+      ]
+    }
+  ],
+  "runtimeValidation": {
+    "sampleCount": 10,
+    "elapsedWallSeconds": 9.008177,
+    "frameAdvance": 270,
+    "adjacentFrameAdvances": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "adjacentPlayTimeRawAdvances": [
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200",
+      "4294963200"
+    ],
+    "allFramesStableWithinSample": true,
+    "storedDeltaConstant": true,
+    "storedDeltaSeconds": 0.03333330154418945,
+    "playTimeEqualsFrameTimesStoredDelta": true,
+    "adjacentPlayTimeEqualsFrameAdvanceTimesStoredDelta": true,
+    "selectedHooksAllNull": true,
+    "selectedHookCount": 8,
+    "nativeFunctionVersions": [
+      "V074"
+    ]
+  },
+  "runtimeStatus": "captured-frame-counter-advanced",
   "limitations": [
     "Recovered fallback is not claimed to be the result of a live hotfixed getter.",
     "Container signature authenticity was not verified; raw source and token value stay outside Git.",

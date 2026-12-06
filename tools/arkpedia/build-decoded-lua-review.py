@@ -7,6 +7,7 @@ Never archives the token value or full decrypted game source.
 import argparse
 import hashlib
 import json
+from datetime import datetime
 from pathlib import Path
 
 
@@ -39,11 +40,34 @@ def build(cache,data):
     for row in native['records']:
         assert hashlib.sha256((cache/row['output']).read_bytes()).hexdigest()==row['disassemblySha256']
         records.append({k:v for k,v in row.items() if k!='output'})
-    runtime_path=cache/'live-combat-state.json'
+    running_path=cache/'live-combat-state-running.json'
+    runtime_path=running_path if running_path.exists() else cache/'live-combat-state.json'
     runtime=read(runtime_path) if runtime_path.exists() else None
+    stationary_path=cache/'live-combat-state-stationary.json'
+    prior=[read(stationary_path)] if running_path.exists() and stationary_path.exists() else []
+    runtime_validation=None
     if runtime:
-        assert runtime['source']['sha256']==native['source']['sha256']
-        assert runtime['targetMutation'] is False and runtime['tokenValueRead'] is False
+        for capture in [*prior,runtime]:
+            assert capture['source']['sha256']==native['source']['sha256']
+            assert capture['targetMutation'] is False and capture['tokenValueRead'] is False
+        samples=runtime['samples']
+        assert len(samples)>=2
+        first,last=samples[0],samples[-1]
+        elapsed=(datetime.fromisoformat(last['timeUtc'])-datetime.fromisoformat(first['timeUtc'])).total_seconds()
+        steps=[int(s['storedDeltaRaw']) for s in samples]
+        frame_deltas=[b['frameCounter']-a['frameCounter'] for a,b in zip(samples,samples[1:])]
+        time_deltas=[int(b['playTimeRaw'])-int(a['playTimeRaw']) for a,b in zip(samples,samples[1:])]
+        hooks=[{**s['battleHooks'], 'DefaultGameMode.Tick':s['defaultGameModeTickHook']['Tick'],
+                'PlayerData.get_chatMask':s['chatMaskGetterHook']['get_chatMask']} for s in samples]
+        runtime_validation=dict(sampleCount=len(samples),elapsedWallSeconds=elapsed,
+            frameAdvance=last['frameCounter']-first['frameCounter'],adjacentFrameAdvances=frame_deltas,
+            adjacentPlayTimeRawAdvances=[str(n) for n in time_deltas],
+            allFramesStableWithinSample=all(s['frameCounterStableWithinSample'] for s in samples),
+            storedDeltaConstant=len(set(steps))==1,storedDeltaSeconds=steps[0]/2**32,
+            playTimeEqualsFrameTimesStoredDelta=all(int(s['playTimeRaw'])==s['frameCounter']*d for s,d in zip(samples,steps)),
+            adjacentPlayTimeEqualsFrameAdvanceTimesStoredDelta=all(t==f*d for t,f,d in zip(time_deltas,frame_deltas,steps)),
+            selectedHooksAllNull=all(v is False for h in hooks for v in h.values()),
+            selectedHookCount=len(hooks[0]),nativeFunctionVersions=sorted({s['nativeFunctionVersion'] for s in samples}))
     write(data/'arkpedia-chatmask-ghidra-review.json',dict(schemaVersion=1,sources=recovery['sources'],**ghidra))
     report=dict(schemaVersion=1,researchDate='2026-12-06',
         scope='Static getter fallback recovery, signed-container Lua decoding and reviewed activation chain; live state separately recorded',
@@ -57,6 +81,8 @@ def build(cache,data):
         validation=dict(decryptedUtf8Payloads=292,hashedPlaintexts=292,reviewedListedPatches=12,
                         focusedGhidraFunctions=13,nativeReplayCases=sum(replay['tests'].values()),nativeReplayTests=replay['tests']),
         runtimeObservation=runtime,
+        priorRuntimeObservations=prior,
+        runtimeValidation=runtime_validation,
         runtimeStatus='captured-frame-counter-advanced' if runtime and runtime['frameCounterAdvanced'] else
                       'captured-without-frame-advance' if runtime else 'not-observed-awaiting-running-native-client',
         limitations=['Recovered fallback is not claimed to be the result of a live hotfixed getter.',

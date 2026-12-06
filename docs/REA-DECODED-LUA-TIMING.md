@@ -69,6 +69,20 @@ It samples the battle frame counter, FP play time and delta, controller tick/del
 
 The machine-readable ledger records whether a live capture exists and whether its frame counter advanced. Without that receipt, activation and current timing remain unobserved; static defaults are not substituted for live evidence. The native client at `D:/YostarGames/Arknights_EN` is the matching target. LDPlayer's Android build has different artifacts and offsets.
 
+### Observed advancing battle, 2026-12-06
+
+The user ran the reviewed helper in Administrator PowerShell against the already-running native client, PID 48336. The agent's initial non-elevated read was denied by Windows (error 5). Successful captures used access mask `0x410` with no target mutation or token-value read. The loaded binary hash matches the reviewed GameAssembly above. This is Windows read-only observation using REA-derived slots, not an injected REA/Frida trace.
+
+The first six samples, 21:12:02–21:12:04 UTC, remained at frame 5. They establish readable state but do not verify progression or explain why it was stationary. The follow-up used a five-second startup delay so the user could restore game focus and let the battle advance.
+
+The ten follow-up samples ran from **21:13:34.779382 to 21:13:43.787559 UTC** (22:13 local Zurich time). Frames advanced **157 → 427**, exactly 30 frames between each approximately one-second sample. All ten frame-before/frame-after checks matched. The elapsed wall interval was 9.008177 seconds; this finite observation supports nominal 30 Hz progression, not a guarantee of wall-clock scheduling precision.
+
+The stored Q32.32 delta remained **143165440**, or **0.03333330154418945 seconds**. Play time advanced from raw **22476974080 → 61131642880**. At every sample, `playTimeRaw == frameCounter * 143165440`; all nine adjacent differences also equal `frameAdvance * 143165440`. Preserve the raw quantum for exact simulation: substituting an ideal floating-point `1/30` loses this compiled fixed-point value.
+
+All eight selected hook pointers were null at every follow-up sample: BattleController's `get_deltaPlayTimeFP`, `get_deltaPlayTime`, `RestoreDeltaTimeScale`, `ReqChangeDeltaTimeFPInStepMode`, `FixedUpdate`, and `OnTick`, plus `DefaultGameMode.Tick` and `PlayerData.get_chatMask`. The live native function-version string remained **V074**. Together with the reviewed native branches, this supports the compiled timing/getter fallback paths at the sampled instants. It does **not** mean all Lua hotfixes are inactive, establish the active game-mode identity, prove installation of the twelve declared patches, or exclude changes between reads.
+
+The ledger preserves both captures and derived arithmetic under `runtimeObservation`, `priorRuntimeObservations` and `runtimeValidation`. Frame bracketing reduces an obvious torn-read risk but is not an atomic state snapshot. Sampling does not expose intra-tick callbacks, skill events or cross-entity ties; those retain the earlier static evidence and unresolved execution-trace limits.
+
 ## Reproduce
 
 Use the existing research environment and previous explicit Lua inventory:
@@ -84,6 +98,8 @@ node tools/arkpedia/inspect-decoded-lua-timing.mjs
 python tools/arkpedia/verify-native-chatmask.py
 # With the matching native client already running in a stage:
 python tools/arkpedia/observe-local-combat-state.py --pid <Arknights PID>
+# To allow time to restore focus and preserve a progressing follow-up:
+python tools/arkpedia/observe-local-combat-state.py --pid <Arknights PID> --delay 5 --samples 10 --interval 1 --out .cache/rea-arknights/chatmask/live-combat-state-running.json
 python tools/arkpedia/build-decoded-lua-review.py
 ```
 

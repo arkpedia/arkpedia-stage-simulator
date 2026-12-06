@@ -19,9 +19,11 @@ import time
 SHA='496be6f7bfe29f4b42c2a62269199e6fed697183086be773885fbe26474d8a26'
 
 
-def observe(pid,out,samples,interval,parent):
+def observe(pid,out,samples,interval,parent,delay=0):
     assert os.name=='nt','Windows only'
     assert 2<=samples<=10 and .1<=interval<=2
+    assert 0<=delay<=30
+    if delay:time.sleep(delay)
     kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     psapi=ctypes.WinDLL('psapi',use_last_error=True)
     kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD]
@@ -119,5 +121,6 @@ if __name__=='__main__':
     parser.add_argument('--parent-cache',type=Path,default=Path('.cache/rea-arknights'))
     parser.add_argument('--samples',type=int,default=3)
     parser.add_argument('--interval',type=float,default=.5)
+    parser.add_argument('--delay',type=float,default=0,help='Seconds to return focus to the game before opening the read handle (0-30)')
     args=parser.parse_args()
-    observe(args.pid,args.out,args.samples,args.interval,args.parent_cache)
+    observe(args.pid,args.out,args.samples,args.interval,args.parent_cache,args.delay)
