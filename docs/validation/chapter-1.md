@@ -105,3 +105,50 @@ The in-game skill panel described a seven-second stun. The simulator's
 device tests verify the 0.75-second release, 1,000 Arts damage at level 10
 before RES, stun application and the one-use withdrawal. Exact targets at
 the live activation were not established.
+
+## 1-8 Crownslayer
+
+The practice run earned three stars, and the matching simulator replay
+defeated 46 enemies with zero leaks and 8 life. Fang, La Pluma, Rangers,
+Wis'adel and Shu covered both lanes. The game showed Crownslayer crossing
+from the lower entrance to the upper lane and taking damage from Wis'adel.
+This verifies the clear and the observed route segment. The run did not
+measure an EMP stun or Crownslayer's phase timings.
+
+## 1-9 eastern choke point
+
+Fang faced north on row 2, column 7. La Pluma and Wis'adel faced west
+on row 3, columns 7 and 8, respectively. Both runs cleared all 35 enemies
+with zero leaks and 8 life without manual skills. The game also displayed
+La Pluma's +50 self-heal during combat.
+
+## 1-10 two exits
+
+The live practice run cleared with two stars. With Shu covering the north
+exit at about 67 seconds and the 1-9 formation still at the south exit,
+the simulator finished with 48 defeats, one Hound leak and 7 life. The
+same northern Hound was seen leaking before Shu's deployment in-game.
+
+## 1-11 fixed-squad opening
+
+The game and the simulator both lose with the first tested formation. The
+game supplies 12 level-20 operators. It deploys Adnachiel on the central
+platform for the opening encounter with W, and he leaves while the opening
+radio dialogue is still playing. In the current simulator, W's second
+attack kills him at 14.57 seconds. Applying the original movement
+multiplier by itself still results in a lethal second hit. The opening
+sequence and a matched successful clear need further validation.
+
+## 1-12 portal interception and Shu's talent
+
+The live practice run defeated all 30 enemies with 5 life, using Fang and
+Shu on the west route and La Pluma and Wis'adel on the east route. The
+previous simulator let the first eastern Hound Pro reach the goal at
+23.13 seconds, before La Pluma's live deployment near 25.6 seconds.
+With the source movement multiplier and portal checkpoints, La Pluma
+intercepts that Hound and the replay clears 30 enemies with 5 life.
+This movement review keeps the stage's existing scripted wave schedule.
+
+Shu displayed 3,372 maximum HP after her deployment completed the four
+classes on the field. The checked build has 3,011 base HP, and the engine
+applied the 12% talent bonus for 3,372.32 HP before display rounding.

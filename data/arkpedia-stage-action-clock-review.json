@@ -1,8 +1,14 @@
 {
   "schemaVersion": 1,
-  "scope": "Opt-in reviewed source clocks; validationStatus distinguishes pending game checks. Not blanket stage fidelity.",
+  "scope": "Opt-in source timing and movement reviews. validationStatus describes the scope of the game checks.",
   "analysis": "https://github.com/SusieGlitter/arknights-timeline/blob/main/HAND-COMPUTE.md",
   "sources": {
+    "be02b07b50bac3baab95c623dfe5bf8914d23025": {
+      "stage": "1-12",
+      "movementOnly": true,
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "live-game-check"
+    },
     "02bade7de3df7e4667124b4a65f3b634767ac71f": {
       "stage": "0-1",
       "birthDelays": {
@@ -205,6 +211,54 @@
       "movement": true,
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "live-game-check"
+    },
+    "1500c521c9617f45105617711ba407d32515ad16": {
+      "stage": "2-1",
+      "birthDelays": {
+        "enemy_1006_shield": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1028_mocock": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-2.md",
+      "validationStatus": "live-game-check"
+    },
+    "d6e5049bc083ca9e1e1f02d82f8a77dfe51ce56e": {
+      "stage": "2-2",
+      "birthDelays": {
+        "enemy_1006_shield": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1028_mocock": 0,
+        "enemy_1027_mob_2": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1003_ncbow": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-2.md",
+      "validationStatus": "live-game-check"
+    },
+    "1a1d79987b963896c4c6df7d9b6d74dc294fa6ab": {
+      "stage": "2-3",
+      "birthDelays": {
+        "enemy_1000_gopro_2": 0,
+        "enemy_1027_mob_2": 0,
+        "enemy_1006_shield": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1033_handax": 0,
+        "enemy_1003_ncbow": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-2.md",
       "validationStatus": "live-game-check"
     }
   }
