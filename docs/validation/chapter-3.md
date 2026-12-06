@@ -77,3 +77,11 @@ The live defeat counts were 5, 7, 11, 21 and 41 at approximately 42,
 10, 20 and 42 at those checkpoints. The flattened replay showed 5, 8,
 10, 20 and 47. Both runs accepted the same south Roadblock and sent
 traffic through Mountain.
+
+## 3-8 Defense Rune and Beagle S1
+
+Beagle displayed 636 DEF before deployment, 856 on the lower Defense
+Rune, and 1,245 with DEF Up α active on the rune. The stage's level
+data provides 200 flat DEF. The replay now applies that bonus before
+Beagle's talent and skill percentages and calculates 1,244.8 active DEF.
+The same terrain hook handles the published 500 DEF rune in AF-5.

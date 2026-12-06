@@ -35,6 +35,11 @@ export function installStageTileEffects(battle, geometry) {
       if (!Number.isFinite(ratio) || ratio < 0) throw Error('Invalid Medical Rune parameters');
       effectsByType.set(type, { mods: { hpRegenRatio: ratio } });
     }
+    if (tile.key === 'tile_defup') {
+      const defense = tile.blackboard?.def ?? tile.blackboard?.Def;
+      if (!Number.isFinite(defense) || defense < 0) throw Error('Invalid Defense Rune parameters');
+      effectsByType.set(type, { mods: { defFlat: defense } });
+    }
     if (tile.key === 'tile_grass') effectsByType.set(type, { flags: { camou: true } });
   }
   if (!effectsByType.size) return;
