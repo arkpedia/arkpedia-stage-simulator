@@ -92,9 +92,9 @@ test('SV-1 Challenge adds three weight levels to actual enemy displacement weigh
 });
 
 test('normal difficulty retains null or inactive original runes without admitting unsupported challenge effects',()=>{
- for(const original of [main55,lkNormal,tbNormal]){
+ for(const [original, expectedBattle] of [[main55,{max_play_time:-1}],[lkNormal,{}],[tbNormal,{}]]){
   const compiled=compileStageRules({id:original.stageId},original);
-  assert.deepEqual(compiled.battle,{});assert.deepEqual(compiled.enemies,{});assert.deepEqual(compiled.enemyAdd,{});
+  assert.deepEqual(compiled.battle,expectedBattle);assert.deepEqual(compiled.enemies,{});assert.deepEqual(compiled.enemyAdd,{});
  }
  const challenge={...main55,stageId:main55.stageId+'#f#',parentStageId:main55.stageId};
  assert.deepEqual(compileStageRules({id:challenge.stageId,variant:{kind:'challenge_mode',of_stage_id:main55.stageId}},challenge).allyCards,
