@@ -464,6 +464,18 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-6.md",
       "validationStatus": "recorded-game-check"
+    },
+    "88f146d4277407981b5c4277a3d0a9d811d34db3": {
+      "stage": "6-3",
+      "birthDelays": {
+        "enemy_1043_zomsbr": 0,
+        "enemy_1038_lunmag": 0,
+        "enemy_1062_rager": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }

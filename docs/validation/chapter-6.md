@@ -19,3 +19,24 @@ and one at 49 and 60 DP. The final Soldier reached the objective around
 53 seconds. The original clock gives arrivals at 33.07, 37.10 and 53.23
 seconds. The previous bundle reached the objectives at 28.37, 32.37
 and 48.37 seconds.
+
+In the six-operator Practice run, Lappland displayed 752 ATK before
+Wolf Spirit and 1,654 while it was active. The replay gave 752 and
+1,654.4. Practice also displayed 2,492 HP with Shu's squad talent,
+matching the replay. Both runs cleared. Practice earned two stars
+after reaching 54 of 55 defeats with all three lives. The replay
+defeated all 55 without leaks. The final wave remains unmatched.
+
+## 6-3 Lost at Once
+
+Practice starts with 5 DP. Without deployments, the first Soldier had
+yet to reach the exit at 50 DP. One had reached it at 60 DP, two at
+68 DP and the third ended the run before the next sample. The original
+action queue and movement give arrivals at 49.50, 57.53 and 64.57
+seconds. The previous bundle gave 39.17, 47.17 and 54.17 seconds.
+
+With Mountain, Wis'adel, Shu and Exusiai, Practice and three candidate
+replays cleared all 26 enemies without leaks. An Enraged Possessed
+Soldier defeated Shu at the right turn in Practice and in all three
+replays. The comparison used the observed deployments and estimated
+inputs derived from the DP counter.
