@@ -2,6 +2,11 @@
 
 Research date: 2026-12-06. This continues [the bundle/metadata investigation](REA-MECHANICS-INVESTIGATION.md). It records implementation inputs, rather than enabling unverified operators or changing the battle runtime.
 
+Follow-up: [simulation tick and skill event order](REA-TICK-AND-SKILL-ORDER.md)
+recovers the shipped default tick, its compiled reset/override paths and a
+partial update/callback order. The unresolved tick statements below describe
+this earlier investigation phase.
+
 ## Sources and proof boundaries
 
 Installed Windows client: `D:/YostarGames/Arknights_EN`.

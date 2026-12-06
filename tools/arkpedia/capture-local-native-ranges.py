@@ -42,8 +42,8 @@ METHODS=[
 ]
 
 
-def capture(cache,objdump):
-    linked=json.loads((cache/'linked-battle-methods.json').read_text(encoding='utf-8'))
+def capture(cache,objdump,methods=None,linkage=None):
+    linked=json.loads((linkage or cache/'linked-battle-methods.json').read_text(encoding='utf-8'))
     binary=Path(linked['sources']['binary']['path'])
     raw=binary.read_bytes()
     assert hashlib.sha256(raw).hexdigest()==linked['sources']['binary']['sha256']
@@ -80,9 +80,9 @@ def capture(cache,objdump):
         chains.setdefault(primary(entry),[]).append(entry)
     next_addresses=sorted(set(int(m['address'],16) for m in linked['methods'] if m['state']=='code'))
     out=cache/'native-disassembly'
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True,exist_ok=True)
     records=[]
-    for spec in METHODS:
+    for spec in methods if methods is not None else METHODS:
         key,type_name,name=spec[:3]
         matches=[m for m in linked['methods'] if m['type']==type_name and m['name']==name and m['state']=='code']
         if len(spec)>3:
@@ -123,5 +123,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache',type=Path,default=Path('.cache/rea-arknights'))
     parser.add_argument('--objdump',type=Path,default=Path('C:/Program Files/LLVM/bin/llvm-objdump.exe'))
+    parser.add_argument('--methods',type=Path,help='Explicit JSON method selection, replacing the default review set')
+    parser.add_argument('--linkage',type=Path,help='Existing REA library linkage report; source hashes are checked')
     args=parser.parse_args()
-    capture(args.cache,args.objdump)
+    capture(args.cache,args.objdump,json.loads(args.methods.read_text(encoding='utf-8')) if args.methods else None,args.linkage)

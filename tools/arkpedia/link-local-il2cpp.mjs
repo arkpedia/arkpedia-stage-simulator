@@ -29,14 +29,21 @@ const qualified=index=>{
   return row.declaring_type>=0?`${qualified(row.declaring_type)}+${row.name}`:[row.namespace,row.name].filter(Boolean).join('.');
 };
 const types=new Map(meta.types.map((t,i)=>[i,qualified(i)]));
-const selected=new Set([...types].filter(([,name])=>name.startsWith('Torappu.Battle.')||name.startsWith('Torappu.FP')||['Torappu.LevelData','Torappu.SkillData','Torappu.SpData','Torappu.CharacterData','Torappu.AttributesData','Torappu.TSMath','Torappu.MathUtil','Torappu.PeriodicTimer','Torappu.PrecisePeriodicTimer'].some(prefix=>name===prefix||name.startsWith(prefix+'+'))).map(([i])=>i));
+const extraTypes=args.flatMap((v,i)=>v==='--extra-type'?[args[i+1]]:[]);
+const selected=new Set([...types].filter(([,name])=>extraTypes.includes(name)||name.startsWith('Torappu.Battle.')||name.startsWith('Torappu.FP')||['Torappu.LevelData','Torappu.SkillData','Torappu.SpData','Torappu.CharacterData','Torappu.AttributesData','Torappu.TSMath','Torappu.MathUtil','Torappu.PeriodicTimer','Torappu.PrecisePeriodicTimer'].some(prefix=>name===prefix||name.startsWith(prefix+'+'))).map(([i])=>i));
+// v29 method declarations: independently check each token before reading slot/flags.
+assert.equal(metaBytes.readUInt32LE(4),29,'Slot extraction currently supports metadata v29');
+const methodTable=metaBytes.readUInt32LE(8+5*8);
 const parameters=new Map();
 meta.parameters.forEach((row,index)=>{if(!parameters.has(row.method))parameters.set(row.method,[]);parameters.get(row.method).push({name:row.name,type:linked.parameter_types[index]?.name??null});});
 const methods=[];
 for(let index=0;index<meta.methods.length;index++){
   const method=meta.methods[index];
   if(!selected.has(method.declaring_type))continue;
+  const methodAt=methodTable+index*32;
+  assert.equal(metaBytes.readUInt32LE(methodAt+20),parsed.link.methodTokens[index]);
   methods.push({index,type:types.get(method.declaring_type),name:method.name,token:`0x${parsed.link.methodTokens[index].toString(16)}`,
+    slot:metaBytes.readUInt16LE(methodAt+28),flags:`0x${metaBytes.readUInt16LE(methodAt+24).toString(16)}`,
     ...linked.method_addresses[index],returnType:linked.return_types[index]?.name??null,parameters:parameters.get(index)??[]});
 }
 // Read the field-offset registration through independently checked PE mappings.
