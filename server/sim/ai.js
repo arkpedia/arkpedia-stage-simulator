@@ -512,7 +512,7 @@ export function compileRoute(route, rect = null, clock = null) {
  */
 function legField(b, r, c, k) {
   const g = b.grid;
-  const f = g.flowField(r, c);
+  const f = g.flowField(r, c, { touchBlockedCorner: b.flags.touchBlockedCorner });
   if (k >= 0 && f.dist[k] >= 0) return f;
   const f2 = g.flowField(r, c, { ignoreObstacles: true });
   if (k >= 0 && f2.dist[k] >= 0) return f2;
@@ -551,7 +551,8 @@ function planLeg(b, e, leg) {
     // The smoothed chain is line-of-sight clear from the tile CENTRE only. An enemy re-planning off-centre (pushed,
     // released by 诱导, an obstacle change mid-segment) first steps back to its tile centre when the straight line to
     // the first waypoint would cut a tile it cannot walk (a fence corner, a crate) — else it would walk inside it.
-    if (f && (e.x !== k % COLS || e.y !== ((k / COLS) | 0)) && !straightClear(b.grid, e.x, e.y, pts[0])) {
+    if (f && (e.x !== k % COLS || e.y !== ((k / COLS) | 0))
+      && !straightClear(b.grid, e.x, e.y, pts[0], b.flags.touchBlockedCorner)) {
       pts.unshift({ x: k % COLS, y: (k / COLS) | 0 });
     }
   }

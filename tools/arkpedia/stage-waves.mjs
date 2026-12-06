@@ -34,8 +34,16 @@ function sourceMovement(level, allowTunnels = false) {
 
 /** A movement review can preserve the compiled wave schedule for stages with scripted actors. */
 export function withReviewedStageTiming(level, program, review) {
-  if (review.movementOnly) return { ...program, movement: sourceMovement(level, true) };
-  return withStageActionClock(level, program, review);
+  const timed = review.movementOnly ? { ...program, movement: sourceMovement(level, true) }
+    : withStageActionClock(level, program, review);
+  if (review.touchBlockedCorner) {
+    if (!timed.movement || level.options?.steeringEnabled !== true
+      || level.routes.some(route => route.motionMode === 'WALK' && (route.allowDiagonalMove !== true
+        || route.visitEveryTileCenter !== false || route.visitEveryNodeCenter !== false)))
+      throw Error('Source movement does not support the reviewed corner traversal');
+    timed.movement.touchBlockedCorner = true;
+  }
+  return timed;
 }
 
 /** Opt-in client queue clock for reviewed unconditional waves.

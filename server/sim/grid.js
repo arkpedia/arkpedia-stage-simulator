@@ -267,20 +267,21 @@ export class Grid {
    * Flow field toward (er, ec). `allowDiagonal` false ⇒ line of sight only along a row or a column (every autochess
    * route allows diagonals). `ignoreObstacles` ⇒ blocks and crates are ignored (fallback when the goal is walled off).
    * `avoidObstacleLike` makes crates impassable for source selectors which require a reachable, unobstructed path.
+   * `touchBlockedCorner` allows a diagonal to touch one blocked side tile at a corner.
    * @returns {FlowField}
    */
-  flowField(er, ec, { allowDiagonal = true, ignoreObstacles = false, avoidObstacleLike = false } = {}) {
+  flowField(er, ec, { allowDiagonal = true, ignoreObstacles = false, avoidObstacleLike = false, touchBlockedCorner = false } = {}) {
     er |= 0; ec |= 0;
-    const ck = `${er},${ec},${allowDiagonal ? 1 : 0},${ignoreObstacles ? 1 : 0},${avoidObstacleLike ? 1 : 0}`;
+    const ck = `${er},${ec},${allowDiagonal ? 1 : 0},${ignoreObstacles ? 1 : 0},${avoidObstacleLike ? 1 : 0},${touchBlockedCorner ? 1 : 0}`;
     const hit = this._fields.get(ck);
     if (hit) return hit;
-    const f = this._buildField(er, ec, allowDiagonal, ignoreObstacles, avoidObstacleLike);
+    const f = this._buildField(er, ec, allowDiagonal, ignoreObstacles, avoidObstacleLike, touchBlockedCorner);
     if (this._fields.size >= FIELD_CACHE_MAX) this._fields.delete(this._fields.keys().next().value);
     this._fields.set(ck, f);
     return f;
   }
 
-  _buildField(er, ec, allowDiagonal, ignore, avoidObstacleLike = false) {
+  _buildField(er, ec, allowDiagonal, ignore, avoidObstacleLike = false, touchBlockedCorner = false) {
     const N = ROWS * COLS;
     const f = { dest: -1, dist: null, parent: null, pen: null, next: null, official: null, cost: null, len: null, version: this.version, allowDiagonal, ignore };
     if (!this.inBounds(er, ec) || avoidObstacleLike && !ignore && this.isObstacle(er, ec)) {
@@ -294,7 +295,9 @@ export class Grid {
     const pref = this._spfa(dest, ignore, unb, avoidObstacleLike);
     const dist = pref.dist; // the lexicographic relaxation leaves every distance the official one
     const walk = (r, c) => this.walkable(r, c, ignore) && (ignore || !(this.obstacle[r * COLS + c] & OB_CRATE));
-    const ray = allowDiagonal ? bresenhamClear : segmentClear;
+    const ray = !allowDiagonal ? segmentClear : touchBlockedCorner
+      ? (a, b, clear) => bresenhamClear(a, b, clear, true) && crossTiles(a, b, clear)
+      : bresenhamClear;
     const nextO = smoothChains(official.parent, dist, (a, b) => ray(a, b, walk), null);
     // preference smoothing (0.1.0's, playtest #2): the line of sight from n toward ancestor `to` may also cover a
     // non-blockable tile — the Bresenham footprint, corner tiles of a diagonal step included — only when that tile is on
@@ -476,7 +479,7 @@ function onSegment(a, b, c) {
 }
 
 /** Bresenham line of sight between tile keys a → b (client `_RaycastBresenhamLine`). */
-function bresenhamClear(a, b, clear) {
+function bresenhamClear(a, b, clear, touchBlockedCorner = false) {
   let r = (a / COLS) | 0, c = a - r * COLS;
   const r1 = (b / COLS) | 0, c1 = b - r1 * COLS;
   const dr = Math.abs(r1 - r), dc = Math.abs(c1 - c);
@@ -488,7 +491,10 @@ function bresenhamClear(a, b, clear) {
     let nr = r, nc = c;
     if (e2 > -dr) { err -= dr; nc += sc; }
     if (e2 < dc) { err += dc; nr += sr; }
-    if (nr !== r && nc !== c && !(clear(nr, c) && clear(r, nc))) return false;
+    if (nr !== r && nc !== c) {
+      const vertical = clear(nr, c), horizontal = clear(r, nc);
+      if (touchBlockedCorner ? !vertical && !horizontal : !vertical || !horizontal) return false;
+    }
     r = nr; c = nc;
     if (!clear(r, c)) return false;
   }
@@ -559,9 +565,9 @@ export function segmentTiles(a, b) {
 /**
  * Whether a straight move from (x, y) to the centre of tile p = {x: col, y: row} only crosses ground-walkable,
  * crate-free tiles (the start and end tiles excepted). Exact grid traversal (tile (r,c) spans c ± 0.5, r ± 0.5); a
- * line through a tile corner needs both side tiles clear (as the grid's Bresenham smoothing).
+ * line through a tile corner needs both side tiles clear unless the route allows touching one blocked corner.
  */
-export function straightClear(g, x, y, p) {
+export function straightClear(g, x, y, p, touchBlockedCorner = false) {
   let c = Math.round(x), r = Math.round(y);
   const dx = p.x - x, dy = p.y - y;
   const sc = dx > 0 ? 1 : -1, sr = dy > 0 ? 1 : -1;
@@ -572,7 +578,8 @@ export function straightClear(g, x, y, p) {
   for (let guard = 4 * COLS; guard > 0 && (r !== p.y || c !== p.x); guard--) {
     if (tx >= 1 && ty >= 1) break;
     if (Math.abs(tx - ty) < 1e-9) {
-      if (!clear(r, c + sc) || !clear(r + sr, c)) return false;
+      const horizontal = clear(r, c + sc), vertical = clear(r + sr, c);
+      if (touchBlockedCorner ? !vertical && !horizontal : !vertical || !horizontal) return false;
       c += sc; r += sr; tx += ddx; ty += ddy;
     } else if (tx < ty) { c += sc; tx += ddx; } else { r += sr; ty += ddy; }
     if (!clear(r, c)) return false;
