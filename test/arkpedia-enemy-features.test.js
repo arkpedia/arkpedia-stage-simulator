@@ -288,14 +288,31 @@ test('Punisher: every third attack stuns the target area for four seconds', () =
   const g = h.b.units.find(u => u.side === 'ally'), stun = g.buffs.find(b => b.status === 'stun');
   assert.ok(stun, 'the third attack stunned the area'); assert.equal(stun.duration, 4);
 });
-test('Technical Scout: camouflage is ignored only inside the reviewed reveal range', () => {
-  const key = 'enemy_1020_obsv', h = spawnAny(key, { seconds: 0.1 });
-  const e = h.b.units.find(u => u.side === 'enemy' && u.defId === key), guard = h.b.units.find(u => u.side === 'ally');
-  h.b.addBuff(guard, { key: 'test:camou', flags: { camou: true }, persist: true });
-  e.x = guard.x + 1; e.y = guard.y;
-  assert.equal(canTargetAlly(e, guard, true), true, 'revealed inside 3.3');
-  e.x = guard.x + 5;
-  assert.equal(canTargetAlly(e, guard, true), false, 'hidden outside the aura');
+test('Technical Scout detection exposes concealed Operators to another enemy until they leave the radius or the Scout dies', () => {
+  const key = 'enemy_1020_obsv';
+  const h = spawnAny(key, { seconds: .1, stats: { moveSpeed: 0 } });
+  const scout = enemy(h, key);
+  const operator = h.b.allyUnits[0];
+  const crossbowman = { side: 'enemy' };
+  h.b.addBuff(operator, { key: 'test:bush', flags: { camou: true } });
+
+  scout.x = operator.x + 3.4;
+  scout.y = operator.y;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
+
+  scout.x = operator.x + 3.2;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), true);
+
+  scout.x = operator.x + 3.4;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
+  scout.x = operator.x + 3.2;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), true);
+  h.b.dealDamage(null, scout, { amount: scout.hp + 1, type: 'true', sourceless: true });
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
 });
 test('Tiacauh: flat DEF while blocked and the reviewed melee multiplier', () => {
   const defKey = 'enemy_1093_ccsbr', h = spawnAny(defKey, { seconds: 0.1 });
@@ -516,12 +533,46 @@ test('1321: the BornBugs summoner drops Seeds of Withering', () => {
   h.b.on('enemySpawn', ({ enemy }) => { if (enemy.defId === 'enemy_1269_nhfly') seeds.push(enemy); });
   h.run(11); assert.ok(seeds.length >= 1, 'at least one seed spawned');
 });
-test('Sarkaz Caster lasso: the attack is 0.35x Arts and stuns for 20 s', () => {
-  const key = 'enemy_1022_dmage', h = spawnAny(key, { seconds: 0.1 }), e = enemy(h, key), guard = h.b.units.find(u => u.side === 'ally');
-  let hit = null; h.b.on('damaged', c => { if (c.source?.defId === key && c.target === guard) hit = c; });
-  h.runUntil(() => hit, 25);
-  assert.ok(hit); assert.equal(hit.dmg.type, 'arts'); assert.equal(hit.dmg.amount, e.s.atk * 0.35);
-  const stun = guard.buffs.find(b => b.status === 'stun'); assert.ok(stun); assert.equal(stun.duration, 20);
+test('Sarkaz Caster channels Arts damage once, then resumes ordinary attacks', () => {
+  const key = 'enemy_1022_dmage', h = spawnAny(key, { seconds: 0.1, autoFinish: false }), e = enemy(h, key);
+  const guard = h.b.units.find(u => u.side === 'ally');
+  const pulses = [], ordinaryHits = [];
+  h.b.on('damaged', c => {
+    if (c.source !== e || c.target !== guard) return;
+    if (c.dmg.tags?.includes('sarkazLasso')) {
+      assert.equal(c.dmg.type, 'arts');
+      assert.equal(c.dmg.amount, e.s.atk * 0.35);
+      pulses.push(h.b.time);
+    } else if (c.dmg.isAttack) ordinaryHits.push(c.dmg.amount);
+  });
+  h.runUntil(() => pulses.length > 0, 25);
+  assert.equal(pulses.length, 1);
+  assert.equal(guard.s.flags.stun, true);
+  const position = [e.x, e.y];
+  h.run(5);
+  assert.deepEqual([e.x, e.y], position);
+  assert.equal(ordinaryHits.length, 0);
+  h.runUntil(() => pulses.length === 20, 20);
+  assert.equal(pulses.length, 20);
+  assert.ok(pulses.every((t, i) => Math.abs(t - pulses[0] - i) < 1e-8));
+  assert.ok(!guard.s.flags.stun);
+  h.runUntil(() => ordinaryHits.length > 0, 12);
+  assert.equal(ordinaryHits[0], e.s.atk);
+  assert.equal(pulses.length, 20);
+});
+test('Silencing a Sarkaz Caster ends the chain and releases its target', () => {
+  const key = 'enemy_1022_dmage', h = spawnAny(key, { seconds: 0.1, autoFinish: false }), e = enemy(h, key);
+  const guard = h.b.units.find(u => u.side === 'ally');
+  let pulses = 0;
+  h.b.on('damaged', c => { if (c.source === e && c.dmg.tags?.includes('sarkazLasso')) pulses++; });
+  h.runUntil(() => pulses > 0, 25);
+  assert.equal(guard.s.flags.stun, true);
+  h.b.applyStatus(e, 'silence', { duration: 2 });
+  h.run(0.1);
+  assert.ok(!guard.s.flags.stun);
+  assert.ok(!e.findBuff('ab:sarkazLasso'));
+  h.run(5);
+  assert.equal(pulses, 1);
 });
 test('Rotchaser: the hit applies the Arts bleed, healing removes it', () => {
   const key = 'enemy_1270_nhstlk', h = spawnAny(key, { seconds: 0.1 }), guard = h.b.units.find(u => u.side === 'ally');

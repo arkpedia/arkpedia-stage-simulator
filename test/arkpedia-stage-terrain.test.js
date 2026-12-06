@@ -3,15 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
+import { canTargetAlly } from '../server/sim/targeting.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { compileStageTerrain } from '../shared/arkpedia/stage-terrain.js';
 const id = 'char_123_fang';
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
-function fixture() {
+function fixture(terrain) {
   const geometry = structuredClone(mvp.stage.geometry);
   geometry.waves = [];
   const type = geometry.tileLegend.length;
-  geometry.tileLegend.push({ key: 'tile_infection', height: 'low', walkable: true, deployable: 'melee', flyable: true,
+  geometry.tileLegend.push(terrain ?? { key: 'tile_infection', height: 'low', walkable: true, deployable: 'melee', flyable: true,
     blackboard: { atk: .5, attack_speed: 50, damage: 60, duration: 2 } });
   geometry.tileGrid[2][7] = type;
   const source = { ...mvp, stage: { ...mvp.stage, geometry, terrain: compileStageTerrain(geometry) } };
@@ -94,4 +95,98 @@ test('mixed terrain strengths require a separate priority/replacement implementa
   geometry.tileGrid[2][6] = geometry.tileLegend.length;
   geometry.tileLegend.push(tile);
   assert.throws(() => compileStageTerrain(geometry), /mixed Active Originium/);
+});
+
+test('Anti-Air Rune reduces attack speed and scales aerial damage before defense', () => {
+  const { b } = fixture({ key: 'tile_gazebo', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { atk_scale: 1.7, attack_speed: -20 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const air = b.spawnEnemy('enemy_1007_slime', { pos: [2, 5] });
+  const ground = b.spawnEnemy('enemy_1007_slime', { pos: [2, 4] });
+  air.motion = 'FLY';
+  assert.ok(air.isFlying);
+
+  near(u.findBuff('terrain:tile-effect').mods.aspd, -20);
+  const attack = { amount: 100, type: 'phys', isAttack: true, canDodge: false };
+  const def = ground.s.def;
+  const baseDamage = Math.max(100 - def, 5);
+  near(b.dealDamage(u, air, attack), Math.max(170 - def, 8.5));
+  near(b.dealDamage(u, ground, attack), baseDamage);
+
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  assert.equal(u.findBuff('terrain:tile-effect') ?? null, null);
+  near(b.dealDamage(u, air, attack), baseDamage);
+});
+
+test('Medical Rune adds the level’s max-HP regeneration to existing regeneration', () => {
+  const { b } = fixture({ key: 'tile_healing', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO: .03 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  b.addBuff(u, { key: 'test:regeneration', mods: { hpRegenRatio: .07 } });
+  u.hp = u.s.maxHp / 2;
+  const start = u.hp;
+  near(u.s.hpRegen, u.s.maxHp * .10);
+  advance(b, 1);
+  near(u.hp - start, u.s.maxHp * .10);
+
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  near(u.s.hpRegen, u.s.maxHp * .07);
+});
+
+test('Bush camouflage prevents ranged selection while preserving ordinary damage', () => {
+  const { b } = fixture({ key: 'tile_grass', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const enemy = b.spawnEnemy('enemy_1007_slime', { pos: [2, 5] });
+  assert.equal(canTargetAlly(enemy, u, true), false);
+  const hp = u.hp;
+  b.dealDamage(enemy, u, { amount: 100, type: 'true', isSplash: true });
+  near(hp - u.hp, 100);
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  assert.equal(canTargetAlly(enemy, u, true), true);
+});
+
+test('Defense Rune adds its level value before percentage DEF and ends on leaving', () => {
+  const { b } = fixture({ key: 'tile_defup', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { def: 200 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const enemy = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  assert.equal(enemy.findBuff('terrain:tile-effect'), null);
+  near(u.s.def, u.base.def + 200);
+
+  b.addBuff(u, { key: 'test:defense-skill', mods: { defPct: 0.5 } });
+  near(u.s.def, (u.base.def + 200) * 1.5);
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  near(u.s.def, u.base.def * 1.5);
+});
+
+test('Heated Path eruptions damage ground occupants on both sides at level intervals', () => {
+  const { b } = fixture({ key: 'tile_volcano', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { cd_min: 2, cd_max: 2, damage: 200 } });
+  advance(b, 1.5);
+  const ally = b.deployOperator(id, 2, 7, 'RIGHT');
+  const ground = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  const air = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  air.motion = 'FLY';
+  for (const unit of [ally, ground, air]) {
+    unit.base.moveSpeed = 0;
+    unit.markDirty();
+    b.addBuff(unit, { key: 'test:disarm', flags: { disarm: true } });
+  }
+  const [allyHp, groundHp, airHp] = [ally.hp, ground.hp, air.hp];
+
+  advance(b, 0.6);
+  near(allyHp - ally.hp, 200);
+  near(groundHp - ground.hp, 200);
+  near(airHp - air.hp, 0);
+
+  assert.ok(b.relocate(ally, 2, 6));
+  advance(b, 2);
+  near(allyHp - ally.hp, 200);
+  near(groundHp - ground.hp, 400);
+  near(airHp - air.hp, 0);
 });

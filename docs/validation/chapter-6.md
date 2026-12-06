@@ -1,0 +1,64 @@
+# Episode 6 battle validation
+
+## 6-1 Deadlock
+
+In the live no-deployment Practice run, there were zero leaks at 40 DP,
+one at 42, two at 47, three at 58 and four at 62 and 70. The last Soldier
+ended the run around 61 seconds. The original action queue and movement
+give arrival times of 31.23, 35.27, 48.33, 51.40 and 60.50 seconds.
+The previous bundle leaked at 26.97, 30.97, 43.97, 46.97 and 55.97 seconds.
+
+Practice and the candidate replay defeated all 46 enemies with all five
+lives. Both lost Exusiai and Steward. Steward displayed 576 ATK in
+Practice, corresponding to 575.58 with his talent in the replay.
+
+## 6-2 Misunderstandings
+
+With no deployments, Practice had three lives at 41 DP, two at 43 DP,
+and one at 49 and 60 DP. The final Soldier reached the objective around
+53 seconds. The original clock gives arrivals at 33.07, 37.10 and 53.23
+seconds. The previous bundle reached the objectives at 28.37, 32.37
+and 48.37 seconds.
+
+In the six-operator Practice run, Lappland displayed 752 ATK before
+Wolf Spirit and 1,654 while it was active. The replay gave 752 and
+1,654.4. Practice also displayed 2,492 HP with Shu's squad talent,
+matching the replay. Both runs cleared. Practice earned two stars
+after reaching 54 of 55 defeats with all three lives. The replay
+defeated all 55 without leaks. The final wave remains unmatched.
+
+## 6-3 Lost at Once
+
+Practice starts with 5 DP. Without deployments, the first Soldier had
+yet to reach the exit at 50 DP. One had reached it at 60 DP, two at
+68 DP and the third ended the run before the next sample. The original
+action queue and movement give arrivals at 49.50, 57.53 and 64.57
+seconds. The previous bundle gave 39.17, 47.17 and 54.17 seconds.
+
+With Mountain, Wis'adel, Shu and Exusiai, Practice and three candidate
+replays cleared all 26 enemies without leaks. An Enraged Possessed
+Soldier defeated Shu at the right turn in Practice and in all three
+replays. The comparison used the observed deployments and estimated
+inputs derived from the DP counter.
+
+## 6-4 Festering Scars
+
+Two no-deployment Practice runs had all three lives at 40 DP. The
+second control then lost two lives at 41 DP and failed a few seconds
+later. The original movement speed and checkpoints give arrivals at
+30.73, 31.00 and 34.73 seconds. The previous bundle gave 25.00, 27.33
+and 31.00. The patch preserves the wave schedule and uses the original
+teleporter checkpoints.
+
+A Thrower projectile brought Beagle from 2,279 to 2,165 HP in Practice.
+The replay displayed the same HP values and recorded 114.2 damage.
+The late fight remains unmatched. Practice lost all three lives after
+reaching 47 of 55 with three lives, while the approximate replay cleared
+all 55.
+
+## 6-5 Who to Kill?
+
+Without deployments, Practice had no leaks at 31 DP, one at 35 and
+42 DP, two at 46 DP, and then ended. The original action queue and
+movement give arrivals at 28.20, 39.30 and 44.33 seconds. The previous
+bundle gave 24.17, 32.90 and 37.90 seconds.

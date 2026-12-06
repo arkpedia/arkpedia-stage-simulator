@@ -19,7 +19,7 @@ function make(opts={},more=[]){
  const src=structuredClone(data);src.stage.geometry.waves[0].spawns=[];src.stage.battle.dp_per_second=0;
  const b=new StandardBattle(src,{operators:[build(EX,opts),...more.map(id=>build(id))]});b.autoFinish=false;b.recordEvents=true;b.setViewport('fullscreen-workspace');
  b.grid.tiles=b.grid.tiles.map(t=>({...t,height:'LOW',build:'ALL',pass:'ALL'}));b.rng.pick=xs=>xs[0];
- const deploy=(id=EX,row=3,col=4,dir='RIGHT')=>{b.addDp('arkpedia',99);const u=b.deployOperator(id,row,col,dir);assert.ok(u);u.atkCd=1000;u.skill.rule='NEVER';return u;};
+ const deploy=(id=EX,row=3,col=4,dir='RIGHT')=>{b.addDp('arkpedia',99);const u=b.deployOperator(id,row,col,dir);assert.ok(u);u.atkCd=1000;if(opts.suppressAuto!==false)u.skill.rule='NEVER';return u;};
  return{b,deploy};
 }
 function enemy(b,{x=5,y=3,hp=100000,def=0,fly=false}={}){
@@ -49,6 +49,15 @@ test('all thirty skill/rank builds retain native SP types, costs and full skills
  for(let skill=0;skill<3;skill++)for(let rank=1;rank<=10;rank++){
   const{b,deploy}=make({skill,rank}),u=deploy(),l=data.operators[EX].skills[skill].levels[rank-1];assert.equal(u.skill.id,configs[EX].skillIds[skill]);assert.equal(u.skill.noSkill,false);near(u.skill.spCost,l.spData.spCost);assert.equal(u.skill.spType,skill===0?'attack':'time');assert.equal(u.skill.manual,skill===1);assert.deepEqual(b.errors,[]);
  }
+});
+test('Exusiai S3 activates and cycles at full SP without a target',()=>{
+ const{b,deploy}=make({skill:2,suppressAuto:false}),u=deploy();
+ advance(b,u.skill.spCost-u.skill.initSp+.1);
+ assert.equal(u.skill.activations,1);
+ assert.equal(u.skill.active,true);
+ advance(b,15+30+.4);
+ assert.equal(u.skill.activations,2);
+ assert.equal(u.skill.active,true);
 });
 test('selected promotion/potential talents apply self ASPD/ATK/HP once without generic duplicates',()=>{
  for(const[elite,potential,speed,atk,hp]of[[0,1,0,0,0],[1,1,6,0,0],[1,3,9,0,0],[2,1,12,.06,.1],[2,3,15,.06,.1],[2,6,15,.08,.13]]){

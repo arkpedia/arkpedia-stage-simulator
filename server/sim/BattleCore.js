@@ -36,7 +36,7 @@ import { Unit } from './units.js';
 import { makeBuff, STATUS, RESIST_STATUSES } from './buffs.js';
 import { dealDamage as pipeDamage, heal as pipeHeal, applyHpLoss, makeDamageInfo, reduceElement, palsyBuff, elementView, leaderHitCancelled } from './damage.js';
 import { absoluteRangeKeys, canTargetEnemy, extendedGrid, evadesGround, enemyStealthed, stealthOffKey, characterLikeTarget } from './targeting.js';
-import { bodyKeys, bodyInKeys, bodyInRadius } from './body.js';
+import { bodyKeys, bodyInKeys, bodyInRadius, circleInKeys } from './body.js';
 import { normDir, mirrorDir, localOrder, localBefore } from './dir.js';
 import { ProjectileSystem } from './projectiles.js';
 import { stampFear } from './fear.js';
@@ -1781,6 +1781,15 @@ export class Battle {
       const b = this._eb[keys[i]];
       if (!b || !b.length) continue;
       for (const e of b) if (e.alive && (!e.hitArea || !out.includes(e)) && canTargetEnemy(attacker, e, profile)) out.push(e);
+    }
+    const radius = profile?.enemyRangeCollisionRadius;
+    if (radius > 0) {
+      // Point-based buckets still serve tile effects. A reviewed attack can
+      // acquire a regular enemy whose body crosses the edge of its range.
+      for (const enemy of this.enemies) {
+        if (!enemy.hitArea && !out.includes(enemy) && canTargetEnemy(attacker, enemy, profile)
+          && circleInKeys(enemy, keys, radius)) out.push(enemy);
+      }
     }
     return out;
   }

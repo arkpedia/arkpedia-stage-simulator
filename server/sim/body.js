@@ -80,6 +80,16 @@ export function bodyInKeys(u, keys) {
   return false;
 }
 
+/** Does a circular body overlap any square in the attack range? */
+export function circleInKeys(u, keys, radius) {
+  for (const key of keys) {
+    const dx = Math.max(0, Math.abs(u.x - key % COLS) - .5);
+    const dy = Math.max(0, Math.abs(u.y - Math.floor(key / COLS)) - .5);
+    if (dx * dx + dy * dy <= radius * radius + 1e-9) return true;
+  }
+  return false;
+}
+
 /** Distance (tiles) from point (x, y) to the unit's body: its position, or its rectangle (0 inside). */
 export function bodyDist(u, x, y) {
   const R = hitRect(u);

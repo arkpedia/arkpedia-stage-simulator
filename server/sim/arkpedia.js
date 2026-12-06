@@ -14,7 +14,7 @@ import { registerOriginiumPollution } from './content/arkpedia-originium-polluti
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Standard-stage commands around Stronghold's combat primitives. Nothing in this module enters the private host.
 import { customizeRegularOperator, installRegularOperator, operatorServicesFor } from './content/arkpedia-operator-runtime.js';
-import { installStageTerrain } from './content/arkpedia-stage-terrain.js';
+import { installStageTileEffects, installStageTerrain } from './content/arkpedia-stage-terrain.js';
 import { installStageEnvironments } from './content/arkpedia-stage-environments.js';
 import { stageCardBaseCost, stageCardRespawnTime } from './content/arkpedia-stage-card-cost.js';
 import { stageCardDeploymentBlocked, stageCardMultiplier, stageDeviceSkillCost } from '../../shared/arkpedia/stage-card-rules.js';
@@ -305,6 +305,7 @@ export class StandardBattle extends Battle {
     installEnemyFeatures(this);
     installNativeStageRules(this, data.stage.rules);
     installStageTerrain(this, data.stage.terrain);
+    installStageTileEffects(this, data.stage.geometry);
     this.addDp('arkpedia', startingVanguardDp);
     services.installMedicSquad({ battle: this, records: chess });
     services.installGuardSixStarSquad({ battle: this, records: chess });

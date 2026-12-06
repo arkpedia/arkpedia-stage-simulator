@@ -91,8 +91,26 @@ export const basicEnemyAbilities=Object.freeze({
   meleeAttackScale: ({ scale }) => ({
     hitOut(c, b, e) { if (c.dmg.isAttack && e.blockedBy && scale > 0) c.dmg.amount *= scale; },
   }),
-  // Technical Scout: its ranged selection may target camouflaged/stealthed allies inside the reviewed radius.
-  revealCamouflage: ({ range }) => ({ spawn(b, e) { e.profile.revealRange = range; } }),
+  // A Technical Scout exposes Operators to other enemies while they remain within its detection radius.
+  revealCamouflage: ({ range }) => {
+    const key = e => `ab:scoutReveal:${e.id}`;
+    const sync = (b, e) => {
+      for (const unit of b.allyUnits) {
+        const marker = unit.findBuff(key(e));
+        const inRange = !e.hidden && unit.alive && unit.deployed && !unit.hidden
+          && Math.hypot(unit.x - e.x, unit.y - e.y) <= range;
+        if (inRange && !marker) b.addBuff(unit, { key: key(e), source: e, flags: { reveal: true } });
+        if (!inRange && marker) b.removeBuff(unit, marker);
+      }
+    };
+    return {
+      spawn: sync,
+      tick: sync,
+      death(_ctx, b, e) {
+        for (const unit of b.allyUnits) b.removeBuff(unit, key(e));
+      },
+    };
+  },
   // Vampire: up to maxTargets ordinary targets; every accepted ordinary hit heals the enemy for healScale × its
   // post-mitigation damage.
   vampireOnHit: ({ maxTargets, healScale }) => ({

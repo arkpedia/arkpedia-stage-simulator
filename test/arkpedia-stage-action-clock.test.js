@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { withStageActionClock, sortClientQueue } from '../tools/arkpedia/stage-waves.mjs';
+import { withReviewedStageTiming, withStageActionClock, sortClientQueue } from '../tools/arkpedia/stage-waves.mjs';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
@@ -27,6 +27,110 @@ test('reviewed client sorting preserves time order but exchanges equal-time iden
   assert.deepEqual(queue.map(x => x.id), ['d', 'b', 'a', 'c']);
   assert.deepEqual(sortClientQueue([]), []);
 });
+
+test('1-12 uses the reviewed portal routes without replacing the wave schedule', async () => {
+  const finale = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '1-12'));
+  const review = reviews.sources[finale.rules.source.gitBlob];
+  const { movement, ...base } = finale.waveProgram;
+  const level = {
+    options: { moveMultiplier: 0.5 },
+    routes: [{ checkpoints: [{ type: 'DISAPPEAR' }, { type: 'WAIT_FOR_SECONDS' }, { type: 'APPEAR_AT_POS' }] }],
+  };
+  assert.deepEqual(movement, { multiplier: 0.5, routes: 'original-checkpoints' });
+  assert.deepEqual(withReviewedStageTiming(level, base, review), finale.waveProgram);
+  assert.equal(base.waves.some(wave => wave.fragments.some(fragment => fragment.executionClock)), false);
+});
+
+test('3-7 publishes the original movement speed and late wave action queue', async () => {
+  const roar = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '3-7'));
+  const fragments = roar.waveProgram.waves[0].fragments;
+  assert.deepEqual(roar.waveProgram.movement, { multiplier: 0.5, routes: 'original-checkpoints' });
+  assert.deepEqual(fragments.map(fragment => fragment.executionClock.durationFrames), [728, 960, 1336, 1918, 2303]);
+  assert.deepEqual(fragments.at(-1).executionClock.spawnFrames.slice(-2), [[1665, 1696], [2117, 2150]]);
+});
+
+for (const { id, time, life, column, row } of [
+  { id: '4-1', time: 20.2, life: 5, column: 7, row: 4 },
+  { id: '4-3', time: 23.4, life: 3, column: 4, row: 4 },
+]) {
+  test(`${id} keeps the first enemy on the upper approach at the opening deployment checkpoint`, async () => {
+    const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+      .load(manifest.stages.find(entry => entry.id === id));
+    const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+    const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+    while (battle.time < time && !battle.finished) battle.step();
+
+    assert.equal(battle.life, life);
+    const [enemy] = battle.enemies;
+    assert.equal(Math.round(enemy.x), column);
+    assert.equal(Math.round(enemy.y), row);
+    assert.deepEqual(battle.errors, []);
+  });
+}
+
+test('5-1 has one objective loss at the live 50-DP checkpoint with no deployments', async () => {
+  const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '5-1'));
+  const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  const leaks = [];
+  battle.on('enemyLeak', ({ enemy }) => leaks.push({ id: enemy.defId, row: Math.round(enemy.y) }));
+
+  while (battle.time < 40.5 && !battle.finished) battle.step();
+
+  assert.equal(battle.life, 4);
+  assert.deepEqual(leaks, [{ id: 'enemy_1037_lunsbr', row: 4 }]);
+  assert.deepEqual(battle.errors, []);
+});
+
+const breaker = 'enemy_1039_breakr';
+const soldier = 'enemy_1037_lunsbr';
+const drone = 'enemy_1005_yokai_2';
+for (const { id, checkpoints, expectedLeaks, timeLimit } of [
+  { id: '5-3', checkpoints: [[27.5, 3], [30.5, 2], [38.5, 1], [44.5, 1], [47, 0]],
+    expectedLeaks: [[breaker, 30], [breaker, 38], [breaker, 46]] },
+  { id: '5-4', checkpoints: [[24.5, 3], [26.5, 2], [34.5, 1], [39.5, 1], [42.5, 0]],
+    expectedLeaks: [[soldier, 25], [soldier, 33], [soldier, 41]] },
+  { id: '5-5', checkpoints: [[42.5, 3], [49.5, 1], [64.5, 1], [70, 0]],
+    expectedLeaks: [[soldier, 45], [soldier, 48], [drone, 68]],
+    timeLimit: Infinity },
+  { id: '5-7', checkpoints: [[26.5, 3], [29.8, 2], [30.2, 1], [30.8, 0]],
+    expectedLeaks: [['enemy_1007_slime_3', 29], ['enemy_1007_slime_3', 30], ['enemy_1007_slime_3', 30]] },
+  { id: '5-9', checkpoints: [[24.1, 3], [24.8, 2], [29.5, 2], [31.5, 1], [33.8, 0]],
+    expectedLeaks: [[soldier, 24], [soldier, 30], [soldier, 33]] },
+  { id: '5-10', checkpoints: [[39.5, 3], [43.5, 2], [48.5, 2], [51.5, 1], [54.5, 1], [57, 0]],
+    expectedLeaks: [['enemy_1043_zomsbr', 42], ['enemy_1043_zomsbr', 49], ['enemy_1043_zomsbr', 56]] },
+  { id: '6-1', checkpoints: [[30.5, 5], [32.5, 4], [37.5, 3], [48.8, 2], [52.5, 1], [60.2, 1], [61, 0]],
+    expectedLeaks: [[soldier, 31], [soldier, 35], [soldier, 48], [soldier, 51], [soldier, 60]] },
+  { id: '6-2', checkpoints: [[31.5, 3], [33.5, 2], [39.5, 1], [50.5, 1], [54.5, 0]],
+    expectedLeaks: [[soldier, 33], [soldier, 37], [soldier, 53]] },
+  { id: '6-3', checkpoints: [[45.5, 3], [55.5, 2], [63.5, 1], [66.5, 0]],
+    expectedLeaks: [['enemy_1043_zomsbr', 49], ['enemy_1043_zomsbr', 57], ['enemy_1043_zomsbr', 64]] },
+  { id: '6-4', checkpoints: [[28.5, 3], [30.5, 3], [31.5, 1], [36, 0]],
+    expectedLeaks: [['enemy_1000_gopro_3', 30], ['enemy_1007_slime_3', 31], ['enemy_1000_gopro_3', 34]] },
+  { id: '6-5', checkpoints: [[26.5, 3], [30.5, 2], [37.5, 2], [41.5, 1], [45, 0]],
+    expectedLeaks: [['enemy_1063_rageth', 28], ['enemy_1043_zomsbr', 39], ['enemy_1043_zomsbr', 44]] },
+]) {
+  test(`${id} opening enemies reach the exit in the observed Practice windows`, async () => {
+    const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+      .load(manifest.stages.find(entry => entry.id === id));
+    const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+    const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+    const leaks = [];
+    battle.on('enemyLeak', ({ enemy }) => leaks.push([enemy.defId, Math.floor(battle.time)]));
+
+    for (const [time, expectedLife] of checkpoints) {
+      while (battle.time < time && !battle.finished) battle.step();
+      assert.equal(battle.life, expectedLife, `At ${time}s`);
+    }
+
+    if (timeLimit != null) assert.equal(battle.timeLimit, timeLimit);
+    assert.deepEqual(leaks, expectedLeaks);
+    assert.deepEqual(battle.errors, []);
+  });
+}
 
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);
