@@ -164,6 +164,48 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-1.md",
       "validationStatus": "recorded-game-check"
+    },
+    "8b59f0ef7a9bb342f1040f612ad3ebb2e7a97433": {
+      "stage": "1-3",
+      "birthDelays": {
+        "enemy_1030_wteeth": 0,
+        "enemy_1007_slime": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1028_mocock": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "1c22dc2f2912d93ead84a87a86c8571f0fab6cf0": {
+      "stage": "1-5",
+      "birthDelays": {
+        "enemy_1027_mob": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1005_yokai": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1028_mocock": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "3a1f878d189a674228074464781b90e65836c9e9": {
+      "stage": "1-6",
+      "birthDelays": {
+        "enemy_1007_slime_2": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1030_wteeth": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "live-game-check"
     }
   }
 }

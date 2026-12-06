@@ -5,6 +5,7 @@ import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import clock from '../data/arkpedia-rangers-attack-clock.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
+import { acquireTargets } from '../server/sim/ai.js';
 import { createOperatorRuntime } from '../server/sim/content/arkpedia-operator-runtime.js';
 
 function fixture() {
@@ -43,6 +44,22 @@ test('Rangers creates an arrow after the ASPD-scaled marker and damage follows p
     if (i) assert.ok(Math.abs(h.starts[i] - h.starts[i - 1] - 27 / 30) < 1e-8);
   }
   assert.deepEqual(h.b.errors, []);
+});
+
+test('Rangers acquires a drone by its collider at the edge of the last range tile', () => {
+  const h = fixture();
+  h.run(h.b.dt);
+  const [enemy] = h.b.enemies;
+  enemy.motion = 'FLY';
+  enemy.y = 4;
+  enemy.x = 7.55;
+  h.b._buildEnemyIndex();
+  assert.deepEqual(acquireTargets(h.b, h.u, h.u.profile), [enemy]);
+  assert.equal(h.b.anyEnemyInKeys(h.u.rangeKeys), false);
+
+  enemy.x = 7.61;
+  h.b._buildEnemyIndex();
+  assert.deepEqual(acquireTargets(h.b, h.u, h.u.profile), []);
 });
 
 test('retreat before the marker cancels the arrow and its damage', () => {

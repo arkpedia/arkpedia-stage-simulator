@@ -35,3 +35,73 @@ dialogue was skipped on this already-cleared stage. Plume's Swift Strike α
 raised her displayed ATK from 253 to 268. The simulator applied 268.18 ATK,
 the rank-one attack-speed bonus, and the 25-second duration. The two route
 groups were covered by the supplied operators on both sides.
+
+## 1-3 two-lane replay
+
+The timed repeat cleared 36 enemies with zero leaks and 10 life in LDPlayer
+and in the simulator. Fang held the north lane and Shu held the south.
+Rangers and Wis'adel covered the approach from the middle platform. The
+first slug in the final group became visible around 112.6 s. The final
+soldier and second slug appeared around 113.6–113.7 s. The source action
+clock schedules those three births at 112.53, 113.57 and 113.60 s. The
+previous clock scheduled them at 111, 112 and 112 s. The repeat's third
+star was confirmed after the result animation settled.
+
+Wis'adel's S3 again loaded six rounds and summoned two additional Shadows.
+The late ammo sequence still differs. Several simulator seeds with the
+observed initial Shadow tile reproduce the clear, but the tested seeds
+expend only four or five rounds before battle end. The capture shows the
+game using all six. This result verifies the stage's spawn checkpoints and
+clear, with the later shot timing left open.
+
+## 1-4 three-lane replay
+
+Both runs cleared 39 enemies with zero leaks and 10 life. La Pluma used
+Elite 2 level 65, potential 6 and Reap at Mastery 3. Build values matched
+in both runs (706 ATK, 464 DEF, 2,177 HP and 20 DP). Reap was ready with
+40 SP, raised her displayed ATK to 1,200 and locked recovery at 0/40
+during the skill. The simulator applied 1,200.2 ATK and a 25-second
+duration. The focused engine tests also passed for the strict per-target
+below-half-HP bonus, kill-based ASPD stacks and the Reaper self-heal.
+
+## 1-5 anti-air repeat
+
+The first live run cleared all 57 enemies. Its simulator replay leaked
+the early northern Hound and five Monster Mk II drones. Each leaked drone
+had 18 HP after two 391-damage arrows from Rangers.
+
+The recorded repeat deliberately left Rangers as the only anti-air operator.
+The north drone took three hits, about 0.9 seconds apart, with the third hit
+landing past the edge of the last tile in Rangers' range. Attack selection
+now lets Rangers acquire a regular enemy when its 0.1-tile body overlaps a
+range square. Tile-based skill triggers retain their existing point rules.
+The original stage clock puts the first drone near 70.5 s, consistent with
+the game and roughly 2.5 s later than the previous schedule.
+
+The corrected replay of the recorded repeat hit the first northern drone at
+84.93, 85.83 and 86.73 battle seconds. It matched the game's 56 defeats,
+one early Hound leak and 9 life. The visible hit timing retains a residual
+of several tenths of a second. The first run's later placement was too close
+to the Hound's block boundary to use as a frame-accurate checkpoint.
+
+[PRTS documentation of enemy collision size and attack targeting](https://prts.wiki/w/单位碰撞面积)
+
+## 1-6 roadblock routing
+
+A roadblock at row 3, column 3 redirected both entrances to the eastern
+approach. Fang, La Pluma, Rangers and Wis'adel held that approach without
+manual skill activation. The game and corrected simulator defeated all 79
+enemies with 8 life remaining. The previous simulator sent the first slug
+into the roadblock, lost the device, and leaked eight enemies for a defeat.
+With original route controls, the collision-aware flow field routed enemies
+around the roadblock and it received no damage. The comparison verifies
+routing and the clear without establishing a frame-by-frame spawn timeline.
+
+## 1-7 Stun Generator
+
+Both the game and the simulator cleared 41 enemies with 10 life. In the
+game, EMP Blast spent 10 DP and the generator withdrew after the pulse.
+The in-game skill panel described a seven-second stun. The simulator's
+device tests verify the 0.75-second release, 1,000 Arts damage at level 10
+before RES, stun application and the one-use withdrawal. Exact targets at
+the live activation were not established.
