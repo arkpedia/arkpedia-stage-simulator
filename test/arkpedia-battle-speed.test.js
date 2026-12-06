@@ -74,6 +74,7 @@ test('app.js pick/confirmFacing deploy operator and clear focus, click deployed 
     pending: null,
     battleError: '',
     landscapeRequired: false,
+    paused: false,
     copyFlow: null,
     flowingShapeDeck,
     drawHud: () => {},
@@ -88,7 +89,7 @@ test('app.js pick/confirmFacing deploy operator and clear focus, click deployed 
   runInContext(
     fn('selectedEntry', 'placementError')
       + fn('placementError', 'battleReadouts').split('const statIcon')[0]
-      + fn('pick', 'summonDetails')
+      + fn('submitBattleInput', 'summonDetails')
       + fn('confirmFacing', 'layoutFacing'),
     context,
   );
@@ -99,8 +100,12 @@ test('app.js pick/confirmFacing deploy operator and clear focus, click deployed 
   assert.deepEqual({ row: context.pending.row, col: context.pending.col, dir: context.pending.dir }, { row: 2, col: 7, dir: null });
   assert.equal(context.selected, opId);
 
-  // Confirming facing deploys the operator and immediately clears selected and pending.
+  // Confirming facing queues deployment for the next battle tick during play.
   runInContext("confirmFacing('RIGHT')", context);
+  assert.equal(Boolean(battle.bench[opId].unit?.alive), false);
+  assert.equal(context.selected, opId);
+  assert.ok(context.pending);
+  battle.step();
   const deployed = battle.bench[opId].unit;
   assert.ok(deployed?.alive);
   assert.equal(context.selected, null);
