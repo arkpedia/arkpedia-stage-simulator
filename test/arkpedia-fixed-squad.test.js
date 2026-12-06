@@ -3,6 +3,9 @@
 // those builds even when the caller passes different selections.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import manifest from '../data/arkpedia-library.json' with { type: 'json' };
+import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import stage from '../data/arkpedia-stage-1-2.json' with { type: 'json' };
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { fixedSquadBuilds, recordFor } from '../shared/arkpedia/loadout.js';
@@ -45,5 +48,27 @@ test('the final fixed-squad potential rank discounts deployment costs', () => {
   for (const build of builds) {
     assert.equal(build.potential, 6);
     assert.equal(recordFor(build, context).stats.cost, liveCosts.get(build.id));
+  }
+});
+
+test('6-7 supplies the fixed-squad stats shown in the game', async () => {
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL('..' + url, import.meta.url))));
+  const level = await loader.load(manifest.stages.find(entry => entry.id === '6-7'));
+  const context = {
+    ...mvp,
+    stage: level,
+    operators: { ...mvp.operators, ...level.operators },
+    enemies: { ...mvp.enemies, ...level.enemies },
+  };
+  const battle = new StandardBattle(context, { operators: [] });
+  for (const [id, expected] of [
+    ['char_123_fang', [325, 330, 1325, 8]],
+    ['char_367_swllow', [523, 135, 1306, 13]],
+    ['char_017_huang', [691, 366, 2305, 24]],
+    ['char_187_ccheal', [424, 162, 1446, 18]],
+    ['char_002_amiya', [644, 113, 1684, 19]],
+  ]) {
+    const { atk, def, maxHp } = recordFor(battle.bench[id].build, context).stats;
+    assert.deepEqual([atk, def, maxHp, battle.cost(id)], expected, id);
   }
 });

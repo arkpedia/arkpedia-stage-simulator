@@ -321,7 +321,8 @@ export async function prepareStageWaves({ root, rules, compiledRules, geometry, 
   if (Object.keys(level.branches ?? {}).some(key => !Object.hasOwn(compiledBranches, key)))
     throw Error('Missing original branch program');
   const resolved = resolveStageWaveRoutes(level, geometry);
-  const predefined = compilePredefinedOperators(level, resolved, operators, compiledRules);
+  const clockReview = actionClockReviews.sources[rules.source.gitBlob];
+  const predefined = compilePredefinedOperators(level, resolved, operators, compiledRules, clockReview?.fixedSquadFavorPhase);
   if (predefined?.squadMode === 'player') {
     // Our ordinary bench is keyed by operator identity. The reviewed source
     // excludes these trial identities from the player's squad, preventing an
@@ -340,7 +341,6 @@ export async function prepareStageWaves({ root, rules, compiledRules, geometry, 
   const deviceAliases = [...devices.filter(d => stageDeviceSpec(d)?.scheduled || d.scheduledActivation && stageDeviceSpec(d)?.activatable).map(d => d.alias), ...turrets.devices.map(d => d.alias), ...hiddenCards];
   let waveProgram = compileStageWaves(level, resolved, compiledRules, predefined, deviceAliases);
   if (Object.keys(compiledBranches).length) waveProgram.branches = compiledBranches;
-  const clockReview = actionClockReviews.sources[rules.source.gitBlob];
   if (clockReview) {
     waveProgram = withReviewedStageTiming(level, waveProgram, clockReview);
     const path = 'data/arkpedia-stage-action-clock-review.json';

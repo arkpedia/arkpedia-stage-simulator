@@ -75,3 +75,8 @@ The fixed squad in the game also showed deployment costs of 8 for
 Fang, 16 for Beagle and 28 for Lava. Their stage entries carry original
 potential rank 5. Translating that to operator potential 6 gives the
 same deployment costs in the simulator.
+
+Fixed-squad previews gave Fang 330 DEF, GreyThroat 523 ATK, Blaze
+691 ATK and 366 DEF, Gavial 424 ATK and 162 DEF, and Amiya 644 ATK
+and 1,684 HP. These values match the full combat trust phase.
+The reviewed 6-7 card data uses that phase for its supplied operators.
