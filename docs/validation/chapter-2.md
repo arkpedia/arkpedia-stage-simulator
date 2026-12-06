@@ -50,3 +50,30 @@ simulator handled 21 enemies by the 86-DP checkpoint and defeated all 52
 with 5 life. Both roadblocks were still standing at the last live battle
 checkpoint. The previous movement sent enemies through the blocked route
 and lost all five life after 18 defeats.
+
+## 2-4 solo Mountain
+
+The game cleared with two stars. At 82 DP it had five defeats and full
+life. The previous simulator had seven defeats at that checkpoint, and
+the candidate original clock had five throughout the 82-DP interval.
+All eight tested seeds cleared with full life under both schedules,
+so the later live leak remains unresolved.
+
+## 2-5 stationary casters
+
+Both runs cleared all 40 enemies with 3 life. Fang, La Pluma and Shu fell
+during combat in both runs. Mountain and Wiš’adel held the remaining
+waves. Explosive Dawn showed 2,201 ATK, spawned two additional Shadows on
+the same tiles as the replay, and spent its first round. The simulator
+applied 2,200.8 ATK and decremented the six-round gauge on shot release.
+The sampled early and mid-stage defeat counts still differed, so the
+result supports the clear and skill check, with precise timing left open.
+
+## 2-6 rooftop defense
+
+With Mountain and Wis’adel covering the upper exit and Fang, La Pluma
+and Shu covering the lower one, both runs defeated all 54 enemies and
+retained 5 life. At approximately 33.4, 49 and 68.3 seconds, the live
+HUD showed 1, 5 and 7 defeats. The reviewed action and movement timing
+matches those values. The earlier version was one defeat ahead at
+each checkpoint.
