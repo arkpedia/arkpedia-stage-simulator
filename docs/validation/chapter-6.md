@@ -80,3 +80,12 @@ Fixed-squad previews gave Fang 330 DEF, GreyThroat 523 ATK, Blaze
 691 ATK and 366 DEF, Gavial 424 ATK and 162 DEF, and Amiya 644 ATK
 and 1,684 HP. These values match the full combat trust phase.
 The reviewed 6-7 card data uses that phase for its supplied operators.
+
+## 6-8 It Fell From the Sky!
+
+Two no-deployment Practice runs started with 10 DP. All three lives
+remained at 24 and 26 DP, with the first two Frostfangs approaching
+the objectives at 26 DP. The previous bundle leaked at 14.07 and
+15.07 seconds. The original spawn queue and movement produce arrivals
+at 16.63 and 17.70 seconds, consistent with the sampled positions.
+The individual live exit frames were not captured.
