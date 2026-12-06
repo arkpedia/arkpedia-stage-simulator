@@ -212,6 +212,22 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-1.md",
       "validationStatus": "live-game-check"
+    },
+    "1500c521c9617f45105617711ba407d32515ad16": {
+      "stage": "2-1",
+      "birthDelays": {
+        "enemy_1006_shield": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1028_mocock": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-2.md",
+      "validationStatus": "live-game-check"
     }
   }
 }
