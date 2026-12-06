@@ -97,3 +97,17 @@ Soldier reached the objective at about 33 seconds.
 The original action queue and movement reproduce the sample windows at
 24.23, 30.30 and 33.37 seconds. The previous bundle leaked at
 19.97, 25.97 and 28.97 seconds.
+
+The six-operator Practice run and the candidate replay defeated all 51
+enemies with zero leaks. In a separate sample the first level-six Turret
+bolt took Rangers from 780 to 246 HP, and the second defeated him. The
+replay matched the 534 damage and second-shot defeat.
+
+## 5-10 The Dark Before Dawn
+
+Without deployments, Practice had no leaks at 39 DP, one at 43 and 48,
+and two at 51 and 54. The third Possessed Soldier ended the run about
+56 seconds in. Original movement gives 42.33, 49.33 and 56.33 seconds,
+compared with 37.40, 44.40 and 51.40 in the previous bundle.
+This change preserves the existing wave schedule and Faust's Turret
+activation branch.
