@@ -581,11 +581,7 @@ export const featureAbilities = Object.freeze({
   pollutedDie: withererCorruption,
   // Rotchaser: reuse the legacy bleed ability.
   bleedFeature: ({ bb }) => bleed({ t: bb }),
-  // Sarkaz Caster: every attack is a 0.35x Arts lasso that stuns for 20 s.
-  lasso: ({ scale, duration }) => ({
-    hitOut(c, b, e) { if (c.dmg.isAttack) { c.dmg.amount = e.s.atk * scale; c.dmg.type = 'arts'; } },
-    dealt(c, b, e) { if (c.dmg?.isAttack && c.target) b.applyStatus(c.target, 'stun', { duration, source: e }); },
-  }),
+  lasso: sarkazLasso,
   // 1320: the first hit is 1.5x and splashes the target's box; later hits are normal.
   firstSplash: ({ scale }) => ({
     spawn(b, e, a) { a.first = true; a.splash = false; },
@@ -887,6 +883,47 @@ export function targetAndArea(t, area) {
 
 /** Engine priority (blocker → taunt → latest deployed) on a copy. */
 export function byPriority(e, list) { return sortAllyTargets(e, list.slice()); }
+
+// The caster uses its chains once. The linked target is released as soon as
+// the channel ends, and the caster otherwise uses its ordinary Arts attack.
+function sarkazLasso({ scale, duration }) {
+  const channel = 'ab:sarkazLasso';
+  const restraint = e => `${channel}:${e.id}`;
+  const release = (b, e, a) => {
+    if (!a.target) return;
+    b.removeBuff(a.target, restraint(e));
+    b.removeBuff(e, channel);
+    a.target = null;
+  };
+  return {
+    cd: 0,
+    cond(b, e, a) {
+      if (a.casts || silenced(e)) return false;
+      const radius = e.mem.ab.sk.lasso.bb.range_radius;
+      a.target = byPriority(e, targetsNear(b, e, radius).filter(u => !u.isFlying && !u.s.flags.stun))[0];
+      return !!a.target;
+    },
+    fire(b, e, a) {
+      a.nextHit = b.time + 1;
+      a.remaining = duration;
+      b.addBuff(e, { key: channel, flags: { noMove: true, disarm: true } });
+    },
+    tick(b, e, a) {
+      const target = a.target;
+      if (!target) return;
+      if (!target.alive || !target.deployed || !canCast(e, true)) {
+        release(b, e, a);
+        return;
+      }
+      if (b.time + 1e-9 < a.nextHit) return;
+      a.nextHit += 1;
+      if (!target.findBuff(restraint(e))) b.applyStatus(target, 'stun', { key: restraint(e), source: e, ignoreSelect: true });
+      hurt(b, e, target, e.s.atk * scale, 'arts', { ignoreSelect: true, tags: ['sarkazLasso'] });
+      if (--a.remaining <= 0 || !target.alive) release(b, e, a);
+    },
+    death(_c, b, e, a) { release(b, e, a); },
+  };
+}
 
 /**
  * An HP-loss / damage zone. `tick(units)` runs every `iv` s for `life` s on the allies inside: `pick(x, y, r)` chooses
