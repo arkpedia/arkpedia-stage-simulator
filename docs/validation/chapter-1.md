@@ -63,3 +63,45 @@ in both runs (706 ATK, 464 DEF, 2,177 HP and 20 DP). Reap was ready with
 during the skill. The simulator applied 1,200.2 ATK and a 25-second
 duration. The focused engine tests also passed for the strict per-target
 below-half-HP bonus, kill-based ASPD stacks and the Reaper self-heal.
+
+## 1-5 anti-air repeat
+
+The first live run cleared all 57 enemies. Its simulator replay leaked
+the early northern Hound and five Monster Mk II drones. Each leaked drone
+had 18 HP after two 391-damage arrows from Rangers.
+
+The recorded repeat deliberately left Rangers as the only anti-air operator.
+The north drone took three hits, about 0.9 seconds apart, with the third hit
+landing past the edge of the last tile in Rangers' range. Attack selection
+now lets Rangers acquire a regular enemy when its 0.1-tile body overlaps a
+range square. Tile-based skill triggers retain their existing point rules.
+The original stage clock puts the first drone near 70.5 s, consistent with
+the game and roughly 2.5 s later than the previous schedule.
+
+The corrected replay of the recorded repeat hit the first northern drone at
+84.93, 85.83 and 86.73 battle seconds. It matched the game's 56 defeats,
+one early Hound leak and 9 life. The visible hit timing retains a residual
+of several tenths of a second. The first run's later placement was too close
+to the Hound's block boundary to use as a frame-accurate checkpoint.
+
+[PRTS documentation of enemy collision size and attack targeting](https://prts.wiki/w/单位碰撞面积)
+
+## 1-6 roadblock routing
+
+A roadblock at row 3, column 3 redirected both entrances to the eastern
+approach. Fang, La Pluma, Rangers and Wis'adel held that approach without
+manual skill activation. The game and corrected simulator defeated all 79
+enemies with 8 life remaining. The previous simulator sent the first slug
+into the roadblock, lost the device, and leaked eight enemies for a defeat.
+With original route controls, the collision-aware flow field routed enemies
+around the roadblock and it received no damage. The comparison verifies
+routing and the clear without establishing a frame-by-frame spawn timeline.
+
+## 1-7 Stun Generator
+
+Both the game and the simulator cleared 41 enemies with 10 life. In the
+game, EMP Blast spent 10 DP and the generator withdrew after the pulse.
+The in-game skill panel described a seven-second stun. The simulator's
+device tests verify the 0.75-second release, 1,000 Arts damage at level 10
+before RES, stun application and the one-use withdrawal. Exact targets at
+the live activation were not established.
