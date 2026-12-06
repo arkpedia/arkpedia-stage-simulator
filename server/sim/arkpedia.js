@@ -979,14 +979,15 @@ export class StandardBattle extends Battle {
     return false;
   }
 
-  /** Native `modify_sp[start]` on the unit tagged `gunctrl` (the Londinium artillery): adds `amount` SP, capped
-   * at the device's cost; it fires on the next device tick. The selectors take one unit, so the first
+  /** Native `modify_sp[start]` on the unit tagged `gunctrl` (the Londinium artillery): adds `amount` SP, kept
+   * between 0 and the device's cost; it fires on the next device tick. A negative amount is the Artificer's
+   * interruption penalty (`enemy_dmech_charge[sp_reduce].sp`). The selectors take one unit, so the first
    * artillery in stage order is charged. Returns false when the stage has no artillery. */
   chargeStageArtillery(amount) {
-    if (!(amount >= 0)) throw Error('Invalid artillery charge');
+    if (!Number.isFinite(amount)) throw Error('Invalid artillery charge');
     const d = this.mvpStageDevices?.find(x => stageDeviceSpec(x)?.artillery && x.active !== false);
     if (!d) return false;
-    d.sp = Math.min(d.artillery.spCost, d.sp + amount);
+    d.sp = Math.max(0, Math.min(d.artillery.spCost, d.sp + amount));
     return true;
   }
   _tickMvpStageDevices(dt) {

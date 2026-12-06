@@ -93,5 +93,9 @@ for (const [stageId, count, cost, initSp] of [['10-4', 1, 120, 0], ['10-4_advers
     const until = b.time + 10; while (!b.finished && b.time < until) b.step();
     assert.ok(gun.sp >= Math.min(cost, initSp + b.time) - .1 && gun.sp <= cost, `${gun.sp} after ${b.time}`);
     assert.equal(b.chargeStageArtillery(1e4), true); assert.equal(gun.sp, cost);
+    // An interrupted Artificer link drains SP (its sp_reduce penalty is negative) without going below zero.
+    assert.equal(b.chargeStageArtillery(-15), true); assert.equal(gun.sp, cost - 15);
+    assert.equal(b.chargeStageArtillery(-1e4), true); assert.equal(gun.sp, 0);
+    assert.throws(() => b.chargeStageArtillery(NaN), /Invalid artillery charge/);
     assert.deepEqual(b.errors, []);
   });
