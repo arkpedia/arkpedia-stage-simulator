@@ -161,3 +161,25 @@ With no deployments and 10 initial DP, Practice had three lives at
 28 DP, two at 36 DP and one at 44 DP. The original queue and movement
 put the first three Soldier exits at 20.67, 26.90 and 39.10 seconds.
 The previous bundle used 17.17, 23.17 and 35.17 seconds.
+
+## 6-15 Nostalgia
+
+In no-deployment Practice with 10 initial DP, all three lives
+remained at 28 DP and one remained at 34 DP. The third Frostfang
+reached the exit before the next checkpoint, about five seconds later.
+The original queue and movement reproduce those windows at 19.97,
+21.00 and 28.10 seconds. The previous bundle used 15.93, 16.93 and
+23.93 seconds.
+
+## 6-16 Black Rabbit, White Rabbit
+
+With no deployments and 10 initial DP, Practice held all three lives
+at 42 DP, two at 45 DP, and one at 49 and 55 DP. The next sample, about
+five seconds later, showed the defeat transition. The previous bundle
+leaked at 29.37, 32.80 and 43.37 seconds. Original route movement yields
+34.00, 38.43 and 48.00 seconds, consistent with all samples. The existing
+wave schedule is retained for this scripted stage.
+
+Practice showed FrostNova seal two tiles between 45 and 49 DP. In the
+replay she sealed two tiles at 36.83 seconds. The exact tile selection,
+second phase and live skill damage were not compared.
