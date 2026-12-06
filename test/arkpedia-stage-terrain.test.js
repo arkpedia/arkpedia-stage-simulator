@@ -105,7 +105,7 @@ test('Anti-Air Rune reduces attack speed and scales aerial damage before defense
   air.motion = 'FLY';
   assert.ok(air.isFlying);
 
-  near(u.findBuff('terrain:anti-air-rune').mods.aspd, -20);
+  near(u.findBuff('terrain:rune').mods.aspd, -20);
   const attack = { amount: 100, type: 'phys', isAttack: true, canDodge: false };
   const def = ground.s.def;
   const baseDamage = Math.max(100 - def, 5);
@@ -114,6 +114,22 @@ test('Anti-Air Rune reduces attack speed and scales aerial damage before defense
 
   assert.ok(b.relocate(u, 2, 6));
   advance(b, b.dt);
-  assert.equal(u.findBuff('terrain:anti-air-rune') ?? null, null);
+  assert.equal(u.findBuff('terrain:rune') ?? null, null);
   near(b.dealDamage(u, air, attack), baseDamage);
+});
+
+test('Medical Rune adds the level’s max-HP regeneration to existing regeneration', () => {
+  const { b } = fixture({ key: 'tile_healing', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO: .03 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  b.addBuff(u, { key: 'test:regeneration', mods: { hpRegenRatio: .07 } });
+  u.hp = u.s.maxHp / 2;
+  const start = u.hp;
+  near(u.s.hpRegen, u.s.maxHp * .10);
+  advance(b, 1);
+  near(u.hp - start, u.s.maxHp * .10);
+
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  near(u.s.hpRegen, u.s.maxHp * .07);
 });

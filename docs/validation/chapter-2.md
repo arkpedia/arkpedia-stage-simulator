@@ -119,3 +119,25 @@ still differs across the two runs.
 
 References: the level's retained `tile_gazebo` blackboard and the
 [2-9 terrain parameters](https://arknights.wiki.gg/wiki/2-9).
+
+## 2-10 Skullshatterer and Medical Runes
+
+Both the live practice run and the corrected replay defeated all 36
+enemies with three life remaining. Skullshatterer used a ranged
+explosive attack and showed the red enrage effect after taking damage.
+The live boss was on the map at the 22-defeat checkpoint. The baseline
+replay spawned the boss at battle second 114. The precise live spawn
+time remains unmeasured.
+
+La Pluma’s Reap raised displayed ATK from 706 to 1,200 (1,200.2 in
+the replay), and her attacks showed the same 50 HP self-heal as the
+replay. Her displayed HP after Shu deployed was 2,438, compared to
+2,438.24 in the replay. The below-half damage bonus was not isolated.
+
+The stage’s Medical Runes supply 3% max HP per second. The shared
+terrain implementation adds that recovery to other regeneration,
+including Mountain’s S2. The regression checks the combined rate
+and removal when an operator leaves the tile. The exact rune-only
+healing rate was checked from the level data rather than measured
+frame by frame in the live run.
+[2-10 terrain parameters](https://arknights.wiki.gg/wiki/2-10).
