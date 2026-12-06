@@ -47,7 +47,7 @@ export class StageWaveScheduler {
         for (const frame of frames ?? []) occupiedFrames.add(frame);
         for (const [i, pending] of entries.entries()) {
           pending.stageOrder = action.order ?? ai;
-          group.push({ pending, offset: clock ? clock.spawnFrames[ai][i] / clock.fps : pending.time }); pending.time = Infinity;
+          group.push({ pending, offset: clock ? clock.spawnFrames[ai][i] * battle.dt : pending.time }); pending.time = Infinity;
         }
       }
       for (const action of fragment.activations ?? []) for (let i = 0; i < action.count; i++) {
@@ -166,7 +166,7 @@ export class StageWaveScheduler {
           pending.time = start + offset;
           pending.routeClock = Object.freeze({ wave: this.origin, fragment: fragmentOrigin });
         }
-        this.end = start + (fragment.executionClock ? fragment.executionClock.durationFrames / fragment.executionClock.fps : fragment.duration); this.armed = true;
+        this.end = start + (fragment.executionClock ? fragment.executionClock.durationFrames * battle.dt : fragment.duration); this.armed = true;
         this.sort();
         return true;
       }
