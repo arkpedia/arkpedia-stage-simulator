@@ -85,11 +85,17 @@ test('5-1 has one objective loss at the live 50-DP checkpoint with no deployment
   assert.deepEqual(battle.errors, []);
 });
 
-for (const { id, checkpoints, enemy, leakSeconds } of [
+const breaker = 'enemy_1039_breakr';
+const soldier = 'enemy_1037_lunsbr';
+const drone = 'enemy_1005_yokai_2';
+for (const { id, checkpoints, expectedLeaks, timeLimit } of [
   { id: '5-3', checkpoints: [[27.5, 3], [30.5, 2], [38.5, 1], [44.5, 1], [47, 0]],
-    enemy: 'enemy_1039_breakr', leakSeconds: [30, 38, 46] },
+    expectedLeaks: [[breaker, 30], [breaker, 38], [breaker, 46]] },
   { id: '5-4', checkpoints: [[24.5, 3], [26.5, 2], [34.5, 1], [39.5, 1], [42.5, 0]],
-    enemy: 'enemy_1037_lunsbr', leakSeconds: [25, 33, 41] },
+    expectedLeaks: [[soldier, 25], [soldier, 33], [soldier, 41]] },
+  { id: '5-5', checkpoints: [[42.5, 3], [49.5, 1], [64.5, 1], [70, 0]],
+    expectedLeaks: [[soldier, 45], [soldier, 48], [drone, 68]],
+    timeLimit: Infinity },
 ]) {
   test(`${id} opening enemies reach the exit in the observed Practice windows`, async () => {
     const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
@@ -104,7 +110,8 @@ for (const { id, checkpoints, enemy, leakSeconds } of [
       assert.equal(battle.life, expectedLife, `At ${time}s`);
     }
 
-    assert.deepEqual(leaks, leakSeconds.map(time => [enemy, time]));
+    if (timeLimit != null) assert.equal(battle.timeLimit, timeLimit);
+    assert.deepEqual(leaks, expectedLeaks);
     assert.deepEqual(battle.errors, []);
   });
 }
