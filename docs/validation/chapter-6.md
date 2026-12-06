@@ -80,3 +80,30 @@ Fixed-squad previews gave Fang 330 DEF, GreyThroat 523 ATK, Blaze
 691 ATK and 366 DEF, Gavial 424 ATK and 162 DEF, and Amiya 644 ATK
 and 1,684 HP. These values match the full combat trust phase.
 The reviewed 6-7 card data uses that phase for its supplied operators.
+
+## 6-8 It Fell From the Sky!
+
+Two no-deployment Practice runs started with 10 DP. All three lives
+remained at 24 and 26 DP, with the first two Frostfangs approaching
+the objectives at 26 DP. The previous bundle leaked at 14.07 and
+15.07 seconds. The original spawn queue and movement produce arrivals
+at 16.63 and 17.70 seconds, consistent with the sampled positions.
+The individual live exit frames were not captured.
+
+The squad run and its approximate replay each ended with two leaks
+and one life remaining. The result screen showed two stars.
+
+## 6-9 Different Perspective
+
+With 10 initial DP and zero deployments, Practice showed three lives
+at 41 DP, two lives at 45, 49 and 52 DP, and one life at 56 DP.
+Original movement places the repeated lower-lane enemy arrivals at
+36.00 and 43.00 seconds, compared with 31.37 and 38.37 seconds in the
+previous bundle. The first live arrival was already visible at 45 DP,
+so a difference of up to one second remains at that checkpoint.
+
+Lappland killed the first adjacent Infused Glacial Originium Slug and
+retained all 2,225 HP in Practice and in the original-movement replay.
+At 30 DP, there were three defeats and all three lives remained, and
+Wolf Spirit was active with Lappland at 2,171 HP in both runs. The
+displayed 1,654 ATK agrees with the replay's 1,654.4 ATK.

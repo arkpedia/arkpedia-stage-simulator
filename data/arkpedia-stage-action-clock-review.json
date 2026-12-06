@@ -504,6 +504,24 @@
       "movementOnly": true,
       "validation": "docs/validation/chapter-6.md",
       "validationStatus": "live-game-check"
+    },
+    "007f6a1bdd52953115e69b958bf04f23dbfe527b": {
+      "stage": "6-8",
+      "birthDelays": {
+        "enemy_1065_snwolf": 0,
+        "enemy_1064_snsbr": 0,
+        "enemy_1066_snbow": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
+    },
+    "0cc58c555c80a83295b7b68b4843ea610464a739": {
+      "stage": "6-9",
+      "movementOnly": true,
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
     }
   }
 }
