@@ -65,3 +65,27 @@ at 25 DP and one at 29 and 36 DP. The last life was lost within about
 four seconds of the 36 DP sample. The original queue and movement place
 the three Hound arrivals at 13.57, 18.60 and 27.83 seconds, compared with
 11.47, 16.47 and 25.27 seconds in the previous bundle.
+
+## 7-10 Flames of the Faint
+
+The no-deployment Practice run had two lives at 27 and 32 DP and one
+at 37 DP. It lost the last life within about two and a half seconds.
+The original queue and movement put the first leak at 29 DP, too late
+for the 27 DP sample. This stage remains open.
+
+## 7-11 Stained-1
+
+No-deployment Practice started with 10 DP. It had three lives at 26
+and 35 DP, two late in the 42 DP interval, and one at 47 DP. The next
+sample, about five and a half seconds later, reached defeat. The
+original queue and movement place the three Hound exits at 28.77,
+32.83 and 41.97 seconds. The previous bundle gave 25.50, 29.50 and
+38.50 seconds.
+
+## 7-12 Stained-2
+
+With no deployments and 10 initial DP, Practice held three lives at
+25 DP, two at 31, and one at 36 and early in the 47 DP interval. The
+reviewed queue and movement places the three Fighter exits at 19.97,
+25.00 and 37.10 seconds. The previous bundle gave 17.50, 22.50 and
+34.50 seconds. The thirteen deployable obstacles were unused.
