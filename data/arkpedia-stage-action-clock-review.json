@@ -3,6 +3,19 @@
   "scope": "Opt-in source timing and movement reviews. validationStatus describes the scope of the game checks.",
   "analysis": "https://github.com/SusieGlitter/arknights-timeline/blob/main/HAND-COMPUTE.md",
   "sources": {
+    "4e1097fa2e798a48c4aa92ac445588baa58839f3": {
+      "stage": "5-1",
+      "birthDelays": {
+        "enemy_1038_lunmag": 0,
+        "enemy_1037_lunsbr": 0,
+        "enemy_1033_handax": 0,
+        "enemy_1039_breakr": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-5.md",
+      "validationStatus": "recorded-game-check"
+    },
     "be02b07b50bac3baab95c623dfe5bf8914d23025": {
       "stage": "1-12",
       "movementOnly": true,
