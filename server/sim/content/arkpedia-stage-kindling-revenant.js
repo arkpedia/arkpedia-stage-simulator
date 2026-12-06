@@ -148,7 +148,7 @@ export class StageKindlingRevenant {
     // enemy_lrking[suicide_p1]
     if (due(b, f.deadlineAt)) {
       f.deadlineAt = null; f.lost = true; this.stopGuns();
-      b.life -= f.p.lifeLoss; b.removeBuff(f.unit, 'ab:revenantFirst'); b.kill(f.unit, null);
+      b.life = Math.max(0, b.life - f.p.lifeLoss); b.removeBuff(f.unit, 'ab:revenantFirst'); b.kill(f.unit, null);
     }
   }
   /** SummonEnemyWithRuntimeRoute: the second form on the first's tile; unharmful, it never walks. */

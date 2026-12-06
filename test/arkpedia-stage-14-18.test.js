@@ -172,6 +172,7 @@ test('the first form\'s deadline: 500 s in, 99 life points are lost', async () =
   until(b, () => false, 510);
   assert.equal(b.finished, true);
   assert.equal(b.reason, 'defeated');
+  assert.equal(b.life, 0, 'the 99-point loss stops at zero');
   assert.ok(Math.abs(b.time - 500) < .2, `${b.time}`);
 });
 
@@ -277,6 +278,7 @@ test('the second form\'s deadline: 200 s after it appears, 99 life points are lo
   const born = R.second.deployedAt + 3;
   until(b, () => false, born + 210);
   assert.equal(b.reason, 'defeated');
+  assert.equal(b.life, 0, 'the 99-point loss stops at zero');
   // Suicide waits for a cast in progress (up to 4.84 s), then takes 1 s.
   assert.ok(b.time - born >= 201 - .1 && b.time - born < 206, `${b.time - born}`);
 });
