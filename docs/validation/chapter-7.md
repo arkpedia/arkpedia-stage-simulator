@@ -118,15 +118,16 @@ The previous bundle gave 24.60, 28.60 and 35.60 seconds.
 
 Without deployments, Practice held three lives at 35 DP, two at 37 and
 one at 40. The original queue and routes put the first two Hound exits
-at 25.93 and 29.00 seconds, within the observed intervals. The final
-Fighter exit needs a narrower comparison before applying this change.
+at 25.93 and 29.00 seconds, within the observed intervals. A repeat run
+reached defeat around 54 DP, before the candidate's 56.17 DP final
+Fighter exit. This stage's timing remains open.
 
 ## 7-17 Aegis of the Infected-2
 
-Practice held two lives at 50 DP. The original queue and routes place
-the first two Fighter exits at 33.07 and 42.13 seconds, consistent with
-that sample. The previous bundle had already lost two lives by that
-point. The later screenshots were interrupted, so timing is still open.
+Practice held three lives at 41 DP, two at 45 and 50, one at 55 and 66,
+and lost the final life at 67 DP. The original queue and routes place
+the Fighter exits at 33.07, 42.13 and 57.27 seconds. The previous
+bundle gave 28.37, 37.37 and 52.37 seconds.
 
 ## 7-18 Death of a Patriot
 
@@ -154,3 +155,17 @@ With S3 active she displayed 985 ATK and 260 DEF. The remaining summon
 stock rose from two to three after S3 ended. These observations cover
 Thunderer withdrawal and fusion. Aura hit timing and equipped module
 behavior still need live comparisons.
+
+## Wiš’adel S3 on 7-18
+
+With Wiš’adel facing right at row 5, column 4, the first live Shadow
+appeared immediately below her at row 4, column 4. Explosive Dawn
+added Shadows directly above and to the right without using DP or
+slots. The upper Shadow displayed 3,500 HP, 751 ATK, 635 DEF, 50 RES
+and zero block, matching the simulator.
+
+One replay seed reproduced the deployment tile and final tile set.
+Four other seeds put the first Shadow on a different tile and reached
+the same final set. In the matching replay the stage had one kill and
+two leaks at about 36.5 seconds, matching the live count. The native
+tie-break rule and projectile timing still need further samples.
