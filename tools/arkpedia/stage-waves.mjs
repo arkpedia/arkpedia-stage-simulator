@@ -50,7 +50,7 @@ export function withStageActionClock(level, program, { birthDelays = {}, movemen
     || level.waves.some(wave => wave.preDelay !== 0) || program.branches || program.predefined || program.prts)
     throw Error('Client action clock needs reviewed unconditional waves with zero opening delay');
   const timed = structuredClone(program);
-  if (movement) timed.movement = sourceMovement(level);
+  if (movement) timed.movement = sourceMovement(level, movement === 'with-tunnels');
   for (const [wi, wave] of level.waves.entries()) {
     if (wave.fragments.length !== program.waves[wi].fragments.length)
       throw Error('Client queue fragment identities differ');

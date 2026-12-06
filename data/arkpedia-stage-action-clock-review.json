@@ -522,6 +522,38 @@
       "movementOnly": true,
       "validation": "docs/validation/chapter-6.md",
       "validationStatus": "live-game-check"
+    },
+    "4a12b61caf470fd9616f27bd0b303ffafd74b453": {
+      "stage": "6-10",
+      "birthDelays": {
+        "enemy_1068_snmage": 0,
+        "enemy_1067_snslime": 0,
+        "enemy_1069_icebrk": 0,
+        "enemy_1065_snwolf": 0,
+        "enemy_1064_snsbr": 0
+      },
+      "movement": "with-tunnels",
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
+    },
+    "c8b7a45b15932e750122f372dd67e6a7bb744384": {
+      "stage": "6-11",
+      "birthDelays": {
+        "enemy_1068_snmage_2": 0,
+        "enemy_1067_snslime": 0,
+        "enemy_1064_snsbr": 0,
+        "enemy_1065_snwolf": 0,
+        "enemy_1068_snmage": 0,
+        "enemy_1015_litamr_2": 0,
+        "enemy_1042_frostd": 0,
+        "enemy_1065_snwolf_2": 0,
+        "enemy_1069_icebrk": 0
+      },
+      "movement": "with-tunnels",
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
     }
   }
 }
