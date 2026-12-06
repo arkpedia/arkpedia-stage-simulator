@@ -2,6 +2,11 @@
 
 Research date: 2026-12-06. Continues [the tick and skill ordering review](REA-TICK-AND-SKILL-ORDER.md). The commit contains research artifacts and opt-in tools; it does not alter simulator combat or content admission.
 
+Follow-up: [recovered chatMask and decoded Lua timing](REA-DECODED-LUA-TIMING.md)
+resolves the missing decoding input through the getter's static fallback and
+decodes all 292 selected scripts. The opaque/runtime-input statements below
+describe this earlier phase; live activation still needs separate evidence.
+
 ## Findings and remaining boundary
 
 The compiled object queue uses **descending signed priority, then ascending unsigned instance UID**. Equal priority is not an operator/enemy category split or a target-distance tie. Each fixed/late pass independently snapshots currently valid, born objects. The [6,981-case original-instruction replay](../data/arkpedia-native-entity-order-replay.json) checks comparison, insertion, UID allocation and snapshot mutations with declared synthetic dependencies.
