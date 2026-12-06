@@ -56,3 +56,22 @@ Explosive Dawn placed Shadows at (row 2, column 6), (3, 6) and (3, 7)
 in Practice and the sampled replay. The lower Bombtail impact took
 Wiš'adel from 2,000 to 1,445 HP with Shu's HP bonus. The replay
 resolved the same 555 physical damage several seconds earlier.
+
+
+## 5-5 Unending War
+
+The no-deployment control had zero leaks at 52 DP, two at 59,
+and two at 74. The third leak ended the run around 69 seconds.
+The previous clock lost two lives by 40.30 seconds and the third
+at 60.30. The original action queue and movement give 45.83,
+48.87, and 68.77 seconds. The original-clock replay was slightly
+early on the first leak, since Practice still showed three lives
+at the first 56-DP sample.
+
+The live eight-operator run cleared with all 56 enemies defeated
+and three lives remaining. The same approximate inputs cleared
+with the same result on both clocks. A diagnostic replay with
+five operators and the original action and movement clocks stopped
+at 300 seconds even though the pinned level specifies no time limit.
+Restoring that source option lets the five-operator replay clear all
+56 enemies at about 300.77 seconds.
