@@ -28,6 +28,7 @@ import { prepareStageReeds } from './stage-reeds.mjs';
 import { prepareStageHuiMing } from './stage-hui-ming.mjs';
 import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
+import { validateStageLibrary } from '../../shared/arkpedia/stage-library.js';
 import { groupStageBlockers } from './content-priorities.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
 import { writeFile } from 'node:fs/promises';
@@ -319,6 +320,51 @@ export function operatorInventory({ roster, mvp }) {
   });
 }
 
+export async function summarizeLocalLibrary(root = ROOT) {
+  const read = name => readJSON(join(root, 'data', `arkpedia-${name}.json`));
+  const [roster, mvp, support, library] = await Promise.all(
+    ['roster-target', 'mvp', 'enemy-support', 'library'].map(read),
+  );
+  validateStageLibrary(library);
+  const operators = operatorInventory({ roster, mvp });
+  const enemies = Object.values(support.enemies);
+  const nativeRecords = Object.values(Object.assign({}, ...enemies.map(enemy => enemy.native)));
+  const nativeCounts = Object.fromEntries(
+    ['enemyAbilityWrappers', 'claimedWrappers', 'activeGeneralOrCommonAbilities', 'claimedActive']
+      .map(key => [key, nativeRecords.reduce((total, record) => total + (record[key] ?? 0), 0)]),
+  );
+
+  const byMode = Object.create(null);
+  const capabilities = new Map();
+  let loadable = 0;
+  for (const stage of library.stages) {
+    const mode = byMode[stage.mode] ??= { total: 0, loadable: 0 };
+    mode.total++;
+    if (stage.availability === 'available') {
+      loadable++;
+      mode.loadable++;
+    }
+    for (const index of new Set(stage.missing ?? []))
+      capabilities.set(index, (capabilities.get(index) ?? 0) + 1);
+  }
+
+  return {
+    scope: 'Local generated data. Ability counts cover recorded native entries only. Registration and availability do not measure client parity.',
+    stageSource: library.source.commit,
+    operators: {
+      total: operators.length,
+      registered: operators.filter(row => row.status === 'registered').length,
+      targetSkills: operators.reduce((total, row) => total + row.skills.length, 0),
+      missingSkills: operators.reduce((total, row) => total + row.missingSkills.length, 0),
+    },
+    enemies: support.summary,
+    recordedEnemyAbilities: { nativeRecords: nativeRecords.length, ...nativeCounts },
+    stages: { total: library.stages.length, loadable, blocked: library.stages.length - loadable, byMode },
+    topStageBlockers: [...capabilities].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 15)
+      .map(([index, stages]) => ({ capability: library.capabilities[index], stages })),
+  };
+}
+
 export async function buildContentInventory(context) {
   context ??= await loadContentContext();
   const files = (await readdir(join(context.source, 'stages'))).filter(name => name.endsWith('.json')).sort();
@@ -418,14 +464,19 @@ library admission gates. See [ADDING-CONTENT.md](ADDING-CONTENT.md) and
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const report = await buildContentInventory(await loadContentContext({ source: process.env.ARKPEDIA_CONTENT_SOURCE
-    ? resolve(process.env.ARKPEDIA_CONTENT_SOURCE) : undefined }));
-  if (process.argv.includes('--write')) {
-    await writeJSONAtomic(join(ROOT, 'data/arkpedia-content-inventory.json'), report);
-    await writeFile(join(ROOT, 'docs/REMAINING.md'), remainingMarkdown(report));
+  if (process.argv.includes('--library')) {
+    if (process.argv.includes('--write')) throw Error('--library reports local coverage without writing files');
+    console.log(JSON.stringify(await summarizeLocalLibrary(), null, 2));
+  } else {
+    const report = await buildContentInventory(await loadContentContext({ source: process.env.ARKPEDIA_CONTENT_SOURCE
+      ? resolve(process.env.ARKPEDIA_CONTENT_SOURCE) : undefined }));
+    if (process.argv.includes('--write')) {
+      await writeJSONAtomic(join(ROOT, 'data/arkpedia-content-inventory.json'), report);
+      await writeFile(join(ROOT, 'docs/REMAINING.md'), remainingMarkdown(report));
+    }
+    console.log(JSON.stringify(process.argv.includes('--json') ? report : {
+      summary: report.summary, topBlockers: report.blockers.slice(0, 25).map(row => ({ ...row, stages: row.stages.length })),
+      ready: report.stages.filter(row => row.status === 'ready').map(row => row.id),
+    }, null, 2));
   }
-  console.log(JSON.stringify(process.argv.includes('--json') ? report : {
-    summary: report.summary, topBlockers: report.blockers.slice(0, 25).map(row => ({ ...row, stages: row.stages.length })),
-    ready: report.stages.filter(row => row.status === 'ready').map(row => row.id),
-  }, null, 2));
 }

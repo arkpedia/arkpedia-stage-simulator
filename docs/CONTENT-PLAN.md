@@ -8,6 +8,11 @@ Integrated Strategies, Reclamation Algorithm and multi-floor modes target
 individual stages with configurable mode rules. Complete runs, progression and
 carried state are outside this implementation scope (owner decision, 2026-11-14).
 
+Run `npm run content:inventory -- --library` to report coverage from the local
+generated library, operator registry and enemy support records. This report works
+without the sibling stage source checkout and includes registered skill counts,
+recorded enemy ability coverage and stage blockers by capability.
+
 ## Architecture update
 
 Native buff templates now compile into bounded data programs, with shared
