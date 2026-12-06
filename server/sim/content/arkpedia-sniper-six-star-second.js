@@ -61,7 +61,8 @@ export function customizeSniperSixStarSecondKit({ id, def, unit: u, kit }) {
           && meta.inputTargets.length && meta.inputTargets.every(e => !e.alive)) unit.skill.addCharge(1);
       } } };
   else kit.skill = { kind: 'duration', duration: s.duration,
-    ...(s.id === 'skchr_angel_3' ? { mods: { batFlat: 2 * bb.base_attack_time } } : {}),
+    // Overloading Mode allows an empty target list and starts when SP is full.
+    ...(s.id === 'skchr_angel_3' ? { trigger: 'SP_FULL', mods: { batFlat: 2 * bb.base_attack_time } } : {}),
     attack: { atkScale: bb['attack@atk_scale'] } };
   kit.skill.id = s.id; kit.skill.name = s.name;
 }

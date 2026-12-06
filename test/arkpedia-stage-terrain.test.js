@@ -7,11 +7,11 @@ import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { compileStageTerrain } from '../shared/arkpedia/stage-terrain.js';
 const id = 'char_123_fang';
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
-function fixture() {
+function fixture(terrain) {
   const geometry = structuredClone(mvp.stage.geometry);
   geometry.waves = [];
   const type = geometry.tileLegend.length;
-  geometry.tileLegend.push({ key: 'tile_infection', height: 'low', walkable: true, deployable: 'melee', flyable: true,
+  geometry.tileLegend.push(terrain ?? { key: 'tile_infection', height: 'low', walkable: true, deployable: 'melee', flyable: true,
     blackboard: { atk: .5, attack_speed: 50, damage: 60, duration: 2 } });
   geometry.tileGrid[2][7] = type;
   const source = { ...mvp, stage: { ...mvp.stage, geometry, terrain: compileStageTerrain(geometry) } };
@@ -94,4 +94,26 @@ test('mixed terrain strengths require a separate priority/replacement implementa
   geometry.tileGrid[2][6] = geometry.tileLegend.length;
   geometry.tileLegend.push(tile);
   assert.throws(() => compileStageTerrain(geometry), /mixed Active Originium/);
+});
+
+test('Anti-Air Rune reduces attack speed and scales aerial damage before defense', () => {
+  const { b } = fixture({ key: 'tile_gazebo', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { atk_scale: 1.7, attack_speed: -20 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const air = b.spawnEnemy('enemy_1007_slime', { pos: [2, 5] });
+  const ground = b.spawnEnemy('enemy_1007_slime', { pos: [2, 4] });
+  air.motion = 'FLY';
+  assert.ok(air.isFlying);
+
+  near(u.findBuff('terrain:anti-air-rune').mods.aspd, -20);
+  const attack = { amount: 100, type: 'phys', isAttack: true, canDodge: false };
+  const def = ground.s.def;
+  const baseDamage = Math.max(100 - def, 5);
+  near(b.dealDamage(u, air, attack), Math.max(170 - def, 8.5));
+  near(b.dealDamage(u, ground, attack), baseDamage);
+
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  assert.equal(u.findBuff('terrain:anti-air-rune') ?? null, null);
+  near(b.dealDamage(u, air, attack), baseDamage);
 });

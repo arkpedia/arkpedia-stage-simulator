@@ -77,3 +77,45 @@ retained 5 life. At approximately 33.4, 49 and 68.3 seconds, the live
 HUD showed 1, 5 and 7 defeats. The reviewed action and movement timing
 matches those values. The earlier version was one defeat ahead at
 each checkpoint.
+
+## 2-7 two-sided anti-air
+
+Both runs cleared all 58 enemies with 5 life. The 2- and 9-defeat
+deployment checkpoints matched. When Steward deployed, the game showed
+16 defeats and the replay had 18. The three live Shadow tiles after
+Explosive Dawn matched the replay. This checks Shadow deployment,
+anti-air coverage and the clear, with the mid-stage defeat count still
+open.
+
+## 2-8 western leak
+
+The live run and the baseline replay both cleared at two stars. The
+live HUD showed one leak by 11 enemies processed and still showed two
+life at 33 enemies processed. The baseline replay ended with 53 defeats,
+one leak and two life. Applying the candidate source clock removed the
+replay's leak, so the baseline clock was retained. Rangers fell in both
+runs, with the precise defeat time still open.
+
+## 2-9 Exusiai automatic skill timing
+
+With Exusiai facing west on the anti-air rune, Overloading Mode began
+its second cycle around battle second 72. The visible enemies were on
+the eastern side, outside her range. Her first activation was visible
+around 12 seconds after deployment. The previous simulator version
+waited for an eligible target. The reviewed source permits target-free
+activation, and the simulator now starts Overloading Mode as soon as
+SP is full. The focused regression exercises two automatic cycles on
+an empty battlefield.
+
+The live and corrected runs both cleared at two stars. The corrected
+replay defeated 51 enemies with one leak and two life. The prior replay
+of the sampled inputs ran out of life. Rangers dealt 700 displayed
+damage to the light drone from the eastern Anti-Air Rune. Before the
+terrain fix, the replay dealt 391, and it now deals 699.7 before UI
+rounding. The level supplies both the 1.7 aerial attack multiplier and
+the -20 attack speed modifier. The corrected replay starts Exusiai’s
+second cycle at 71.13 seconds. The exact timing of the remaining leak
+still differs across the two runs.
+
+References: the level's retained `tile_gazebo` blackboard and the
+[2-9 terrain parameters](https://arknights.wiki.gg/wiki/2-9).
