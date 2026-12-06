@@ -98,6 +98,8 @@ for (const { id, checkpoints, expectedLeaks, timeLimit } of [
     timeLimit: Infinity },
   { id: '5-7', checkpoints: [[26.5, 3], [29.8, 2], [30.2, 1], [30.8, 0]],
     expectedLeaks: [['enemy_1007_slime_3', 29], ['enemy_1007_slime_3', 30], ['enemy_1007_slime_3', 30]] },
+  { id: '5-9', checkpoints: [[24.1, 3], [24.8, 2], [29.5, 2], [31.5, 1], [33.8, 0]],
+    expectedLeaks: [[soldier, 24], [soldier, 30], [soldier, 33]] },
 ]) {
   test(`${id} opening enemies reach the exit in the observed Practice windows`, async () => {
     const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
