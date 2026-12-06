@@ -20,6 +20,7 @@ import { loadGates } from "./gates.js";
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
+import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
 const P = globalThis.PIXI;
 const tileRangeStripes = rangeStripes();
 const models = createAssets({
@@ -97,7 +98,7 @@ export class StageRenderer {
         );
         mesh.position.set(col, row, (height - 0.18) / 2);
         this.scene.add(mesh);
-        this.tiles.push({ mesh, row, col, type, color, label: view.label });
+        this.tiles.push({ mesh, row, col, type, color, label: view.label, kind: view.kind, feature: view.feature });
         if (view.focusable) {
           const button = document.createElement("button");
           button.className = "tile-hit";
@@ -106,6 +107,8 @@ export class StageRenderer {
             "aria-label",
             `${view.label}, row ${row + 1}, column ${col + 1}`,
           );
+          // The game's own wording of a special tile, for a pointer and for a screen reader.
+          if (view.feature) button.title = `${view.feature.name}. ${view.feature.description}`;
           button.onclick = () => this.onPick(row, col);
           button.onfocus = () => {
             this.focusTile = { row, col };
@@ -332,6 +335,30 @@ export class StageRenderer {
         .drawPolygon(points.flatMap((p) => [p.x, p.y]))
         .endFill();
     };
+    // Terrain that looks like any other tile but is not: a tile enemies walk and nobody deploys on is hatched,
+    // a special tile carries the colour of what it does (stage-tile-view.js). Water is told by its own colour.
+    for (const tile of this.tiles) {
+      const h = this.heightAt(tile.row, tile.col) + 0.012;
+      if (tile.kind === 'ground-closed') {
+        g.lineStyle(2, 0x9fb2b8, 0.45);
+        for (const [x0, y0, x1, y1] of [[-.32, -.08, -.08, -.32], [-.32, .32, .32, -.32], [.08, .32, .32, .08]]) {
+          const a = this.projection.project(tile.col + x0, tile.row + y0, h), b = this.projection.project(tile.col + x1, tile.row + y1, h);
+          g.moveTo(a.x, a.y).lineTo(b.x, b.y);
+        }
+      }
+      if (tile.feature && tile.kind !== 'water') polygon(tile.row, tile.col, Number('0x' + tile.feature.color.slice(1)), 0.2, 2, 0.1);
+    }
+    // A floating platform has no body: it opens the water tile under it to deployment (arkpedia.js, platformTiles).
+    for (const key of this.currentBattle?.platformTiles ?? []) {
+      const [row, col] = key.split(',').map(Number);
+      polygon(row, col, 0x52b47e, 0.2, 2, 0.08);
+    }
+    // A charging tile-bound device (Originium Altar, Ice Crystal): the tiles its pulse reaches, brighter as it fills.
+    for (const marker of this.deviceMarkers ?? []) {
+      const reach = marker.tiles.filter(([row, col]) => row >= 0 && col >= 0 && row < geometry.rows && col < geometry.cols);
+      for (const [row, col] of reach)
+        polygon(row, col, DEVICE_MARKER_TONES[marker.tone], 0.04 + 0.22 * (marker.charge ?? 0) ** 3, 0, 0.04);
+    }
     // The ink event's character tiles (arkpedia-stage-ink.js): gold for Wealth, red for Soldier, blue for Stamp, green for Food, brown for Highland, grey for a tile with
     // no character; fainter while something standing on its patch stops the print.
     const ink = this.currentBattle?.stageInk;
@@ -467,6 +494,27 @@ export class StageRenderer {
     for (const tile of [state.chosen, this.focusTile])
       if (tile) polygon(tile.row, tile.col, 0xe3f2ee, 0.12, 2, 0.02);
   }
+  /** Tile-bound devices have no unit and no skeleton: each gets a named marker with its charge. */
+  drawDeviceMarkers() {
+    this.deviceViews ??= new Map();
+    const live = new Set();
+    for (const marker of this.deviceMarkers) {
+      live.add(marker.id);
+      let mark = this.deviceViews.get(marker.id);
+      if (!mark) {
+        mark = new FallbackActor({ defId: marker.key, name: marker.name, side: 'neutral' }, { tone: DEVICE_MARKER_TONES[marker.tone] });
+        this.pixi.stage.addChild(mark.spine);
+        this.deviceViews.set(marker.id, mark);
+      }
+      const point = this.projection.project(marker.col, marker.row, this.heightAt(marker.row, marker.col));
+      mark.spine.scale.set(point.s / 400);
+      mark.spine.position.set(point.x, point.y);
+      // Behind a unit on the same tile, in front of the tiles behind it.
+      mark.spine.zIndex = 1000 + point.y - 1;
+      mark.setCharge(marker.charge);
+    }
+    for (const [id, mark] of this.deviceViews) if (!live.has(id)) { mark.destroy(); this.deviceViews.delete(id); }
+  }
   drawPreview() {
     const chosen = this.overlay.chosen,
       id = this.overlay.operator;
@@ -506,6 +554,9 @@ export class StageRenderer {
       v.hp.destroy();
     }
     this.views.clear();
+    this.deviceMarkers = [];
+    for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
+    this.deviceViews?.clear();
     this.effects = [];
     this.skillParticles?.clear();
     for (const pass of this.nativeEffectPasses()) pass.clear();
@@ -516,6 +567,8 @@ export class StageRenderer {
     // passes keep their existing update order unless they explicitly opt in.
     const nativePasses=this.nativeEffectPasses();
     for(const pass of nativePasses)if(pass.updateAfterActors!==true)pass.update(battle);
+    this.deviceMarkers = tileDeviceMarkers(battle);
+    this.drawDeviceMarkers();
     this.drawSurface();
     this.drawPreview();
     this.onLayout?.();

@@ -655,6 +655,19 @@ footer {
 .map-road { fill: var(--map-road); }
 .map-raised { fill: var(--map-raised); stroke: var(--map-edge); stroke-width: .025; }
 .map-wall { fill: var(--map-wall); }
+.map-closed { fill: #3c4a4e; }
+.map-water { fill: #1d506b; }
+.map-hatch { fill: none; stroke: #9aa9aa; stroke-width: .05; stroke-linecap: round; opacity: .55; }
+.map-feature { fill: color-mix(in srgb, var(--tone) 32%, transparent); stroke: var(--tone); stroke-width: .05; }
+.map-device { fill: #d1c58c; stroke: #172226; stroke-width: .05; stroke-linejoin: round; }
+.field-notes { margin: -6px 0 16px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.field-notes h3 { font: 600 11px ui-monospace, monospace; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.field-notes ul { list-style: none; display: grid; gap: 4px; padding: 0; margin: 0; }
+.field-notes li { position: relative; padding-left: 18px; }
+.field-notes li:before { content: ""; position: absolute; left: 0; top: .32em; width: 10px; height: 10px; background: var(--tone, #9faeb3); }
+.field-notes li b { color: var(--ink); font-weight: 600; }
+.field-notes .note-closed:before { background: repeating-linear-gradient(135deg, #9aa9aa 0 2px, #3c4a4e 2px 5px); }
+.field-notes .note-device:before { background: #d1c58c; transform: rotate(45deg) scale(.8); }
 .map-route { fill: none; stroke: #f4d38e; stroke-width: .065; stroke-dasharray: .12 .09; stroke-linecap: round; stroke-linejoin: round; }
 .map-entry rect { fill: #813f37; stroke: #f29580; stroke-width: .045; }
 .map-goal rect { fill: #245269; stroke: #75c6e7; stroke-width: .045; }

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { stageTileView } from '../../shared/arkpedia/stage-tile-view.js';
+import { stageDeviceHasBody } from '../../shared/arkpedia/stage-device-markers.js';
 const order = new Intl.Collator('en', { numeric: true });
 
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, c =>
@@ -85,16 +87,24 @@ export function missionPicker(host, directory, active, href) {
   render();
 }
 
+const MAP_CLASS = { raised: 'raised', ground: 'road', entry: 'road', goal: 'road', 'ground-closed': 'closed', water: 'water' };
+const shownDevices = stage => (stage.devices ?? []).filter(d => d.kind === 'device' && !d.hidden && Number.isInteger(d.row) && Number.isInteger(d.col) && stageDeviceHasBody(d));
+
 // Positions in the stage are Cartesian, with row zero along the bottom.
 export function briefingMap(stage) {
   const { rows, cols, tileGrid, tileLegend, spawnTiles = [], objectiveTiles = [] } = stage.geometry;
   const points = new Set();
   let cells = '';
   for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-    const tile = tileLegend[tileGrid[row][col]];
-    const type = tile.deployable === 'ranged' ? 'raised' : tile.walkable ? 'road' : 'wall';
-    cells += '<rect x="' + col + '" y="' + (rows - 1 - row) + '" width=".96" height=".96" class="map-' + type + '"/>';
+    const view = stageTileView(tileLegend[tileGrid[row][col]]), y = rows - 1 - row;
+    cells += '<rect x="' + col + '" y="' + y + '" width=".96" height=".96" class="map-' + (MAP_CLASS[view.kind] ?? 'wall') + '"/>';
+    if (view.kind === 'ground-closed') cells += '<path class="map-hatch" d="M' + (col + .2) + ' ' + (y + .76) + 'l.56-.56"/>';
+    if (view.feature && view.kind !== 'water') cells += '<rect x="' + (col + .1) + '" y="' + (y + .1) + '" width=".76" height=".76" class="map-feature" style="--tone:' +
+      view.feature.color + '"><title>' + escapeHtml(view.feature.name) + '</title></rect>';
   }
+  // Every device the level places in the open; a hidden one appears only when the stage switches it on.
+  const devices = shownDevices(stage).map(d => '<path class="map-device" transform="translate(' + d.col + ' ' + (rows - 1 - d.row) +
+    ')" d="M.48 .2 .76 .48 .48 .76 .2 .48z"><title>' + escapeHtml(d.name) + '</title></path>').join('');
   for (const path of Object.values(stage.pathing?.paths ?? {})) {
     let segment = [];
     const gaps = new Set(path.breaks);
@@ -111,5 +121,29 @@ export function briefingMap(stage) {
   return '<svg class="briefing-map" viewBox="-.17 -.17 ' + (cols + .3) + ' ' + (rows + .3) + '" role="img" aria-label="' +
     escapeHtml(stage.code) + ' terrain, enemy routes, entry and defence tiles">' + cells +
     [...points].map(p => '<polyline class="map-route" points="' + p + '"/>').join('') +
-    gates(spawnTiles, 'entry') + gates(objectiveTiles, 'goal') + '</svg>';
+    gates(spawnTiles, 'entry') + gates(objectiveTiles, 'goal') + devices + '</svg>';
+}
+
+/** Wording of the briefing's field notes, kept together. */
+export const FIELD_TEXT = {
+  heading: 'On this field',
+  closed: 'Hatched ground',
+  closedNote: 'Enemies pass, but no operator can be deployed there.',
+  device: (name, count) => count > 1 ? name + ' ×' + count : name,
+  deviceNote: 'Stage device, marked with a diamond.',
+};
+
+/** What a reader cannot tell from the map alone: closed ground, special tiles and the devices placed on it. */
+export function fieldNotes(stage) {
+  const { tileGrid, tileLegend } = stage.geometry, notes = [];
+  const views = [...new Set(tileGrid.flat())].map(type => stageTileView(tileLegend[type]));
+  if (views.some(view => view.kind === 'ground-closed')) notes.push(['closed', '', FIELD_TEXT.closed, FIELD_TEXT.closedNote]);
+  const features = new Map(views.filter(view => view.feature).map(view => [view.feature.name + '|' + view.feature.description, view.feature]));
+  for (const feature of features.values()) notes.push(['feature', feature.color, feature.name, feature.description]);
+  const counts = new Map();
+  for (const device of shownDevices(stage)) counts.set(device.name, (counts.get(device.name) ?? 0) + 1);
+  for (const [name, count] of counts) notes.push(['device', '', FIELD_TEXT.device(name, count), FIELD_TEXT.deviceNote]);
+  if (!notes.length) return '';
+  return '<section class="field-notes" aria-label="' + FIELD_TEXT.heading + '"><h3>' + FIELD_TEXT.heading + '</h3><ul>' + notes.map(([type, tone, name, note]) =>
+    '<li class="note-' + type + '"' + (tone ? ' style="--tone:' + tone + '"' : '') + '><b>' + escapeHtml(name) + '</b> <span>' + escapeHtml(note) + '</span></li>').join('') + '</ul></section>';
 }
