@@ -2,7 +2,7 @@
 // cost 1000, Bresenham line-of-sight smoothing; enemies walk tile centre to tile centre along next[tile].
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Grid, OBSTACLE_COST, bresenhamTiles } from '../../server/sim/grid.js';
+import { Grid, OBSTACLE_COST, bresenhamTiles, straightClear } from '../../server/sim/grid.js';
 import { getDefaultSource, hasGeneratedData } from '../../server/sim/simdata.js';
 import { makeBattle, flatStage, enemyRec } from '../helpers/battleHarness.js';
 import { remainingDistance } from '../../server/sim/ai.js';
@@ -70,6 +70,23 @@ test('smoothing: next[] jumps to the farthest ancestor in Bresenham line of sigh
     assert.ok(((n / 21) | 0) === ((k / 21) | 0) || n % 21 === k % 21, 'axis-aligned hop');
     k = n;
   }
+});
+
+test('reviewed corner traversal can touch one blocked side but still detours around two', () => {
+  const g = new Grid(flatStage(), NORMAL);
+  const start = K(10, 4), goal = K(9, 3);
+  const options = { touchBlockedCorner: true };
+  g.setObstacle(9, 4, true);
+
+  assert.notEqual(g.flowField(9, 3).next[start], goal);
+  assert.equal(g.flowField(9, 3, options).next[start], goal);
+  assert.notEqual(g.flowField(9, 3, { ...options, allowDiagonal: false }).next[start], goal);
+  assert.equal(straightClear(g, 4, 10, { x: 3, y: 9 }), false);
+  assert.equal(straightClear(g, 4, 10, { x: 3, y: 9 }, true), true);
+
+  g.setObstacle(10, 3, true);
+  assert.notEqual(g.flowField(9, 3, options).next[start], goal);
+  assert.equal(straightClear(g, 4, 10, { x: 3, y: 9 }, true), false);
 });
 
 test('crates: walkable at cost 1000 (blocks line of sight), blocks are impassable; each kind toggles its own bit', () => {

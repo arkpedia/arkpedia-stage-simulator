@@ -116,11 +116,20 @@ The previous bundle gave 24.60, 28.60 and 35.60 seconds.
 
 ## 7-16 Unrivaled
 
-Without deployments, Practice held three lives at 35 DP, two at 37 and
-one at 40. The original queue and routes put the first two Hound exits
-at 25.93 and 29.00 seconds, within the observed intervals. A repeat run
-reached defeat around 54 DP, before the candidate's 56.17 DP final
-Fighter exit. This stage's timing remains open.
+With no deployments and 10 initial DP, Practice held three lives at
+35 DP and two early in the 37 DP interval. A repeat captured the second
+Hound entering the exit about 27.43 seconds in and the life dropping
+before 27.9 seconds. The Fighter reached the exit around 44 seconds.
+
+With the original queue and strict corner clearance, the replay took
+extra turns through the center corridor. It reached the exit at 46.13
+seconds, and replacing just the queue moved it by only 0.33 seconds.
+The reviewed movement allows ground routes on this stage to touch a
+blocked tile at a corner when the other side is open. Segments still
+require clear tile interiors. The revised route runs closer to the live
+Fighter's position through the corridor and reaches the exit at 44.00
+seconds. Hound exits at 25.93 and 27.50 seconds match the observed
+checkpoints. The live comparison covers these opening leaks.
 
 ## 7-17 Aegis of the Infected-2
 
@@ -169,3 +178,24 @@ Four other seeds put the first Shadow on a different tile and reached
 the same final set. In the matching replay the stage had one kill and
 two leaks at about 36.5 seconds, matching the live count. The native
 tie-break rule and projectile timing still need further samples.
+
+A second control put Fang at row 4, column 4 before deploying Wiš’adel
+in the same position. The passive Shadow appeared to the right at row 5,
+column 5. S3 added one at row 6, column 4 and one at row 4, column 5.
+The upper Shadow was obscured by Wiš’adel's animation and confirmed by
+selecting it. All three positions matched a seeded replay. Available
+deployment slots stayed at seven during the passive summon and S3.
+
+## Shu S3 on 7-17
+
+Shu faced right at row 4, column 4 beside the left Originium Altar.
+S3 activated around 28.7 seconds. Two later Fighters walking freely
+through row 3 returned to column 4 when they entered column 6 and
+resumed walking right. The replay reproduced that return tile and
+distance, with the first of those later returns at 53.27 seconds
+against approximately 52.8–53.3 seconds in Practice.
+
+The replay also teleported an earlier Fighter that passed through in
+Practice. The replay had applied one additional 500-point Altar hit
+to Shu by activation. The opening Altar cadence and early sowing
+sequence still need a timed control.
