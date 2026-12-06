@@ -356,6 +356,20 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-4.md",
       "validationStatus": "recorded-game-check"
+    },
+    "11ac8ceeebd75114a1b3e3606448495402f1288a": {
+      "stage": "5-3",
+      "birthDelays": {
+        "enemy_1038_lunmag_2": 0,
+        "enemy_1039_breakr": 0,
+        "enemy_1039_breakr_2": 0,
+        "enemy_1038_lunmag": 0,
+        "enemy_1033_handax_2": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-5.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }

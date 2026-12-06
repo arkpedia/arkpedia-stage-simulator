@@ -12,5 +12,27 @@ at about 34.5 seconds and its next two losses occurred around 43.6.
 In a separate live run using the imported roster, four Spec Ops
 Soldiers passed the lower-left objective before its blocker was in place.
 The remaining enemies were defeated after La Pluma replaced Beagle,
-Shu held the central route, and Wiš’adel was redeployed. The late
+Shu held the central route, and Wiš’adel was redeployed. In that first replay, the late
 causal sequence still differs in the replay, which lost its final life.
+
+A second run continued after the no-deployment checkpoint. Practice and
+four seeded replays with the same approximate six-operator deployment
+sequence each recorded 39 defeats, four leaks, and one life remaining.
+At about 88 seconds, Practice had resolved 18 enemies and the replay
+had resolved 15.
+
+## 5-3 Courage and Mortality
+
+A no-deployment Practice run had zero leaks at 37 DP, one at 40 DP,
+two at 48 DP, and still two at 54 DP. The third Breaker reached the
+east exit around 46 seconds. The prior simulator leaked at about
+25.73, 33.73, and 41.73 seconds. The original action queue and movement
+put these leaks at about 30.13, 38.17, and 46.20 seconds and reproduce
+all four DP checkpoints.
+
+In an operator run, the original clock also reproduced Shu's first
+defeat near 60 seconds and the first east-exit leak.
+Practice had reached 43 resolved enemies, including two leaks, before
+the last leak. The original-clock replay resolved 43 enemies before
+failure, including the final leak. Later combat and input timing still
+differed.
