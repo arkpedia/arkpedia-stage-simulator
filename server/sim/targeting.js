@@ -110,11 +110,7 @@ export function canTargetAlly(e, a, ranged) {
   if (!a.alive || !a.deployed || a.hidden || a.kind === 'device' && !a.profile?.enemyTargetableDevice) return false;
   const f = a.s.flags;
   if (f.untargetable || f.targetFree && e?.side !== a.side || f.sleep) return false;
-  // A revealed unit (Technical Scout's anti-invisibility aura) is targetable even while camouflaged/stealthed.
-  if (ranged && (f.stealth || f.camou) && e.blockedBy !== a) {
-    const reveal = e.profile?.revealRange;
-    if (!(reveal > 0) || Math.hypot(a.x - e.x, a.y - e.y) > reveal) return false;
-  }
+  if (ranged && (f.stealth || f.camou) && !f.reveal && e.blockedBy !== a) return false;
   if (f.liftoff && evadesGround(e, a)) return false;
   return true;
 }

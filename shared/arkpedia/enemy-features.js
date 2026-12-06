@@ -839,11 +839,11 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ability: r => isWealth(r) || isBloodLordTwo(r)?null:isFlayer(r)?FLAYER_DEPARTURE_ABILITY:r.talents.bbStr['Attack.enemy_key'] ? { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Attack.enemy_key'], cnt: 1 }) } : null,
     note: 'reborn as its reviewed child on death', dependsOn: r => [r.talents.bbStr['Attack.enemy_key']].filter(Boolean),
     explains: (text, r) => isSpewer(r) ? NETHERSEA_EXPLAINS(text, r) : /^Will be reborn as a <[^>]+> after falling in battle for the first time$/.test(text) },
-  // Technical Scout: reveals camouflaged/stealthed allies within range to its own targeting.
+  // Technical Scout: reveals camouflaged/stealthed Operators to enemies within the detection area.
   'talent:antiinvi': { covers: r => sig(r, 'antiinvi', ['range_radius'])
       && r.abilities.some(a => a.text === 'Reveals <$ba.invisible>invisible</> allied units in its surroundings'),
     ability: { kind: 'revealCamouflage', params: r => ({ range: r.talents.bb['antiinvi.range_radius'] }) },
-    note: 'ranged targeting ignores camouflage/stealth within range',
+    note: 'reveals Operators within range to all enemy ranged attacks',
     explains: /^Reveals <\$ba\.invisible>invisible<\/> allied units in its surroundings$/ },
   // Senior Caster: the normal ranged attack also splashes the primary target's four cardinal neighbours.
   'ability:Deals area damage to Operators on the four cardinal tiles next to the primary target.': {

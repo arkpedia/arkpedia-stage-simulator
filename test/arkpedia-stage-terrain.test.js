@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
+import { canTargetAlly } from '../server/sim/targeting.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { compileStageTerrain } from '../shared/arkpedia/stage-terrain.js';
 const id = 'char_123_fang';
@@ -105,7 +106,7 @@ test('Anti-Air Rune reduces attack speed and scales aerial damage before defense
   air.motion = 'FLY';
   assert.ok(air.isFlying);
 
-  near(u.findBuff('terrain:rune').mods.aspd, -20);
+  near(u.findBuff('terrain:tile-effect').mods.aspd, -20);
   const attack = { amount: 100, type: 'phys', isAttack: true, canDodge: false };
   const def = ground.s.def;
   const baseDamage = Math.max(100 - def, 5);
@@ -114,7 +115,7 @@ test('Anti-Air Rune reduces attack speed and scales aerial damage before defense
 
   assert.ok(b.relocate(u, 2, 6));
   advance(b, b.dt);
-  assert.equal(u.findBuff('terrain:rune') ?? null, null);
+  assert.equal(u.findBuff('terrain:tile-effect') ?? null, null);
   near(b.dealDamage(u, air, attack), baseDamage);
 });
 
@@ -132,4 +133,18 @@ test('Medical Rune adds the level’s max-HP regeneration to existing regenerati
   assert.ok(b.relocate(u, 2, 6));
   advance(b, b.dt);
   near(u.s.hpRegen, u.s.maxHp * .07);
+});
+
+test('Bush camouflage prevents ranged selection while preserving ordinary damage', () => {
+  const { b } = fixture({ key: 'tile_grass', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const enemy = b.spawnEnemy('enemy_1007_slime', { pos: [2, 5] });
+  assert.equal(canTargetAlly(enemy, u, true), false);
+  const hp = u.hp;
+  b.dealDamage(enemy, u, { amount: 100, type: 'true', isSplash: true });
+  near(hp - u.hp, 100);
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  assert.equal(canTargetAlly(enemy, u, true), true);
 });
