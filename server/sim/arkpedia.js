@@ -56,6 +56,7 @@ import { installAllerdaleGuard } from './content/arkpedia-stage-allerdale.js';
 import { stageDeviceSpec, STAGE_TOKEN_UNITS, pulseTiles, artilleryTiles, artilleryDefinition } from '../../shared/arkpedia/device-runtime.js';
 import { compileBuffTemplate } from '../../shared/arkpedia/behavior.js';
 import { prepareSquad, canDeployInViewport } from '../../shared/arkpedia/squad.js';
+import { crossedRootTiles } from './movement-observer.js';
 
 export function stageAdapter(source) {
   const devices = (source.devices ?? []).filter(d => d.kind === 'device' && !String(d.key).startsWith('char_'));
@@ -958,15 +959,26 @@ export class StandardBattle extends Battle {
       e.route = { legs: [{ t: 'wait', time: 1e9 }], legIdx: 0, pts: null, ptIdx: 0, suffix: null, version: -1, waitLeft: null };
       e.s.moveSpeed = 0;
       this.grid.setObstacle(d.row, d.col, true, spec.obstacle);
+      if (spec.blocksEscort) (this.staticRoadblocks ??= new Set()).add(`${d.row},${d.col}`);
     }
     this.on('death', ({ unit }) => {
       const d = unit.mem?.stageUnitDevice;
       if (!d) return;
       this.grid.setObstacle(d.row, d.col, false, d.obstacle);
+      if (d.blocksEscort) this.staticRoadblocks.delete(`${d.row},${d.col}`);
       this.flags.dpMax = Math.min(this.flags.dpMaxCeil ?? Infinity, this.flags.dpMax + d.dpMax);
       this.addDp('arkpedia', d.dp);
     });
   }
+
+  routeCrossesStaticRoadblock(x, y, nextX, nextY) {
+    if (!this.staticRoadblocks?.size) return false;
+    for (const [row, col] of crossedRootTiles({ x, y }, { x: nextX, y: nextY })) {
+      if (this.staticRoadblocks.has(`${row},${col}`)) return true;
+    }
+    return false;
+  }
+
   /** Native `modify_sp[start]` on the unit tagged `gunctrl` (the Londinium artillery): adds `amount` SP, capped
    * at the device's cost; it fires on the next device tick. The selectors take one unit, so the first
    * artillery in stage order is charged. Returns false when the stage has no artillery. */

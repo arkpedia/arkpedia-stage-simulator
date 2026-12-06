@@ -758,6 +758,13 @@ function advanceRoute(b, e, dt, R, standing = false) {
       const from = b.hasHook('enemyMoved') ? { x: e.x, y: e.y } : null;
       const dx = p.x - e.x, dy = p.y - e.y;
       const d = Math.hypot(dx, dy);
+      if (e.profile.waitForStaticRoadblocks && b.staticRoadblocks?.size) {
+        const ratio = d <= dist ? 1 : dist / d;
+        if (b.routeCrossesStaticRoadblock(e.x, e.y, e.x + dx * ratio, e.y + dy * ratio)) {
+          e.moving = false;
+          return;
+        }
+      }
       if (d <= dist) {
         e.x = p.x; e.y = p.y;
         dist -= d;

@@ -802,6 +802,18 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-8.md",
       "validationStatus": "live-game-check"
+    },
+    "2276953914e71abc510b30085969b4774301f2ed": {
+      "stage": "r8-2",
+      "birthDelays": {
+        "enemy_3001_upeopl": 0,
+        "enemy_1107_uoffcr": 0,
+        "enemy_1108_uterer": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-8.md",
+      "validationStatus": "live-game-check"
     }
   }
 }

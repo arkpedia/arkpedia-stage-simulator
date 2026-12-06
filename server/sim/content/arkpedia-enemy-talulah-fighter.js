@@ -15,7 +15,7 @@ const byDistance = e => (x, y) => dist2(e, x) - dist2(e, y) || String(x.id).loca
 
 function buildFighter(p, story) {
   validateFighter(p, story);
-  // Neutral Fighter selects hostile enemies (not tap_roadblock); story enemy selects allies, targetable neutrals and Ursus Civilians.
+  // Neutral Fighter selects hostile enemies (excluding stage devices); story enemy selects allies and targetable neutrals.
   const hostiles = (b, e, radius, extra = null) => b.enemiesInRadius(e.x, e.y, radius)
     .filter(u => u !== e && live(u) && u.side === 'enemy' && !u.mem?.stageUnitDevice
       && canTargetEnemy(e, u, { canHitFly: true }) && (!extra || extra(u)))
@@ -23,9 +23,7 @@ function buildFighter(p, story) {
   const opposing = (b, e, radius, extra = null) => {
     const ops = sortAllyTargets(e, b.alliesInRadius(e.x, e.y, radius + ALLY_COLLIDER_RADIUS)
       .filter(u => live(u) && canTargetAlly(e, u, true) && (!extra || extra(u))));
-    const neutrals = [...targetableNeutrals(b, e, e.x, e.y, radius),
-      ...b.enemiesInRadius(e.x, e.y, radius).filter(u => u !== e && live(u) && u.defId === 'enemy_3001_upeopl'
-        && canTargetEnemy(e, u, { canHitFly: true }))]
+    const neutrals = targetableNeutrals(b, e, e.x, e.y, radius)
       .filter(u => !extra || extra(u)).sort(byDistance(e));
     return [...ops, ...neutrals];
   };
@@ -56,6 +54,7 @@ function buildFighter(p, story) {
         e.profile.neutralExit = true;
         // Hostile ranged selectors take her (PRTS: Ursus crossbowmen prefer her at equal taunt; the Targeteers' shells).
         e.profile.enemyTargetable = true;
+        e.profile.waitForStaticRoadblocks = true;
         e.base.rangeRadius = p.radius; e.markDirty?.();
       }
       // NeutralTag: mark_neutral[effect] (BLOCK_FREE, sleep immune) and mark_neutral_ftrtal[effect], for life.
@@ -130,8 +129,8 @@ export function neutralShot(p) {
         return;
       }
       if (e.blockedBy || !e.canAct || e.s.flags.disarm || e.atkCd > 1e-9) return;
-      const r2 = p.radius * p.radius + 1e-9;
-      const target = b.neutralUnits.filter(u => live(u) && !u.isFlying && u.findBuff(p.mark) && dist2(e, u) <= r2).sort(byDistance(e))[0];
+      const target = targetableNeutrals(b, e, e.x, e.y, p.radius)
+        .filter(u => !u.isFlying && u.findBuff(p.mark)).sort(byDistance(e))[0];
       if (!target) return;
       e.atkCd = e.s.interval;
       a.shot = { target, elapsed: 0, released: false };

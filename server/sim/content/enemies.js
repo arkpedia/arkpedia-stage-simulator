@@ -464,8 +464,20 @@ export const featureAbilities = Object.freeze({
   }),
   // Ursus Civilian: spared at the objective, one life lost if killed.
   sparedCivilian: ({ value }) => ({
-    spawn(b, e) { e.lpr = 0; e.counted = false; },
-    death(c, b, e) { if (c.reason === 'killed') { b.life += value; if (b.life <= 0) b._finish?.('defeated'); } },
+    spawn(b, e) {
+      e.lpr = 0;
+      e.counted = false;
+      e.profile.noAttack = true;
+      e.profile.neutralExit = true;
+      e.profile.enemyTargetable = true;
+      e.profile.waitForStaticRoadblocks = true;
+      b.addBuff(e, { key: 'mark_neutral[effect]', persist: true, flags: { unblockable: true } });
+    },
+    death(c, b) {
+      if (c.reason !== 'killed') return;
+      b.life = Math.max(0, b.life + value);
+      if (b.life === 0) b._finish?.('defeated');
+    },
   }),
   // Steam Tank: one-time half-HP buff.
   steamRage: ({ aspd, move }) => ({

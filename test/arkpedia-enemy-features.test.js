@@ -662,9 +662,10 @@ test('Steam Tank: half HP grants the rage buff', () => {
   assert.ok(e.findBuff('ab:steamRage')); assert.ok(e.s.aspd > 100);
 });
 test('Ursus Civilian: spared costs no life, killed costs one', () => {
-  const key = 'enemy_3001_upeopl', h1 = spawnAny(key, { seconds: 0.1, units: [] }), e1 = enemy(h1, key);
+  const key = 'enemy_3001_upeopl', h1 = spawnAny(key, { seconds: 0.1, units: [] }), e1 = h1.b.neutralUnits.find(u => u.defId === key);
+  assert.ok(e1?.findBuff('mark_neutral[effect]'));
   h1.b.life = 3; h1.b.leak(e1); assert.equal(h1.b.life, 3);
-  const h2 = spawnAny(key, { seconds: 0.1, units: [] }), e2 = enemy(h2, key); h2.b.life = 3; h2.b.kill(e2, null);
+  const h2 = spawnAny(key, { seconds: 0.1, units: [] }), e2 = h2.b.neutralUnits.find(u => u.defId === key); h2.b.life = 3; h2.b.kill(e2, null);
   assert.equal(h2.b.life, 2); assert.equal(e2.counted, false);
 });
 test('Prototype distributor: summons a maintenance helper', () => {
