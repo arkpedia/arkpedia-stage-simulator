@@ -92,11 +92,11 @@ reviewed queue and movement places the three Fighter exits at 19.97,
 
 ## 7-13 Aegis of the Infected-1
 
-Without deployments, Practice had three lives at 24 DP, two at 31 and 39,
-and one at 44. Defeat followed within about five seconds. The simulator's
-original queue and routes move the three exits from 17.57, 25.37 and 33.37
-seconds to 21.53, 30.30 and 38.33. The first observed exit may precede the
-candidate by part of a second. This stage's timing is still open.
+Practice without deployments started at 10 DP. A repeat run put the first
+and second Fighter exits inside the 31 and 40 DP intervals respectively.
+The final exit occurred inside the 48 DP interval. The original queue and
+routes place those exits at 21.53, 30.30 and 38.33 seconds. The previous
+bundle gave 17.57, 25.37 and 33.37 seconds.
 
 ## 7-14 Guerilla-1
 

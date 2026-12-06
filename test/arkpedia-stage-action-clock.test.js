@@ -144,6 +144,8 @@ for (const { id, checkpoints, expectedLeaks, timeLimit } of [
     expectedLeaks: [['enemy_1077_sotihd', 28], ['enemy_1077_sotihd', 32], ['enemy_1077_sotihd', 41]] },
   { id: '7-12', checkpoints: [[15.5, 3], [21.5, 2], [26.5, 1], [37.05, 1], [39.5, 0]],
     expectedLeaks: [['enemy_1078_sotisc', 19], ['enemy_1078_sotisc', 25], ['enemy_1078_sotisc', 37]] },
+  { id: '7-13', checkpoints: [[21.5, 3], [21.8, 2], [30.2, 2], [30.6, 1], [38.15, 1], [38.7, 0]],
+    expectedLeaks: [['enemy_1078_sotisc', 21], ['enemy_1078_sotisc', 30], ['enemy_1078_sotisc', 38]] },
   { id: '7-14', checkpoints: [[33.2, 1], [34.8, 1], [36.5, 1], [37.7, 0]],
     expectedLeaks: [['enemy_1077_sotihd', 21], ['enemy_1077_sotihd', 28], ['enemy_1077_sotihd', 36]] },
   { id: '7-15', checkpoints: [[27.9, 3], [30.9, 2], [35.9, 1], [42, 0]],
