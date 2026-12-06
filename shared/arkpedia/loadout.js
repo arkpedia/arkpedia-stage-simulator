@@ -76,7 +76,9 @@ export function fixedSquadBuilds(data) {
     const fallback = defaultBuild(op), elite = Math.max(0, Math.min(op.phases.length - 1, Number(entry.elite) || 0));
     const level = Math.max(1, Math.min(op.phases[elite].maxLevel, Number(entry.level) || op.phases[elite].maxLevel));
     const skill = op.skills[Number(entry.skill_index) || 0] ?? op.skills[0] ?? null;
-    return { ...fallback, id: op.id, elite, level, potential: Math.max(1, Math.min(6, Number(entry.potential) || 1)), trust: 0,
+    // Stage exports carry the original zero-based potential rank.
+    const potential = Math.max(1, Math.min(op.potentialRanks.length + 1, (Number(entry.potential) || 0) + 1));
+    return { ...fallback, id: op.id, elite, level, potential, trust: 0,
       skillId: skill?.id ?? fallback.skillId,
       skillRank: skill ? Math.max(1, Math.min(skillRankCap(op, skill.id, elite), Number(entry.skill_level) || 1)) : null };
   });

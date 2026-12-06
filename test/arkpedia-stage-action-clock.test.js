@@ -112,8 +112,10 @@ for (const { id, checkpoints, expectedLeaks, timeLimit } of [
     expectedLeaks: [['enemy_1000_gopro_3', 30], ['enemy_1007_slime_3', 31], ['enemy_1000_gopro_3', 34]] },
   { id: '6-5', checkpoints: [[26.5, 3], [30.5, 2], [37.5, 2], [41.5, 1], [45, 0]],
     expectedLeaks: [['enemy_1063_rageth', 28], ['enemy_1043_zomsbr', 39], ['enemy_1043_zomsbr', 44]] },
+  { id: '6-7', checkpoints: [[43.5, 20], [50.5, 18], [55.5, 18], [60.5, 17], [65.5, 17]],
+    expectedLeaks: [['enemy_1043_zomsbr', 44], ['enemy_1043_zomsbr', 49], ['enemy_1043_zomsbr', 58]] },
 ]) {
-  test(`${id} opening enemies reach the exit in the observed Practice windows`, async () => {
+  test(`${id} opening enemies reach the exit in the observed in-game windows`, async () => {
     const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
       .load(manifest.stages.find(entry => entry.id === id));
     const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
