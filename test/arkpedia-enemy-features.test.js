@@ -288,14 +288,31 @@ test('Punisher: every third attack stuns the target area for four seconds', () =
   const g = h.b.units.find(u => u.side === 'ally'), stun = g.buffs.find(b => b.status === 'stun');
   assert.ok(stun, 'the third attack stunned the area'); assert.equal(stun.duration, 4);
 });
-test('Technical Scout: camouflage is ignored only inside the reviewed reveal range', () => {
-  const key = 'enemy_1020_obsv', h = spawnAny(key, { seconds: 0.1 });
-  const e = h.b.units.find(u => u.side === 'enemy' && u.defId === key), guard = h.b.units.find(u => u.side === 'ally');
-  h.b.addBuff(guard, { key: 'test:camou', flags: { camou: true }, persist: true });
-  e.x = guard.x + 1; e.y = guard.y;
-  assert.equal(canTargetAlly(e, guard, true), true, 'revealed inside 3.3');
-  e.x = guard.x + 5;
-  assert.equal(canTargetAlly(e, guard, true), false, 'hidden outside the aura');
+test('Technical Scout detection exposes concealed Operators to another enemy until they leave the radius or the Scout dies', () => {
+  const key = 'enemy_1020_obsv';
+  const h = spawnAny(key, { seconds: .1, stats: { moveSpeed: 0 } });
+  const scout = enemy(h, key);
+  const operator = h.b.allyUnits[0];
+  const crossbowman = { side: 'enemy' };
+  h.b.addBuff(operator, { key: 'test:bush', flags: { camou: true } });
+
+  scout.x = operator.x + 3.4;
+  scout.y = operator.y;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
+
+  scout.x = operator.x + 3.2;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), true);
+
+  scout.x = operator.x + 3.4;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
+  scout.x = operator.x + 3.2;
+  h.run(.1);
+  assert.equal(canTargetAlly(crossbowman, operator, true), true);
+  h.b.dealDamage(null, scout, { amount: scout.hp + 1, type: 'true', sourceless: true });
+  assert.equal(canTargetAlly(crossbowman, operator, true), false);
 });
 test('Tiacauh: flat DEF while blocked and the reviewed melee multiplier', () => {
   const defKey = 'enemy_1093_ccsbr', h = spawnAny(defKey, { seconds: 0.1 });
