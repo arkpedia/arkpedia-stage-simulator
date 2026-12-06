@@ -107,3 +107,15 @@ retained all 2,225 HP in Practice and in the original-movement replay.
 At 30 DP, there were three defeats and all three lives remained, and
 Wolf Spirit was active with Lappland at 2,171 HP in both runs. The
 displayed 1,654 ATK agrees with the replay's 1,654.4 ATK.
+
+With Fang on the same tile, the unsilenced blast applied Cold and
+reduced HP from 1,325 to 1,055. The replay dealt the same 270 damage.
+
+## 6-10 Bells of Liberation
+
+In the no-deployment control with one starting DP, all three lives
+remained at 27 DP. There were two lives at 33 DP and one at 38 and 44 DP
+before defeat. The original queue and movement yield 26.30, 32.33 and
+44.03 seconds for those arrivals. The previous bundle gave 23.07,
+29.07 and 38.97 seconds. The stage has tunnel checkpoints, which are
+explicitly allowed by its source review.
