@@ -148,3 +148,18 @@ test('Bush camouflage prevents ranged selection while preserving ordinary damage
   advance(b, b.dt);
   assert.equal(canTargetAlly(enemy, u, true), true);
 });
+
+test('Defense Rune adds its level value before percentage DEF and ends on leaving', () => {
+  const { b } = fixture({ key: 'tile_defup', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { def: 200 } });
+  const u = b.deployOperator(id, 2, 7, 'RIGHT');
+  const enemy = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  assert.equal(enemy.findBuff('terrain:tile-effect'), null);
+  near(u.s.def, u.base.def + 200);
+
+  b.addBuff(u, { key: 'test:defense-skill', mods: { defPct: 0.5 } });
+  near(u.s.def, (u.base.def + 200) * 1.5);
+  assert.ok(b.relocate(u, 2, 6));
+  advance(b, b.dt);
+  near(u.s.def, u.base.def * 1.5);
+});

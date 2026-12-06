@@ -42,6 +42,15 @@ test('1-12 uses the reviewed portal routes without replacing the wave schedule',
   assert.equal(base.waves.some(wave => wave.fragments.some(fragment => fragment.executionClock)), false);
 });
 
+test('3-7 publishes the original movement speed and late wave action queue', async () => {
+  const roar = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '3-7'));
+  const fragments = roar.waveProgram.waves[0].fragments;
+  assert.deepEqual(roar.waveProgram.movement, { multiplier: 0.5, routes: 'original-checkpoints' });
+  assert.deepEqual(fragments.map(fragment => fragment.executionClock.durationFrames), [728, 960, 1336, 1918, 2303]);
+  assert.deepEqual(fragments.at(-1).executionClock.spawnFrames.slice(-2), [[1665, 1696], [2117, 2150]]);
+});
+
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);
   level.waves[0].fragments[0].actions.unshift({actionType: 'STORY', key: 'reviewed/story', count: 1, preDelay: 0, blockFragment: true});
