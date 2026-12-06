@@ -51,19 +51,24 @@ test('3-7 publishes the original movement speed and late wave action queue', asy
   assert.deepEqual(fragments.at(-1).executionClock.spawnFrames.slice(-2), [[1665, 1696], [2117, 2150]]);
 });
 
-test('4-1 keeps the first soldier on the upper approach at the opening deployment checkpoint', async () => {
-  const consolation = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
-    .load(manifest.stages.find(entry => entry.id === '4-1'));
-  const data = { ...mvp, stage: consolation, enemies: { ...mvp.enemies, ...consolation.enemies } };
-  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
-  while (battle.time < 20.2 && !battle.finished) battle.step();
+for (const { id, time, life, column, row } of [
+  { id: '4-1', time: 20.2, life: 5, column: 7, row: 4 },
+  { id: '4-3', time: 23.4, life: 3, column: 4, row: 4 },
+]) {
+  test(`${id} keeps the first enemy on the upper approach at the opening deployment checkpoint`, async () => {
+    const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+      .load(manifest.stages.find(entry => entry.id === id));
+    const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+    const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+    while (battle.time < time && !battle.finished) battle.step();
 
-  assert.equal(battle.life, 5);
-  const [soldier] = battle.enemies;
-  assert.equal(soldier.x, 7);
-  assert.equal(Math.floor(soldier.y), 4);
-  assert.deepEqual(battle.errors, []);
-});
+    assert.equal(battle.life, life);
+    const [enemy] = battle.enemies;
+    assert.equal(Math.round(enemy.x), column);
+    assert.equal(Math.round(enemy.y), row);
+    assert.deepEqual(battle.errors, []);
+  });
+}
 
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);
