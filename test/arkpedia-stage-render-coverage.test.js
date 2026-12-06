@@ -9,6 +9,14 @@ import { PLAIN_TILES, TILE_COLORS, stageTileView } from '../shared/arkpedia/stag
 import { stageDeviceHasBody, tileDeviceMarker } from '../shared/arkpedia/stage-device-markers.js';
 import { stageDeviceSpec } from '../shared/arkpedia/stage-devices.js';
 import { briefingMap, fieldNotes } from '../public/arkpedia/mission-picker.js';
+import { StandardBattle } from '../server/sim/arkpedia.js';
+import { prepareRegularEnemyRuntime } from '../server/sim/content/arkpedia-enemy-runtime.js';
+import { prepareRegularDeviceRuntime } from '../server/sim/content/arkpedia-device-runtime.js';
+import { prepareRegularOperatorRuntime } from '../server/sim/content/arkpedia-operator-runtime.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
+import { stageUsesFixedSquad } from '../shared/arkpedia/stage-roster.js';
+import { stageOperatorIds } from '../shared/arkpedia/operator-library.js';
+import { tileDeviceMarkers } from '../shared/arkpedia/stage-device-markers.js';
 
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('data/arkpedia-library.json', root)));
@@ -94,4 +102,39 @@ test('an Ice Crystal is marked as a cold pulse; a controller and a device that i
   const roadblock = (await stage('bh-3')).devices.find(device => device.key === 'trap_020_roadblock');
   assert.equal(tileDeviceMarker({ ...roadblock, sp: 0, active: true }), null); // the unit layer draws it, with its name
   assert.equal(stageDeviceHasBody(roadblock), true);
+});
+
+// The battle decides what a placed device is, so the battle is asked: after a few steps every device the level
+// places in the open is a unit on its tile (drawn with its name), a tile-bound marker, or a rule with no body.
+// Three stages per device family keep this quick; the same sweep over all stages was clean on 2026-12-07.
+test('every device a level places in the open is drawn in a running battle', async () => {
+  const mvp = JSON.parse(await readFile(new URL('data/arkpedia-mvp.json', root)));
+  const shown = device => device.kind === 'device' && !device.hidden && Number.isInteger(device.row) && Number.isInteger(device.col);
+  const byFamily = new Map();
+  for (const entry of available) {
+    const loaded = await loader.load(entry);
+    for (const key of new Set((loaded.devices ?? []).filter(shown).map(device => device.key)))
+      byFamily.set(key, [...(byFamily.get(key) ?? []), entry.id]);
+  }
+  const sample = new Set([...byFamily.values()].flatMap(ids => [ids[0], ids[ids.length >> 1], ids.at(-1)]));
+  const runtimes = new Map(), missing = [];
+  for (const id of sample) {
+    const level = await stage(id);
+    const data = { ...structuredClone(mvp), stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+    const enemies = await prepareRegularEnemyRuntime(data.enemies); data.enemies = enemies.records;
+    const selection = { operators: stageUsesFixedSquad(level) ? [] : [defaultBuild(data.operators.char_123_fang)] };
+    const ids = stageOperatorIds(level, { operators: [defaultBuild(mvp.operators.char_123_fang)] }).join();
+    if (!runtimes.has(ids)) runtimes.set(ids, await prepareRegularOperatorRuntime(ids.split(',')));
+    const battle = new StandardBattle(data, selection, { nativeCombat: true, operatorRuntime: runtimes.get(ids),
+      enemyRuntime: enemies.runtime, deviceRuntime: await prepareRegularDeviceRuntime(level) });
+    for (let i = 0; i < 3; i++) battle.step();
+    const markers = new Set(tileDeviceMarkers(battle).map(marker => `${marker.row},${marker.col}`));
+    for (const device of level.devices.filter(shown)) {
+      const unit = battle.units.some(u => u.alive !== false && Math.round(u.y) === device.row && Math.round(u.x) === device.col);
+      if (!unit && !markers.has(`${device.row},${device.col}`) && stageDeviceHasBody(device))
+        missing.push(`${id}: ${device.name} (${device.key}) at ${device.row},${device.col}`);
+    }
+  }
+  assert.ok(byFamily.size >= 40, `only ${byFamily.size} device families found`);
+  assert.deepEqual(missing, [], 'a placed device is neither a unit, a marker (stage-device-markers.js) nor a rule-only controller');
 });

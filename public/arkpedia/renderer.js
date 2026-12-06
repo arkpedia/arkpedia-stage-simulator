@@ -23,6 +23,9 @@ import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
 const P = globalThis.PIXI;
 const tileRangeStripes = rangeStripes();
+// What a blast is, by the colour of its ring.
+const BLAST_COLORS = { default: 0xf08a3c, pulse: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
+const BLAST_SECONDS = 0.5;
 const models = createAssets({
   loadSpine: async (entry) => {
     const asset = await P.Assets.load({
@@ -554,6 +557,7 @@ export class StageRenderer {
       v.hp.destroy();
     }
     this.views.clear();
+    this.blasts = [];
     this.deviceMarkers = [];
     for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
     this.deviceViews?.clear();
@@ -761,6 +765,10 @@ export class StageRenderer {
           const unit = battle.units.find(u => u.id === ev[1]);
           if (unit) this.skillParticles?.trigger(unit);
         }
+        // A blast the battle reports (an Originium Altar's pulse, an Ice Crystal, an enemy's death area, a device going
+        // off): without it the damage lands with nothing on the board to explain it.
+        if (ev[0] === "fx" && ev[1] === "explode")
+          (this.blasts ??= []).push({ x: ev[2], y: ev[3], r: ev[4]?.r ?? 1, color: BLAST_COLORS[ev[4]?.kind] ?? BLAST_COLORS.default, age: 0 });
         if (ev[0] !== "atk") continue;
         const v = this.views.get(ev[1]);
         const u = battle.units.find((u) => u.id === ev[1]),
@@ -796,6 +804,18 @@ export class StageRenderer {
         .drawPolygon(points.flatMap(p => [p.x, p.y])).endFill();
       this.fx.lineStyle(2, 0xd8a079, .9).moveTo(points[0].x, points[0].y).lineTo(points[2].x, points[2].y)
         .moveTo(points[1].x, points[1].y).lineTo(points[3].x, points[3].y).lineStyle(0);
+    }
+    // Blasts: a ring that opens over the area and fades in half a second of battle time.
+    this.blasts = (this.blasts ?? []).filter(blast => (blast.age += dt) < BLAST_SECONDS);
+    for (const blast of this.blasts) {
+      const t = blast.age / BLAST_SECONDS, radius = blast.r * (0.35 + 0.65 * (1 - (1 - t) ** 3));
+      const h = this.heightAt(Math.round(blast.y), Math.round(blast.x)) + 0.03;
+      const ring = Array.from({ length: 28 }, (_, i) => {
+        const angle = i / 28 * Math.PI * 2;
+        return this.projection.project(blast.x + Math.cos(angle) * radius, blast.y + Math.sin(angle) * radius, h);
+      });
+      this.fx.lineStyle(3, blast.color, 1 - t).beginFill(blast.color, 0.24 * (1 - t))
+        .drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
     }
     // Shared controller geometry supplies a lightweight fallback visual; no
     // per-stage copies of the native coil artwork or simulation clocks.

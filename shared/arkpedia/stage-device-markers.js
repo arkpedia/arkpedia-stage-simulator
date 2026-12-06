@@ -16,6 +16,8 @@ export function stageDeviceHasBody(device) {
   const spec = stageDeviceSpec(device);
   return !spec || !isController(spec);
 }
+/** Hidden devices a battle has already started to charge. Keyed by the battle's own device object. */
+const revealed = new WeakSet();
 /** A device the battle turns into a unit, which the unit layer draws. */
 const becomesUnit = spec => !!(spec.unit || spec.prtsStatic || spec.flame || spec.reward);
 
@@ -30,8 +32,12 @@ export function tileDeviceMarker(device, { cardRules = null } = {}) {
   const pulse = spec.pulse ?? spec.statusPulse ?? null;
   const cost = spec.statusPulse ? spec.statusPulse.spCost * stageDeviceSkillCost(cardRules, device.key)
     : spec.pulse?.spCost ?? device.artillery?.spCost ?? null;
-  // A hidden device shows once the battle is charging it, never before.
-  if (device.hidden && !(cost && device.sp > 0)) return null;
+  // A hidden device shows once the battle is charging it, never before, and stays shown: a pulse empties its
+  // charge to exactly zero for a moment.
+  if (device.hidden && !revealed.has(device)) {
+    if (!(cost && device.sp > 0)) return null;
+    revealed.add(device);
+  }
   return {
     id: `${device.key}@${device.row},${device.col}`,
     key: device.key, name: device.name, row: device.row, col: device.col,
