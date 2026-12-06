@@ -110,7 +110,7 @@ export const STAGE_DEVICES = Object.freeze({
   'Static Roadblock': Object.freeze({
     // PRTS: 8000 HP / 200 DEF / 20 RES, enemy-faction obstacle; destroyed by
     // operators, no DP reward.
-    unit: Object.freeze({ hp: 8000, def: 200, res: 20, block: 0, dpMax: 0, dp: 0, obstacle: 'crate' }),
+    unit: Object.freeze({ hp: 8000, def: 200, res: 20, block: 0, dpMax: 0, dp: 0, obstacle: 'crate', blocksEscort: true }),
   }),
   'Roadside Emergency Reserves': Object.freeze({
     // PRTS: enemy-faction, targetable, 8000 HP / 100 DEF, block 5; blocks the

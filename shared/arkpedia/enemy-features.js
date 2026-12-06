@@ -1007,6 +1007,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   // Ursus Civilian: spared at the objective, but costs a life when killed; not counted as defeated.
   'ability:Does not deplete Life Points when spared, but will deplete a Life Point upon dying': {
     covers: r => r.abilities.some(a => a.text === 'Does not deplete Life Points when spared, but will deplete a Life Point upon dying'),
+    unitProperties: { side: 'neutral' },
     ability: { kind: 'sparedCivilian', params: r => ({ value: r.talents.bb['dead.value'] ?? -1 }) },
     note: 'no life loss when spared; one life on death; not counted', nativeClaim: () => ({ active: 1 }),
     explains: text => text === 'Does not deplete Life Points when spared, but will deplete a Life Point upon dying'

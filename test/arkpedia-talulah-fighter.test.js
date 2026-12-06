@@ -24,6 +24,7 @@ const battle = stage => new StandardBattle({ ...mvp, stage, enemies: { ...mvp.en
   { operators: [defaultBuild(mvp.operators.char_151_myrtle)] }, { seed: 1 });
 const until = (b, pred, limit = 600) => { while (!b.finished && b.time < limit && !pred()) b.step(); return pred(); };
 const fighterOf = b => b.neutralUnits.find(u => u.alive && u.defId === FIGHTER);
+const civilianOf = b => b.neutralUnits.find(u => u.alive && u.defId === 'enemy_3001_upeopl');
 
 test('the Fighter and the four neutral-mark shooters are pinned; changes are refused', () => {
   const f = record(FIGHTER), n = nativeComponents(native, FIGHTER);
@@ -43,6 +44,40 @@ test('the Fighter and the four neutral-mark shooters are pinned; changes are ref
     assert.deepEqual([patrolCaptainParams(r).radius, patrolCaptainParams(r).mark], [1.2, NEUTRAL_MARK]);
   }
   assert.equal(patrolCaptainNative(record(SHOOTERS[0]), nativeComponents(native, SHOOTERS[2])), false, 'another tree');
+});
+
+test('R8-2 marked civilians draw Captain shots and wait for the Static Roadblock to be broken', async () => {
+  const b = battle(await load('r8-2'));
+  b.life = 999;
+  const roadblock = b.enemies.find(e => e.mem?.stageUnitDevice?.blocksEscort && e.tileR === 2 && e.tileC === 5);
+  assert.ok(roadblock);
+  assert.ok(until(b, () => civilianOf(b), 10));
+  const civilian = civilianOf(b);
+  assert.equal(civilian.counted, false);
+  assert.equal(canTargetEnemy({ side: 'ally' }, civilian, { canHitFly: true }), false);
+  const hits = [];
+  b.on('damaged', c => { if (c.target === civilian && c.dmg.tags?.includes('neutralShot')) hits.push(c); });
+  until(b, () => b.time >= 31);
+  assert.ok(hits.length);
+  assert.ok(hits.every(c => c.source.defId === 'enemy_1107_uoffcr'));
+  assert.equal(Math.round(civilian.y), 3);
+  assert.equal(Math.round(civilian.x), 5);
+  const heldY = civilian.y;
+  until(b, () => b.time >= 34);
+  assert.equal(civilian.y, heldY);
+
+  b.dealDamage(null, roadblock, { amount: 99999, type: 'true', sourceless: true, ignoreSelect: true });
+  assert.ok(until(b, () => civilian.y < 2.5, 36));
+  let lifeAtExit;
+  b.on('enemyLeak', ({ enemy }) => { if (enemy === civilian) lifeAtExit = b.life; });
+  let lifeBeforeStep;
+  while (civilian.alive && !b.finished && b.time < 70) {
+    lifeBeforeStep = b.life;
+    b.step();
+  }
+  assert.ok(lifeAtExit != null);
+  assert.equal(lifeAtExit, lifeBeforeStep);
+  assert.deepEqual(b.errors, []);
 });
 
 test('in R8-3 the Fighter is a neutral, uncounted, unblockable route actor; she and the Captains fight each other', async () => {
@@ -123,7 +158,7 @@ test('JT8-1 story Talulah (enemy_3002_ftrtal_s) is pinned and unlocked; civilian
   b.life = 10;
   assert.ok(until(b, () => b.enemies.some(e => e.alive && e.defId === storyId), 30), 'story Talulah spawns');
   const t = b.enemies.find(e => e.alive && e.defId === storyId);
-  const civ = b.enemies.find(e => e.alive && e.defId === 'enemy_3001_upeopl');
+  const civ = civilianOf(b);
   assert.ok(civ);
   assert.deepEqual([t.side, t.profile.noAttack, !!t.s.flags.unblockable, t.def.immune.has('sleep')], ['enemy', true, true, true]);
   const breath = [];
