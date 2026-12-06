@@ -23,11 +23,11 @@ function make(id) {
   battle.autoFinish = false; battle.setViewport('fullscreen-workspace'); battle.addDp('arkpedia', 99);
   battle.deployOperator(id, id === 'char_484_robrta' ? 2 : 3, id === 'char_484_robrta' ? 7 : id === 'char_1034_jesca2' ? 5 : 2, 'RIGHT');
   const context = createContext({ battle, data: source, selected: summonCardId(id), selectedToken: null, pending: null,
-    battleError: '', landscapeRequired: false, copyFlow: null, flowingShapeDeck, drawHud: () => {},
+    battleError: '', landscapeRequired: false, paused: true, copyFlow: null, flowingShapeDeck, drawHud: () => {},
     icon: () => '', artwork: () => '', summonIcon: () => '',
     summonUnitId, selectedRegularSummon, summonPlacementError, deployRegularSummon });
   runInContext(fn('selectedEntry', 'placementError') + fn('placementError', 'battleReadouts').split('const statIcon')[0]
-    + fn('pick', 'summonDetails') + fn('confirmFacing', 'layoutFacing'), context);
+    + fn('submitBattleInput', 'summonDetails') + fn('confirmFacing', 'layoutFacing'), context);
   return { battle, context, pick: (row, col) => runInContext(`pick(${row},${col})`, context),
     entry: () => runInContext('selectedEntry()', context) };
 }
