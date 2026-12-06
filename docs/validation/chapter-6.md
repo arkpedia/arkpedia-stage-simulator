@@ -119,3 +119,16 @@ before defeat. The original queue and movement yield 26.30, 32.33 and
 44.03 seconds for those arrivals. The previous bundle gave 23.07,
 29.07 and 38.97 seconds. The stage has tunnel checkpoints, which are
 explicitly allowed by its source review.
+
+The four-operator Practice run and its approximate replay both
+cleared all 41 enemies with three lives. Both lost Lappland, though
+she died earlier in the replay. Mountain was observed Frozen in
+Practice, and individual Frostfang hit amounts were not isolated.
+
+## 6-11 Times Like These
+
+No-deployment Practice started with 10 DP. It had three lives at
+36 DP, two at 42 and 44, one at 48, and ended at 49 DP. Restoring the
+original queue and movement places the first three exits at 29.40,
+36.03 and 39.43 seconds, matching those windows. The previous bundle
+used 24.37, 32.90 and 34.37 seconds.

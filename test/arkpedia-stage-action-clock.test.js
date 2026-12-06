@@ -119,6 +119,8 @@ for (const { id, checkpoints, expectedLeaks, timeLimit } of [
     expectedLeaks: [['enemy_1064_snsbr', 36], ['enemy_1064_snsbr', 43]] },
   { id: '6-10', checkpoints: [[26.1, 3], [32.1, 2], [37.5, 1], [43.5, 1], [45, 0]],
     expectedLeaks: [['enemy_1065_snwolf', 26], ['enemy_1065_snwolf', 32], ['enemy_1064_snsbr', 44]] },
+  { id: '6-11', checkpoints: [[26.5, 3], [32.5, 2], [34.5, 2], [38.5, 1], [39.8, 0]],
+    expectedLeaks: [['enemy_1064_snsbr', 29], ['enemy_1065_snwolf', 36], ['enemy_1064_snsbr', 39]] },
 ]) {
   test(`${id} opening enemies reach the exit in the observed in-game windows`, async () => {
     const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
