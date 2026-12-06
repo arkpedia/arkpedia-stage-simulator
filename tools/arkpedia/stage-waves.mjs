@@ -21,6 +21,23 @@ const delay = value => {
 };
 const point = p => p == null ? null : { row: p.row, col: p.col };
 
+function sourceMovement(level, allowTunnels = false) {
+  const types = new Set(['MOVE', 0, 'WAIT_FOR_SECONDS', 1,
+    'WAIT_CURRENT_FRAGMENT_TIME', 3, 'WAIT_CURRENT_WAVE_TIME', 4]);
+  if (allowTunnels) for (const type of ['DISAPPEAR', 5, 'APPEAR_AT_POS', 6]) types.add(type);
+  const multiplier = level.options?.moveMultiplier;
+  if (!Number.isFinite(multiplier) || multiplier <= 0
+    || level.routes.some(route => route.checkpoints?.some(cp => !types.has(cp.type))))
+    throw Error('Unreviewed source movement options or checkpoints');
+  return { multiplier, routes: 'original-checkpoints' };
+}
+
+/** A movement review can preserve the compiled wave schedule for stages with scripted actors. */
+export function withReviewedStageTiming(level, program, review) {
+  if (review.movementOnly) return { ...program, movement: sourceMovement(level, true) };
+  return withStageActionClock(level, program, review);
+}
+
 /** Opt-in client queue clock for reviewed unconditional waves.
  * Delays alone are not execution times: each queued action yields one 30-Hz
  * frame, including generated route previews; fragment handoff costs two.
@@ -33,13 +50,7 @@ export function withStageActionClock(level, program, { birthDelays = {}, movemen
     || level.waves.some(wave => wave.preDelay !== 0) || program.branches || program.predefined || program.prts)
     throw Error('Client action clock needs reviewed unconditional waves with zero opening delay');
   const timed = structuredClone(program);
-  if (movement) {
-    if (!Number.isFinite(level.options?.moveMultiplier) || level.options.moveMultiplier <= 0
-      || level.routes.some(route => route.checkpoints?.some(cp => !['MOVE', 0, 'WAIT_FOR_SECONDS', 1,
-        'WAIT_CURRENT_FRAGMENT_TIME', 3, 'WAIT_CURRENT_WAVE_TIME', 4].includes(cp.type))))
-      throw Error('Unreviewed source movement options or checkpoints');
-    timed.movement = { multiplier: level.options.moveMultiplier, routes: 'original-checkpoints' };
-  }
+  if (movement) timed.movement = sourceMovement(level);
   for (const [wi, wave] of level.waves.entries()) {
     if (wave.fragments.length !== program.waves[wi].fragments.length)
       throw Error('Client queue fragment identities differ');
@@ -331,7 +342,7 @@ export async function prepareStageWaves({ root, rules, compiledRules, geometry, 
   if (Object.keys(compiledBranches).length) waveProgram.branches = compiledBranches;
   const clockReview = actionClockReviews.sources[rules.source.gitBlob];
   if (clockReview) {
-    waveProgram = withStageActionClock(level, waveProgram, clockReview);
+    waveProgram = withReviewedStageTiming(level, waveProgram, clockReview);
     const path = 'data/arkpedia-stage-action-clock-review.json';
     sources.push({ path, sha256: createHash('sha256').update(await readFile(join(root, path))).digest('hex') });
   }

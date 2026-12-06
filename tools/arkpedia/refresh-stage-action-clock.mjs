@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readOriginalLevel } from './original-level.mjs';
-import { withStageActionClock } from './stage-waves.mjs';
+import { withReviewedStageTiming } from './stage-waves.mjs';
 import { publishComponentObjects } from './component-store.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
 import { validateStageLibrary } from '../../shared/arkpedia/stage-library.js';
@@ -27,7 +27,7 @@ export async function refreshStageActionClock(root, id) {
   const review = reviews.sources[definition.rules?.source?.gitBlob];
   if (!review) throw Error('No reviewed client action clock for this source');
   const { level } = await readOriginalLevel(root, definition.rules);
-  const program = withStageActionClock(level, await component(graph.waveProgram), review);
+  const program = withReviewedStageTiming(level, await component(graph.waveProgram), review);
   const objects = new Map();
   const put = value => {
     const bytes = JSON.stringify(value) + '\n', hash = createHash('sha256').update(bytes).digest('hex');

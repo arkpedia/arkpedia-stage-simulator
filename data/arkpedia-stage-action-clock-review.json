@@ -1,8 +1,14 @@
 {
   "schemaVersion": 1,
-  "scope": "Opt-in reviewed source clocks; validationStatus distinguishes pending game checks. Not blanket stage fidelity.",
+  "scope": "Opt-in source timing and movement reviews. validationStatus describes the scope of the game checks.",
   "analysis": "https://github.com/SusieGlitter/arknights-timeline/blob/main/HAND-COMPUTE.md",
   "sources": {
+    "be02b07b50bac3baab95c623dfe5bf8914d23025": {
+      "stage": "1-12",
+      "movementOnly": true,
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "live-game-check"
+    },
     "02bade7de3df7e4667124b4a65f3b634767ac71f": {
       "stage": "0-1",
       "birthDelays": {

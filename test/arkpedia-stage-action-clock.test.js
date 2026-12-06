@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { withStageActionClock, sortClientQueue } from '../tools/arkpedia/stage-waves.mjs';
+import { withReviewedStageTiming, withStageActionClock, sortClientQueue } from '../tools/arkpedia/stage-waves.mjs';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
@@ -26,6 +26,20 @@ test('reviewed client sorting preserves time order but exchanges equal-time iden
   assert.deepEqual(queue.map(x => x.time), [0, 0, 1, 1]);
   assert.deepEqual(queue.map(x => x.id), ['d', 'b', 'a', 'c']);
   assert.deepEqual(sortClientQueue([]), []);
+});
+
+test('1-12 uses the reviewed portal routes without replacing the wave schedule', async () => {
+  const finale = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '1-12'));
+  const review = reviews.sources[finale.rules.source.gitBlob];
+  const { movement, ...base } = finale.waveProgram;
+  const level = {
+    options: { moveMultiplier: 0.5 },
+    routes: [{ checkpoints: [{ type: 'DISAPPEAR' }, { type: 'WAIT_FOR_SECONDS' }, { type: 'APPEAR_AT_POS' }] }],
+  };
+  assert.deepEqual(movement, { multiplier: 0.5, routes: 'original-checkpoints' });
+  assert.deepEqual(withReviewedStageTiming(level, base, review), finale.waveProgram);
+  assert.equal(base.waves.some(wave => wave.fragments.some(fragment => fragment.executionClock)), false);
 });
 
 test('a blocking story needs an explicit completed-story receipt', () => {
