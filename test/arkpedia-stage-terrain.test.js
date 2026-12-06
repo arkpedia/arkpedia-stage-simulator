@@ -163,3 +163,30 @@ test('Defense Rune adds its level value before percentage DEF and ends on leavin
   advance(b, b.dt);
   near(u.s.def, u.base.def * 1.5);
 });
+
+test('Heated Path eruptions damage ground occupants on both sides at level intervals', () => {
+  const { b } = fixture({ key: 'tile_volcano', height: 'low', walkable: true,
+    deployable: 'melee', flyable: true, blackboard: { cd_min: 2, cd_max: 2, damage: 200 } });
+  advance(b, 1.5);
+  const ally = b.deployOperator(id, 2, 7, 'RIGHT');
+  const ground = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  const air = b.spawnEnemy('enemy_1007_slime', { pos: [2, 7] });
+  air.motion = 'FLY';
+  for (const unit of [ally, ground, air]) {
+    unit.base.moveSpeed = 0;
+    unit.markDirty();
+    b.addBuff(unit, { key: 'test:disarm', flags: { disarm: true } });
+  }
+  const [allyHp, groundHp, airHp] = [ally.hp, ground.hp, air.hp];
+
+  advance(b, 0.6);
+  near(allyHp - ally.hp, 200);
+  near(groundHp - ground.hp, 200);
+  near(airHp - air.hp, 0);
+
+  assert.ok(b.relocate(ally, 2, 6));
+  advance(b, 2);
+  near(allyHp - ally.hp, 200);
+  near(groundHp - ground.hp, 400);
+  near(airHp - air.hp, 0);
+});
