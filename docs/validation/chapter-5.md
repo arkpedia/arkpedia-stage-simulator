@@ -75,3 +75,25 @@ five operators and the original action and movement clocks stopped
 at 300 seconds even though the pinned level specifies no time limit.
 Restoring that source option lets the five-operator replay clear all
 56 enemies at about 300.77 seconds.
+
+## 5-7 In Life and in Death
+
+With no operators deployed, Practice had all three lives at 36 DP, two
+at 39 DP and one at 40 DP. The next slug leaked while DP still showed 40.
+The original action queue and movement produce leaks at 29.67, 30.00 and
+30.43 seconds. The previous bundle lost all three lives by 24.90 seconds.
+
+The live squad cleared with 89 defeats, two leaks and one life. With
+approximate operator and skill inputs, the original-clock replay lasted
+through 76 defeats before two late drones reached the exit. The opening
+control verifies the stage timing change. The late wave still diverges.
+
+## 5-9 The Devil
+
+The no-deployment Practice run still had three lives at the first
+34-DP sample, then lost its first life within the same DP interval.
+At 39 DP it still had two lives. At 41 DP it had one, and the final
+Soldier reached the objective at about 33 seconds.
+The original action queue and movement reproduce the sample windows at
+24.23, 30.30 and 33.37 seconds. The previous bundle leaked at
+19.97, 25.97 and 28.97 seconds.
