@@ -51,6 +51,20 @@ test('3-7 publishes the original movement speed and late wave action queue', asy
   assert.deepEqual(fragments.at(-1).executionClock.spawnFrames.slice(-2), [[1665, 1696], [2117, 2150]]);
 });
 
+test('4-1 keeps the first soldier on the upper approach at the opening deployment checkpoint', async () => {
+  const consolation = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+    .load(manifest.stages.find(entry => entry.id === '4-1'));
+  const data = { ...mvp, stage: consolation, enemies: { ...mvp.enemies, ...consolation.enemies } };
+  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+  while (battle.time < 20.2 && !battle.finished) battle.step();
+
+  assert.equal(battle.life, 5);
+  const [soldier] = battle.enemies;
+  assert.equal(soldier.x, 7);
+  assert.equal(Math.floor(soldier.y), 4);
+  assert.deepEqual(battle.errors, []);
+});
+
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);
   level.waves[0].fragments[0].actions.unshift({actionType: 'STORY', key: 'reviewed/story', count: 1, preDelay: 0, blockFragment: true});
