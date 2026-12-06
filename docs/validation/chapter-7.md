@@ -49,3 +49,19 @@ at 19 DP, two at 22 DP and one at 26 and 30 DP. The last loss occurred
 within about two and a half seconds of the 30 DP sample. The original
 queue and movement give exits at 10.53, 15.17 and 21.90 seconds. The
 previous bundle gave 9.00, 13.33 and 20.33 seconds.
+
+## 7-8 Fury of the Silent-1
+
+No-deployment Practice had three lives at 31 DP, two at 44 DP and one
+at 51 and 55 DP. The third exit occurred within about three and a half
+seconds of the last sample. The shipped timing ends the run too early
+and the original queue and movement put the first exit too late.
+This stage remains open.
+
+## 7-9 Fury of the Silent-2
+
+In no-deployment Practice with 10 initial DP, there were two lives
+at 25 DP and one at 29 and 36 DP. The last life was lost within about
+four seconds of the 36 DP sample. The original queue and movement place
+the three Hound arrivals at 13.57, 18.60 and 27.83 seconds, compared with
+11.47, 16.47 and 25.27 seconds in the previous bundle.
