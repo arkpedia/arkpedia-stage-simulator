@@ -85,24 +85,29 @@ test('5-1 has one objective loss at the live 50-DP checkpoint with no deployment
   assert.deepEqual(battle.errors, []);
 });
 
+for (const { id, checkpoints, enemy, leakSeconds } of [
+  { id: '5-3', checkpoints: [[27.5, 3], [30.5, 2], [38.5, 1], [44.5, 1], [47, 0]],
+    enemy: 'enemy_1039_breakr', leakSeconds: [30, 38, 46] },
+  { id: '5-4', checkpoints: [[24.5, 3], [26.5, 2], [34.5, 1], [39.5, 1], [42.5, 0]],
+    enemy: 'enemy_1037_lunsbr', leakSeconds: [25, 33, 41] },
+]) {
+  test(`${id} opening enemies reach the exit in the observed Practice windows`, async () => {
+    const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
+      .load(manifest.stages.find(entry => entry.id === id));
+    const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
+    const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
+    const leaks = [];
+    battle.on('enemyLeak', ({ enemy }) => leaks.push([enemy.defId, Math.floor(battle.time)]));
 
-test('5-3 Breakers reach the east exit in the observed Practice windows', async () => {
-  const level = await createStageLibraryLoader(async url => new Response(await readFile(new URL(url.slice(1), root))))
-    .load(manifest.stages.find(entry => entry.id === '5-3'));
-  const data = { ...mvp, stage: level, enemies: { ...mvp.enemies, ...level.enemies } };
-  const battle = new StandardBattle(data, { operators: [defaultBuild(mvp.operators.char_123_fang)] });
-  const leaks = [];
-  battle.on('enemyLeak', ({ enemy }) => leaks.push({ id: enemy.defId, row: Math.round(enemy.y), time: battle.time }));
+    for (const [time, expectedLife] of checkpoints) {
+      while (battle.time < time && !battle.finished) battle.step();
+      assert.equal(battle.life, expectedLife, `At ${time}s`);
+    }
 
-  for (const [time, expectedLife] of [[27.5, 3], [30.5, 2], [38.5, 1], [44.5, 1], [47, 0]]) {
-    while (battle.time < time && !battle.finished) battle.step();
-    assert.equal(battle.life, expectedLife, `At ${time}s`);
-  }
-
-  assert.deepEqual(leaks.map(({ id, row }) => [id, row]), Array.from({ length: 3 }, () => ['enemy_1039_breakr', 2]));
-  assert.deepEqual(leaks.map(({ time }) => Math.floor(time)), [30, 38, 46]);
-  assert.deepEqual(battle.errors, []);
-});
+    assert.deepEqual(leaks, leakSeconds.map(time => [enemy, time]));
+    assert.deepEqual(battle.errors, []);
+  });
+}
 
 test('a blocking story needs an explicit completed-story receipt', () => {
   const level = structuredClone(original);

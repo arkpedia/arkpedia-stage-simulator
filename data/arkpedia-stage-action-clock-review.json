@@ -370,6 +370,20 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-5.md",
       "validationStatus": "recorded-game-check"
+    },
+    "1c6ad85dc7a327603f69c1ee130f9f57fa3d7990": {
+      "stage": "5-4",
+      "birthDelays": {
+        "enemy_1037_lunsbr": 0,
+        "enemy_1005_yokai": 0,
+        "enemy_1005_yokai_2": 0,
+        "enemy_1039_breakr": 0,
+        "enemy_1040_bombd": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-5.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }

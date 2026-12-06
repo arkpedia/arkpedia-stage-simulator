@@ -36,3 +36,23 @@ Practice had reached 43 resolved enemies, including two leaks, before
 the last leak. The original-clock replay resolved 43 enemies before
 failure, including the final leak. Later combat and input timing still
 differed.
+
+
+## 5-4 Nobody's Home
+
+Without deployments, Practice showed zero leaks at 34 DP, one at 36
+DP, two at 44 DP and still two at 49 DP. The third Spec Ops Soldier
+ended the control around 42 seconds. The previous replay leaked at
+22.17, 30.17 and 35.57 seconds. The original action queue and movement
+give 25.60, 33.70 and 41.63 seconds and reproduce those checkpoints.
+
+With the imported squad, Practice reached 45 resolved enemies with
+two lives and one leak. The final results screen was dismissed before
+its counts were captured. The replay using the original clock cleared
+with 51 defeats and one leak. The previous replay had 52 defeats
+without leaks.
+
+Explosive Dawn placed Shadows at (row 2, column 6), (3, 6) and (3, 7)
+in Practice and the sampled replay. The lower Bombtail impact took
+Wiš'adel from 2,000 to 1,445 HP with Shu's HP bonus. The replay
+resolved the same 555 physical damage several seconds earlier.
