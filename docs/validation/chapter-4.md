@@ -38,3 +38,24 @@ before Wiš’adel is deployed.
 Fang's Active Originium panel showed 488 ATK and a loss of 120 HP per
 tick. The replay applied the same ATK bonus and 120 damage each second
 while she stood on the tile.
+
+## 4-8 Acute Stress Disorder
+
+The live Practice run cleared with two upper-lane leaks and one life
+remaining. Its upper blocker deployed late after the Fang placement
+missed. The original action clock preserves the same early leaks in
+the replay. The previous clock lost its third life before Shu deployed.
+
+The live first Sarkaz Caster held the initial Revenant's Shadow on
+row 2, column 4 in a continuous chain. In a replay with the same
+initial Shadow tile, the corrected caster held it in place and dealt
+87.5 Arts damage per second after its 50 RES. The initial native and
+replay chain frames have not been measured precisely. The original
+clock with the previous caster effect lost one further life. With the
+corrected channel and original clock, all nine sampled replays cleared
+with 28 defeats, two leaks, and one life remaining.
+
+The chains are a once-per-enemy channel with a 3-tile targeting range.
+Every second they deal 35% of the caster's ATK as Arts damage, for
+up to 20 seconds. A caster resumes ordinary attacks after the channel.
+[PRTS skill reference](https://prts.wiki/w/%E8%90%A8%E5%8D%A1%E5%85%B9%E6%9C%AF%E5%B8%88)
