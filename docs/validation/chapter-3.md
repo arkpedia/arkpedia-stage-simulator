@@ -49,3 +49,31 @@ Bountiful Harvest increased Shu’s displayed ATK from 509 to 1,120 and
 her block count from three to four. One cast showed simultaneous
 1,120-point heals on Fang and Shu. The replay produced the same change
 and two 1,119.8-point heal calculations in the same simulation tick.
+
+## 3-4 through 3-6
+
+Both runs on 3-4 defeated 75 enemies and retained three life. Fang fell
+during the Centurion wave in both. In 3-5 both runs retained five life,
+with La Pluma surviving in the replay and falling in live practice.
+
+Both 3-6 runs defeated all 39 enemies and retained three life. The
+live Detector panel displayed a 20-second duration. Activating each
+Detector exposed nearby invisible enemies and left enemies outside its
+range invisible. The matching replay retained the two independent
+activation inputs and the 20-second duration. Enemy positions at the
+lower activation still differed.
+
+## 3-7 Roadblocks and the original action clock
+
+Mountain faced right directly above the exit, with one Roadblock
+cutting off the southern approach. Shu, Wiš’adel and Exusiai held the
+northern approach. Live practice retained all three life and defeated
+all 61 enemies. The flattened wave schedule produced 59 defeats and
+two leaks with the sampled inputs. The original action queue and
+movement settings produced all 61 defeats and retained three life.
+
+The live defeat counts were 5, 7, 11, 21 and 41 at approximately 42,
+55, 76, 109 and 179 seconds. The original-clock replay showed 5, 7,
+10, 20 and 42 at those checkpoints. The flattened replay showed 5, 8,
+10, 20 and 47. Both runs accepted the same south Roadblock and sent
+traffic through Mountain.

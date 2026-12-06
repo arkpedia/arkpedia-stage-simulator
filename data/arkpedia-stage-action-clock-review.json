@@ -276,6 +276,24 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-2.md",
       "validationStatus": "live-game-check"
+    },
+    "57201a88db50f20d0a8b28587177e172187e4121": {
+      "stage": "3-7",
+      "birthDelays": {
+        "enemy_1000_gopro_2": 0,
+        "enemy_1000_gopro_3": 0,
+        "enemy_1009_lurker": 0,
+        "enemy_1024_mortar": 0,
+        "enemy_1019_jshoot": 0,
+        "enemy_1023_jmage": 0,
+        "enemy_1033_handax": 0,
+        "enemy_1033_handax_2": 0,
+        "enemy_1006_shield_2": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-3.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }
