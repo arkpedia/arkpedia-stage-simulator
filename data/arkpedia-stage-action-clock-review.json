@@ -400,6 +400,22 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-5.md",
       "validationStatus": "recorded-game-check"
+    },
+    "20cf0df47730b8885e44eb3057c2a5fd3312fee3": {
+      "stage": "5-7",
+      "birthDelays": {
+        "enemy_1042_frostd": 0,
+        "enemy_1007_slime_3": 0,
+        "enemy_1015_litamr_2": 0,
+        "enemy_1037_lunsbr": 0,
+        "enemy_1039_breakr": 0,
+        "enemy_1041_lazerd": 0,
+        "enemy_1034_laxe_2": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-5.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }
