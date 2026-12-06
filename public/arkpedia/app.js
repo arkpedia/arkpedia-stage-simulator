@@ -5,8 +5,11 @@ import {
   recordFor,
   availableSkills,
   skillRankCap,
+  skillUnlockFor,
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
+import { SAVED_SQUAD_KEY, joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, serializeSquad, squadSlots } from "/shared/arkpedia/squad-setup.js";
+import { CLASS_ORDER, TEXT, boardHtml, buildHeadingHtml, editorHtml, rosterHtml, rosterState, skillPickerHtml } from "./squad-view.js";
 import { fitStorySquad, queueStorySquad, readStorySquad } from "./story-squad.js";
 import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
@@ -169,6 +172,19 @@ function skillIcon(build) {
   const file = skillIconFile(op.name, level?.name);
   return file ? imageAsset(`skill-icons/${file}`) : null;
 }
+// Works on roster summaries too: a skill keeps one name and icon across its ranks.
+function skillIconOf(op, skill) {
+  if (skill?.assetIcon) return imageAsset(skill.assetIcon);
+  const file = skillIconFile(op.name, skill?.levels[0]?.name);
+  return file ? imageAsset(`skill-icons/${file}`) : null;
+}
+function skillChoices(op, selectedId, unlocked) {
+  return op.skills.map((skill, index) => {
+    const unlock = skillUnlockFor(skill);
+    return { id: skill.id, label: `S${index + 1}`, name: skill.levels[0].name, icon: skillIconOf(op, skill), selected: skill.id === selectedId,
+      locked: unlocked.includes(skill) ? '' : TEXT.skillLocked(`S${index + 1}`, unlock.elite, unlock.level) };
+  });
+}
 function battleReadouts() {
   const digits = String(battle.total).length * 2 + 1;
   return `<div class="battle-hud" aria-label="Battle status">
@@ -198,13 +214,88 @@ const fixedCards = data.stage.waveProgram?.predefined?.entries.filter(e => e.kin
 const starterIds = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_210_stward'];
 const candidates = [...new Set([...starterIds, ...ops.map(op => op.id)])].filter(id => data.operators[id] && !excludedOperators.has(id));
 const incomingSquad = readStorySquad(activeStage.id);
-const carried = hasFixedSquad ? null : fitStorySquad(incomingSquad, catalogue, excludedOperators, squadLimit);
+// The last squad the reader built is kept in one local store and offered on
+// every stage. Recorded operator reviews always start from the fixture's squad.
+const remembersSquad = !hasFixedSquad && !operatorSnapshot;
+function savedSquad() {
+  if (!remembersSquad) return null;
+  try { return parseSavedSquad(localStorage.getItem(SAVED_SQUAD_KEY)); } catch { return null; }
+}
+const carried = hasFixedSquad ? null : fitStorySquad(incomingSquad ?? savedSquad(), catalogue, excludedOperators, squadLimit);
 const chosen = new Set(hasFixedSquad ? fixedCards : carried?.operators.map(op => op.id) ?? candidates.slice(0, Math.min(6, squadLimit)));
 for (const build of carried?.operators ?? []) builds[build.id] = { ...build };
 if (carried?.support) supportSkills[carried.support.id] = carried.support.skillId;
+const rosterOps = rosterOrder(ops);
+const operatorSlots = operatorSlotCount(squadLimit);
 let editing = ops[0].id,
   supportId = carried?.support?.id ?? "",
-  rosterQuery = "";
+  rosterQuery = "",
+  editorOpen = false,
+  pickingSupport = false;
+const rosterFilter = { professions: new Set(), rarities: new Set(), inSquad: false };
+function memberCard(id) {
+  const op = data.operators[id], support = id === supportId;
+  const b = hasFixedSquad ? null : support ? maxedSupport({ id, skillId: supportSkills[id] }, catalogue) : builds[id];
+  const skillIndex = b ? op.skills.findIndex(entry => entry.id === b.skillId) : -1;
+  return { id, name: op.name, rarity: op.rarity, icon: icon(op), classIcon: classIcon(op), skillIcon: skillIndex >= 0 ? skillIconOf(op, op.skills[skillIndex]) : null, editing: editorOpen && editing === id,
+    build: b ? `E${b.elite} Lv${b.level}${skillIndex >= 0 ? ` · S${skillIndex + 1} ${b.skillRank > 7 ? 'M' + (b.skillRank - 7) : 'R' + b.skillRank}` : ''}` : (support ? TEXT.supportHint : '') };
+}
+function prepMessage(text) {
+  const element = document.querySelector('#prep-error');
+  if (element) element.textContent = text;
+}
+function refuse(id, role) {
+  const error = joinError({ id, role, chosen, supportId, squadLimit, operators: data.operators });
+  if (!error) return false;
+  prepMessage(error === 'full' ? (chosen.size >= operatorSlots ? TEXT.full(operatorSlots) : TEXT.stageFull(squadLimit))
+    : error === 'no-support-slot' ? TEXT.noSupportSlot(squadLimit)
+    : TEXT.sameOperator(data.operators[id].name, data.operators[error.with].name));
+  return true;
+}
+function squadChanged() {
+  prepMessage('');
+  if (remembersSquad) try { localStorage.setItem(SAVED_SQUAD_KEY, serializeSquad({ chosen, builds, supportId, supportSkills })); }
+    catch { /* The squad still works for this visit when storage is unavailable. */ }
+  renderPrep();
+}
+function addOperator(id) {
+  if (refuse(id, 'operator')) return renderPrep();
+  if (supportId === id) supportId = "";
+  chosen.add(id);
+  squadChanged();
+}
+function removeMember(id) {
+  chosen.delete(id);
+  if (supportId === id) supportId = "";
+  squadChanged();
+}
+function setSupport(id) {
+  if (id && refuse(id, 'support')) return renderPrep();
+  chosen.delete(id);
+  supportId = id;
+  pickingSupport = false;
+  squadChanged();
+}
+function setEditor(open, focus) {
+  const editor = document.querySelector('#squad-editor'), toggle = document.querySelector('#edit-squad');
+  if (!editor) return;
+  editorOpen = open;
+  // The roster is drawn on first use, so a briefing costs nothing until the squad is edited.
+  const roster = editor.querySelector('#roster');
+  if (open && !roster.firstChild) roster.innerHTML = rosterHtml(rosterOps, icon);
+  if (!open) pickingSupport = false;
+  editor.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? TEXT.done : TEXT.edit;
+  const revision = prepRevision + 1;
+  // The selected operator may still be loading; focus its controls once drawn.
+  void renderPrep().then(() => {
+    if (!open || !focus || revision !== prepRevision) return;
+    const target = document.querySelector(focus);
+    target?.focus({ preventScroll: true });
+    (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
   const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
@@ -215,23 +306,17 @@ function prep() {
   <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1></div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
   <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
   <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
-  <p class="error" id="prep-error" role="status" aria-live="polite"></p>
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
-  <div class="squad-section"><div class="squad-heading"><h2>${hasFixedSquad ? 'Stage squad' : 'Your squad'}</h2>${hasFixedSquad ? '' : '<button type="button" id="edit-squad" aria-expanded="false" aria-controls="squad-editor">Edit squad</button>'}</div><div id="squad-strip"></div>
-  ${hasFixedSquad ? '' : `<section class="squad-editor" id="squad-editor" aria-label="Edit squad" hidden><label class="roster-search">Find an operator<input id="roster-search" type="search" placeholder="Name or class" value="${escape(rosterQuery)}" autocomplete="off" aria-controls="roster"></label><div class="roster" id="roster" aria-label="Available operators"></div><div id="build"></div><label class="support">Support · optional<select id="support"><option value="">No support</option></select></label><div id="support-build"></div></section>`}</div>
-  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section></div>
+  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section>
+  <section class="squad-section" aria-label="${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}"><div class="squad-heading"><h2>${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}</h2><span class="squad-count" id="squad-count"></span>${hasFixedSquad ? '' : `<div class="squad-actions"><button type="button" id="clear-squad">${TEXT.clear}</button><button type="button" id="edit-squad" aria-expanded="false" aria-controls="squad-editor">${TEXT.edit}</button></div>`}</div>
+  ${!hasFixedSquad && squadLimit < 13 ? `<p class="help">${escape(TEXT.limitNote(squadLimit))}</p>` : ''}
+  <div id="squad-strip" class="squad-board"></div>
+  <p class="error" id="prep-error" role="status" aria-live="polite"></p>
+  ${hasFixedSquad ? '' : `<section class="squad-editor" id="squad-editor" aria-label="${TEXT.edit}" hidden>${editorHtml({ query: rosterQuery, classNames,
+    classIcons: Object.fromEntries(CLASS_ORDER.map(profession => [profession, imageAsset(`class-icons/${classNames[profession]}.webp`)])) })}</section>`}</section></div>
   <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later. Unofficial fan simulator.<div class="links"><a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets &amp; credits</a></div></footer></div>`;
   missionPicker(app, missions, activeStage, stageHref);
-  const toggle = document.querySelector('#edit-squad');
-  toggle?.addEventListener('click', () => {
-    const editor = document.querySelector('#squad-editor');
-    editor.hidden = !editor.hidden;
-    toggle.setAttribute('aria-expanded', String(!editor.hidden));
-    toggle.textContent = editor.hidden ? 'Edit squad' : 'Done';
-    renderPrep();
-  });
-  document.querySelector("#support")?.addEventListener("change", e => { supportId = e.target.value; renderPrep(); });
   document.querySelector("#start").addEventListener("click", start);
   if (data.stage.mode) {
     const defaults = stageModeDefaults(data.stage), controls = document.createElement('fieldset');
@@ -239,60 +324,121 @@ function prep() {
     controls.innerHTML = `<legend>Individual-stage rules</legend><p class="help">Use the values for your run. Collectibles, squad bonuses and progression are not applied automatically.</p><div class="build-form">${STAGE_MODE_FIELDS.map(f => `<label>${f.label}<input type="number" data-mode-rule="${f.key}" min="${f.min}" max="${f.key === 'initialDp' ? data.stage.battle.max_dp : f.max}" step="${f.step}" value="${defaults[f.key]}" required></label>`).join('')}</div>`;
     document.querySelector('.field-manual').before(controls);
   }
-  document.querySelector("#roster-search")?.addEventListener("input", (e) => {
+  if (hasFixedSquad) return renderPrep();
+  const section = document.querySelector('.squad-section'), roster = document.querySelector('#roster');
+  document.querySelector('#edit-squad').onclick = () => setEditor(!editorOpen);
+  document.querySelector('#clear-squad').onclick = () => { chosen.clear(); supportId = ""; squadChanged(); };
+  document.querySelector('#squad-strip').onclick = (event) => {
+    const hit = event.target.closest('[data-remove], [data-edit], [data-add-slot], [data-add-support]');
+    if (!hit) return;
+    if (hit.dataset.remove) return removeMember(hit.dataset.remove);
+    if (hit.dataset.edit) { editing = hit.dataset.edit; pickingSupport = false; return setEditor(true, '#toggle'); }
+    pickingSupport = 'addSupport' in hit.dataset;
+    setEditor(true, '#roster-search');
+  };
+  roster.onclick = (event) => {
+    const quick = event.target.closest('.roster-quick'), item = event.target.closest('.roster-item');
+    if (quick) {
+      const id = quick.dataset.quick;
+      if (pickingSupport) setSupport(supportId === id ? "" : id);
+      else if (chosen.has(id) || supportId === id) removeMember(id);
+      else addOperator(id);
+    } else if (item) { editing = item.dataset.id; renderPrep(); }
+    else if (event.target.closest('#reset-filters')) {
+      rosterQuery = document.querySelector('#roster-search').value = '';
+      rosterFilter.professions.clear(); rosterFilter.rarities.clear(); rosterFilter.inSquad = false;
+      filterRoster();
+    }
+  };
+  section.querySelector('.roster-tools').onclick = (event) => {
+    const chip = event.target.closest('.filter-chip');
+    if (!chip) return;
+    const toggle = (set, value) => set.has(value) ? set.delete(value) : set.add(value);
+    if (chip.dataset.profession) toggle(rosterFilter.professions, chip.dataset.profession);
+    else if (chip.dataset.rarity) toggle(rosterFilter.rarities, Number(chip.dataset.rarity));
+    else rosterFilter.inSquad = !rosterFilter.inSquad;
+    filterRoster();
+  };
+  section.querySelector('.detail-panel').onclick = (event) => {
+    const choice = event.target.closest('.skill-choice');
+    const select = choice && document.querySelector(choice.parentElement.dataset.skillTarget);
+    if (!select || select.value === choice.dataset.skill) return;
+    select.value = choice.dataset.skill;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  document.querySelector('#pick-cancel').onclick = () => { pickingSupport = false; renderPrep(); };
+  section.onkeydown = (event) => { if (event.key === 'Escape' && pickingSupport) { pickingSupport = false; renderPrep(); } };
+  document.querySelector("#support").addEventListener("change", e => setSupport(e.target.value));
+  document.querySelector("#roster-search").addEventListener("input", (e) => {
     rosterQuery = e.target.value;
     filterRoster();
   });
   // Operator review snapshots open directly on the supplied roster.
-  if (toggle && operatorSnapshot) toggle.click();
-  else renderPrep();
+  setEditor(editorOpen || operatorSnapshot);
 }
 function filterRoster() {
-  const query = rosterQuery.trim().toLocaleLowerCase();
-  const classes = { VANGUARD: 'Vanguard', GUARD: 'Guard', DEFENDER: 'Defender',
-    SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' };
+  const filter = { text: rosterQuery, professions: [...rosterFilter.professions], rarities: [...rosterFilter.rarities] };
   let matched = false;
-  for (const item of document.querySelectorAll('#roster .roster-item')) {
-    const op = data.operators[item.dataset.id];
-    item.hidden = !`${op.name} ${op.sourceName ?? ''} ${op.sourceAppellation ?? ''} ${classes[op.profession] ?? op.profession}`.toLocaleLowerCase().includes(query);
-    matched ||= !item.hidden;
+  for (const cell of document.querySelectorAll('#roster .roster-cell')) {
+    const op = data.operators[cell.dataset.cell];
+    const shown = (!rosterFilter.inSquad || chosen.has(op.id) || supportId === op.id)
+      && rosterMatches(op, { ...filter, className: classNames[op.profession] ?? op.profession });
+    cell.hidden = cell.firstElementChild.hidden = !shown;
+    matched ||= shown;
   }
   document.querySelector('#roster .roster-empty').hidden = matched;
+  for (const chip of document.querySelectorAll('.roster-tools .filter-chip'))
+    chip.setAttribute('aria-pressed', String(chip.dataset.profession ? rosterFilter.professions.has(chip.dataset.profession)
+      : chip.dataset.rarity ? rosterFilter.rarities.has(Number(chip.dataset.rarity)) : rosterFilter.inSquad));
 }
 let prepRevision = 0;
 async function renderPrep() {
   const revision = ++prepRevision;
   const ids = [...chosen, ...(supportId ? [supportId] : [])];
   const strip = document.querySelector('#squad-strip');
-  strip.innerHTML = ids.map(id => {
-    const op = data.operators[id];
-    return op ? `<div class="squad-chip"><img src="${icon(op)}" alt="" decoding="async"><span>${escape(op.name)}</span></div>` : '';
-  }).join('') || (hasFixedSquad ? 'This stage provides its forces on the field.' : 'Choose an operator to enter battle.');
+  const held = strip.contains(document.activeElement) ? document.activeElement.dataset : null;
+  strip.innerHTML = boardHtml(squadSlots({ chosen: [...chosen].filter(id => data.operators[id]), supportId, squadLimit, fixed: hasFixedSquad }), memberCard, { fixed: hasFixedSquad });
+  if (held) (strip.querySelector(held.edit ? `[data-edit="${held.edit}"]` : 'addSupport' in held ? '[data-add-support]' : '[data-add-slot]')
+    ?? strip.querySelector('[data-add-slot], [data-edit]') ?? document.querySelector('#edit-squad'))?.focus({ preventScroll: true });
+  document.querySelector('#squad-count').textContent = hasFixedSquad ? '' : TEXT.count(chosen.size, operatorSlots) + (supportId ? ' ' + TEXT.withSupport : '');
   const startButton = document.querySelector('#start');
   const overLimit = !hasFixedSquad && ids.length > squadLimit;
-  const limitError = `This stage allows at most ${squadLimit} operators, including support.`;
+  const limitError = TEXT.stageFull(squadLimit);
   const prepError = document.querySelector('#prep-error');
   if (overLimit) prepError.textContent = limitError;
   else if (prepError.textContent === limitError) prepError.textContent = '';
   startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
+  if (!hasFixedSquad) document.querySelector('#clear-squad').disabled = !ids.length;
   if (!document.querySelector('#squad-editor') || document.querySelector('#squad-editor').hidden) return;
-  const active = document.activeElement;
-  const focusId = active?.id;
-  const focusOperator = active?.classList.contains("roster-item") ? active.dataset.id : null;
-  document.querySelector("#roster").innerHTML = ops
-    .map(
-      (o) =>
-        `<button class="roster-item ${chosen.has(o.id) ? "chosen" : ""} ${editing === o.id ? "editing" : ""}" data-id="${o.id}" aria-label="Edit ${o.name}, ${chosen.has(o.id) ? "in squad" : "not in squad"}" aria-pressed="${editing === o.id}"><img src="${icon(o)}" alt="" loading="lazy" decoding="async" fetchpriority="low"><span>${o.name}<br><small>${chosen.has(o.id) ? "In squad" : "Not selected"}</small></span></button>`,
-    )
-    .join("") + '<p class="roster-empty" hidden>No operators match this search.</p>';
-  document.querySelectorAll(".roster-item").forEach(
-    (el) =>
-      (el.onclick = () => {
-        editing = el.dataset.id;
-        renderPrep();
-      }),
-  );
+  const focusId = document.activeElement?.id;
+  for (const cell of document.querySelectorAll('#roster .roster-cell')) {
+    const id = cell.dataset.cell;
+    rosterState(cell, { name: data.operators[id].name, chosen: chosen.has(id), support: supportId === id, editing: editing === id, picking: pickingSupport });
+  }
   filterRoster();
+  document.querySelector('#squad-editor').classList.toggle('picking-support', pickingSupport);
+  document.querySelector('#pick-banner').hidden = !pickingSupport;
+  const support = document.querySelector("#support");
+  support.innerHTML =
+    `<option value="">${TEXT.noSupport}</option>` +
+    rosterOps
+      .filter((o) => !chosen.has(o.id))
+      .map(
+        (o) => {
+          const supportBuild = maxedSupport({ id: o.id, skillId: supportSkills[o.id] }, catalogue);
+          const skillIndex = o.skills.findIndex((entry) => entry.id === supportBuild.skillId);
+          return `<option value="${o.id}" ${supportId === o.id ? "selected" : ""}>${escape(o.name)} · E${supportBuild.elite} Lv${supportBuild.level} / ${skillIndex >= 0 ? `S${skillIndex + 1} ${rankLabel(supportBuild.skillRank)}` : "No skill"} / Pot${supportBuild.potential} / trust ${supportBuild.trust}%</option>`;
+        },
+      )
+      .join("");
+  const supportBuildElement = document.querySelector("#support-build");
+  const supportOp = data.operators[supportId];
+  supportBuildElement.innerHTML = (supportOp ? skillPickerHtml(skillChoices(supportOp, supportSkills[supportId], supportOp.skills), '#support-skill') : '') + (supportOp?.skills.length > 1
+    ? `<label class="support sr-only">${TEXT.supportSkill}<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(entry.levels[0].name)} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "");
+  supportBuildElement.querySelector("#support-skill")?.addEventListener("change", (e) => {
+    supportSkills[supportId] = e.target.value;
+    squadChanged();
+  });
   if (data.operators[editing].summaryOnly) {
     document.querySelector('#build').textContent = 'Loading operator…';
     try { await operatorLibrary.ensureOperators([editing]); }
@@ -304,25 +450,23 @@ async function renderPrep() {
       return;
     }
     if (revision !== prepRevision || !document.querySelector('#build')) return;
-    document.querySelector('#prep-error').textContent = '';
+    const loadError = `Could not load ${data.operators[editing].name}. Check your connection and retry.`;
+    if (document.querySelector('#prep-error').textContent === loadError) document.querySelector('#prep-error').textContent = '';
   }
-  const op = data.operators[editing], b = builds[editing],
+  const op = data.operators[editing], b = builds[editing], isSupport = supportId === editing,
     available = availableSkills(op, b.elite, b.level),
     skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1];
   document.querySelector("#build").innerHTML =
-    `<div class="build-heading"><h3>${escape(op.name)}</h3><button id="toggle">${chosen.has(editing) ? "Remove from squad" : "Add to squad"}</button></div>${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}<div class="build-form">
+    `${buildHeadingHtml(op, { icon: icon(op), className: classNames[op.profession], chosen: chosen.has(editing), support: isSupport, canSupport: true })}${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
  <label>Elite<select id="elite" ${op.phases.length === 1 ? "disabled" : ""}>${op.phases.map((p, elite) => `<option value="${elite}" ${b.elite === elite ? "selected" : ""}>E${elite}</option>`).join("")}</select></label>
  <label>Level<input id="level" type="number" min="1" max="${op.phases[b.elite].maxLevel}" value="${b.level}"></label>
- <label>Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(entry.levels[0].name)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
+ <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(entry.levels[0].name)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Skill rank<select id="skillRank" ${skill ? "" : "disabled"}>${skill ? Array.from({ length: skillRankCap(op, b.skillId, b.elite) }, (_, i) => `<option value="${i + 1}" ${i + 1 === b.skillRank ? "selected" : ""}>${rankLabel(i + 1)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Potential<input id="potential" type="number" min="1" max="${catalogue[op.id].maxPotential}" value="${b.potential}"></label>
- <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(skill.name)} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`;
-  document.querySelector("#toggle").onclick = () => {
-    chosen.has(editing) ? chosen.delete(editing) : chosen.add(editing);
-    if (chosen.has(supportId)) supportId = "";
-    renderPrep();
-  };
-  for (const field of ["elite", "level", "skillId", "skillRank", "potential", "trust"])
+ <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(skill.name)} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
+  document.querySelector("#toggle").onclick = () => chosen.has(editing) ? removeMember(editing) : addOperator(editing);
+  document.querySelector("#as-support").onclick = () => setSupport(isSupport ? "" : editing);
+  for (const field of isSupport ? [] : ["elite", "level", "skillId", "skillRank", "potential", "trust"])
     document.querySelector("#" + field).onchange = (e) => {
       const previous = { ...b },
         value = field === "skillId" ? e.target.value : Number(e.target.value);
@@ -337,39 +481,15 @@ async function renderPrep() {
       }
       try {
         recordFor(b, data);
-        document.querySelector("#prep-error").textContent = "";
+        squadChanged();
       } catch (err) {
         Object.assign(b, previous);
         document.querySelector("#prep-error").textContent = err.message;
+        renderPrep();
       }
-      renderPrep();
     };
-  const support = document.querySelector("#support");
-  support.innerHTML =
-    '<option value="">No support</option>' +
-    ops
-      .filter((o) => !chosen.has(o.id))
-      .map(
-        (o) => {
-          const supportBuild = maxedSupport({ id: o.id, skillId: supportSkills[o.id] }, catalogue);
-          const skillIndex = o.skills.findIndex((entry) => entry.id === supportBuild.skillId);
-          return `<option value="${o.id}" ${supportId === o.id ? "selected" : ""}>${escape(o.name)} · E${supportBuild.elite} Lv${supportBuild.level} / ${skillIndex >= 0 ? `S${skillIndex + 1} ${rankLabel(supportBuild.skillRank)}` : "No skill"} / Pot${supportBuild.potential} / trust ${supportBuild.trust}%</option>`;
-        },
-      )
-      .join("");
-  const supportBuildElement = document.querySelector("#support-build");
-  const supportOp = data.operators[supportId];
-  supportBuildElement.innerHTML = supportOp?.skills.length > 1
-    ? `<label class="support">Support skill<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(entry.levels[0].name)} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "";
-  supportBuildElement.querySelector("#support-skill")?.addEventListener("change", (e) => {
-    supportSkills[supportId] = e.target.value;
-    renderPrep();
-  });
   startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
-  const restoredFocus = focusOperator
-    ? document.querySelector(`.roster-item[data-id="${focusOperator}"]`)
-    : focusId ? document.getElementById(focusId) : null;
-  restoredFocus?.focus({ preventScroll: true });
+  if (focusId && document.activeElement?.id !== focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
 }
 let rendererModule;
 async function loadRenderer() {
@@ -610,6 +730,7 @@ async function start() {
       battle = null; metrics?.dispose(); metrics = null; damagePanel = null;
     }
     status.textContent = "Could not start: " + error.message;
+    status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     console.error(error);
   } finally {
     loading = false;
