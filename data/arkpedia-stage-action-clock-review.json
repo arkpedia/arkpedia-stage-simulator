@@ -641,6 +641,19 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-7.md",
       "validationStatus": "live-game-check"
+    },
+    "e9cf0f51d4d1ea96598a8d5286a086cc55f724b5": {
+      "stage": "7-6",
+      "birthDelays": {
+        "enemy_1077_sotihd": 0,
+        "enemy_1079_sotisp": 0,
+        "enemy_1080_sotidp": 0,
+        "enemy_1078_sotisc": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-7.md",
+      "validationStatus": "live-game-check"
     }
   }
 }
