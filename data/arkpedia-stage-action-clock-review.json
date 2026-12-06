@@ -476,6 +476,12 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-6.md",
       "validationStatus": "recorded-game-check"
+    },
+    "fe2f303024895acc4f191321904d3232a3b7b1a1": {
+      "stage": "6-4",
+      "movementOnly": true,
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
     }
   }
 }

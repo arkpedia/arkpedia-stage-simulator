@@ -40,3 +40,18 @@ replays cleared all 26 enemies without leaks. An Enraged Possessed
 Soldier defeated Shu at the right turn in Practice and in all three
 replays. The comparison used the observed deployments and estimated
 inputs derived from the DP counter.
+
+## 6-4 Festering Scars
+
+Two no-deployment Practice runs had all three lives at 40 DP. The
+second control then lost two lives at 41 DP and failed a few seconds
+later. The original movement speed and checkpoints give arrivals at
+30.73, 31.00 and 34.73 seconds. The previous bundle gave 25.00, 27.33
+and 31.00. The patch preserves the wave schedule and uses the original
+teleporter checkpoints.
+
+A Thrower projectile brought Beagle from 2,279 to 2,165 HP in Practice.
+The replay displayed the same HP values and recorded 114.2 damage.
+The late fight remains unmatched. Practice lost all three lives after
+reaching 47 of 55 with three lives, while the approximate replay cleared
+all 55.
