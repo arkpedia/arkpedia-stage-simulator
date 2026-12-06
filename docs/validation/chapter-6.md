@@ -132,3 +132,32 @@ No-deployment Practice started with 10 DP. It had three lives at
 original queue and movement places the first three exits at 29.40,
 36.03 and 39.43 seconds, matching those windows. The previous bundle
 used 24.37, 32.90 and 34.37 seconds.
+
+Practice and one replay cleared with two lives. The replay reproduced
+Mountain's first four 400-damage caster hits and 978 remaining HP before
+Sweeping Stance. The replay lost Exusiai earlier than Practice.
+
+## 6-12 Snow Upon the Tundra
+
+With no deployments and 10 initial DP, Practice had three lives at
+34 DP and one at 41 DP, then lost the third life. The original queue
+and movement put the first three slug exits at 27.10, 28.07 and
+32.13 seconds. The previous bundle used 21.90, 22.90 and 26.90 seconds.
+
+Practice showed the first crystal pulse on Mountain between about 14
+and 17 seconds. The second pulse affected Mountain and Exusiai by about
+33 seconds. Fang was outside the crystal's range. The replay applied
+Cold at 14.97 and 29.97 seconds to the same operators for 10 seconds.
+Practice and the replay both lost the stage. Exusiai survived longer
+in Practice.
+
+## 6-13
+
+This node is a story scene.
+
+## 6-14 Ice-Cold Prison
+
+With no deployments and 10 initial DP, Practice had three lives at
+28 DP, two at 36 DP and one at 44 DP. The original queue and movement
+put the first three Soldier exits at 20.67, 26.90 and 39.10 seconds.
+The previous bundle used 17.17, 23.17 and 35.17 seconds.

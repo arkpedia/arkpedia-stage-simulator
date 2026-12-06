@@ -554,6 +554,34 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-6.md",
       "validationStatus": "live-game-check"
+    },
+    "dc60e6b798def706e8c2e975d63f0f4619d2aaca": {
+      "stage": "6-12",
+      "birthDelays": {
+        "enemy_1007_slime_3": 0,
+        "enemy_1067_snslime": 0,
+        "enemy_1065_snwolf": 0,
+        "enemy_1068_snmage": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
+    },
+    "8b4de64b031165f372cd7180643a82142476e9fd": {
+      "stage": "6-14",
+      "birthDelays": {
+        "enemy_1064_snsbr": 0,
+        "enemy_1070_iced": 0,
+        "enemy_1065_snwolf": 0,
+        "enemy_1067_snslime": 0,
+        "enemy_1068_snmage": 0,
+        "enemy_1005_yokai": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-6.md",
+      "validationStatus": "live-game-check"
     }
   }
 }
