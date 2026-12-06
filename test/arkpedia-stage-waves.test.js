@@ -174,6 +174,22 @@ test('nonblocking managed summons still hold final victory and can be cancelled 
   assert.equal(scheduler.blocksWave(child), false); assert.equal(child.profile.holdsBattle, undefined);
   b.kill(child); until(3); assert.equal(b.reason, 'cleared'); assert.deepEqual(b.errors, []);
 });
+test('a summon from a branch source after the last wave still emits and holds victory', () => {
+  // 13-21: a branch-spawned Blood Amber (no wave membership, never blocks a wave) is converted by a Blood Mist after
+  // the program has released its last wave. The Bloodborn Spawn keeps the conservative battle lifetime instead of
+  // throwing inside the tick hook.
+  const { b, events, until } = battle([wave([fragment([action()])])]);
+  until(.1); const scheduler = b.stageWaveScheduler;
+  const extra = b.spawnEnemy(enemy, { routeIndex: 1, countInTotal: false }); extra.mem.stageBranch = true;
+  b.kill(events[0].enemy); until(.5);
+  assert.ok(scheduler.wave >= scheduler.program.waves.length, 'program finished');
+  assert.equal(scheduler.membership(extra), null); assert.equal(b.finished, false);
+  let child;
+  scheduler.scheduleSummon(extra, 1, () => child = b.spawnEnemy(enemy, { routeIndex: 1, countInTotal: false }));
+  b.kill(extra); until(1); assert.equal(b.finished, false, 'pending summon holds the battle');
+  until(1.6); assert.ok(child?.alive);
+  b.kill(child); until(2); assert.equal(b.reason, 'cleared'); assert.deepEqual(b.errors, []);
+});
 test('compiler refuses drift, scheduled devices, random choices and malformed action flags', () => {
   const level = { waves: [wave([fragment([action()])])] }, data = fixture(level.waves);
   const bad = structuredClone(data.stage.geometry); bad.waves[0].spawns[0].time = 1;

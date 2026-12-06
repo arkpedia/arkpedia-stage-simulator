@@ -118,7 +118,9 @@ export class StageWaveScheduler {
     if (!source || !Number.isFinite(delay) || delay < 0 || typeof spawn !== 'function' || typeof dontBlockWave !== 'boolean')
       throw Error('Invalid managed summon');
     const wave = this.membership(source)?.wave ?? this.wave;
-    if (wave >= this.program.waves.length) throw Error('Cannot schedule a summon after the wave program');
+    // A source outside every wave (a stage-branch unit) can still summon after the last wave was released (13-21's
+    // Blood Mist converting a branch Amber). Its child keeps the conservative battle lifetime of untagged summons.
+    if (wave >= this.program.waves.length) return this.battle.after(delay, spawn, { holdsBattle: true });
     const membership = { wave, dontBlockWave };
     const timer = this.battle.after(delay, () => {
       const emitted = spawn();
