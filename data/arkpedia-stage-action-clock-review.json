@@ -134,6 +134,36 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-0.md",
       "validationStatus": "recorded-game-check"
+    },
+    "6bc4b654bc0d9da5f66a072bde7754df1c2b7c0d": {
+      "stage": "1-1",
+      "birthDelays": {
+        "enemy_1000_gopro_2": 0,
+        "enemy_1000_gopro": 0,
+        "enemy_1007_slime_2": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1028_mocock": 0,
+        "enemy_1030_wteeth": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "recorded-game-check"
+    },
+    "a5d4c746b8cae6acda7c4b351b3aee130cac7547": {
+      "stage": "1-2",
+      "birthDelays": {
+        "enemy_1007_slime": 0,
+        "enemy_1027_mob": 0,
+        "enemy_1002_nsabr": 0,
+        "enemy_1029_shdsbr": 0,
+        "enemy_1028_mocock": 0,
+        "enemy_1030_wteeth": 0
+      },
+      "movement": true,
+      "queueOrder": "mono-quick",
+      "validation": "docs/validation/chapter-1.md",
+      "validationStatus": "recorded-game-check"
     }
   }
 }
