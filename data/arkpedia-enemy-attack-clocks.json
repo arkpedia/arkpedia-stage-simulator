@@ -1,0 +1,5787 @@
+{
+ "schemaVersion": 1,
+ "rule": "hit * clamp(attackInterval / clipDuration, 0.1, maxAnimScale >= 0 ? maxAnimScale : Infinity); combat when blocked, attack otherwise",
+ "nativeSource": {
+  "method": "Torappu.Battle.Abilities.AbstractAnimatedAbility.UpdatePlaybackSpeed",
+  "address": "0x180c1e8f0"
+ },
+ "prefabs": {
+  "path": "data/arkpedia-enemy-clock-source.json",
+  "sha256": "56d6b96a60a11ce111401b0afff0fd4f68dde5843c7758de0e91e2d9e78a5f80"
+ },
+ "models": {
+  "path": "data/arkpedia-mvp.json",
+  "sha256": "10a1db276e3428fd96fe95a255fe6182c3a0f076fb20bf893415b6b808807365"
+ },
+ "clocks": {
+  "enemy_10011_sgshot": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10011_sgshot_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10019_sgmum": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10019_sgmum_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1001_bigbo": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.167,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1001_bigbo_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.167,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1002_nsabr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1004_mslime": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1004_mslime_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10052_cjshld": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10052_cjshld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10053_cjman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Skill",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10053_cjman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Skill",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1005_yokai_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10069_ftlsj": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10069_ftlsj_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1006_shield_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1006_shield_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_10076_mpgrou_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10078_mprein_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1007_slime": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.767,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10084_hlegle": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10084_hlegle_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10086_hltigr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10086_hltigr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10091_hlsttu_3": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10120_uaghst": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10120_uaghst_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10121_uasnip": {
+   "combat": {
+    "clip": "Skill",
+    "duration": 1.867,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10121_uasnip_2": {
+   "combat": {
+    "clip": "Skill",
+    "duration": 1.867,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10122_uacann": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10122_uacann_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10123_uareap": {
+   "combat": {
+    "clip": "F_Combat",
+    "duration": 2,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "F_Attack",
+    "duration": 2,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10123_uareap_2": {
+   "combat": {
+    "clip": "F_Combat",
+    "duration": 2,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "F_Attack",
+    "duration": 2,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10124_uashld": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.7,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_B",
+    "duration": 1.967,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10124_uashld_2": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.7,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_B",
+    "duration": 1.967,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10125_uacomd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10125_uacomd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10126_rkbomb": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10126_rkbomb_2": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10127_rkmbst": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10127_rkmbst_2": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10164_tjgxb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10164_tjgxb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10166_tjgdlb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10166_tjgdlb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10169_tjgtsz": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10169_tjgtsz_2": {
+   "combat": {
+    "clip": "A_Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1019_jshoot_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10201_muinf": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10201_muinf_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10202_mubow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10202_mubow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10203_mumag": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10203_mumag_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10204_mudia": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10204_mudia_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10206_muveg": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10206_muveg_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10207_mubrut": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10207_mubrut_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10208_mucow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10208_mucow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10210_muwiz": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.733,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.733,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_10210_muwiz_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.733,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.733,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1021_bslime_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1022_dmage_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1023_jmage_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1024_mortar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1024_mortar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1025_reveng": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.667,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1025_reveng_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.667,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1030_wteeth_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.633,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1031_mrogue_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1032_katar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1035_haxe_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1040_bombd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1040_bombd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1041_lazerd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.233,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.233,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1045_hammer": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1045_hammer_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1046_agent": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1046_agent_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1047_sagent": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1047_sagent_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1048_hirman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1048_hirman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1049_eagent": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.533,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1049_eagent_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.533,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1050_lslime": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 1.067,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 1.067,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1051_norwiz": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.467,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.467,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1051_norwiz_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.467,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.467,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1052_noramr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1052_noramr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1054_norshd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1054_norshd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1055_ganman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1055_ganman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1056_ganwar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.4,
+    "hit": 0.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1056_ganwar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.4,
+    "hit": 0.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1057_gansho": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1057_gansho_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1058_traink": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1058_traink_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1060_emouse": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.6,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1060_emouse_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.6,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1061_zomshd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1066_snbow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1067_snslime_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1069_icebrk_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 0.967,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1070_iced": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1072_dlancer": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1072_dlancer_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1076_bsthmr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.533,
+    "hit": 1.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1076_bsthmr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.533,
+    "hit": 1.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1080_sotidp_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1081_sotisd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.7,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1082_soticn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1082_soticn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1083_sotiab": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1083_sotiab_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1084_sotidm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1084_sotidm_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1084_sotidm_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1086_ltsodr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.033,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1086_ltsodr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.033,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1087_ltwolf": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1087_ltwolf_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1088_ltsmer": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1088_ltsmer_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1089_ltlntc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.867,
+    "hit": 0.3,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1089_ltlntc_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.867,
+    "hit": 0.3,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1090_mdsnpr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1090_mdsnpr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1091_mdhmmr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.733,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1091_mdhmmr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.733,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1092_mdgint": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1092_mdgint_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1093_ccsbr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1093_ccsbr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1094_ccspm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1094_ccspm_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1095_ccripr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1095_ccripr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1096_ccwitch": {
+   "combat": {
+    "clip": "Attack_02",
+    "duration": 3.067,
+    "hit": 1.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1096_ccwitch_2": {
+   "combat": {
+    "clip": "Attack_02",
+    "duration": 3.067,
+    "hit": 1.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1098_cchmpn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.167,
+    "hit": 1.067,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1098_cchmpn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.167,
+    "hit": 1.067,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1099_nbkght": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1099_nbkght_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1100_scorpn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1100_scorpn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1101_plkght": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1101_plkght_2": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1101_plkght_3": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1102_sdkght": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1102_sdkght_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1103_wdkght": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1103_wdkght_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1103_wdkght_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1104_lfkght": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1104_lfkght_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1104_lfkght_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1108_uterer_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1109_uabone_2": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1110_uamord_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1112_emppnt": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1112_emppnt_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1114_rgrdmn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3.5,
+    "hit": 1.133,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3.5,
+    "hit": 1.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1116_liprr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1116_liprr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1117_liiprr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1117_liiprr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1119_vofsd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1119_vofsd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1120_vofwiz": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1120_vofwiz_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1122_sphond": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1122_sphond_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1123_spsbr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1123_spsbr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1124_spbow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1124_spbow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1125_spshld": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1125_spshld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1126_spslme": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1126_spslme_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1127_sptrkg": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1127_sptrkg_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1128_spmage": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1128_spmage_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1129_spklr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1129_spklr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1130_infstr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1131_sbeast": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1131_sbeast_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1132_sarchn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1132_sarchn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1133_harchn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1133_harchn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1134_diamd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 1.1,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1134_diamd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 1.1,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1137_plasm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.667,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1138_tumor": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.667,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1140_merhd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1140_merhd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1147_dshond": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1147_dshond_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1148_dssbr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1148_dssbr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1149_dsbow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1149_dsbow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1150_dsjely": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1150_dsjely_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1159_swfmob": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1159_swfmob_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1160_hvyslr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1160_hvyslr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1161_tidmag": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1161_tidmag_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1162_magmot": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1162_magmot_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1163_hvymot": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1163_hvymot_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1165_duhond_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1168_dumage_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1169_duphlx_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.6,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1170_dushld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1173_duspfr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1174_duholy_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.6,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1175_dushdo_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1178_dscorp": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1178_dscorp_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1183_mlasrt": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1183_mlasrt_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1183_mlasrt_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 1.167,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1184_cadkgt": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1184_cadkgt_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1184_cadkgt_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1187_krghd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1187_krghd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1188_krgdrn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.667,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.667,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1188_krgdrn_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.667,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.667,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1189_krgaxe": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1189_krgaxe_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1190_krgbow": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1190_krgbow_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1191_krgrg": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1191_krgrg_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1192_krgscr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1192_krgscr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1193_krgbsk": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.9,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1193_krgbsk_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.9,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1195_sfyin": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1195_sfyin_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1197_sfshu": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1197_sfshu_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1199_sfjin": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1199_sfjin_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1201_sfzhi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1201_sfzhi_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1205_sfpin": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1205_sfpin_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1207_sfji": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1207_sfji_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1209_sfden": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1209_sfden_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1212_mtrfol": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1212_mtrfol_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1213_mtrsnp": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1213_mtrsnp_2": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1214_mtrmgc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1214_mtrmgc_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1215_ptrarc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1215_ptrarc_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1216_cansld": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1216_cansld_2": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1218_bomscr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.867,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1218_bomscr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.867,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1219_mtrbty": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1219_mtrbty_2": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1223_dmech": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1223_dmech_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1227_dair": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.233,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.233,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1227_dair_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.233,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.233,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1231_dsrunr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1231_dsrunr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1231_dsrunr_4": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1233_dsshtr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1233_dsshtr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1233_dsshtr_4": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1238_ltmob": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1238_ltmob_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.4,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1239_ltbow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1239_ltbow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1240_ltgint": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.433,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1240_ltgint_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.433,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1241_ltmage": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1241_ltmage_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1242_ltsmag": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1242_ltsmag_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1243_ltswar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1243_ltswar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.8,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1244_ltssch": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 2.167,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 2.167,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1244_ltssch_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 2.167,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 2.167,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1246_aslime": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.7,
+    "hit": 1.067,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1246_aslime_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.7,
+    "hit": 1.067,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1247_ltgtld": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.667,
+    "hit": 1.033,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1249_lysdb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.733,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1249_lysdb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.733,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1250_lyengs": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1250_lyengs_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1251_lysyta": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1251_lysyta_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.8,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1252_lysytb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1252_lysytb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1253_lysytc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1253_lysytc_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1255_lybgpa": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1255_lybgpa_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1256_lyacpa": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1256_lyacpa_2": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1258_durman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1258_durman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1259_durwar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.933,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1259_durwar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.933,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1260_durmag": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.9,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.9,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1260_durmag_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.9,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.9,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1261_dursho": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1261_dursho_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1262_durplc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1262_durplc_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1263_durbus": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1263_durbus_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1264_durgrd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1264_durgrd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1268_nhnrs": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1268_nhnrs_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1269_nhfly_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.367,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.367,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1270_nhstlk_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1271_nhkodo": {
+   "combat": {
+    "clip": "Attack_A2",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1271_nhkodo_2": {
+   "combat": {
+    "clip": "Attack_A2",
+    "duration": 1.5,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1272_nhtank": {
+   "combat": {
+    "clip": "Attack2",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1272_nhtank_2": {
+   "combat": {
+    "clip": "Attack2",
+    "duration": 1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1273_stmgun": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.033,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.033,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1273_stmgun_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.033,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.033,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1274_stmram_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.067,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1275_dwlock_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1276_telex": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 5.5,
+    "hit": 3.233,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1277_sgman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1277_sgman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1278_sgbow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1278_sgbow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1279_sgbdg": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.3,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1279_sgbdg_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.3,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1280_sgmag": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1280_sgmag_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1281_sgcar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1281_sgcar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1282_sgelder": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1282_sgelder_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1283_sgkill": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1283_sgkill_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1284_sgprst": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1286_dumcy": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1286_dumcy_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1287_ducrb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1287_ducrb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1288_duskls": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1288_duskls_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1289_dubmb": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1289_dubmb_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1290_duflm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1290_duflm_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1291_dusrch": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1291_dusrch_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1292_duskld": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1292_duskld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1293_duswrd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1293_duswrd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1293_duswrd_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1295_ymph": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1295_ymph_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1298_ymmonk": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1298_ymmonk_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1299_ymkilr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1299_ymkilr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.4,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1301_ymcnon": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1301_ymcnon_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1302_ymtro": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1302_ymtro_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1305_mhslim": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1305_mhslim_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1307_mhrhcr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1307_mhrhcr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1309_mhboar": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.233,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1309_mhboar_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.233,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1323_wdbshd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1325_cbgpro": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.467,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1325_cbgpro_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.467,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1326_cbagen": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1326_cbagen_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1328_cbjedi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1328_cbjedi_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1329_cbshld": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 0.9,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1329_cbshld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 0.9,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1335_bldrat": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.033,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1335_bldrat_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.033,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1336_bldbat": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1336_bldbat_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.167,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1337_bhrknf": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 1.167,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 1.467,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1337_bhrknf_2": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 1.167,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 1.467,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1352_eslime": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.4,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1352_eslime_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.267,
+    "hit": 0.4,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1353_esabr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1353_esabr_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1356_egun": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1356_egun_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.833,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1357_erob": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1357_erob_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.8,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1358_esheld": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1358_esheld_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.8,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1359_ekulsr": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.033,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1359_ekulsr_2": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 2,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.033,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1361_dthrow_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1362_dfat_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1363_spnshd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.233,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1363_spnshd_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.233,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1364_spnaxe": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.167,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_2",
+    "duration": 1.667,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1364_spnaxe_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.167,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_2",
+    "duration": 1.667,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1365_spnwiz": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.767,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.767,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1365_spnwiz_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.767,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.767,
+    "hit": 0.967,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1368_spilot": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.2,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1381_winman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1381_winman_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1395_dhxts": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.367,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1395_dhxts_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.367,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_1401_pogpro": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1401_pogpro_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.067,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1403_gunsho": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1403_gunsho_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1404_msnip": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1404_msnip_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.367,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1409_bdguad": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1409_bdguad_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1409_bdguad_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1410_mmelee": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.3,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1410_mmelee_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.3,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1411_mmrnge": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1411_mmrnge_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1424_lrboom_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.033,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1433_dsbasi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1433_dsbasi_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1435_dsflys_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.833,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1436_dsdivi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1436_dsdivi_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1436_dsdivi_3": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1436_dsdivi_4": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.567,
+    "hit": 0.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1438_dspred": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1438_dspred_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 0.733,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1440_dselec": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 2.333,
+    "hit": 0.933,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1440_dselec_2": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 2.333,
+    "hit": 0.933,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15001_dqsmwa": {
+   "attack": {
+    "clip": "Attack_A",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15002_dqwing": {
+   "attack": {
+    "clip": "A_Attack",
+    "duration": 1.4,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15007_dqbear": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 4.133,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15012_dqbsli": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15013_dqsnsl": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15020_dqplas": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.667,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15026_dqmtrf": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.9,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_15029_dqfrtu": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.133,
+    "hit": 1.1,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_1503_talula": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 2.333,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15044_dqtisd": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.7,
+    "hit": 0.933,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_15078_dqcjld": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1507_mephi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3.167,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3.167,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15083_dqymot": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15084_dqhfly": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 0.367,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.367,
+    "hit": 0.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15087_dqkkt": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.667,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1508_faust": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_15095_dqams": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 3.967,
+    "hit": 2.067,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1509_mousek": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 1.367,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 1.367,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1510_frstar2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1510_frstar2_s": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.933,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1511_mdrock": {
+   "combat": {
+    "clip": "Attack_1",
+    "duration": 2,
+    "hit": 1.133,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 2,
+    "hit": 1.133,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1512_mcmstr": {
+   "combat": {
+    "clip": "Attack_1",
+    "duration": 1.5,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_2",
+    "duration": 1.5,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1513_dekght": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.367,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1513_dekght_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1514_smephi": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.333,
+    "hit": 1.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1528_manfri": {
+   "combat": {
+    "clip": "Attack_1",
+    "duration": 1.833,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 1.833,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1540_wdncr": {
+   "attack": {
+    "clip": "Attack_b",
+    "duration": 1.5,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1542_wdslm_3": {
+   "combat": {
+    "clip": "2_Attack",
+    "duration": 2.667,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1565_mpprme": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1572_folchr": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1590_muama": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1591_mutwin": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_1591_mutwin_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19004_akbdsn": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19005_akplsp": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19007_akplbt": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19008_akplbr": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 4.133,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19015_akftr": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19017_akrang": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.3,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19019_akbow": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19035_wlftr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.633,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19037_wlrang": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.3,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.3,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_19039_wlbow": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2002_bearmi": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 4.133,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2003_rockman": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2005_axetro": {
+   "combat": {
+    "clip": "Attack_2",
+    "duration": 1.1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 1.567,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2006_flsnip": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3,
+    "hit": 1.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2008_flking": {
+   "attack": {
+    "clip": "Attack_1",
+    "duration": 1.4,
+    "hit": 0.633,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2009_csaudc": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2011_csppt": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3.767,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3.767,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2013_csbot": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_2034_sythef": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.567,
+    "hit": 0.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2035_sybox": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2046_smwar": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2059_smbox": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2060_smshdw": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2061_smhond": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2063_skzlch": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.233,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.233,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2064_skzwdd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.567,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2065_skzjs": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.167,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2067_skzcy": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2069_skzbox": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_2091_skzgds": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_3002_ftrtal": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_3002_ftrtal_s": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_3010_mcreep": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_3017_ycsho": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 3.333,
+    "hit": 1.333,
+    "maxAnimScale": -1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 3.333,
+    "hit": 1.333,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_4007_murino": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_4007_murino_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5018_tethfd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.7,
+    "hit": 1.433,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_5021_tmagfd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5028_dqlime_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.833,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5029_dqslim": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5030_dqpro_3": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5031_dqrtar_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.2,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5032_dqmon": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.5,
+    "hit": 0.9,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5033_dqmstr_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.533,
+    "hit": 0.867,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5034_dqield": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.467,
+    "maxAnimScale": 1.100000023841858
+   }
+  },
+  "enemy_5036_dqger_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.333,
+    "hit": 0.667,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5038_dqiprr_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.667,
+    "hit": 0.933,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5039_dqgint": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 5.167,
+    "hit": 2.767,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5042_dqkght_2": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5047_dqripr": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 0.8,
+    "hit": 0.333,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5068_iznsbr": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.4,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5069_izsdkn": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5070_izuabn": {
+   "combat": {
+    "clip": "Combat",
+    "duration": 1,
+    "hit": 0.5,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.533,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5073_izbslm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 0.467,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_5075_izbear": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 4.133,
+    "hit": 1.267,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_6008_mtslms": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.433,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_6012_plants": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1,
+    "hit": 0.633,
+    "maxAnimScale": -1.0
+   }
+  },
+  "enemy_8015_mcnrhd": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.1,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_8017_vcblva": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.6,
+    "maxAnimScale": 1.0
+   }
+  }
+ },
+ "skipped": {
+  "no event-released ability with one hit": 356,
+  "no pinned model": 1215,
+  "no single default mode": 29
+ }
+}

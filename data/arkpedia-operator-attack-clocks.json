@@ -1,0 +1,2251 @@
+{
+ "schemaVersion": 1,
+ "rule": "hit * clamp(attackInterval / clipDuration, 0.1, maxAnimScale >= 0 ? maxAnimScale : Infinity)",
+ "nativeSource": {
+  "method": "Torappu.Battle.Abilities.AbstractAnimatedAbility.UpdatePlaybackSpeed",
+  "address": "0x180c1e8f0"
+ },
+ "models": {
+  "path": "data/arkpedia-mvp.json",
+  "sha256": "10a1db276e3428fd96fe95a255fe6182c3a0f076fb20bf893415b6b808807365"
+ },
+ "prefabSources": {
+  "count": 451,
+  "sha256": "2997eeee033b28df995e1774827b67f535eb0d65526cf95576edc786ece5a3b7"
+ },
+ "clocks": {
+  "char_003_kalts": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_009_12fce": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": 1.5
+  },
+  "char_017_huang": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 2.0
+  },
+  "char_1001_amiya2": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_1011_lava2": {
+   "clip": "Attack",
+   "duration": 1.067,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_1013_chen2": {
+   "clip": "Attack",
+   "duration": 2.3,
+   "hit": 0.5,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.3,
+   "downHit": 0.5
+  },
+  "char_1014_nearl2": {
+   "clip": "Attack_Loop",
+   "duration": 1.5,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_1016_agoat2": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_1019_siege2": {
+   "clip": "Attack_1",
+   "duration": 1.267,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_1020_reed2": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_1021_kroos2": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": -1.0
+  },
+  "char_1022_flwr2": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_1023_ghost2": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_1024_hbisc2": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_1026_gvial2": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_1027_greyy2": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_1028_texas2": {
+   "clip": "Attack",
+   "duration": 0.933,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_1029_yato2": {
+   "clip": "Attack1",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_1031_slent2": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_1032_excu2": {
+   "clip": "Attack_A",
+   "duration": 1.3,
+   "hit": 0.3,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down_A",
+   "downDuration": 1.3,
+   "downHit": 0.3
+  },
+  "char_1033_swire2": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.2,
+   "maxAnimScale": -1.0
+  },
+  "char_1034_jesca2": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.067,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.2,
+   "downHit": 0.067
+  },
+  "char_1036_fang2": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_1037_amiya3": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.767,
+   "maxAnimScale": 1.0
+  },
+  "char_1038_whitw2": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_1039_thorn2": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_103_angel": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.3,
+   "maxAnimScale": 2.0
+  },
+  "char_1040_blaze2": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_1042_phatm2": {
+   "clip": "Attack_1",
+   "duration": 1.6,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_1044_hsgma2": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_1047_halo2": {
+   "clip": "Attack",
+   "duration": 1.9,
+   "hit": 0.7,
+   "maxAnimScale": 1.0
+  },
+  "char_1049_catap2": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_1050_chen3": {
+   "clip": "Attack",
+   "duration": 1.233,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_1051_headb2": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.9,
+   "maxAnimScale": -1.0
+  },
+  "char_106_franka": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_108_silent": {
+   "clip": "Attack",
+   "duration": 2.833,
+   "hit": 0.8,
+   "maxAnimScale": 1.0
+  },
+  "char_109_fmout": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.567,
+   "maxAnimScale": 1.5
+  },
+  "char_110_deepcl": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 1.167,
+   "maxAnimScale": 1.0
+  },
+  "char_112_siege": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.733,
+   "maxAnimScale": 1.0
+  },
+  "char_113_cqbw": {
+   "clip": "Attack",
+   "duration": 1.467,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_115_headbr": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_117_myrrh": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_118_yuki": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.5
+  },
+  "char_120_hibisc": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_121_lava": {
+   "clip": "Attack",
+   "duration": 1.567,
+   "hit": 0.833,
+   "maxAnimScale": 1.5
+  },
+  "char_122_beagle": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.5
+  },
+  "char_123_fang": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.433
+  },
+  "char_124_kroos": {
+   "clip": "Attack",
+   "duration": 0.933,
+   "hit": 0.433,
+   "maxAnimScale": 2.0
+  },
+  "char_126_shotst": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.533,
+   "maxAnimScale": 2.0
+  },
+  "char_127_estell": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_129_bluep": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_130_doberm": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.5,
+   "maxAnimScale": 1.100000023841858,
+   "downClip": "Attack_Down",
+   "downDuration": 1.667,
+   "downHit": 0.5
+  },
+  "char_131_flameb": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_134_ifrit": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.333,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.3,
+   "downHit": 0.333
+  },
+  "char_135_halo": {
+   "clip": "Attack",
+   "duration": 2.3,
+   "hit": 0.733,
+   "maxAnimScale": 1.0
+  },
+  "char_140_whitew": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_143_ghost": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 2.0
+  },
+  "char_144_red": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.533,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_145_prove": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_147_shining": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_148_nearl": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 2.0
+  },
+  "char_149_scave": {
+   "clip": "Attack",
+   "duration": 0.933,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_150_snakek": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 2.0
+  },
+  "char_151_myrtle": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_154_morgan": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.433,
+   "maxAnimScale": 1.2999999523162842
+  },
+  "char_155_tiger": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_158_milu": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_159_peacok": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.467,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_163_hpsts": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_164_nightm": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.733,
+   "maxAnimScale": 1.0
+  },
+  "char_166_skfire": {
+   "clip": "Attack",
+   "duration": 2.667,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_171_bldsk": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_172_svrash": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_173_slchan": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_174_slbell": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_180_amgoat": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_181_flower": {
+   "clip": "Attack",
+   "duration": 3,
+   "hit": 1,
+   "maxAnimScale": 1.0
+  },
+  "char_185_frncat": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.467,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_187_ccheal": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_188_helage": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.367,
+   "maxAnimScale": -1.0
+  },
+  "char_190_clour": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": 2.0
+  },
+  "char_192_falco": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_193_frostl": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_194_leto": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.333,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.3,
+   "downHit": 0.333
+  },
+  "char_195_glassb": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_196_sunbr": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.533,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_197_poca": {
+   "clip": "Attack",
+   "duration": 2.667,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_198_blackd": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.633,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_199_yak": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": 2.0
+  },
+  "char_2012_typhon": {
+   "clip": "Attack_Loop",
+   "duration": 2.4,
+   "hit": 0.033,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down_Loop",
+   "downDuration": 2.4,
+   "downHit": 0.033
+  },
+  "char_2013_cerber": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.7,
+   "maxAnimScale": 1.0
+  },
+  "char_2015_dusk": {
+   "clip": "Attack",
+   "duration": 2.867,
+   "hit": 1.033,
+   "maxAnimScale": 1.0
+  },
+  "char_201_moeshd": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.8,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_2023_ling": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_2025_shu": {
+   "clip": "Attack_1",
+   "duration": 1.2,
+   "hit": 0.533,
+   "maxAnimScale": -1.0
+  },
+  "char_2026_yu": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_204_platnm": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_206_gnosis": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_209_ardign": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_210_stward": {
+   "clip": "Attack",
+   "duration": 0.867,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_211_adnach": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.3,
+   "maxAnimScale": 1.0
+  },
+  "char_212_ansel": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_213_mostma": {
+   "clip": "Attack",
+   "duration": 1.733,
+   "hit": 0.7,
+   "maxAnimScale": 1.0
+  },
+  "char_214_kafka": {
+   "clip": "Attack",
+   "duration": 1.1,
+   "hit": 0.5,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_215_mantic": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_218_cuttle": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.7,
+   "maxAnimScale": 1.0
+  },
+  "char_219_meteo": {
+   "clip": "Attack",
+   "duration": 0.967,
+   "hit": 0.267,
+   "maxAnimScale": 1.0
+  },
+  "char_220_grani": {
+   "clip": "Attack",
+   "duration": 0.833,
+   "hit": 0.3,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 0.833,
+   "downHit": 0.3
+  },
+  "char_225_haak": {
+   "clip": "Attack_Loop",
+   "duration": 1.4,
+   "hit": 0.033,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down_Loop",
+   "downDuration": 1.4,
+   "downHit": 0.033
+  },
+  "char_226_hmau": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.3,
+   "maxAnimScale": 1.0
+  },
+  "char_230_savage": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.4,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_235_jesica": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 2.0
+  },
+  "char_236_rope": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_240_wyvern": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.667,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_241_panda": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.467,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_242_otter": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_243_waaifu": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_245_cello": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_248_mgllan": {
+   "clip": "Attack",
+   "duration": 1.1,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_249_mlyss": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_250_phatom": {
+   "clip": "Attack",
+   "duration": 0.867,
+   "hit": 0.267,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_253_greyy": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_254_vodfox": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_258_podego": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_260_durnar": {
+   "clip": "Attack",
+   "duration": 1.733,
+   "hit": 0.7,
+   "maxAnimScale": -1.0
+  },
+  "char_263_skadi": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.867,
+   "maxAnimScale": -1.0
+  },
+  "char_271_spikes": {
+   "clip": "Attack_01",
+   "duration": 1.333,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_272_strong": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 2.0
+  },
+  "char_274_astesi": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.533,
+   "maxAnimScale": -1.0
+  },
+  "char_275_breeze": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_278_orchid": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_279_excu": {
+   "clip": "Attack",
+   "duration": 1.633,
+   "hit": 0.533,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.633,
+   "downHit": 0.533
+  },
+  "char_281_popka": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_282_catap": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_284_spot": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_285_medic2": {
+   "clip": "Attack",
+   "duration": 2.8,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_286_cast3": {
+   "clip": "Attack",
+   "duration": 1.067,
+   "hit": 0.367,
+   "maxAnimScale": 2.0
+  },
+  "char_289_gyuki": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_290_vigna": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.4
+  },
+  "char_291_aglina": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_294_ayer": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_297_hamoni": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_298_susuro": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_300_phenxi": {
+   "clip": "Attack",
+   "duration": 1.467,
+   "hit": 0.833,
+   "maxAnimScale": 1.0
+  },
+  "char_302_glaze": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.6,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.333,
+   "downHit": 0.6
+  },
+  "char_304_zebra": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_306_leizi": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.333,
+   "maxAnimScale": 1.2000000476837158
+  },
+  "char_308_swire": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.7,
+   "maxAnimScale": 1.100000023841858,
+   "downClip": "Attack_Down",
+   "downDuration": 1.333,
+   "downHit": 0.7
+  },
+  "char_311_mudrok": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_322_lmlee": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_325_bison": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.533,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_326_glacus": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_328_cammou": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_332_archet": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_333_sidero": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_336_folivo": {
+   "clip": "Attack",
+   "duration": 1.033,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_337_utage": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_338_iris": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_341_sntlla": {
+   "clip": "Attack",
+   "duration": 2.9,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_343_tknogi": {
+   "clip": "Attack",
+   "duration": 1.467,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_345_folnic": {
+   "clip": "Attack",
+   "duration": 0.833,
+   "hit": 0.233,
+   "maxAnimScale": 1.0
+  },
+  "char_346_aosta": {
+   "clip": "Attack",
+   "duration": 2.333,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_348_ceylon": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_349_chiave": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_350_surtr": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_355_ethan": {
+   "clip": "Attack",
+   "duration": 3.5,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_356_broca": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.467
+  },
+  "char_358_lisa": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_363_toddi": {
+   "clip": "Attack",
+   "duration": 2.4,
+   "hit": 1.367,
+   "maxAnimScale": 1.0
+  },
+  "char_365_aprl": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.667,
+   "maxAnimScale": -1.0
+  },
+  "char_366_acdrop": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_373_lionhd": {
+   "clip": "Attack",
+   "duration": 1.1,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_377_gdglow": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_378_asbest": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_379_sesa": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.8,
+   "maxAnimScale": 1.0
+  },
+  "char_381_bubble": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": 2.0
+  },
+  "char_383_snsant": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_385_finlpp": {
+   "clip": "Attack",
+   "duration": 0.933,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_394_hadiya": {
+   "clip": "Attack_A",
+   "duration": 1.233,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4000_jnight": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.233,
+   "maxAnimScale": 2.0
+  },
+  "char_4004_pudd": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.4,
+   "maxAnimScale": 1.2000000476837158
+  },
+  "char_4006_melnte": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_400_weedy": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4010_etlchi": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_4011_lessng": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_4013_kjera": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_4014_lunacu": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.7,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.667,
+   "downHit": 0.7
+  },
+  "char_4016_kazema": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4017_puzzle": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_4019_ncdeer": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_401_elysm": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_4023_rfalcn": {
+   "clip": "Attack",
+   "duration": 1.067,
+   "hit": 0.333,
+   "maxAnimScale": 1.0
+  },
+  "char_4025_aprot2": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.867,
+   "maxAnimScale": 1.0
+  },
+  "char_4026_vulpis": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4027_heyak": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.4,
+   "maxAnimScale": 1.2000000476837158
+  },
+  "char_402_tuye": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4031_liesel": {
+   "clip": "Attack",
+   "duration": 2.9,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4032_provs": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4040_rockr": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_4041_chnut": {
+   "clip": "Attack",
+   "duration": 2.333,
+   "hit": 0.833,
+   "maxAnimScale": 1.0
+  },
+  "char_4042_lumen": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_4043_erato": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4046_ebnhlz": {
+   "clip": "Attack",
+   "duration": 3,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_4047_pianst": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_4048_doroth": {
+   "clip": "Attack",
+   "duration": 0.867,
+   "hit": 0.333,
+   "maxAnimScale": -1.0
+  },
+  "char_4051_akkord": {
+   "clip": "Attack",
+   "duration": 2.9,
+   "hit": 0.667,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.9,
+   "downHit": 0.667
+  },
+  "char_4052_surfer": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": -1.0
+  },
+  "char_4054_malist": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4056_titi": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4058_pepe": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.833,
+   "maxAnimScale": -1.0
+  },
+  "char_4062_totter": {
+   "clip": "Attack",
+   "duration": 2.4,
+   "hit": 0.167,
+   "maxAnimScale": 1.0
+  },
+  "char_4063_quartz": {
+   "clip": "Attack",
+   "duration": 2.6,
+   "hit": 0.667,
+   "maxAnimScale": -1.0
+  },
+  "char_4065_judge": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.567,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.6,
+   "downHit": 0.567
+  },
+  "char_4066_highmo": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4067_lolxh": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_4071_peper": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4072_ironmn": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4078_bdhkgt": {
+   "clip": "Attack",
+   "duration": 2.8,
+   "hit": 0.5,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.8,
+   "downHit": 0.5
+  },
+  "char_4079_haini": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4081_warmy": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_4082_qiubai": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_4083_chimes": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_4087_ines": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_4088_hodrer": {
+   "clip": "Attack",
+   "duration": 2.5,
+   "hit": 0.7,
+   "maxAnimScale": 1.0
+  },
+  "char_4093_frston": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4098_vvana": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.367,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.267,
+   "downHit": 0.367
+  },
+  "char_4100_caper": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.533,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.533
+  },
+  "char_4102_threye": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_4105_almond": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4106_bryota": {
+   "clip": "Attack",
+   "duration": 1.067,
+   "hit": 0.433,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.067,
+   "downHit": 0.433
+  },
+  "char_4107_vrdant": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4109_baslin": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4110_delphn": {
+   "clip": "Attack",
+   "duration": 3,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4114_harold": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.667,
+   "maxAnimScale": -1.0
+  },
+  "char_4119_wanqin": {
+   "clip": "Attack",
+   "duration": 1.233,
+   "hit": 0.667,
+   "maxAnimScale": -1.0
+  },
+  "char_411_tomimi": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_4121_zuole": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_4122_grabds": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4125_rdoc": {
+   "clip": "Attack_Loop",
+   "duration": 1.067,
+   "hit": 0.033,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down_Loop",
+   "downDuration": 1.067,
+   "downHit": 0.033
+  },
+  "char_4126_fuze": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.2,
+   "maxAnimScale": 1.0
+  },
+  "char_4130_luton": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_4131_odda": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.667,
+   "maxAnimScale": 1.0
+  },
+  "char_4136_phonor": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4137_udflow": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.2,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.2,
+   "downHit": 0.2
+  },
+  "char_4138_narant": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.533,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.533
+  },
+  "char_4139_papyrs": {
+   "clip": "Attack",
+   "duration": 1.567,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4140_lasher": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4142_laios": {
+   "clip": "Attack",
+   "duration": 1.367,
+   "hit": 0.6,
+   "maxAnimScale": -1.0
+  },
+  "char_4143_sensi": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_4144_chilc": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4145_ulpia": {
+   "clip": "Attack",
+   "duration": 2.5,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4146_nymph": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4147_mitm": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": 1.0
+  },
+  "char_4148_philae": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.767,
+   "maxAnimScale": 1.0
+  },
+  "char_4151_tinman": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4155_talr": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_415_flint": {
+   "clip": "Attack",
+   "duration": 0.7,
+   "hit": 0.267,
+   "maxAnimScale": 1.0
+  },
+  "char_4162_cathy": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4163_rosesa": {
+   "clip": "Attack",
+   "duration": 1.833,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4164_tecno": {
+   "clip": "Attack",
+   "duration": 1.233,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_4165_ctrail": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4166_varkis": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.567,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.2,
+   "downHit": 0.567
+  },
+  "char_416_zumama": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.467,
+   "maxAnimScale": -1.0
+  },
+  "char_4171_wulfen": {
+   "clip": "Attack",
+   "duration": 0.833,
+   "hit": 0.3,
+   "maxAnimScale": 1.0
+  },
+  "char_4172_xingzh": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_4173_nowell": {
+   "clip": "Attack",
+   "duration": 3,
+   "hit": 0.633,
+   "maxAnimScale": 1.0
+  },
+  "char_4177_brigid": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.4,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.4
+  },
+  "char_4178_alanna": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.5,
+   "maxAnimScale": -1.0
+  },
+  "char_4179_monstr": {
+   "clip": "Attack",
+   "duration": 2.833,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_4183_mortis": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_4186_tmoris": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_4187_graceb": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.6,
+   "maxAnimScale": -1.0
+  },
+  "char_4188_confes": {
+   "clip": "Attack",
+   "duration": 1.067,
+   "hit": 0.233,
+   "maxAnimScale": 1.0
+  },
+  "char_4191_tippi": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0,
+   "maxAnimScale": 1.0
+  },
+  "char_4194_rmixer": {
+   "clip": "Attack_Loop",
+   "duration": 1.2,
+   "hit": 0,
+   "maxAnimScale": -1.0
+  },
+  "char_4195_radian": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_4196_reckpr": {
+   "clip": "Attack",
+   "duration": 2.867,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_4198_christ": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4199_makiri": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.467,
+   "maxAnimScale": 1.0
+  },
+  "char_4203_kichi": {
+   "clip": "Attack",
+   "duration": 2.333,
+   "hit": 0.5,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.333,
+   "downHit": 0.5
+  },
+  "char_4204_mantra": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4207_branch": {
+   "clip": "Attack",
+   "duration": 1.533,
+   "hit": 0.733,
+   "maxAnimScale": 1.0
+  },
+  "char_4208_wintim": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_4212_nasti": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_4213_skybx": {
+   "clip": "Attack",
+   "duration": 2.1,
+   "hit": 0.333,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.1,
+   "downHit": 0.333
+  },
+  "char_4214_cairn": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_421_crow": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.533,
+   "maxAnimScale": -1.0
+  },
+  "char_4221_ju": {
+   "clip": "Attack",
+   "duration": 2.4,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_4222_taraxa": {
+   "clip": "Attack",
+   "duration": 2.833,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_4223_botany": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_4224_turdus": {
+   "clip": "Attack",
+   "duration": 2.833,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_4227_gallus": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.2999999523162842
+  },
+  "char_422_aurora": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.733,
+   "maxAnimScale": -1.0
+  },
+  "char_423_blemsh": {
+   "clip": "Attack",
+   "duration": 1.2,
+   "hit": 0.5,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.2,
+   "downHit": 0.5
+  },
+  "char_427_vigil": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.267,
+   "maxAnimScale": 1.0
+  },
+  "char_430_fartth": {
+   "clip": "Attack_Loop",
+   "duration": 2.667,
+   "hit": 0.1,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down_Loop",
+   "downDuration": 2.667,
+   "downHit": 0.1
+  },
+  "char_433_windft": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.3,
+   "maxAnimScale": 1.0
+  },
+  "char_436_whispr": {
+   "clip": "Attack",
+   "duration": 2.833,
+   "hit": 0.533,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.833,
+   "downHit": 0.533
+  },
+  "char_437_mizuki": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.533,
+   "maxAnimScale": 1.0
+  },
+  "char_440_pinecn": {
+   "clip": "Attack",
+   "duration": 0.967,
+   "hit": 0.4,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 0.967,
+   "downHit": 0.4
+  },
+  "char_446_aroma": {
+   "clip": "Attack",
+   "duration": 2.9,
+   "hit": 0.667,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 2.9,
+   "downHit": 0.667
+  },
+  "char_449_glider": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.9,
+   "maxAnimScale": 1.0
+  },
+  "char_450_necras": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_451_robin": {
+   "clip": "Attack",
+   "duration": 0.933,
+   "hit": 0.267,
+   "maxAnimScale": 1.0
+  },
+  "char_452_bstalk": {
+   "clip": "Attack",
+   "duration": 1.233,
+   "hit": 0.267,
+   "maxAnimScale": 2.0
+  },
+  "char_455_nothin": {
+   "clip": "Attack",
+   "duration": 1.1,
+   "hit": 0.367,
+   "maxAnimScale": 2.0
+  },
+  "char_458_rfrost": {
+   "clip": "Attack",
+   "duration": 0.733,
+   "hit": 0.333,
+   "maxAnimScale": -1.0
+  },
+  "char_464_cement": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_466_qanik": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.667,
+   "maxAnimScale": -1.0
+  },
+  "char_469_indigo": {
+   "clip": "Attack",
+   "duration": 1.833,
+   "hit": 0.833,
+   "maxAnimScale": 1.0
+  },
+  "char_472_pasngr": {
+   "clip": "Attack",
+   "duration": 2.333,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_473_mberry": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_474_glady": {
+   "clip": "Attack",
+   "duration": 1.8,
+   "hit": 0.567,
+   "maxAnimScale": -1.0
+  },
+  "char_475_akafyu": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.467,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.667,
+   "downHit": 0.467
+  },
+  "char_476_blkngt": {
+   "clip": "Attack",
+   "duration": 1.433,
+   "hit": 0.267,
+   "maxAnimScale": 2.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.433,
+   "downHit": 0.167
+  },
+  "char_478_kirara": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": 1.0
+  },
+  "char_479_sleach": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.367,
+   "maxAnimScale": -1.0
+  },
+  "char_484_robrta": {
+   "clip": "Attack",
+   "duration": 1.533,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_485_pallas": {
+   "clip": "Attack",
+   "duration": 1.333,
+   "hit": 0.467,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.333,
+   "downHit": 0.467
+  },
+  "char_487_bobb": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.4,
+   "maxAnimScale": 1.0
+  },
+  "char_488_buildr": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.5,
+   "maxAnimScale": 1.0
+  },
+  "char_489_serum": {
+   "clip": "Attack",
+   "duration": 1.267,
+   "hit": 0.667,
+   "maxAnimScale": 1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1.267,
+   "downHit": 0.667
+  },
+  "char_491_humus": {
+   "clip": "Attack",
+   "duration": 1.3,
+   "hit": 0.3,
+   "maxAnimScale": 1.0
+  },
+  "char_492_quercu": {
+   "clip": "Attack",
+   "duration": 1.667,
+   "hit": 0.9,
+   "maxAnimScale": 1.0
+  },
+  "char_494_vendla": {
+   "clip": "Attack",
+   "duration": 1.367,
+   "hit": 0.567,
+   "maxAnimScale": 1.0
+  },
+  "char_496_wildmn": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.3,
+   "maxAnimScale": -1.0,
+   "downClip": "Attack_Down",
+   "downDuration": 1,
+   "downHit": 0.3
+  },
+  "char_497_ctable": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.433,
+   "maxAnimScale": -1.0
+  },
+  "char_499_kaitou": {
+   "clip": "Attack",
+   "duration": 1.6,
+   "hit": 0.6,
+   "maxAnimScale": 1.0
+  },
+  "char_500_noirc": {
+   "clip": "Attack",
+   "duration": 1.167,
+   "hit": 0.467,
+   "maxAnimScale": 1.100000023841858
+  },
+  "char_501_durin": {
+   "clip": "Attack",
+   "duration": 1.5,
+   "hit": 0.767,
+   "maxAnimScale": 1.0
+  },
+  "char_502_nblade": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.267,
+   "maxAnimScale": 2.0
+  },
+  "char_503_rang": {
+   "clip": "Attack",
+   "duration": 1,
+   "hit": 0.5,
+   "maxAnimScale": 2.0
+  }
+ },
+ "skipped": {
+  "char_002_amiya": "pre-delay timed attack",
+  "char_008_owl": "no pinned front model",
+  "char_010_chen": "clip Attack has 2 hits",
+  "char_1012_skadi2": "attack ability has no animation key",
+  "char_101_sora": "attack ability has no animation key",
+  "char_102_texas": "clip Attack has no duration or hit",
+  "char_1030_noirc2": "attack ability has no animation key",
+  "char_1035_wisdel": "attack ability has no animation key",
+  "char_1041_angel2": "clip Attack has no duration or hit",
+  "char_1043_leizi2": "missing attack object",
+  "char_1045_svash2": "attack ability has no animation key",
+  "char_1046_sbell2": "clip Attack has no duration or hit",
+  "char_1048_orchd2": "no Default attack holder",
+  "char_1052_kalts2": "no Default attack holder",
+  "char_107_liskam": "clip Attack has no duration or hit",
+  "char_128_plosis": "pre-delay timed attack",
+  "char_133_mm": "clip Attack has no duration or hit",
+  "char_136_hsguma": "pre-delay timed attack",
+  "char_137_brownb": "clip Attack has 2 hits",
+  "char_141_nights": "clip Attack has no duration or hit",
+  "char_1502_crosly": "attack ability has no animation key",
+  "char_157_dagda": "attack ability has no animation key",
+  "char_179_cgbird": "clip Attack_A has no duration or hit",
+  "char_183_skgoat": "pre-delay timed attack",
+  "char_2014_nian": "clip Attack has no duration or hit",
+  "char_2024_chyue": "attack ability has no animation key",
+  "char_2027_wang": "clip Attack_A has no duration or hit",
+  "char_202_demkni": "pre-delay timed attack",
+  "char_208_melan": "clip Attack has no duration or hit",
+  "char_222_bpipe": "clip Attack has no duration or hit",
+  "char_237_gravel": "clip Attack has 2 hits",
+  "char_252_bibeak": "clip Attack has 2 hits",
+  "char_261_sddrag": "clip Attack has no duration or hit",
+  "char_264_f12yin": "attack ability has no animation key",
+  "char_265_sophia": "clip Attack has no duration or hit",
+  "char_277_sqrrel": "clip Attack has no duration or hit",
+  "char_279_knit3": "no pinned front model",
+  "char_283_midn": "clip Attack has no duration or hit",
+  "char_293_thorns": "clip Attack has no duration or hit",
+  "char_301_cutter": "clip Attack has 2 hits",
+  "char_340_shwaz": "clip Attack has no duration or hit",
+  "char_344_beewax": "clip Attack has no duration or hit",
+  "char_347_jaksel": "attack ability has no animation key",
+  "char_362_saga": "clip Attack has no duration or hit",
+  "char_367_swllow": "clip Attack has no duration or hit",
+  "char_369_bena": "clip Attack has no duration or hit",
+  "char_376_therex": "clip Attack has no duration or hit",
+  "char_388_mint": "clip Attack has no duration or hit",
+  "char_391_rosmon": "attack ability has no animation key",
+  "char_4009_irene": "clip Attack has 2 hits",
+  "char_4015_spuria": "clip Attack has no duration or hit",
+  "char_4036_forcer": "clip Attack has no duration or hit",
+  "char_4037_demetr": "attack ability has no animation key",
+  "char_4039_horn": "attack ability has no animation key",
+  "char_4045_heidi": "attack ability has no animation key",
+  "char_4055_bgsnow": "clip Attack has no duration or hit",
+  "char_405_absin": "clip Attack has no duration or hit",
+  "char_4064_mlynar": "non-default time mode",
+  "char_4077_palico": "attack ability has no animation key",
+  "char_4080_lin": "clip Attack has no duration or hit",
+  "char_4091_ulika": "attack ability has no animation key",
+  "char_4104_coldst": "attack ability has no animation key",
+  "char_4116_blkkgt": "clip Attack has 2 hits",
+  "char_4117_ray": "attack ability has no animation key",
+  "char_4123_ela": "clip Attack has no duration or hit",
+  "char_4124_iana": "attack ability has no animation key",
+  "char_4132_ascln": "attack ability has no animation key",
+  "char_4133_logos": "clip Attack has no duration or hit",
+  "char_4134_cetsyr": "attack ability has no animation key",
+  "char_4141_marcil": "attack ability has no animation key",
+  "char_4182_oblvns": "attack ability has no animation key",
+  "char_4184_dolris": "pre-delay timed attack",
+  "char_4185_amoris": "attack ability has no animation key",
+  "char_4193_lemuen": "clip Attack has no duration or hit",
+  "char_4202_haruka": "attack ability has no animation key",
+  "char_420_flamtl": "attack ability has no animation key",
+  "char_4211_snhunt": "attack ability has no animation key",
+  "char_4215_buddy": "no Default attack holder",
+  "char_4225_tanya": "attack ability has no animation key",
+  "char_4226_veen": "attack ability has no animation key",
+  "char_4228_closur": "clip Attack has no duration or hit",
+  "char_426_billro": "clip Attack has no duration or hit",
+  "char_431_ashlok": "attack ability has no animation key",
+  "char_445_wscoot": "clip Attack has no duration or hit",
+  "char_456_ash": "clip Attack has no duration or hit",
+  "char_457_blitz": "clip Attack has no duration or hit",
+  "char_459_tachak": "attack ability has no animation key",
+  "char_486_takila": "clip Attack has no duration or hit",
+  "char_493_firwhl": "attack ability has no animation key",
+  "char_498_inside": "clip Attack has no duration or hit",
+  "char_504_rguard": "no pinned front model",
+  "char_505_rcast": "no pinned front model",
+  "char_506_rmedic": "no pinned front model",
+  "char_507_rsnipe": "no pinned front model",
+  "char_508_aguard": "no pinned front model",
+  "char_509_acast": "no pinned front model",
+  "char_510_amedic": "no pinned front model",
+  "char_511_asnipe": "no pinned front model",
+  "char_512_aprot": "no pinned front model",
+  "char_513_apionr": "no pinned front model",
+  "char_514_rdfend": "no pinned front model",
+  "char_600_cpione": "no pinned front model",
+  "char_601_cguard": "no pinned front model",
+  "char_602_cdfend": "no pinned front model",
+  "char_603_csnipe": "no pinned front model",
+  "char_604_ccast": "no pinned front model",
+  "char_605_cmedic": "no pinned front model",
+  "char_606_csuppo": "no pinned front model",
+  "char_607_cspec": "no pinned front model",
+  "char_608_acpion": "no pinned front model",
+  "char_609_acguad": "no pinned front model",
+  "char_610_acfend": "no pinned front model",
+  "char_611_acnipe": "no pinned front model",
+  "char_612_accast": "no pinned front model",
+  "char_613_acmedc": "no pinned front model",
+  "char_614_acsupo": "no pinned front model",
+  "char_615_acspec": "attack ability has no animation key",
+  "char_616_pithst": "no pinned front model",
+  "char_617_sharp2": "no pinned front model"
+ }
+}

@@ -42,7 +42,7 @@ export async function prepareStage(session, stageId, operators) {
     prepareRegularOperatorRuntime(ids), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
   const battleData = { ...data, enemies: enemies.records };
   const make = (seed = 1) => {
-    const battle = new StandardBattle(structuredClone(battleData), selection, { seed, operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
+    const battle = new StandardBattle(structuredClone(battleData), selection, { seed, nativeCombat: true, operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
     battle.setViewport('fullscreen-workspace');
     return battle;
   };

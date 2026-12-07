@@ -82,8 +82,8 @@ class Chen3Owner {
   weak(h) {
     if (h.source !== this.u || !['phys', 'arts'].includes(h.dmg.type)) return;
     const e = h.target, a = h.dmg.amount * (h.dmg.mul ?? 1);
-    const phys = Math.max(a - Math.max(0, e.s.def * (1 - (h.dmg.defIgnorePct ?? 0)) - (h.dmg.defIgnoreFlat ?? 0)), a * .05);
-    const arts = Math.max(a * (1 - Math.max(0, e.s.res * (1 - (h.dmg.resIgnorePct ?? 0)) - (h.dmg.resIgnoreFlat ?? 0)) / 100), a * .05);
+    const phys = Math.max(a - Math.max(0, e.s.def - (h.dmg.defIgnoreFlat ?? 0)) * (1 - (h.dmg.defIgnorePct ?? 0)), a * .05);
+    const arts = Math.max(a * (1 - Math.max(0, e.s.res - (h.dmg.resIgnoreFlat ?? 0)) * (1 - (h.dmg.resIgnorePct ?? 0)) / 100), a * .05);
     h.dmg.type = phys > arts ? 'phys' : 'arts';
   }
   // Talent 2: a quiet second adds a stack; enough stacks heal and grant one evade.

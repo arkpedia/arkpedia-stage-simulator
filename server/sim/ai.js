@@ -805,7 +805,20 @@ export function attackStand(e, out = { wind: 0, rest: 0 }) {
   out.wind = 0; out.rest = 0;
   if (e.profile?.attackMoves ?? e.def?.attackMoves) return out;
   const a = e.def?.attackAnim;
-  if (!a || !(a.dur > 0)) { out.rest = ATTACK_PAUSE; return out; }
+  if (!a || !(a.dur > 0)) {
+    // Native combat: the prefab's default combat (blocked) / attack (ranged) clip, scaled to the attack interval
+    // and capped by the ability's _maxAnimScale (content/arkpedia-enemy-attack-clock.js).
+    const c = e.mem?.nativeAttackClocks && (e.blockedBy ? e.mem.nativeAttackClocks.combat ?? e.mem.nativeAttackClocks.attack
+      : e.mem.nativeAttackClocks.attack ?? e.mem.nativeAttackClocks.combat);
+    if (c && c.duration > 0 && e.s.interval > 0) {
+      let scale = Math.max(0.1, e.s.interval / c.duration);
+      if (c.maxAnimScale >= 0) scale = Math.min(scale, c.maxAnimScale);
+      out.wind = c.hit * scale;
+      out.rest = Math.max(0, c.duration - c.hit) * scale;
+      return out;
+    }
+    out.rest = ATTACK_PAUSE; return out;
+  }
   const iv = e.s.interval;
   const speed = iv > 0 && iv < a.dur ? a.dur / iv : 1;
   const hit = Number.isFinite(a.hit) ? Math.min(a.dur, Math.max(0, a.hit)) : a.dur / 2;
@@ -839,8 +852,9 @@ function enemyAttack(b, e) {
   // applied to the candidates before the priority sort and the target count
   const own = e.profile && typeof e.profile.canTarget === 'function' ? e.profile.canTarget : null;
   if (e.atkCd > 0) {
-    // the wind-up of the next attack (GitHub #58): an unblocked ranged enemy stands once a target is in range
-    if (e.blockedBy || radius <= 0 || !(e.atkCd <= attackStand(e, STAND).wind + 1e-9)) return false;
+    // the wind-up of the next attack (GitHub #58): an unblocked ranged enemy stands once a target is in range.
+    // Native combat plays the wind-up after the swing starts instead (enemyStrikeDelay).
+    if (b.nativeCombat || e.blockedBy || radius <= 0 || !(e.atkCd <= attackStand(e, STAND).wind + 1e-9)) return false;
     return b.alliesInRadius(e.x, e.y, reach, null).some((a) => canTargetAlly(e, a, true) && (!own || own(a)))
       || targetableNeutrals(b, e, e.x, e.y, reach).some(a => !own || own(a));
   }
@@ -869,6 +883,40 @@ function enemyAttack(b, e) {
     targets = (ctx.targets || []).filter((t) => t && t.alive);
     if (!targets.length || !e.alive) return false;
   }
+  const deferred = !!(e.profile && e.profile.deferHit);
+  // Native combat: the swing starts now and its damage lands at the clip's OnAttack event (attackStand wind-up,
+  // the clip scaled to the attack interval), as the client's animated attack ability does. The cooldown runs from
+  // the swing start; control effects that stop the enemy acting cancel an unreleased swing.
+  const delay = enemyStrikeDelay(b, e, deferred);
+  if (delay > 0) {
+    e.atkCd = e.s.interval;
+    if (!e.blockedBy && radius > 0) e.atkStandUntil = b.time + delay + attackStand(e, STAND).rest;
+    const epoch = e.attackControlEpoch;
+    let pending = true;
+    const valid = () => e.alive && !e.hidden && !e.s.flags.stun && !e.s.flags.fear && !e.s.flags.disarm
+      && e.attackControlEpoch === epoch;
+    const monitor = b.every(b.dt, () => { if (pending && !valid()) { pending = false; release.cancel(); monitor.cancel(); } }, { owner: e });
+    const release = b.after(delay, () => {
+      monitor.cancel();
+      if (!pending || !valid()) return;
+      pending = false;
+      enemyStrike(b, e, targets.filter(t => t.alive && t.deployed !== false && !t.hidden), { melee, radius, dmgType, deferred, interval: false });
+    }, { owner: e });
+    return false;
+  }
+  enemyStrike(b, e, targets, { melee, radius, dmgType, deferred, interval: true });
+  return false;
+}
+
+/** Native-combat release delay of an enemy's ordinary attack (0: strike at once, the legacy order). */
+function enemyStrikeDelay(b, e, deferred) {
+  if (!b.nativeCombat || deferred || e.profile?.strikeInReach || e.profile?.instantStrike) return 0;
+  const wind = attackStand(e, { wind: 0, rest: 0 }).wind;
+  return wind > 0 && Number.isFinite(wind) ? wind : 0;
+}
+
+function enemyStrike(b, e, targets, { melee, radius, dmgType, deferred, interval }) {
+  if (!targets.length) return;
   e.lastAttackAt = b.time;
   e.stats.attacks++;
   const attackId = ++b._attackSeq;
@@ -879,7 +927,6 @@ function enemyAttack(b, e) {
   // content-resolved attacks (`e.profile.deferHit`: 帝国炮火先兆者's shell landing 3 s later): the attack itself happens
   // — the 'atk' event (kind `e.profile.shot`, drawn by the content's own fx), cooldown, pause, the 'attack' hook — and
   // the content's 'attack' handler deals its damage
-  const deferred = !!(e.profile && e.profile.deferHit);
   for (const t of targets) {
     b._ev(['atk', e.id, t.id, deferred ? (e.profile.shot || 'none') : rangedShot ? 'enemy' : 'none',
       ...(e.profile?.attackVisual ? [e.profile.attackVisual] : [])]);
@@ -894,10 +941,10 @@ function enemyAttack(b, e) {
     } else hit(t);
   }
   if (b._hooks.attack) b.emit('attack', { attacker: e, targets, isSkill: false });
+  if (!interval) return;
   e.atkCd = e.s.interval;
   // stands for the rest of its attack clip (attackStand; the wind-up was stood before the strike)
   if (!e.blockedBy && radius > 0) e.atkStandUntil = b.time + attackStand(e, STAND).rest;
-  return false;
 }
 
 /** Enemy healers (dmgType 'heal'): heal the lowest-HP% other enemy within their radius. */

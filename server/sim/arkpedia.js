@@ -34,6 +34,8 @@ import { SkillRuntime } from './skills.js';
 import { applyStageModeRules } from '../../shared/arkpedia/stage-mode-rules.js';
 import { DataSource } from './simdata.js';
 import { genericKit } from './content/generic.js';
+import { installOperatorAttackClock } from './content/arkpedia-operator-attack-clock.js';
+import { installEnemyAttackClocks } from './content/arkpedia-enemy-attack-clock.js';
 import { elem } from './content/arkpedia-enemy-effects.js';
 import { regularDpMinimum, canSpendDp, spendDp, takeDeployExtra, regularDpRecoveryForStep } from './content/arkpedia-dp-budget.js';
 import { regularModelKey } from '../../shared/arkpedia/facing.js';
@@ -340,6 +342,7 @@ export class StandardBattle extends Battle {
     }
     this.stageTokenReadyAt = new Map();
     this.mvpStageTokens = new Map((data.stage.tokens ?? []).map(t => [t.unitId, t.count]));
+    installEnemyAttackClocks(this);
     if (this.mvpStageDevices.length) this.on('tick', ({ dt }) => this._tickMvpStageDevices(dt));
     this._installUnitStageDevices(data.stage.devices ?? []);
     this.manualStageDevices = deviceRuntime.create('manual', this, data.stage);
@@ -744,6 +747,8 @@ export class StandardBattle extends Battle {
     }
     this._setupUnit(unit, kit);
     installRegularOperator({ battle: this, unit, def });
+    // Source attack release (OnAttack scaled to the interval) unless the kit timed it.
+    installOperatorAttackClock(this, unit, id);
     if (mechanic === "blast-area")
       unit.skill.spec.attack = { splashRadius: unit.profile.splashRadius * def.skill.bb["attack@range_scale"] };
     if (mechanic === "arts-lord") unit.skill.spec.attack = { dmgType: "arts" };
