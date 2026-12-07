@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3]
+//        [--attempts 8] [--out .cache/story-autoplay/results.json] [--verbose]
+// Plays normal-mode main story stages headlessly with squads drawn from the account export.
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { createSession, prepareStage, stageInfo, recon, chooseSquad, makePlan, play, mulberry, improvePlan, fitness } from './autoplay.mjs';
+
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
+  return acc;
+}, []));
+if (!args.account) throw Error('--account <arkpedia backup json> is required');
+const attempts = Number(args.attempts ?? 8), verbose = !!args.verbose, searchBudget = Number(args.search ?? 60);
+const out = args.out ?? '.cache/story-autoplay/results.json';
+const manifest = JSON.parse(readFileSync(new URL('../../../data/arkpedia-library.json', import.meta.url)));
+const isNormalMain = e => e.mode === 'main' && !/_(challenge_mode|adverse_environment|six_star)$/.test(e.id) && !/^tr-/.test(e.id);
+let stages = manifest.stages.filter(isNormalMain);
+if (args.stages) { const want = new Set(String(args.stages).split(',')); stages = manifest.stages.filter(e => want.has(e.id)); }
+if (args.chapters) {
+  const [lo, hi] = String(args.chapters).split('-').map(Number);
+  stages = stages.filter(e => { const m = /^(\d+)-/.exec(e.id); return m && +m[1] >= lo && +m[1] <= (hi ?? lo); });
+}
+const chapterOf = id => { const m = /^(?:[a-z]+)?(\d+)-(\d+)/.exec(id); return m ? [+m[1], +m[2]] : [99, 0]; };
+stages.sort((a, b) => { const [x, y] = chapterOf(a.id), [u, v] = chapterOf(b.id); return x - u || y - v || a.id.localeCompare(b.id); });
+
+const session = await createSession(args.account);
+if (session.unmatched.length) console.error('Unmatched account operators:', session.unmatched.join(', '));
+const results = existsSync(out) && args.resume ? JSON.parse(readFileSync(out, 'utf8')) : {};
+
+for (const entry of stages) {
+  if (args.resume && results[entry.id]?.reason === 'cleared') continue;
+  const t0 = Date.now(); let best = null; const tries = [];
+  if (entry.availability !== 'available') { results[entry.id] = { reason: 'blocked', availability: entry.availability }; console.log(entry.id, 'blocked'); continue; }
+  try {
+    const info = await stageInfo(session, entry.id);
+    const focus = new Map(); let bestAttempt = null;
+    // Recon does not depend on the squad: run it once per stage.
+    const first = info.fixed ? [] : chooseSquad(session, info, {});
+    const rec = recon((await prepareStage(session, entry.id, first.map(s => s.build))).make(1));
+    const tracks = [...rec.tracks.values()], airShare = tracks.length ? tracks.filter(t => t.fly).length / tracks.length : 0;
+    for (let a = 0; a < attempts; a++) {
+      const rng = a === 0 ? null : mulberry(1000 + a);
+      const squad = info.fixed ? [] : chooseSquad(session, info, { rng, airShare });
+      const prepared = await prepareStage(session, entry.id, squad.map(s => s.build));
+      let plan;
+      if (info.fixed) {
+        // Fixed squads: plan from the supplied bench.
+        const probe = prepared.make(1), ops = session.library.data.operators;
+        const fixedSquad = Object.entries(probe.bench).filter(([, e]) => !e.noCard).map(([id, e]) => {
+          const op = ops[id]; return { id, op, build: e.build, role: { PIONEER: 'vanguard', TANK: 'blocker', WARRIOR: 'blocker', MEDIC: 'medic' }[op.profession] ?? (op.position === 'MELEE' ? 'blocker' : 'ranged') };
+        });
+        plan = makePlan(probe, rec, fixedSquad, prepared.data, { rng, focus });
+      } else plan = makePlan(prepared.make(1), rec, squad, prepared.data, { rng, focus });
+      const battle = prepared.make(1);
+      const res = play(battle, plan, { devices: a % 3 !== 2 });
+      // Leaked lanes get more coverage next time.
+      for (const id of res.leakedIds) { const lane = plan.laneOfId?.get(id); if (lane) focus.set(lane, (focus.get(lane) ?? 0) + 1); }
+      delete res.leakedIds;
+      res.squad = plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
+      tries.push(res);
+      const better = (x, y) => (x.reason === 'cleared') !== (y.reason === 'cleared') ? x.reason === 'cleared'
+        : x.leaked !== y.leaked ? x.leaked < y.leaked : x.killed > y.killed;
+      if (!best || better(res, best)) best = res;
+      if (verbose) console.log(' ', entry.id, a, res.reason, `${res.killed}/${res.total}`, 'leak', res.leaked, 'err', res.errors, res.stalledFor > 60 ? `stalled ${res.stalledFor}s` : '');
+      if (res.reason === 'cleared' && (res.leaked === 0 || a >= Math.floor(attempts / 2))) break;
+      if (!bestAttempt || fitness(res) > fitness(bestAttempt.res)) bestAttempt = { res, plan, prepared, devices: a % 3 !== 2 };
+    }
+    // Still failing: local search from the best attempt's plan.
+    if (best?.reason !== 'cleared' && bestAttempt && searchBudget > 0) {
+      const { prepared, devices } = bestAttempt;
+      const evaluate = p => { const r = play(prepared.make(1), p, { devices }); delete r.leakedIds; return r; };
+      const out = improvePlan(prepared.make(1), rec, bestAttempt.plan, prepared.data, evaluate, { budget: searchBudget });
+      out.res.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
+      out.res.searched = out.tries;
+      tries.push(out.res);
+      if (fitness(out.res) > fitness(best)) best = out.res;
+      if (verbose) console.log('  search', entry.id, out.res.reason, `${out.res.killed}/${out.res.total}`, out.tries);
+    }
+  } catch (error) {
+    best = { reason: 'crash', error: String(error?.stack ?? error).split('\n').slice(0, 4).join(' | ') };
+  }
+  results[entry.id] = { ...best, attempts: tries.length, ms: Date.now() - t0 };
+  console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify(results, null, 1));
+}
+const counts = {}; for (const r of Object.values(results)) counts[r.reason] = (counts[r.reason] ?? 0) + 1;
+console.log('summary', counts);
