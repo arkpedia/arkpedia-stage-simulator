@@ -64,25 +64,27 @@ function snapshot(b, numbers, highlight = null) {
 /** The tile as the map labels it: column letter from the left, row number from the top. */
 const tileLabel = (b, r, c) => `${String.fromCharCode(65 + c - b.rect.c0)}${b.rect.r1 - r + 1}`;
 
-function buildCell(build) {
-  const op = ops[build.id], skillIndex = op.skills.findIndex(s => s.id === build.skillId);
+function buildCell(build, stageOps) {
+  const op = stageOps[build.id] ?? ops[build.id], skillIndex = op.skills.findIndex(s => s.id === build.skillId);
   const skill = skillIndex >= 0 ? `S${skillIndex + 1} ${esc(op.skills[skillIndex].levels[0].name)} (${rank(build.skillRank)})` : '—';
   const module = build.module ? `${esc(build.module.id.replace(/^uniequip_00(\d)_.*/, (_, n) => ['', '', 'X', 'Y', 'Δ'][n] ?? n))} stage ${build.module.stage}` : '—';
   return { op, skill, module };
 }
 
 const index = [];
-for (const id of stages) {
+for (const id of stages) try {
   const res = results[id], entry = entries.get(id);
   const prepared = await prepareStage(session, id, res.plan.map(p => p.build));
-  const plan = res.plan.map(p => ({ ...p, op: ops[p.id] }));
+  // Stage-supplied operators (fixed squads) live in the stage's own data.
+  const stageOps = { ...ops, ...prepared.data.operators, ...(prepared.data.stage?.operators ?? {}) };
+  const plan = res.plan.map(p => ({ ...p, op: stageOps[p.id] }));
   const numbers = new Map(plan.map((p, i) => [p.id, { n: i + 1, color: ROLE_COLOR[p.role] ?? '#777' }]));
   const b = prepared.make(1), log = [], shots = new Map();
   let seen = 0;
   const replay = play(b, plan, { devices: res.devices !== false, log, maxTime: 3600, onStep: battle => {
     for (; seen < log.length; seen++) if (log[seen].kind !== 'skill') shots.set(seen, snapshot(battle, numbers, log[seen].id));
   } });
-  const squad = plan.map((p, i) => { const c = buildCell(p.build); return `<tr><td>${i + 1}</td><td>${esc(c.op.name)}</td>
+  const squad = plan.map((p, i) => { const c = buildCell(p.build, stageOps); return `<tr><td>${i + 1}</td><td>${esc(c.op.name)}</td>
     <td>E${p.build.elite} Lv${p.build.level} · P${p.build.potential}</td><td>${c.skill}</td><td>${c.module}</td><td>${esc(p.role ?? '')}</td></tr>`; }).join('');
   const steps = log.map((a, i) => {
     const what = a.kind === 'deploy' || a.kind === 'redeploy'
@@ -107,6 +109,8 @@ Deploy in this order as soon as you have the DP; times are when the simulator di
   writeFileSync(`${out}/${id}.html`, html);
   index.push(`<li><a href="${id}.html">${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</a> ${res.robustSeeds ? `· seeds ${res.robustSeeds} · timing ${res.robustTiming}` : ''}${same ? '' : ' · <b>replay differs</b>'}</li>`);
   console.log(id, replay.reason, `${log.length} actions`);
+} catch (error) {
+  console.log(id, 'guide failed:', String(error?.message ?? error).slice(0, 160));
 }
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Clear guides</title></head>
 <body style="font:14px system-ui,sans-serif;max-width:900px;margin:24px auto"><h1>Clear guides</h1><ul>${index.join('')}</ul></body></html>`);
