@@ -6,7 +6,7 @@ import {execFile} from 'node:child_process';
 import {promisify,isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
 import {resolve,posix} from 'node:path';
-import {parseSkel} from '../assets/skel.mjs';
+import {isJsonSkeleton,parseSkel} from '../assets/skel.mjs';
 import {atlasInfo} from '../assets/atlas.mjs';
 import {writeJSONAtomic} from './write-json.mjs';
 import {buildOperatorLibrary,publishOperatorLibrary} from './operator-library.mjs';
@@ -52,7 +52,9 @@ export async function prepareBodyArtwork({assetRoot,commit,ids,reuseFiles=false,
     mergeBodyArtwork({}, {schemaVersion:1,models:{[key]:candidate}},{kind});
     const files=new Map();
     for(const file of [model.skeleton,model.atlas,...model.textures]) {
-      if(!file||!/^models\/(enemy|device)\/[\w./-]+\.(skel|atlas|png)$/.test(file.path)||!file.path.startsWith(`models/${kind}/`)
+      // A skeleton is Spine binary (.skel) or Spine's JSON export (.json); nothing else may be JSON.
+      const types=file===model.skeleton?'skel|json':file===model.atlas?'atlas':'png';
+      if(!file||!new RegExp(`^models/(enemy|device)/[\\w./-]+\\.(${types})$`).test(file.path)||!file.path.startsWith(`models/${kind}/`)
         ||file.path.split('/').some(p=>!p||p==='.'||p==='..'))throw Error('Invalid shared model file: '+id);
       const bytes=await git(['show',`${commit}:${file.path}`]);
       if(bytes.length!==file.bytes||createHash('sha256').update(bytes).digest('hex')!==file.sha256)
@@ -62,6 +64,8 @@ export async function prepareBodyArtwork({assetRoot,commit,ids,reuseFiles=false,
     const atlas=atlasInfo(files.get(model.atlas.path).toString('utf8'));
     const pages=atlas.pages.map(page=>posix.join(posix.dirname(model.atlas.path),page)).sort();
     if(!isDeepStrictEqual(pages,model.textures.map(file=>file.path).sort()))throw Error('Incomplete shared atlas pages: '+id);
+    // The player picks its parser by extension, so the extension must match the bytes.
+    if(isJsonSkeleton(files.get(model.skeleton.path))!==model.skeleton.path.endsWith('.json'))throw Error('Skeleton extension does not match its format: '+id);
     const parsed=parseSkel(files.get(model.skeleton.path),atlas.regions,{includeExactDurations:true});
     if(parsed.version!==model.spineVersion||parsed.missingRegions.length||!isDeepStrictEqual(parsed.durations,model.animations))
       throw Error('Changed shared animation metadata: '+id);

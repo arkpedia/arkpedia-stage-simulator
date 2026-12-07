@@ -34,6 +34,12 @@ test('Spine loading allows local paths and immutable SD revisions only', () => {
   const pinned = 'https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/' + 'a'.repeat(40) + '/models/op/Front/model.skel';
   assert.equal(validSpine(entry('/assets/characters/model.skel')), true);
   assert.equal(validSpine(entry(pinned)), true);
+  // A few original enemy bodies are Spine's JSON export; only a pinned model path may be JSON.
+  const json = pinned.replace(/\.skel$/, '.json');
+  assert.equal(validSpine(entry(json)), true);
+  assert.equal(validSpine(entry('/arkpedia-assets/' + 'a'.repeat(40) + '/models/enemy/id/model.json')), true);
+  for (const url of ['/data/arkpedia-mvp.json', '/arkpedia-assets/main/models/enemy/id/model.json', 'https://example.com/model.json',
+    json.replace('a'.repeat(40), 'main'), json + '?revision=latest']) assert.equal(validSpine(entry(url)), false, url);
   for (const url of [
     '//example.com/model.skel', 'https://example.com/model.skel',
     pinned.replace('a'.repeat(40), 'main'), pinned.replace('arkpedia-sd-assets', 'other-repo'),

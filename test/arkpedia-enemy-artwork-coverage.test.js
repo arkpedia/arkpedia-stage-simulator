@@ -49,3 +49,13 @@ test('the gap list is exact in both directions', () => {
   assert.match(artworkGapProblems(new Map(), gaps).join('\n'), /enemy_listed is listed as a gap but has a model/);
   assert.match(artworkGapProblems(new Map([['enemy_listed', '1-1']]), { ...gaps, enemies: { enemy_listed: 'because' } }).join('\n'), /unknown reason/);
 });
+
+// The artwork gallery loads a body directly; a battle loads it through the player's asset cache, which refuses
+// an entry it does not recognise and leaves the marker. Every registered model must pass that same gate.
+test('the player accepts every registered model', async () => {
+  const [{ validSpine }, { modelEntry }, mvp] = await Promise.all([import('../public/js/assets.js'),
+    import('../shared/arkpedia/model-entry.js'), json('data/arkpedia-mvp.json')]);
+  const refused = Object.keys(mvp.sd.models).filter(key => !validSpine(modelEntry(mvp.sd, key)));
+  assert.deepEqual(refused, []);
+  assert.ok(Object.values(mvp.sd.models).some(model => model.skeleton.path.endsWith('.json')), 'a Spine JSON body is covered');
+});

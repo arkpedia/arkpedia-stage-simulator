@@ -1,4 +1,5 @@
-// Spine 3.8 binary skeleton (.skel) inspection in Node, using the same parser
+// Spine 3.8 skeleton inspection in Node (binary .skel, or the JSON export a few
+// bodies ship as), using the same parser
 // the client ships (@pixi-spine/runtime-3.8, a dependency of pixi-spine).
 //
 // We only need metadata: animation names + durations, event names, the times
@@ -46,6 +47,13 @@ function makeLoader(r, regions, missing) {
   };
 }
 
+/** True when skeleton bytes are Spine's JSON export, not the binary format. A binary file starts with a string length. */
+export function isJsonSkeleton(bytes) {
+  let at = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  while (at < bytes.length && [0x20, 0x09, 0x0a, 0x0d].includes(bytes[at])) at++;
+  return bytes[at] === 0x7b;
+}
+
 const round3 = (x) => Math.round(Number(x) * 1000) / 1000;
 
 /**
@@ -55,8 +63,8 @@ const round3 = (x) => Math.round(Number(x) * 1000) / 1000;
  */
 
 /**
- * Parse a Spine 3.8 binary skeleton.
- * @param {Uint8Array} bytes .skel file contents
+ * Parse a Spine 3.8 skeleton, binary or JSON; the format is read from the bytes.
+ * @param {Uint8Array} bytes skeleton file contents
  * @param {Set<string>} [atlasRegions] region names of the matching atlas (optional, for validation)
  * @param {{includeEventPayloads?: boolean, includeExactDurations?: boolean, includeAttachmentTimelines?: boolean}} [options] retain original clocks/attachments for source audits
  * @returns {SkelInfo}
@@ -65,11 +73,13 @@ const round3 = (x) => Math.round(Number(x) * 1000) / 1000;
 export function parseSkel(bytes, atlasRegions, { includeEventPayloads = false, includeExactDurations = false, includeAttachmentTimelines = false } = {}) {
   const r = loadRuntime();
   const missing = new Set();
-  const bin = new r.SkeletonBinary(makeLoader(r, atlasRegions, missing));
+  const attachments = makeLoader(r, atlasRegions, missing);
   // BinaryInput reads its ArrayBuffer from offset zero, ignoring byteOffset.
   // Node file Buffers can share a pool; copy only this exact slice so another
   // pooled file cannot be mistaken for the original skeleton header.
-  const data = bin.readSkeletonData(new Uint8Array(bytes));
+  const data = isJsonSkeleton(bytes)
+    ? new r.SkeletonJson(attachments).readSkeletonData(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
+    : new r.SkeletonBinary(attachments).readSkeletonData(new Uint8Array(bytes));
   const animations = data.animations.map((a) => a.name);
   const durations = {};
   const exactDurations = {};

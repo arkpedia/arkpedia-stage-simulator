@@ -11,7 +11,7 @@ export function reviewedSkeletons(snapshot){
  const files=new Map();
  for(const model of Object.values(snapshot.sd.models)){
   const e=model.skeleton;
-  if(typeof e?.path!=='string'||!/^models\/[\w./-]+\.skel$/.test(e.path)
+  if(typeof e?.path!=='string'||!/^models\/[\w./-]+\.(?:skel|json)$/.test(e.path)
     ||e.path.split('/').some(p=>!p||p==='.'||p==='..')||!Number.isSafeInteger(e.bytes)||e.bytes<1||e.bytes>16*1024*1024
     ||!/^[a-f0-9]{64}$/.test(e.sha256??''))throw Error('Invalid reviewed skeleton reference');
   const commit=model.assetsCommit??snapshot.sd.commit;
