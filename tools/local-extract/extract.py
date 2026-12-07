@@ -571,7 +571,9 @@ def write_enemy_spine(objects, sda, eid, out_root, manifest, log, kind='enemy'):
         return 0
     ta = skel.read()
     stem = safe_name(getattr(ta, 'm_Name', '') or eid).removesuffix('.skel')
-    files[f'{stem}.skel'] = _text_bytes(ta)
+    skeleton_bytes = _text_bytes(ta)
+    # A few bodies ship Spine's JSON export. The player picks its parser by file extension, so name it truthfully.
+    files[f"{stem}{'.json' if skeleton_bytes.lstrip(b'\xef\xbb\xbf \t\r\n')[:1] == b'{' else '.skel'}"] = skeleton_bytes
     pages = {}
     for aref in sda.get('atlasAssets') or []:
         aa = get(aref)

@@ -111,7 +111,7 @@ def inspect(objects, sda, asset_id):
     return ids
 
 def parse_model(directory):
-    skels = list(directory.glob('*.skel')); atlases = list(directory.glob('*.atlas'))
+    skels = [*directory.glob('*.skel'), *directory.glob('*.json')]; atlases = list(directory.glob('*.atlas'))
     if len(skels) != 1 or len(atlases) != 1:
         raise ValueError('Ambiguous exported skeleton or atlas')
     script = """import {readFile} from 'node:fs/promises';

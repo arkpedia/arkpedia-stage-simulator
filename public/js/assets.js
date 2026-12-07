@@ -203,8 +203,11 @@ export function hasBackSpine(m, id) {
 export function validSpine(sp) {
   const skeleton = sp && sp.skel;
   const allowed = typeof skeleton === 'string' && !skeleton.split('/').includes('..')
+    // A pinned original body is Spine binary (.skel) or, for a few enemies, Spine's JSON export (.json);
+    // PIXI picks its parser by that extension.
     && (/^\/(?!\/)[^\s?#]*\.skel$/.test(skeleton)
-      || /^https:\/\/raw\.githubusercontent\.com\/arkpedia\/arkpedia-sd-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.skel$/.test(skeleton));
+      || /^\/arkpedia-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.json$/.test(skeleton)
+      || /^https:\/\/raw\.githubusercontent\.com\/arkpedia\/arkpedia-sd-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.(?:skel|json)$/.test(skeleton));
   return isObj(sp) && allowed && typeof sp.atlas === 'string' && isObj(sp.anims);
 }
 
@@ -576,7 +579,7 @@ export function forgetPendingSpine(entry, keep) {
   if (!skel || !cache || typeof cache !== 'object') return 0;
   const done = (u) => { try { return !!PIXI.Assets.cache?.has?.(u); } catch { return true; } };
   if (done(skel)) return 0;
-  const atlas = (typeof entry.atlas === 'string' && entry.atlas) || skel.replace(/\.skel$/, '.atlas');
+  const atlas = (typeof entry.atlas === 'string' && entry.atlas) || skel.replace(/\.(?:skel|json)$/, '.atlas');
   const urls = (done(atlas) ? [skel] : [skel, atlas, ...spinePages(entry)]).filter((u) => !(keep && keep.has(u)));
   let n = 0;
   // the loader keys its cache by the resolved URL: the manifest path itself, or that path made absolute

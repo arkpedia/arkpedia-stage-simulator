@@ -127,6 +127,9 @@ prepares checksum-verified native skeletons, atlas pages and source receipts.
 Import the per-bundle receipt with the SD repository's
 `scripts/import-original-models.mjs`, run its tests and validator, and pin an
 immutable SD commit. Ambiguous models remain pending rather than borrowing a body.
+A few bodies ship Spine's JSON export instead of the binary format. The extractor
+names such a skeleton `.json`, and every step checks that the extension matches
+the bytes, because the player picks its parser by extension.
 
 Adopt one or more exact IDs with
 `node tools/arkpedia/enemy-artwork.mjs --commit <SHA> --ids <JSON-array> --write`.
