@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3]
-//        [--attempts 8] [--out .cache/story-autoplay/results.json] [--verbose]
+//        [--attempts 8] [--out .cache/story-autoplay/results.json] [--shard 0/4] [--verbose]
 // Plays normal-mode main story stages headlessly with squads drawn from the account export.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -24,6 +24,8 @@ if (args.chapters) {
 }
 const chapterOf = id => { const m = /^(?:[a-z]+)?(\d+)-(\d+)/.exec(id); return m ? [+m[1], +m[2]] : [99, 0]; };
 stages.sort((a, b) => { const [x, y] = chapterOf(a.id), [u, v] = chapterOf(b.id); return x - u || y - v || a.id.localeCompare(b.id); });
+// --shard i/n: every n-th stage from i (0-based), to run several processes side by side.
+if (args.shard) { const [i, n] = String(args.shard).split('/').map(Number); stages = stages.filter((_, at) => at % n === i); }
 
 const session = await createSession(args.account);
 if (session.unmatched.length) console.error('Unmatched account operators:', session.unmatched.join(', '));
@@ -82,7 +84,9 @@ for (const entry of stages) {
     best = { reason: 'crash', error: String(error?.stack ?? error).split('\n').slice(0, 4).join(' | ') };
   }
   results[entry.id] = { ...best, attempts: tries.length, ms: Date.now() - t0 };
-  console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  const anomalyKinds = [...new Set(tries.flatMap(t => (t.anomalies ?? []).map(a => a.kind)))];
+  if (anomalyKinds.length) results[entry.id].anomalyKinds = anomalyKinds;
+  console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), anomalyKinds.length ? `[${anomalyKinds.join(',')}]` : '', best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(results, null, 1));
 }

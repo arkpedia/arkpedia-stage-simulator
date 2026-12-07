@@ -281,6 +281,37 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
   // Ranged: weight traffic on blocked tiles and air traffic; prefer covering early-arriving lanes.
   const blockWeight = new Map(plan.map(p => [key(p.r, p.c), 3]));
   const ranged = squad.filter(s => s.op.position !== 'MELEE' && s.role !== 'medic');
+  // Lanes no blocker answers (no melee tile on the path, or none placed in time): the best affordable ranged
+  // operator covering that lane's path deploys before the lane's first arrival.
+  const blockedIds = new Set(plan.flatMap(p => [...(recon.traffic.get(key(p.r, p.c))?.enemies ?? [])]));
+  for (const lane of laneList) {
+    const share = [...lane.ids].filter(id => blockedIds.has(id)).length / lane.ids.size;
+    if (share >= 0.5 || !ranged.length) continue;
+    const deadline = lane.arrival - 1;
+    // DP by the deadline, less what urgent deployments due earlier spend (bearers count when deployed first).
+    const due = plan.filter(p => p.urgent && p.first < lane.arrival).reduce((n, p) => n + cost(p), 0);
+    const budget = (cfg.initial_dp ?? 10) + rate * deadline - due;
+    let best = null;
+    for (const s of ranged) {
+      if (cost(s) > budget) continue;
+      const rec = record(s);
+      for (const [r, c, t] of tiles) {
+        if (taken.has(key(r, c)) || !deployable('RANGED', t)) continue;
+        for (const d of DIRS) {
+          let score = 0;
+          for (const k of rangeKeysFor(rec, r, c, d)) { const rem = lane.tiles.get(k); if (rem != null) score += 1 + Math.min(rem, 20) / 10; }
+          if (!score) continue;
+          score = score * (1 + (rec.stats.atk ?? 0) / 1000) * jitter();
+          if (!best || score > best.score) best = { s, r, c, d, score };
+        }
+      }
+    }
+    if (!best) continue;
+    taken.add(key(best.r, best.c));
+    ranged.splice(ranged.indexOf(best.s), 1);
+    for (const id of lane.ids) blockedIds.add(id);
+    plan.push({ ...best.s, r: best.r, c: best.c, dir: best.d, first: lane.arrival - 0.5, urgent: true, laneGuard: true });
+  }
   for (const s of ranged) {
     const rec = record(s); let best = null;
     for (const [r, c, t] of tiles) {
@@ -358,7 +389,13 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
   battle.on('enemyLeak', ({ enemy }) => leakedIds.push(enemy.id));
   let deviceUses = 0;
   const deployedAt = new Map();
-  let stuck = 0, lastKills = -1, lastProgressAt = 0;
+  let lastKills = -1, lastProgressAt = 0;
+  // Anomalies point at mechanics defects rather than a weak plan: life lost with no leak in that tick, and
+  // counted enemies that stand unblocked in one place for two minutes.
+  const anomalies = [];
+  let lifeBefore = battle.life, leaksThisTick = 0, nextSample = 0;
+  const still = new Map();
+  battle.on('enemyLeak', () => { leaksThisTick++; });
   while (!battle.finished && battle.time < maxTime) {
     // Deploy the next planned operator (keep priority order; skip ones whose tile is blocked permanently).
     for (let i = 0; i < pending.length; i++) {
@@ -384,14 +421,27 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
     }
     if (devices && battle.tickCount % 30 === 0) deviceUses += useDevices(battle);
     onStep?.(battle);
+    leaksThisTick = 0;
     battle.step();
     if (battle.killed !== lastKills) { lastKills = battle.killed; lastProgressAt = battle.time; }
+    if (typeof battle.life === 'number' && battle.life < lifeBefore && !leaksThisTick && anomalies.length < 20)
+      anomalies.push({ kind: 'lifeWithoutLeak', time: +battle.time.toFixed(2), from: lifeBefore, to: battle.life });
+    lifeBefore = battle.life;
+    if (battle.time >= nextSample) {
+      nextSample += 10;
+      for (const e of battle.enemies) {
+        if (!e.alive || !e.counted || e.blockedBy) { still.delete(e.id); continue; }
+        const at = `${e.x.toFixed(2)},${e.y.toFixed(2)}`, prev = still.get(e.id);
+        if (prev?.at === at) prev.n++; else still.set(e.id, { at, n: 0, name: e.name, hidden: !!e.hidden });
+      }
+    }
   }
+  for (const [id, s] of still) if (s.n >= 12 && anomalies.length < 20) anomalies.push({ kind: 'stillEnemy', id, name: s.name, at: s.at, hidden: s.hidden, seconds: s.n * 10 });
   return {
     reason: battle.finished ? battle.reason : 'unfinished', time: +battle.time.toFixed(2), killed: battle.killed, total: battle.total,
     leaked: battle.leakedCount, life: battle.life, errors: battle.errors?.length ?? 0, errorSamples: (battle.errors ?? []).slice(0, 3),
     stalledFor: +(battle.time - lastProgressAt).toFixed(1), deployed: plan.length - pending.length,
-    deviceUses, leakedIds,
+    deviceUses, leakedIds, anomalies,
   };
 }
 
