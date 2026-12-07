@@ -376,10 +376,11 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
       if (deployedAt.has(p.id) && entry && !entry.unit?.alive && !pending.includes(p)) { deployedAt.delete(p.id); pending.push(p); }
     }
     // Manual skills: activate when ready (never toggle an active skill off).
-    if (battle.tickCount % 3 === 0) for (const p of plan) {
-      const u = battle.bench[p.id]?.unit;
+    // Every bench entry, including stage-predefined allies the player cannot deploy but still commands.
+    if (battle.tickCount % 3 === 0) for (const id of Object.keys(battle.bench)) {
+      const u = battle.bench[id]?.unit;
       if (!u?.alive || u.skill?.active || !u.skill?.manual) continue;
-      if (battle.enemies.some(e => e.alive && !e.hidden)) battle.activateOperator(p.id);
+      if (battle.enemies.some(e => e.alive && !e.hidden)) battle.activateOperator(id);
     }
     if (devices && battle.tickCount % 30 === 0) deviceUses += useDevices(battle);
     onStep?.(battle);
@@ -412,6 +413,7 @@ export function improvePlan(battle, recon, plan, data, evaluate, { budget = 40, 
   for (const pos of ['MELEE', 'RANGED']) useful.set(pos, tiles.filter(([r, c, t]) => deployable(pos, t) && !/end|start/.test(t.key)
     && (pos === 'RANGED' || recon.traffic.has(key(r, c)))));
   let best = plan, bestRes = evaluate(plan), bestFit = fitness(bestRes), tries = 0;
+  if (!plan.length) return { plan, res: bestRes, tries };
   while (tries++ < budget && bestRes.reason !== 'cleared') {
     const next = best.map(p => ({ ...p })); next.laneOfId = best.laneOfId;
     const i = Math.floor(rng() * next.length), p = next[i], roll = rng();
