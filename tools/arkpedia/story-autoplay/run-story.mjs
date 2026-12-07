@@ -42,9 +42,13 @@ for (const entry of stages) {
     const first = info.fixed ? [] : chooseSquad(session, info, {});
     const rec = recon((await prepareStage(session, entry.id, first.map(s => s.build))).make(1));
     const tracks = [...rec.tracks.values()], airShare = tracks.length ? tracks.filter(t => t.fly).length / tracks.length : 0;
+    // Early pressure: two or more spawn-to-goal lanes (or fliers) arriving within 40 s favour cheap squads on odd attempts.
+    const earlyLanes = new Set(tracks.filter(t => t.tiles.length && t.tiles.at(-1)[1] < 40).map(t => t.fly ? 'air' : `${t.tiles[0][0]}>${t.home}`));
+    const economyFrom = earlyLanes.size >= 2 ? 1 : Infinity;
     for (let a = 0; a < attempts; a++) {
       const rng = a === 0 ? null : mulberry(1000 + a);
-      const squad = info.fixed ? [] : chooseSquad(session, info, { rng, airShare });
+      const economy = a >= economyFrom && a % 2 === 1;
+      const squad = info.fixed ? [] : chooseSquad(session, info, { rng, airShare, economy });
       const prepared = await prepareStage(session, entry.id, squad.map(s => s.build));
       let plan;
       if (info.fixed) {
@@ -60,7 +64,7 @@ for (const entry of stages) {
       // Leaked lanes get more coverage next time.
       for (const id of res.leakedIds) { const lane = plan.laneOfId?.get(id); if (lane) focus.set(lane, (focus.get(lane) ?? 0) + 1); }
       delete res.leakedIds;
-      res.squad = plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
+      res.squad = plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`); if (economy) res.economy = true;
       tries.push(res);
       const better = (x, y) => (x.reason === 'cleared') !== (y.reason === 'cleared') ? x.reason === 'cleared'
         : x.leaked !== y.leaked ? x.leaked < y.leaked : x.killed > y.killed;

@@ -119,10 +119,13 @@ export function mulberry(seed) {
 }
 
 /** Squad of up to `limit` from the account, balanced by role. */
-export function chooseSquad(session, info, { rng = null, quota = null, banned = new Set(), airShare = 0 } = {}) {
+/** `economy`: score each candidate down by its DP cost (2.5 per point) and take an extra vanguard, for stages whose
+ * early lanes arrive before the strongest (and dearest) operators can be paid for. */
+export function chooseSquad(session, info, { rng = null, quota = null, banned = new Set(), airShare = 0, economy = false } = {}) {
   const ops = session.library.data.operators;
-  const want = quota ?? (airShare > 0.3 ? { vanguard: 2, sniper: 4, blocker: 3, caster: 1, medic: 2 }
-    : { vanguard: 2, blocker: 4, sniper: 2, caster: 2, medic: 2, support: 0, special: 0 });
+  const costOf = c => { try { return recordFor(c.build, session.library.data).stats.cost; } catch { return 99; } };
+  const want = quota ?? (airShare > 0.3 ? { vanguard: economy ? 3 : 2, sniper: 4, blocker: economy ? 2 : 3, caster: 1, medic: 2 }
+    : { vanguard: economy ? 3 : 2, blocker: economy ? 3 : 4, sniper: 2, caster: 2, medic: 2, support: 0, special: 0 });
   const pools = {};
   for (const entry of Object.values(session.builds)) {
     const op = ops[entry.id];
@@ -131,8 +134,9 @@ export function chooseSquad(session, info, { rng = null, quota = null, banned = 
     if (role === 'ranged') role = op.profession === 'SNIPER' ? 'sniper' : 'caster';
     const build = chooseOption(entry, rng, op);
     const dpBonus = op.profession === 'PIONEER' ? ({ bearer: 20, charger: 6, pioneer: 4 }[op.subProfessionId] ?? 0) : 0;
-    const score = power(op, build) + dpBonus + (rng ? rng() * 6 : 0);
-    (pools[role] ??= []).push({ id: entry.id, op, build, role: role === 'sniper' || role === 'caster' ? 'ranged' : role, score });
+    const cand = { id: entry.id, op, build, role: role === 'sniper' || role === 'caster' ? 'ranged' : role };
+    cand.score = power(op, build) + dpBonus + (rng ? rng() * 6 : 0) - (economy ? costOf(cand) * 2.5 : 0);
+    (pools[role] ??= []).push(cand);
   }
   for (const pool of Object.values(pools)) pool.sort((a, b) => b.score - a.score);
   const squad = [], identities = new Set();
@@ -152,7 +156,6 @@ export function chooseSquad(session, info, { rng = null, quota = null, banned = 
   }
   // Fliers: guarantee one cheap sniper that can be down before the first drone arrives.
   if (airShare > 0 && pools.sniper) {
-    const costOf = c => { try { return recordFor(c.build, session.library.data).stats.cost; } catch { return 99; } };
     const cheap = [...pools.sniper].filter(c => costOf(c) <= 13).sort((a, b) => b.score - a.score)[0];
     if (cheap) { pools.sniper = [cheap, ...pools.sniper.filter(c => c !== cheap)]; }
   }
@@ -197,12 +200,17 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
   const lanes = new Map();
   for (const [id, tr] of recon.tracks) {
     if (tr.fly || !tr.tiles.length) continue;
-    const laneKey = `${tr.tiles[0][0]}>${tr.home}`;
-    const lane = lanes.get(laneKey) ?? { key: laneKey, ids: new Set(), arrival: Infinity, spawnAt: Infinity, tiles: new Map() };
+    // A lane is a route: spawn tile to the protection point it reaches. Grouping by spawn alone merges an early rush
+    // to one goal with later traffic to another, and the blocker then covers the later traffic.
+    const laneKey = `${tr.tiles[0][0]}>${tr.tiles.at(-1)[0]}`;
+    const lane = lanes.get(laneKey) ?? { key: laneKey, ids: new Set(), arrival: Infinity, spawnAt: Infinity, tiles: new Map(), reach: new Map() };
     lane.ids.add(id);
     const end = tr.tiles.at(-1)[1];
     lane.arrival = Math.min(lane.arrival, end); lane.spawnAt = Math.min(lane.spawnAt, tr.tiles[0][1]);
-    for (const [k, t] of tr.tiles) { const rem = end - t; lane.tiles.set(k, Math.min(lane.tiles.get(k) ?? Infinity, rem)); }
+    for (const [k, t] of tr.tiles) {
+      const rem = end - t; lane.tiles.set(k, Math.min(lane.tiles.get(k) ?? Infinity, rem));
+      lane.reach.set(k, Math.min(lane.reach.get(k) ?? Infinity, t)); // when the lane's first enemy gets here
+    }
     lanes.set(laneKey, lane);
   }
   const laneList = [...lanes.values()].sort((a, b) => a.arrival - b.arrival);
@@ -228,19 +236,21 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
   // Urgent coverage: cheapest DP per blocked enemy, preferring units that block two or more; sturdier ones reinforce.
   const pool = [...melee].sort((a, b) => (block(a) >= 2 ? 0 : 1) - (block(b) >= 2 ? 0 : 1) || cost(a) / block(a) - cost(b) / block(b));
   const covered = new Set();
-  const placeOn = (s, lanesFor, { reinforce = false } = {}) => {
+  // `ready`: when the operator can be paid for and has landed. A tile the lane's first enemy passes before then
+  // only catches the later ones, so it scores far lower.
+  const placeOn = (s, lanesFor, { reinforce = false, ready = 0 } = {}) => {
     let best = null;
     for (const [k, [r, c, t]] of tileAt) {
       if (taken.has(k) || !deployable('MELEE', t) || /end|start/.test(t.key)) continue;
       const tr = recon.traffic.get(k); if (!tr || !tr.enemies.size) continue;
-      let gain = 0, rem = Infinity;
+      let gain = 0, rem = Infinity, reach = Infinity;
       for (const lane of lanesFor) if (lane.tiles.has(k)) {
-        rem = Math.min(rem, lane.tiles.get(k));
+        rem = Math.min(rem, lane.tiles.get(k)); reach = Math.min(reach, lane.reach.get(k));
         for (const id of tr.enemies) if (lane.ids.has(id) && (reinforce || !covered.has(id))) gain++;
       }
       if (!gain) continue;
       // Block where enemies still have to walk a little (>=1.5s) but early enough to be reachable in time.
-      const margin = rem < 1.5 ? 0.3 : 1 + Math.min(rem, 12) / 24;
+      const margin = (rem < 1.5 ? 0.3 : 1 + Math.min(rem, 12) / 24) * (reach < ready ? 0.1 : 1);
       const score = (gain + tr.enemies.size * 0.25) * margin * jitter();
       if (!best || score > best.score) best = { r, c, k, score, ids: tr.enemies, rem };
     }
@@ -268,7 +278,8 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
     const pick = affordable.sort((a, b) => block(b) - block(a) || sturdy(b) - sturdy(a))[0] ?? pool[0];
     if (!pick) break;
     pool.splice(pool.indexOf(pick), 1);
-    if (placeOn(pick, [lane])) spent += cost(pick); else pool.unshift(pick);
+    const ready = Math.max(0, (cost(pick) + spent - (cfg.initial_dp ?? 10)) / rate) + 1;
+    if (placeOn(pick, [lane], { ready })) spent += cost(pick); else pool.unshift(pick);
   }
   // Remaining melee reinforce the heaviest lanes (sturdiest first).
   pool.sort((a, b) => sturdy(b) - sturdy(a));
@@ -351,9 +362,42 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
   if (airTracks.length) {
     const airArrival = Math.min(...airTracks.map(t => t.tiles.at(-1)[1]));
     const airScore = p => rangeKeysFor(record(p), p.r, p.c, p.dir).reduce((n, k) => n + (recon.traffic.get(k)?.air ?? 0), 0);
-    const aa = plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && airScore(p) > 0)
-      .sort((a, b) => (a.op.profession === 'SNIPER' ? 0 : 1) - (b.op.profession === 'SNIPER' ? 0 : 1) || cost(a) - cost(b))[0];
-    if (aa) { aa.urgent = true; aa.first = airArrival - 4; }
+    // Answer the first fliers (those due within 10 s of the earliest) greedily: each pick is the operator and spot
+    // that deals the most damage to still-unanswered early tracks before they arrive, counting only time after the
+    // operator can be paid for (cumulative with earlier picks) and has landed.
+    const early = airTracks.filter(t => t.tiles.at(-1)[1] <= airArrival + 10);
+    const sniperFirst = (a, b) => (a.op.profession === 'SNIPER' ? 0 : 1) - (b.op.profession === 'SNIPER' ? 0 : 1) || cost(a) - cost(b);
+    const need = new Map(early.map(t => [t, t.hp || 1000]));
+    let paid = 0, picks = 0;
+    while (need.size && picks < 3) {
+      let spot = null;
+      for (const p of plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && !p.antiAir)) {
+        const rec = record(p), ready = Math.max(0, (paid + cost(p) - (cfg.initial_dp ?? 10)) / rate) + 1;
+        if (ready > airArrival) continue;
+        const dps = (rec.stats.atk ?? 0) / Math.max(0.5, rec.stats.baseAttackTime ?? 1.5);
+        const spots = [[p.r, p.c], ...tiles.filter(([r, c, t]) => !taken.has(key(r, c)) && deployable(p.op.position, t))];
+        for (const [r, c] of spots) for (const d of DIRS) {
+          const inRange = new Set(rangeKeysFor(rec, r, c, d));
+          let damage = 0; const hits = [];
+          for (const [t, hp] of need) {
+            let hit = 0;
+            for (let i = 0; i < t.tiles.length - 1; i++)
+              if (inRange.has(t.tiles[i][0])) hit += Math.max(0, t.tiles[i + 1][1] - Math.max(ready, t.tiles[i][1]));
+            if (hit > 0) { damage += Math.min(hp, hit * dps); hits.push([t, hit * dps]); }
+          }
+          if (damage && (!spot || damage > spot.damage)) spot = { p, r, c, d, damage, hits };
+        }
+      }
+      if (!spot) break;
+      taken.delete(key(spot.p.r, spot.p.c)); taken.add(key(spot.r, spot.c));
+      Object.assign(spot.p, { r: spot.r, c: spot.c, dir: spot.d, urgent: true, antiAir: true, first: airArrival - 4 + picks * 0.1 });
+      paid += cost(spot.p); picks++;
+      for (const [t, dealt] of spot.hits) { const left = need.get(t) - dealt; if (left <= 0) need.delete(t); else need.set(t, left); }
+    }
+    if (!picks) {
+      const aa = plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && airScore(p) > 0).sort(sniperFirst)[0];
+      if (aa) { aa.urgent = true; aa.first = airArrival - 4; }
+    }
   }
   // Order: urgent entries (lane blockers, anti-air) by arrival, then ranged DPS, medic, then the rest.
   const urgent = plan.filter(p => p.urgent).sort((a, b) => a.first - b.first);

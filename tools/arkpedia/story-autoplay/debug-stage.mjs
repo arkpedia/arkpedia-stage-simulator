@@ -6,8 +6,17 @@ const [account, stageId, attempt = '0'] = process.argv.slice(2);
 const session = await createSession(account);
 const info = await stageInfo(session, stageId);
 const rng = +attempt === 0 ? null : mulberry(1000 + +attempt);
-const squad = chooseSquad(session, info, { rng });
+// Recon needs a prepared battle; the squad does not change enemy movement, so probe with the default squad first.
+const probe = await prepareStage(session, stageId, info.fixed ? [] : chooseSquad(session, info, { rng }).map(s => s.build));
+const tracks = [...recon(probe.make(1)).tracks.values()], airShare = tracks.length ? tracks.filter(t => t.fly).length / tracks.length : 0;
+let squad = info.fixed ? [] : chooseSquad(session, info, { rng, airShare, economy: process.env.ECONOMY === '1' });
 const prepared = await prepareStage(session, stageId, squad.map(s => s.build));
+if (info.fixed) {
+  // Fixed squads: plan from the supplied bench, as run-story does.
+  const bench = prepared.make(1).bench, ops = session.library.data.operators;
+  squad = Object.entries(bench).filter(([, e]) => !e.noCard).map(([id, e]) => ({ id, op: ops[id], build: e.build,
+    role: { PIONEER: 'vanguard', TANK: 'blocker', WARRIOR: 'blocker', MEDIC: 'medic' }[ops[id].profession] ?? (ops[id].position === 'MELEE' ? 'blocker' : 'ranged') }));
+}
 const rec = recon(prepared.make(1));
 console.log('recon', { duration: rec.duration.toFixed(1), enemies: rec.total, fly: [...rec.tracks.values()].filter(t => t.fly).length });
 const firstArrivals = [...rec.tracks.values()].map(t => t.tiles.at(-1)?.[1]).sort((a, b) => a - b).slice(0, 5);
