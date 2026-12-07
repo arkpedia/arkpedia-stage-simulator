@@ -27,7 +27,32 @@ export async function createSession(accountPath) {
   const [library, catalogue] = await Promise.all([loadOperatorData(localAsset), loadStageCatalogue(localAsset)]);
   const { builds, unmatched } = accountBuilds(readAccount(accountPath), library.data.operators);
   await library.ensureOperators(Object.keys(builds));
-  return { library, catalogue, builds, unmatched };
+  const session = { library, catalogue, builds, unmatched };
+  session.moduleRefused = await dropRefusedModules(session);
+  return session;
+}
+
+/**
+ * Reviewed kits that pin their source inputs refuse a record a module changed (they throw at deploy). Deploy each
+ * moduled build once on 0-1 and field the ones refused without their module; returns their ids.
+ */
+async function dropRefusedModules(session) {
+  const refused = [];
+  for (const [id, entry] of Object.entries(session.builds)) {
+    if (!entry.options.some(o => o.module)) continue;
+    try {
+      const { make } = await prepareStage(session, '0-1', [entry.options[0]]);
+      const b = make(1); b.addDp('arkpedia', 99);
+      let unit = null;
+      for (let r = b.rect.r0; r <= b.rect.r1 && !unit; r++) for (let c = b.rect.c0; c <= b.rect.c1 && !unit; c++)
+        if (!b.placementError(id, r, c)) unit = b.deployOperator(id, r, c, 'RIGHT');
+      for (let i = 0; i < 30; i++) b.step();
+    } catch {
+      refused.push(id);
+      entry.options = entry.options.map(({ module, ...o }) => o);
+    }
+  }
+  return refused;
 }
 
 /** Prepare one stage for a squad; returns a battle factory. applyStage mutates the shared library data. */
@@ -42,7 +67,7 @@ export async function prepareStage(session, stageId, operators) {
     prepareRegularOperatorRuntime(ids), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
   const battleData = { ...data, enemies: enemies.records };
   const make = (seed = 1) => {
-    const battle = new StandardBattle(structuredClone(battleData), selection, { seed, nativeCombat: process.env.AUTOPLAY_LEGACY !== '1', operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
+    const battle = new StandardBattle(structuredClone(battleData), selection, { seed, nativeCombat: process.env.AUTOPLAY_LEGACY !== '1', playerModules: true, operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
     battle.setViewport('fullscreen-workspace');
     return battle;
   };
@@ -123,7 +148,7 @@ export function mulberry(seed) {
  * early lanes arrive before the strongest (and dearest) operators can be paid for. */
 export function chooseSquad(session, info, { rng = null, quota = null, banned = new Set(), airShare = 0, economy = false } = {}) {
   const ops = session.library.data.operators;
-  const costOf = c => { try { return recordFor(c.build, session.library.data).stats.cost; } catch { return 99; } };
+  const costOf = c => { try { return recordFor(c.build, session.library.data, { playerModules: true }).stats.cost; } catch { return 99; } };
   const want = quota ?? (airShare > 0.3 ? { vanguard: economy ? 3 : 2, sniper: 4, blocker: economy ? 2 : 3, caster: 1, medic: 2 }
     : { vanguard: economy ? 3 : 2, blocker: economy ? 3 : 4, sniper: 2, caster: 2, medic: 2, support: 0, special: 0 });
   const pools = {};
@@ -200,7 +225,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
   const tileAt = new Map(tiles.map(([r, c, t]) => [key(r, c), [r, c, t]]));
   const deployable = (pos, t) => t.build === 'ALL' || t.build === pos;
   const scan = { recon };
-  const recCache = new Map(), record = s => recCache.get(s.id) ?? (recCache.set(s.id, recordFor(s.build, data)), recCache.get(s.id));
+  const recCache = new Map(), record = s => recCache.get(s.id) ?? (recCache.set(s.id, recordFor(s.build, data, { playerModules: true })), recCache.get(s.id));
   // Lanes: ground tracks grouped by spawn tile and goal. Urgency = earliest arrival at the goal.
   const lanes = new Map();
   for (const [id, tr] of recon.tracks) {
@@ -418,23 +443,36 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
   return ordered;
 }
 
-/** Play a planned battle. Deploy in order once legal; redeploy fallen operators; cast ready manual skills. */
+/**
+ * Play a planned battle. Deploy in order once legal; redeploy fallen operators; cast ready manual skills.
+ * `reaction` ({ rng, max }): a player acting by hand: each deploy and manual skill waits a random 0–max s after it
+ * becomes possible. The result's `log` lists every action (deploy, redeploy, skill, device) with its time.
+ */
 const DEVICE_SYSTEMS = [['stageBombLoaders'], ['stageRevenant'], ['stageWeakeningNodes'], ['stageMainline16'], ['stageMainline17'], ['stageCarts'], ['manualStageDevices']];
 /** Activate every ready manual stage device (the player's device panel: error(id) null, then activate(id)). */
-function useDevices(battle) {
+function useDevices(battle, log = null) {
   let used = 0;
   for (const [name] of DEVICE_SYSTEMS) {
     const sys = battle[name]; if (!sys?.entries || typeof sys.error !== 'function') continue;
     for (const [id, entry] of sys.entries) {
       if (entry?.spec?.passive || entry?.supplied) continue;
-      try { if (!sys.error(id) && sys.activate(id) !== false) used++; } catch { /* refused: not ready */ }
+      try {
+        if (!sys.error(id) && sys.activate(id) !== false) { used++; log?.push({ t: +battle.time.toFixed(2), kind: 'device', system: name, id: String(id) }); }
+      } catch { /* refused: not ready */ }
     }
   }
   return used;
 }
 
-export function play(battle, plan, { maxTime = 1200, onStep = null, devices = true } = {}) {
-  const pending = [...plan], leakedIds = [];
+export function play(battle, plan, { maxTime = 1200, onStep = null, devices = true, reaction = null } = {}) {
+  const pending = [...plan], leakedIds = [], log = [], waits = new Map(), everDeployed = new Set();
+  // With a reaction delay, an action becomes due a random time after it was first possible; the wait restarts if it
+  // stops being possible.
+  const due = key => {
+    if (!reaction) return true;
+    if (!waits.has(key)) waits.set(key, battle.time + reaction.rng() * reaction.max);
+    return battle.time + 1e-9 >= waits.get(key);
+  };
   battle.on('enemyLeak', ({ enemy }) => leakedIds.push(enemy.id));
   let deviceUses = 0;
   const deployedAt = new Map();
@@ -451,9 +489,16 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
       const p = pending[i];
       const err = battle.placementError(p.id, p.r, p.c);
       if (!err) {
-        if (battle.deployOperator(p.id, p.r, p.c, p.dir)) { deployedAt.set(p.id, battle.time); pending.splice(i, 1); }
+        if (!due(`deploy:${p.id}`)) break;
+        waits.delete(`deploy:${p.id}`);
+        if (battle.deployOperator(p.id, p.r, p.c, p.dir)) {
+          log.push({ t: +battle.time.toFixed(2), kind: everDeployed.has(p.id) ? 'redeploy' : 'deploy', id: p.id, name: p.op.name,
+            r: p.r, c: p.c, dir: p.dir, dp: Math.floor(battle.dp ?? 0) });
+          everDeployed.add(p.id); deployedAt.set(p.id, battle.time); pending.splice(i, 1);
+        }
         break;
       }
+      waits.delete(`deploy:${p.id}`);
       if (/DP|redeploying|limit/i.test(err)) break; // wait in order
     }
     // Requeue fallen operators.
@@ -465,10 +510,12 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
     // Every bench entry, including stage-predefined allies the player cannot deploy but still commands.
     if (battle.tickCount % 3 === 0) for (const id of Object.keys(battle.bench)) {
       const u = battle.bench[id]?.unit;
-      if (!u?.alive || u.skill?.active || !u.skill?.manual) continue;
-      if (battle.enemies.some(e => e.alive && !e.hidden)) battle.activateOperator(id);
+      if (!u?.alive || u.skill?.active || !u.skill?.manual || !u.skill.ready) { waits.delete(`skill:${id}`); continue; }
+      if (!battle.enemies.some(e => e.alive && !e.hidden) || !due(`skill:${id}`)) continue;
+      waits.delete(`skill:${id}`);
+      if (battle.activateOperator(id)) log.push({ t: +battle.time.toFixed(2), kind: 'skill', id, name: u.name });
     }
-    if (devices && battle.tickCount % 30 === 0) deviceUses += useDevices(battle);
+    if (devices && battle.tickCount % 30 === 0) deviceUses += useDevices(battle, log);
     onStep?.(battle);
     leaksThisTick = 0;
     battle.step();
@@ -490,7 +537,7 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
     reason: battle.finished ? battle.reason : 'unfinished', time: +battle.time.toFixed(2), killed: battle.killed, total: battle.total,
     leaked: battle.leakedCount, life: battle.life, errors: battle.errors?.length ?? 0, errorSamples: (battle.errors ?? []).slice(0, 3),
     stalledFor: +(battle.time - lastProgressAt).toFixed(1), deployed: plan.length - pending.length,
-    deviceUses, leakedIds, anomalies,
+    deviceUses, leakedIds, anomalies, log,
   };
 }
 

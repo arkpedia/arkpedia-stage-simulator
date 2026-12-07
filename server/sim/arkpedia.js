@@ -199,7 +199,7 @@ export function stageAdapter(source) {
 }
 
 export class StandardBattle extends Battle {
-  constructor(data, selection, { seed = 1, operatorRuntime = null, enemyRuntime = null, deviceRuntime = null, nativeCombat = false } = {}) {
+  constructor(data, selection, { seed = 1, operatorRuntime = null, enemyRuntime = null, deviceRuntime = null, nativeCombat = false, playerModules = false } = {}) {
     data = applyStageModeRules(data, selection?.modeRules);
     const waveProgram = resolveStageRandomWaves(data.stage.waveProgram, seed);
     if (waveProgram !== data.stage.waveProgram) data = { ...data, stage: { ...data.stage, waveProgram } };
@@ -212,7 +212,9 @@ export class StandardBattle extends Battle {
     const predefined = data.stage.waveProgram?.predefined?.entries;
     const fixed = stageUsesFixedSquad(data.stage)
       ? predefined ? predefined.filter(e => e.kind === 'card').map(e => e.build) : fixedSquadBuilds(data) : null;
-    const squad = fixed ? null : prepareSquad(selection, catalogueFor(data));
+    // playerModules: builds may wear modules (shared/arkpedia/player-modules.js); off by default, since reviewed kits
+    // hold modules (moduleSupport: false) and only the generic numbers are simulated.
+    const squad = fixed ? null : prepareSquad(selection, catalogueFor(data, { playerModules }));
     const chosenBuilds = fixed ?? [
       ...squad.operators,
       ...(squad.support ? [squad.support] : []),
@@ -233,7 +235,7 @@ export class StandardBattle extends Battle {
     // A preset operator's compiled module (reviewed by shared/arkpedia/predefined-modules.js) is part of its record.
     const worn = new Map((predefined ?? []).filter(e => e.module).map(e => [e.build, e.module]));
     const recordOf = build => {
-      const record = recordFor(build, data), module = worn.get(build);
+      const record = recordFor(build, data, { playerModules }), module = worn.get(build);
       return module ? withPredefinedModule(record, module) : record;
     };
     const chess = Object.fromEntries(

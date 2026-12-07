@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Convert an Arkpedia account backup (stores.arkpediaAccount.operatorBuilds) into simulator builds.
-// The export has no trust or module data: trust defaults to `trust` (100 caps stat trust), modules are ignored.
+// The export has no trust data: trust defaults to `trust` (100 caps stat trust). Modules (`modules: {slot: stage0}`,
+// slots numbered as shared/arkpedia/player-modules.js moduleForSlot does) are equipped: the highest stage, then the
+// first slot.
 import { readFileSync } from 'node:fs';
+import { moduleCatalogue, moduleForSlot } from '../../../shared/arkpedia/player-modules.js';
 
 const normal = s => String(s).normalize('NFKC').toLowerCase().replace(/[’'`]/g, "'").trim();
 
@@ -48,7 +51,8 @@ export function accountBuilds(account, roster, { trust = 100 } = {}) {
       const e = Number(String(u.phase).replace('PHASE_', ''));
       return elite > e || (elite === e && level >= u.level);
     });
-    const base = { id, elite, level, potential, trust };
+    const module = elite === 2 ? equippedModule(id, entry.modules, level) : null;
+    const base = { id, elite, level, potential, trust, ...(module ? { module } : {}) };
     builds[id] = {
       name, id,
       options: skills.length
@@ -57,4 +61,16 @@ export function accountBuilds(account, roster, { trust = 100 } = {}) {
     };
   }
   return { builds, unmatched };
+}
+
+/** The module an operator wears: its highest unlocked stage, the first slot on a tie (null when none is unlocked). */
+export function equippedModule(id, modules, level) {
+  let best = null;
+  for (const [slot, stage0] of Object.entries(modules ?? {})) {
+    const moduleId = moduleForSlot(id, Number(slot)), stage = Number(stage0) + 1;
+    const entry = moduleCatalogue(id).find(m => m.id === moduleId);
+    if (!entry || level < entry.minLevel || !(stage >= 1 && stage <= entry.maxStage)) continue;
+    if (!best || stage > best.stage || (stage === best.stage && Number(slot) < best.slot)) best = { id: moduleId, stage, slot: Number(slot) };
+  }
+  return best && { id: best.id, stage: best.stage };
 }

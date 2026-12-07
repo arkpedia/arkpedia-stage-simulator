@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { validateLoadout } from "./squad.js";
 import { assertRegularOperator } from "./operator-support.js";
+import { applyPlayerModule, moduleCatalogue } from "./player-modules.js";
 const bb = (rows) =>
   Object.fromEntries((rows ?? []).map((r) => [r.key, r.valueStr ?? r.value]));
 const phaseNumber = (phase) => Number(String(phase).replace("PHASE_", ""));
@@ -31,7 +32,8 @@ export function skillRankCap(op, skillId, elite) {
     ? Math.min(rankCaps[elite], skill.levels.length) : 0;
 }
 
-export function catalogueFor(data, {assertOperator = assertRegularOperator} = {}) {
+/** `playerModules`: list each operator's modules (player-modules.js); without it no build may wear one. */
+export function catalogueFor(data, {assertOperator = assertRegularOperator, playerModules = false} = {}) {
   return Object.fromEntries(
     Object.values(data.operators).map((op) => {
       assertOperator(op);
@@ -59,7 +61,7 @@ export function catalogueFor(data, {assertOperator = assertRegularOperator} = {}
                   ? [[elite, skillRankCap(op, s.id, elite)]] : [])),
             };
           }),
-          modules: [],
+          modules: playerModules ? moduleCatalogue(op.id) : [],
           skins: [],
         },
       ];
@@ -115,9 +117,9 @@ function interpolate(frames, level) {
   );
 }
 /** Convert only supported operators and explicitly implement their talents. Unsupported records fail closed. */
-export function recordFor(build, data) {
+export function recordFor(build, data, { playerModules = false } = {}) {
   if (data.operators[build.id]?.summaryOnly) throw Error(`Operator record must be loaded before simulation: ${build.id}`);
-  validateLoadout(build, catalogueFor(data));
+  validateLoadout(build, catalogueFor(data, { playerModules }));
   const op = data.operators[build.id],
     phase = op.phases[build.elite];
   const stats = interpolate(phase.attributesKeyFrames, build.level);
@@ -140,7 +142,8 @@ export function recordFor(build, data) {
         throw new Error("Unsupported potential modifier");
       stats[attr[mod.attributeType]] += mod.value;
     }
-  const talents = op.talents
+  // Indexed like op.talents until the module (if any) is applied: module parts name talents by that index.
+  const talentSlots = op.talents
     .map((t) =>
       t.candidates
         .filter((c) => {
@@ -154,14 +157,16 @@ export function recordFor(build, data) {
         })
         .at(-1),
     )
-    .filter(Boolean)
-    .map((t) => ({ ...t, bb: bb(t.blackboard) }));
+    .map((t) => t ? { ...t, bb: bb(t.blackboard) } : null);
   const support = assertRegularOperator(op);
-  const trait = op.trait?.candidates?.filter((candidate) => {
+  const traitCandidate = op.trait?.candidates?.filter((candidate) => {
     const elite = phaseNumber(candidate.unlockCondition.phase);
     return (build.elite > elite || (build.elite === elite && build.level >= candidate.unlockCondition.level))
       && build.potential - 1 >= candidate.requiredPotentialRank;
   }).at(-1);
+  const trait = traitCandidate ? { ...traitCandidate, bb: bb(traitCandidate.blackboard) } : null;
+  const module = build.module ? applyPlayerModule({ op, build, stats, talents: talentSlots, trait }) : null;
+  const talents = talentSlots.filter(Boolean);
   const modifiers = {};
   const passiveKeys = support.passiveTalentKeys ?? ["atk", "def", "max_hp", "attack_speed"];
   for (const talent of talents)
@@ -219,7 +224,8 @@ export function recordFor(build, data) {
           : "phys",
     skill,
     talents,
-    trait: trait ? { ...trait, bb: bb(trait.blackboard) } : null,
+    trait,
+    ...(module ? { module } : {}),
     arkpedia: {
       modifiers,
       elite: build.elite,
