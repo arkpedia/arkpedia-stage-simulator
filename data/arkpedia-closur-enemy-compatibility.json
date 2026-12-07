@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "scope": "Current regular-stage enemies have no declared native enemy skill clocks. This does not approve Closure or unadmitted enemy abilities.",
+  "scope": "Regular-stage enemies whose native clocks are reviewed against slow_down: stat-only enemies with no declared skill clocks, and enemies whose ability clocks are pinned with their simulated mapping. This does not approve unadmitted enemy abilities.",
   "enabledOperators": [],
   "frameParity": false,
-  "policy": "source-stat-only-enemies-no-skill-clocks-v1",
+  "policy": "source-enemy-slow-down-clock-review-v2",
   "source": {
     "globalEnemyTable": {
       "repository": "Kengxxiao/ArknightsGameData_YoStar",
@@ -16,6 +16,10 @@
     "nativeTimingIndex": {
       "path": "data/arkpedia-enemy-clock-source.json",
       "sha256": "56d6b96a60a11ce111401b0afff0fd4f68dde5843c7758de0e91e2d9e78a5f80"
+    },
+    "enemyRecords": {
+      "path": "data/arkpedia-enemy-records.json",
+      "sha256": "b75ba11f79473268f8408b28df67165101997fbf8ec8bdcfaa6f68354111b3a8"
     }
   },
   "enemies": {
@@ -46,6 +50,213 @@
       "declaredSkills": 0,
       "enemyAbilityWrappers": 0,
       "activeGeneralOrCommonAbilities": 0
+    },
+    "enemy_10201_muinf_2": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10201_muinf_2.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "1603544941212696604",
+      "hierarchySha256": "f6b15ad35dd96f7889134757e3b6ae50942609df3a7879c9bb972c684e99aa8b",
+      "recordLevels": [
+        0
+      ],
+      "skills": [],
+      "abilities": [
+        "受到<泄漏源>的影响时，回复一定生命值"
+      ],
+      "clocks": [
+        {
+          "animKey": "Attack",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        }
+      ],
+      "mapping": "Attack is the ordinary attack (ASPD and attack clip slowed). Its Leak Source heal is instant: no clock."
+    },
+    "enemy_10203_mumag_2": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10203_mumag_2.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "-7372855856934837027",
+      "hierarchySha256": "2f21f592cf018b298b3d475eba23f147524c666e1efef7bbaef5e270255c9043",
+      "recordLevels": [
+        0
+      ],
+      "skills": [
+        "ChargeRift"
+      ],
+      "abilities": [
+        "对攻击范围内的泄漏标记持续施法，使其更快产生<泄漏源>，期间自身防御力提升"
+      ],
+      "clocks": [
+        {
+          "animKey": "Attack",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        },
+        {
+          "animKey": "",
+          "timeMode": 2,
+          "cooldown": 0.4000000059604645,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 0
+        }
+      ],
+      "mapping": "Attack is the ordinary attack (slowed). ChargeRift (_timeMode 2, _affectedBySlowDown 0) is the Xenofungus link: timedEnemyCasts without slowDown, on world time."
+    },
+    "enemy_10207_mubrut_2": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10207_mubrut_2.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "6964889025465079934",
+      "hierarchySha256": "7b522777558348630b02370117b838b2989b0a5bc225ecfe2379f97bfac8e0f9",
+      "recordLevels": [
+        0
+      ],
+      "skills": [],
+      "abilities": [
+        "受到<泄漏源>的影响后，下一次攻击变为三连击"
+      ],
+      "clocks": [
+        {
+          "animKey": "Skill",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        },
+        {
+          "animKey": "Attack",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        }
+      ],
+      "mapping": "Attack is the ordinary attack (slowed). Skill (_timeMode 0, _affectedBySlowDown 1) is the three-hit clip: leakTripleHit advances its hits and end by sourceAbilityDelta(unit, dt, true)."
+    },
+    "enemy_10208_mucow_2": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10208_mucow_2.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "2764343281536078221",
+      "hierarchySha256": "48195c1a5a0e82c4f4d30635fb34a0ed7ffdc9cf70c56f9ea64a4d72cda9c01f",
+      "recordLevels": [
+        0
+      ],
+      "skills": [],
+      "abilities": [
+        "更容易受到攻击",
+        "被击倒时在周围生成一个<泄漏源>"
+      ],
+      "clocks": [
+        {
+          "animKey": "Attack",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        }
+      ],
+      "mapping": "Attack is the ordinary attack (slowed). Its Leak Source on death has no clock."
+    },
+    "enemy_10209_mubag_2": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10209_mubag_2.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "402439651792650306",
+      "hierarchySha256": "5bcde9492881bfc519fd6686b926ed9250a51fbd4892e1eff706b2f9867b76cf",
+      "recordLevels": [
+        0
+      ],
+      "skills": [
+        "AtkUp"
+      ],
+      "abilities": [
+        "飞行单位",
+        "持续对周围造成法术伤害",
+        "场上存在<泄漏源>时，前往距离最近的<泄漏源>所在位置，抵达时停留一段时间，期间逐渐提升攻击力，结束时消除该<泄漏源>"
+      ],
+      "clocks": [
+        {
+          "animKey": "",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        },
+        {
+          "animKey": "",
+          "timeMode": 3,
+          "cooldown": 0,
+          "cooldownKey": "anim_duration",
+          "affectedBySlowDown": 0
+        }
+      ],
+      "mapping": "It never attacks. AtkUp (_timeMode 3 on anim_duration, _affectedBySlowDown 0) and its periodic AoeDamage buff run on world time in leakDrinker; movement takes the slow_down move multiplier."
+    },
+    "enemy_10211_murad": {
+      "policy": "stats-attacks-and-features",
+      "clockReview": "chapter17-leak-kits-v1",
+      "prefab": "dyn/battle/prefabs/enemies/enemy_10211_murad.prefab",
+      "bundle": "battle/enm_pfb_31.ab",
+      "rootPathId": "-5992735057613888399",
+      "hierarchySha256": "475e264ab23ecdd5c9d2af4b55ae41f858c96638d595c02c9758a5707242b49d",
+      "recordLevels": [
+        0
+      ],
+      "skills": [
+        "HideRoundLaser",
+        "RoundLaser",
+        "LevelUp"
+      ],
+      "abilities": [
+        "无法被攻击",
+        "常态不可见，显形后攻击力提升",
+        "每过一段时间，发射一圈射线，使首个击中的我方单位在一定时间内持续受到真实伤害，且距离越近受到的伤害越频繁、越高；射线击中目标时，加速自身主动显形",
+        "一定时间后主动显形，发射射线的数量与频率提升；显形一段时间后退场",
+        "所在格及周围四格部署干员时显形，期间射线仅影响附近最早部署的干员，持续一定时间后退场并使所有我方干员获得技力"
+      ],
+      "clocks": [
+        {
+          "animKey": "",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        },
+        {
+          "animKey": "",
+          "timeMode": 2,
+          "cooldown": 0.75,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 0
+        },
+        {
+          "animKey": "",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        },
+        {
+          "animKey": "",
+          "timeMode": 0,
+          "cooldown": 0,
+          "cooldownKey": "duration",
+          "affectedBySlowDown": 1
+        }
+      ],
+      "mapping": "The Leak Source is untargetable (canTargetEnemy), so slow_down never lands on it; its world-time ray clocks are unaffected either way."
     }
   }
 }

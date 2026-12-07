@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Closure's module TAC-X `uniequip_002_closur` stage 3, which 17-14's preset Closure wears
-// (shared/arkpedia/predefined-modules.js): its review, its record, and what it does in a battle. 17-14 itself stays
-// blocked: its Closure carries her third skill, which is only allowed against enemies without abilities.
+// (shared/arkpedia/predefined-modules.js): its review, its record, and what it does in a battle. Her third skill needs
+// every enemy of 17-14 to pass the enemy-clock review (shared/arkpedia/closur-enemy-compatibility.js), which it does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -88,10 +88,17 @@ test('in a battle the worn module lowers the deploy-cost floor to -5, gives Rhod
   assert.ok(Math.abs(results.worn[1] / results.plain[1] - .85) < .01, 'whatever the damage type');
 });
 
-test('17-14 stays blocked for a reason of its own: Closure\'s third skill against enemies with abilities', () => {
-  assert.equal(manifest.stages.find(s => s.id === '17-14').availability, 'blocked');
+test('17-14 is open: its preset Closure with her third skill starts against its reviewed chapter 17 enemies', async () => {
+  const entry = manifest.stages.find(s => s.id === '17-14');
+  assert.equal(entry.availability, 'available');
   const reasons = [];
   const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (Array.isArray(o.stages) && o.stages.includes('17-14')) reasons.push(o.reason); Object.values(o).forEach(walk); } };
   walk(report);
-  assert.deepEqual(reasons, ["Unsupported predefined operator: Closure's third skill against enemies with abilities"]);
+  assert.deepEqual(reasons, []);
+  const stage = await loader.load(entry);
+  assert.ok(stage.waveProgram.predefined.entries.some(e => e.build.id === CLOSURE && e.build.skillId === 'skchr_closur_3'));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: [defaultBuild(mvp.operators[FANG])] }, { seed: 1 });
+  assert.equal(b.bench[CLOSURE].unit?.deployed, true);
+  for (let i = 0; i < 600; i++) b.step();
+  assert.deepEqual(b.errors ?? [], []);
 });

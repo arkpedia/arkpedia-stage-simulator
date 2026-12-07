@@ -1,10 +1,10 @@
 {
   "combatStages": 3936,
-  "available": 1490,
-  "blocked": 2446,
+  "available": 1491,
+  "blocked": 2445,
   "componentObjects": 9956,
   "componentBytes": 25392099,
-  "manifestBytes": 1340914,
+  "manifestBytes": 1340977,
   "inlineStageBytes": 34469762,
   "referencedComponentBytes": 37950244,
   "priorities": [
@@ -23637,16 +23637,6 @@
         "16-9"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported predefined operator: Closure's third skill against enemies with abilities",
-      "stages": [
-        "17-14"
-      ],
-      "soleReportedBlockerStages": [
-        "17-14"
-      ]
     },
     {
       "kind": "enemy",

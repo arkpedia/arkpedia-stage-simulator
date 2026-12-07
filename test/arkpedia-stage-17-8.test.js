@@ -9,6 +9,7 @@ import { nativeComponents } from '../shared/arkpedia/enemy-support.js';
 import { TRIPLE_HITTERS, tripleHitterNative } from '../shared/arkpedia/enemy-leak-features.js';
 import { mainline17Supported, MAINLINE17_CARDS } from '../shared/arkpedia/stage-mainline17.js';
 import { affectedByLeakSource } from '../server/sim/content/arkpedia-enemy-leak.js';
+import { applySourceSlowDown, NATIVE_SLOW_DOWN_CONTRACT } from '../server/sim/content/arkpedia-slow-down.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
@@ -79,6 +80,21 @@ test('affected by a Leak Source, its next attack hits three times (0.43 s and 0.
   near(blows[2] - blows[1], 2.2 - 25 / 30 + 6, 'the interval starts over when the attack ends', .1);
   wait(b, 2);
   assert.deepEqual([hits.length, a.triples, blows.length], [5, 1, 3], 'one hit again');
+  assert.deepEqual(b.errors ?? [], []);
+});
+
+test('a native slow_down stretches the three-hit clip (its Skill clip is _affectedBySlowDown 1)', async () => {
+  const { b, e, a, fang, hits, blows } = await duel();
+  assert.ok(until(b, () => hits.length === 1, 20));
+  affectedByLeakSource(b, e);
+  assert.ok(until(b, () => blows.length === 2, b.time + 12));
+  applySourceSlowDown(b, fang, e, { key: 'test', increment: .5, duration: 30, maxStacks: 1, maxStrength: .5, contract: NATIVE_SLOW_DOWN_CONTRACT });
+  const rate = e.s.slowDownRate;
+  assert.ok(rate > 0 && rate < 1, String(rate));
+  assert.ok(until(b, () => hits.length === 4, b.time + 12));
+  near(hits[2].time - hits[1].time, 13 / 30 / rate, 'the second, slowed', .1);
+  near(hits[3].time - hits[1].time, 25 / 30 / rate, 'the third, slowed', .1);
+  assert.equal(a.extraHits, 2);
   assert.deepEqual(b.errors ?? [], []);
 });
 
