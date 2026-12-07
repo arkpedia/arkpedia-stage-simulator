@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3]
-//        [--attempts 8] [--out .cache/story-autoplay/results.json] [--shard 0/4] [--verbose]
+//        [--attempts 16] [--out .cache/story-autoplay/results.json] [--shard 0/4] [--verbose]
 // Plays normal-mode main story stages headlessly with squads drawn from the account export.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -12,7 +12,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
   return acc;
 }, []));
 if (!args.account) throw Error('--account <arkpedia backup json> is required');
-const attempts = Number(args.attempts ?? 8), verbose = !!args.verbose, searchBudget = Number(args.search ?? 60);
+const attempts = Number(args.attempts ?? 16), verbose = !!args.verbose, searchBudget = Number(args.search ?? 60);
 const out = args.out ?? '.cache/story-autoplay/results.json';
 const manifest = JSON.parse(readFileSync(new URL('../../../data/arkpedia-library.json', import.meta.url)));
 const isNormalMain = e => e.mode === 'main' && !/_(challenge_mode|adverse_environment|six_star)$/.test(e.id) && !/^tr-/.test(e.id);
@@ -37,7 +37,7 @@ for (const entry of stages) {
   if (entry.availability !== 'available') { results[entry.id] = { reason: 'blocked', availability: entry.availability }; console.log(entry.id, 'blocked'); continue; }
   try {
     const info = await stageInfo(session, entry.id);
-    const focus = new Map(); let bestAttempt = null;
+    const focus = new Map(), bestAttempts = [null, null];
     // Recon does not depend on the squad: run it once per stage.
     const first = info.fixed ? [] : chooseSquad(session, info, {});
     const rec = recon((await prepareStage(session, entry.id, first.map(s => s.build))).make(1));
@@ -46,8 +46,13 @@ for (const entry of stages) {
     const earlyLanes = new Set(tracks.filter(t => t.tiles.length && t.tiles.at(-1)[1] < 40).map(t => t.fly ? 'air' : `${t.tiles[0][0]}>${t.home}`));
     const economyFrom = earlyLanes.size >= 2 ? 1 : Infinity;
     for (let a = 0; a < attempts; a++) {
-      const rng = a === 0 ? null : mulberry(1000 + a);
-      const economy = a >= economyFrom && a % 2 === 1;
+      // The second half of the attempts replays the legacy planner's sequence (same seeds, no economy squads).
+      const legacy = a >= attempts / 2, la = legacy ? a - attempts / 2 : a;
+      if (a === attempts / 2) { if (best?.reason === 'cleared') break; focus.clear(); }
+      const rng = la === 0 ? null : mulberry(1000 + la);
+      const economy = !legacy && a >= economyFrom && a % 2 === 1;
+      // Attempts 2, 3, 6, 7 group lanes by spawn: neither grouping wins everywhere.
+      const laneBy = a % 4 >= 2 ? 'spawn' : 'route';
       const squad = info.fixed ? [] : chooseSquad(session, info, { rng, airShare, economy });
       const prepared = await prepareStage(session, entry.id, squad.map(s => s.build));
       let plan;
@@ -57,8 +62,8 @@ for (const entry of stages) {
         const fixedSquad = Object.entries(probe.bench).filter(([, e]) => !e.noCard).map(([id, e]) => {
           const op = ops[id]; return { id, op, build: e.build, role: { PIONEER: 'vanguard', TANK: 'blocker', WARRIOR: 'blocker', MEDIC: 'medic' }[op.profession] ?? (op.position === 'MELEE' ? 'blocker' : 'ranged') };
         });
-        plan = makePlan(probe, rec, fixedSquad, prepared.data, { rng, focus });
-      } else plan = makePlan(prepared.make(1), rec, squad, prepared.data, { rng, focus });
+        plan = makePlan(probe, rec, fixedSquad, prepared.data, { rng, focus, laneBy, legacy });
+      } else plan = makePlan(prepared.make(1), rec, squad, prepared.data, { rng, focus, laneBy, legacy });
       const battle = prepared.make(1);
       const res = play(battle, plan, { devices: a % 3 !== 2 });
       // Leaked lanes get more coverage next time.
@@ -70,11 +75,13 @@ for (const entry of stages) {
         : x.leaked !== y.leaked ? x.leaked < y.leaked : x.killed > y.killed;
       if (!best || better(res, best)) best = res;
       if (verbose) console.log(' ', entry.id, a, res.reason, `${res.killed}/${res.total}`, 'leak', res.leaked, 'err', res.errors, res.stalledFor > 60 ? `stalled ${res.stalledFor}s` : '');
-      if (res.reason === 'cleared' && (res.leaked === 0 || a >= Math.floor(attempts / 2))) break;
-      if (!bestAttempt || fitness(res) > fitness(bestAttempt.res)) bestAttempt = { res, plan, prepared, devices: a % 3 !== 2 };
+      if (res.reason === 'cleared' && (res.leaked === 0 || la >= 4)) break;
+      const mode = legacy ? 1 : 0;
+      if (!bestAttempts[mode] || fitness(res) > fitness(bestAttempts[mode].res)) bestAttempts[mode] = { res, plan, prepared, devices: a % 3 !== 2 };
     }
-    // Still failing: local search from the best attempt's plan.
-    if (best?.reason !== 'cleared' && best?.reason !== 'unfinished' && bestAttempt && searchBudget > 0) {
+    // Still failing: local search from each planner's best attempt.
+    for (const bestAttempt of bestAttempts) {
+      if (best?.reason === 'cleared' || best?.reason === 'unfinished' || !bestAttempt || searchBudget <= 0) continue;
       const { prepared, devices } = bestAttempt;
       const evaluate = p => { const r = play(prepared.make(1), p, { devices, maxTime: 900 }); delete r.leakedIds; return r; };
       const out = improvePlan(prepared.make(1), rec, bestAttempt.plan, prepared.data, evaluate, { budget: searchBudget });

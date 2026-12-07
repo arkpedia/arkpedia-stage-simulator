@@ -187,7 +187,12 @@ function blockerDir(scan, r, c) {
  * Blockers: greedy cover of ground enemies by tile, preferring tiles with time left before the goal.
  * Ranged: maximise covered traffic in range. Medics: cover the most planned allies.
  */
-export function makePlan(battle, recon, squad, data, { rng = null, focus = null } = {}) {
+/** `laneBy`: 'route' groups tracks by spawn tile and protection point reached; 'spawn' by spawn alone (the older
+ * grouping, which suits stages where one spawn feeds nearby goals through a shared choke).
+ * `legacy`: the planner before DP timing (spawn lanes, no landing-time tile penalty, cheapest-sniper anti-air on its
+ * own tile). Neither planner clears every stage the other does, so the runner tries both. */
+export function makePlan(battle, recon, squad, data, { rng = null, focus = null, laneBy = 'route', legacy = false } = {}) {
+  if (legacy) laneBy = 'spawn';
   const grid = battle.grid, rect = battle.rect, taken = new Set(), plan = [];
   const jitter = () => (rng ? 0.8 + rng() * 0.4 : 1);
   const tiles = [];
@@ -202,7 +207,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
     if (tr.fly || !tr.tiles.length) continue;
     // A lane is a route: spawn tile to the protection point it reaches. Grouping by spawn alone merges an early rush
     // to one goal with later traffic to another, and the blocker then covers the later traffic.
-    const laneKey = `${tr.tiles[0][0]}>${tr.tiles.at(-1)[0]}`;
+    const laneKey = laneBy === 'spawn' ? `${tr.tiles[0][0]}>${tr.home}` : `${tr.tiles[0][0]}>${tr.tiles.at(-1)[0]}`;
     const lane = lanes.get(laneKey) ?? { key: laneKey, ids: new Set(), arrival: Infinity, spawnAt: Infinity, tiles: new Map(), reach: new Map() };
     lane.ids.add(id);
     const end = tr.tiles.at(-1)[1];
@@ -278,7 +283,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
     const pick = affordable.sort((a, b) => block(b) - block(a) || sturdy(b) - sturdy(a))[0] ?? pool[0];
     if (!pick) break;
     pool.splice(pool.indexOf(pick), 1);
-    const ready = Math.max(0, (cost(pick) + spent - (cfg.initial_dp ?? 10)) / rate) + 1;
+    const ready = legacy ? 0 : Math.max(0, (cost(pick) + spent - (cfg.initial_dp ?? 10)) / rate) + 1;
     if (placeOn(pick, [lane], { ready })) spent += cost(pick); else pool.unshift(pick);
   }
   // Remaining melee reinforce the heaviest lanes (sturdiest first).
@@ -369,7 +374,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null 
     const sniperFirst = (a, b) => (a.op.profession === 'SNIPER' ? 0 : 1) - (b.op.profession === 'SNIPER' ? 0 : 1) || cost(a) - cost(b);
     const need = new Map(early.map(t => [t, t.hp || 1000]));
     let paid = 0, picks = 0;
-    while (need.size && picks < 3) {
+    while (!legacy && need.size && picks < 3) {
       let spot = null;
       for (const p of plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && !p.antiAir)) {
         const rec = record(p), ready = Math.max(0, (paid + cost(p) - (cfg.initial_dp ?? 10)) / rate) + 1;
