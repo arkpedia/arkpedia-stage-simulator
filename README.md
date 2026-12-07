@@ -11,7 +11,7 @@ npm ci
 npm run start:arkpedia
 ```
 
-Open `http://127.0.0.1:3182/arkpedia/` (or set `PORT` to use another port). Choose an episode and stage, then **Enter battle** with the starting squad or select **Edit squad**. Training stages that supply their operators show the stage squad. Search across the full catalogue for events, variants and other modes.
+Open `http://127.0.0.1:3182/arkpedia/` (or set `PORT` to use another port). Choose an episode and stage, then **Enter battle**. The squad board under the briefing shows your twelve operator slots and the support slot: press an empty slot (or **Edit squad**) to open the operator picker, **+** on a portrait to add that operator, **×** on a slot to remove one, and a slot itself to change its promotion, level, skill, potential and trust. The picker filters by name, class and rarity. The support unit joins fully trained and does not use one of the twelve slots. Your squad is kept in this browser and offered again on every stage. Training stages that supply their operators show the stage squad. Search across the full catalogue for events, variants and other modes.
 
 On the battlefield, select an operator, tap a highlighted tile and choose a facing arrow. **Play** starts the clock, **1× / 2×** changes speed, and **Paths** shows the incoming routes. The result offers a retry and the next available story stage. **Next stage** carries your squad, builds, and support into the next briefing when its rules allow them. Browse missions and edit your squad in either orientation. Battle requires a landscape window. Rotating to portrait pauses combat and cancels unconfirmed placements. Return to landscape and press **Play** to continue.
 

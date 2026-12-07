@@ -173,43 +173,10 @@ small,
   scrollbar-width: thin;
   scrollbar-color: #6b9297 #1a252b;
 }
-.roster-search { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
 .roster-empty { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
-.roster-item[hidden], .roster-empty[hidden] { display: none; }
 .roster::-webkit-scrollbar { width: 8px; }
 .roster::-webkit-scrollbar-track { background: #1a252b; }
 .roster::-webkit-scrollbar-thumb { background: #6b9297; border-radius: 4px; }
-.roster-item {
-  min-width: 0;
-  padding: 8px;
-  text-align: left;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 7px;
-  align-items: center;
-  position: relative;
-}
-.roster-item img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-.roster-item span {
-  font:
-    600 14px Inter,
-    sans-serif;
-}
-.roster-item.chosen {
-  border-color: #709491;
-  background: #25413f;
-}
-.roster-item.editing {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.roster-item small {
-  font-size: 10px;
-}
 .build-heading {
   display: flex;
   justify-content: space-between;
@@ -673,11 +640,6 @@ footer {
 .map-goal rect { fill: #245269; stroke: #75c6e7; stroke-width: .045; }
 .map-entry path,.map-goal path { fill: none; stroke: white; stroke-width: .07; stroke-linejoin: round; }
 .legend { flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 16px; font-size: 11px; }
-.squad-section { border-top: 1px solid var(--hairline); padding: 12px 0; }
-#squad-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.squad-chip { display: flex; align-items: center; gap: 7px; padding: 3px 8px 3px 3px; background: var(--paper); color: var(--ink); font-size: 12px; }
-.squad-chip img { width: 32px; height: 32px; object-fit: cover; background: var(--control); }
-.squad-editor { margin-top: 14px; padding: 14px; background: var(--paper); }
 .field-manual { border-top: 1px solid var(--hairline); padding: 10px 0; font-size: 12px; color: var(--muted); }
 .field-manual summary { cursor: pointer; padding: 5px 0; }
 .field-manual p { max-width: 62ch; padding: 6px 0; line-height: 1.65; }
@@ -708,8 +670,6 @@ footer {
   .brief-title { gap: 8px; }
   #start { gap: 7px; padding: 7px 10px; }
   .map-surface { padding: 10px; height: clamp(150px, 24dvh, 240px); }
-  .squad-chip { gap: 4px; padding-right: 6px; }
-  .squad-chip img { width: 26px; height: 26px; }
 }
 .command[data-alive="false"]:not(.expanded) { inset: auto auto calc(var(--shelf-height) + 58px) max(12px,env(safe-area-inset-left)); display: flex; flex-direction: row; align-items: center; gap: 10px; width: auto; max-width: 48%; padding: 4px 8px; background: #142127e8; }
 .command[data-alive="false"]:not(.expanded) :is(.operator-portrait,.inspector-close,.command-stats,.operator-tabs,.command-copy,.operator-heading img) { display: none; }
