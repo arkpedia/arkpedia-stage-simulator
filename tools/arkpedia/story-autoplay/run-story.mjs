@@ -17,6 +17,8 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 if (!args.account) throw Error('--account <arkpedia backup json> is required');
 const robustRuns = Number(args.robust ?? 4), reactionMax = Number(args.reaction ?? 0.5);
 const attempts = Number(args.attempts ?? 16), verbose = !!args.verbose, searchBudget = Number(args.search ?? 60);
+// --robust-search n: extra local-search tries (each plays four battles) for a clear that fails on other seeds.
+const robustSearch = Number(args["robust-search"] ?? 15);
 const out = args.out ?? '.cache/story-autoplay/results.json';
 const manifest = JSON.parse(readFileSync(new URL('../../../data/arkpedia-library.json', import.meta.url)));
 const isNormalMain = e => e.mode === 'main' && !/_(challenge_mode|adverse_environment|six_star)$/.test(e.id) && !/^tr-/.test(e.id);
@@ -103,12 +105,38 @@ for (const entry of stages) {
     }
     // Robustness: the same plan by hand (reaction delays) and with other battle seeds.
     if (best?.reason === 'cleared' && bestRun && robustRuns > 0) {
-      const replay = (seed, reaction) => { const r = play(bestRun.prepared.make(seed), bestRun.plan, { devices: bestRun.devices, maxTime, reaction }); return r.reason === 'cleared' ? r.leaked : r.reason; };
-      const seeds = [], timing = [];
-      for (let k = 0; k < robustRuns; k++) seeds.push(replay(2 + k, null));
-      for (let k = 0; k < robustRuns; k++) timing.push(replay(1, { rng: mulberry(7000 + k), max: reactionMax }));
+      const robustness = run => {
+        const replay = (seed, reaction) => { const r = play(run.prepared.make(seed), run.plan, { devices: run.devices, maxTime, reaction }); return r.reason === 'cleared' ? r.leaked : r.reason; };
+        const seeds = [], timing = [];
+        for (let k = 0; k < robustRuns; k++) seeds.push(replay(2 + k, null));
+        for (let k = 0; k < robustRuns; k++) timing.push(replay(1, { rng: mulberry(7000 + k), max: reactionMax }));
+        return { seeds, timing, passed: [...seeds, ...timing].filter(x => typeof x === 'number').length };
+      };
+      let robust = robustness(bestRun);
+      // A fragile clear (fewer than 3 in 4 seeds hold): search on from it, scoring each plan by its worst run over
+      // seed 1, two other seeds and one run with player delay. Those seeds and delays are not the ones scored above,
+      // so the robustness reported stays an independent check.
+      if (robustSearch > 0 && robust.seeds.filter(x => typeof x === 'number').length < robustRuns * 0.75) {
+        const { prepared, devices } = bestRun;
+        const worst = p => {
+          const runs = [play(prepared.make(1), p, { devices, maxTime }), play(prepared.make(11), p, { devices, maxTime }),
+            play(prepared.make(12), p, { devices, maxTime }), play(prepared.make(1), p, { devices, maxTime, reaction: { rng: mulberry(9000), max: reactionMax } })];
+          for (const r of runs) delete r.leakedIds;
+          return runs.reduce((a, b) => fitness(b) < fitness(a) ? b : a);
+        };
+        const out = improvePlan(prepared.make(1), rec, bestRun.plan, prepared.data, worst, { budget: robustSearch, rng: mulberry(17) });
+        const first = play(prepared.make(1), out.plan, { devices, maxTime }); delete first.leakedIds;
+        const candidate = { plan: out.plan, prepared, devices };
+        const again = first.reason === 'cleared' && out.plan !== bestRun.plan ? robustness(candidate) : null;
+        if (verbose) console.log('  robust search', entry.id, out.tries, 'passed', robust.passed, '->', again?.passed ?? '-');
+        if (again && (again.passed > robust.passed || again.passed === robust.passed && first.leaked < best.leaked)) {
+          first.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`); first.plan = compactPlan(out.plan); first.devices = devices;
+          first.searched = (best.searched ?? 0) + out.tries; first.robustSearched = true;
+          best = first; bestRun = candidate; robust = again;
+        }
+      }
       const score = runs => `${runs.filter(x => typeof x === 'number').length}/${runs.length}`;
-      best.robustSeeds = score(seeds); best.robustTiming = score(timing); best.robustRuns = { seeds, timing };
+      best.robustSeeds = score(robust.seeds); best.robustTiming = score(robust.timing); best.robustRuns = { seeds: robust.seeds, timing: robust.timing };
     }
   } catch (error) {
     best = { reason: 'crash', error: String(error?.stack ?? error).split('\n').slice(0, 4).join(' | ') };

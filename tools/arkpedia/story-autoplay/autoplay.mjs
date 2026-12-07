@@ -91,10 +91,20 @@ export function recon(battle, { maxTime = 900 } = {}) {
   const sample = 0.25; let next = 0;
   const leaked = new Map();
   battle.on('enemyLeak', ({ enemy }) => leaked.set(enemy.id, battle.time));
+  // Hazard: seconds each tile spends inside a pollution field (Twigs That Crave, Witherer death zones). An operator
+  // there takes pure damage every second, so the planner avoids those tiles.
+  const hazard = new Map(), { r0, r1, c0, c1 } = battle.rect;
   while (!battle.finished && battle.time < maxTime) {
     battle.step();
     if (battle.time < next) continue;
     next += sample;
+    for (const zone of battle._corruptionZones ?? []) {
+      if (battle.time >= zone.until) continue;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const inside = zone.contains ? zone.contains({ x: c, y: r }) : Math.hypot(c - zone.x, r - zone.y) <= zone.r + 1e-9;
+        if (inside) hazard.set(key(r, c), (hazard.get(key(r, c)) ?? 0) + sample);
+      }
+    }
     for (const e of battle.enemies) {
       if (!e.alive || e.hidden) continue;
       const r = Math.round(e.y), c = Math.round(e.x), k = key(r, c), fly = e.motion === 'FLY';
@@ -118,7 +128,7 @@ export function recon(battle, { maxTime = 900 } = {}) {
     const end = tr.tiles.at(-1)?.[1] ?? 0;
     for (const [k, t] of tr.tiles) remaining.set(k, Math.min(remaining.get(k) ?? Infinity, end - t));
   }
-  return { traffic, first, tracks, remaining, duration: battle.time, total: tracks.size };
+  return { traffic, first, tracks, remaining, hazard, duration: battle.time, total: tracks.size };
 }
 
 const ROLE = { PIONEER: 'vanguard', TANK: 'blocker', WARRIOR: 'blocker', SNIPER: 'ranged', CASTER: 'ranged', MEDIC: 'medic', SUPPORT: 'support', SPECIAL: 'special' };
@@ -220,6 +230,8 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
   if (legacy) laneBy = 'spawn';
   const grid = battle.grid, rect = battle.rect, taken = new Set(), plan = [];
   const jitter = () => (rng ? 0.8 + rng() * 0.4 : 1);
+  // Tiles inside a pollution field most of the battle score far lower (the legacy planner ignores them).
+  const safe = k => legacy ? 1 : 1 - 0.85 * Math.min(1, (recon.hazard?.get(k) ?? 0) / Math.max(60, recon.duration * 0.25));
   const tiles = [];
   for (let r = rect.r0; r <= rect.r1; r++) for (let c = rect.c0; c <= rect.c1; c++) tiles.push([r, c, grid.tile(r, c)]);
   const tileAt = new Map(tiles.map(([r, c, t]) => [key(r, c), [r, c, t]]));
@@ -281,7 +293,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
       if (!gain) continue;
       // Block where enemies still have to walk a little (>=1.5s) but early enough to be reachable in time.
       const margin = (rem < 1.5 ? 0.3 : 1 + Math.min(rem, 12) / 24) * (reach < ready ? 0.1 : 1);
-      const score = (gain + tr.enemies.size * 0.25) * margin * jitter();
+      const score = (gain + tr.enemies.size * 0.25) * margin * safe(k) * jitter();
       if (!best || score > best.score) best = { r, c, k, score, ids: tr.enemies, rem };
     }
     if (!best) return false;
@@ -342,7 +354,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
           let score = 0;
           for (const k of rangeKeysFor(rec, r, c, d)) { const rem = lane.tiles.get(k); if (rem != null) score += 1 + Math.min(rem, 20) / 10; }
           if (!score) continue;
-          score = score * (1 + (rec.stats.atk ?? 0) / 1000) * jitter();
+          score = score * (1 + (rec.stats.atk ?? 0) / 1000) * safe(key(r, c)) * jitter();
           if (!best || score > best.score) best = { s, r, c, d, score };
         }
       }
@@ -364,7 +376,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
           let lw = 1; if (focus?.size) for (const id of tr.enemies) { const lk = laneOfId.get(id); if (lk && focus.has(lk)) { lw = 1 + focus.get(lk) / 2; break; } }
           score += (tr.ground + tr.air * 2) * (blockWeight.get(k) ?? 1) * lw;
         }
-        score *= jitter();
+        score *= safe(key(r, c)) * jitter();
         if (!best || score > best.score) best = { r, c, d, score };
       }
     }
@@ -379,7 +391,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
     for (const [r, c, t] of tiles) {
       if (taken.has(key(r, c)) || !deployable(s.op.position, t)) continue;
       for (const d of DIRS) {
-        const score = rangeKeysFor(rec, r, c, d).filter(k => allies.has(k)).length * jitter();
+        const score = rangeKeysFor(rec, r, c, d).filter(k => allies.has(k)).length * safe(key(r, c)) * jitter();
         if (!best || score > best.score) best = { r, c, d, score };
       }
     }
@@ -415,6 +427,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
               if (inRange.has(t.tiles[i][0])) hit += Math.max(0, t.tiles[i + 1][1] - Math.max(ready, t.tiles[i][1]));
             if (hit > 0) { damage += Math.min(hp, hit * dps); hits.push([t, hit * dps]); }
           }
+          damage *= safe(key(r, c));
           if (damage && (!spot || damage > spot.damage)) spot = { p, r, c, d, damage, hits };
         }
       }
@@ -560,7 +573,8 @@ export function improvePlan(battle, recon, plan, data, evaluate, { budget = 40, 
     && (pos === 'RANGED' || recon.traffic.has(key(r, c)))));
   let best = plan, bestRes = evaluate(plan), bestFit = fitness(bestRes), tries = 0;
   if (!plan.length) return { plan, res: bestRes, tries };
-  while (tries++ < budget && bestRes.reason !== 'cleared') {
+  // A clear that leaks keeps searching: fewer leaks is a three-star clear and leaves more margin for a player's timing.
+  while (tries++ < budget && !(bestRes.reason === 'cleared' && !bestRes.leaked)) {
     const next = best.map(p => ({ ...p })); next.laneOfId = best.laneOfId;
     const i = Math.floor(rng() * next.length), p = next[i], roll = rng();
     if (roll < 0.5) {
