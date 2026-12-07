@@ -64,6 +64,20 @@ test('real chapter stages release full-strength uncounted Rot Eaters and wait fo
     assert.deepEqual(b.errors, []);
   }
 });
+test('live Twigs hold the final victory but not a wave (victoria_camp_r_19)', async () => {
+  const context = await loadContentContext(), plan = await planStage(context, 'victoria_camp_r_19', { waves: true });
+  const b = new StandardBattle({ ...context.mvp, stage: plan.stage, enemies: { ...context.mvp.enemies, ...plan.stage.enemies } },
+    { operators: [defaultBuild(context.mvp.operators.char_123_fang)] });
+  b.on('enemySpawn', ({ enemy }) => b.after(.05, () => b.kill(enemy)));
+  b.start(); const w = b.stageWaveScheduler;
+  while (w.wave === 0 && b.time < 600) b.step();
+  // Wave 0 ends once its enemies are gone (its last fragment is ~400 s in), while every Twigs device still stands.
+  assert.equal(w.wave, 1); assert.ok(b.time < 450, `wave 1 started at ${b.time}`);
+  const twigs = b.enemies.filter(e => e.kind === 'device' && e.alive);
+  assert.ok(twigs.length > 0 && twigs.every(t => b._sched.some(s => s.owner === t && s.holdsBattle && !s.cancelled)));
+  assert.equal(b.finished, false);
+  assert.deepEqual(b.errors, []);
+});
 test('original Twigs overrides normalize case, preserve defaults and bind the correct death route', () => {
   const p = { alias: 'twig', hidden: false, position: { row: 3, col: 4 },
     inst: { characterKey: 'trap_086_larva', level: 1, phase: 'PHASE_0', favorPoint: 0, potentialRank: 0 },

@@ -144,6 +144,9 @@ export class StageWaveScheduler {
     if (timer.cancelled || !timer.holdsBattle) return false;
     const membership = this.managed.get(timer);
     if (membership) return membership.wave === this.wave && !membership.dontBlockWave;
+    // A stage device is outside every wave (blocksWave skips its body too): its own clocks, such as Twigs That
+    // Crave's progress check, may hold the final victory but never a wave.
+    if (timer.owner?.kind === 'device' && !this.membership(timer.owner)) return false;
     return !timer.owner || this.belongsToWave(timer.owner) && !this.membership(timer.owner)?.dontBlockWave;
   }
   /** Advance at most one state. The caller alternates transitions and actual
