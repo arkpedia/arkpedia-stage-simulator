@@ -8,7 +8,8 @@
 //   _maxAnimScale when that is >= 0 (AbstractAnimatedAbility.UpdatePlaybackSpeed).
 // data/arkpedia-operator-attack-clocks.json keeps only abilities that wait for a
 // single OnAttack event without pre-delay (tools/arkpedia/extract-operator-attack-clocks.py).
-// Operators whose own kit already times its attack keep that kit. Skill attacks that
+// Operators whose own kit already times its attack keep that kit, including controllers that
+// release their hit through forceAttack / launchAttack (selfTimed). Skill attacks that
 // replace the attack profile also keep their existing release, since they play
 // other clips.
 import table from '../../../data/arkpedia-operator-attack-clocks.json' with { type: 'json' };
@@ -34,8 +35,18 @@ export function installOperatorAttackClock(battle, unit, id) {
   const clock = OPERATOR_ATTACK_CLOCKS[id];
   if (!clock || unit.profile.windup != null) return false;
   unit.profile.windup = (b, u) => {
-    if (!b.nativeCombat || u.skill?.attackOverride?.()) return 0;
+    if (!b.nativeCombat || u.skill?.attackOverride?.() || selfTimed(u.profile)) return 0;
     return attackReleaseDelay(clock, u.s.interval);
   };
   return true;
+}
+
+/**
+ * A reviewed controller that plays its own attack clip and releases the hit through forceAttack / launchAttack
+ * (`noAttack` or an accepted launch) has already waited for its event: a second wind-up would defer the release past
+ * the controller's acceptance window and drop the hit.
+ */
+function selfTimed(p) {
+  return !!(p && (p.noAttack || p.requiresAcceptedLaunch || typeof p.launchAttack === 'function'
+    || typeof p.launchAreaAttack === 'function'));
 }

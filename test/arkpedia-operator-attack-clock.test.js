@@ -60,6 +60,22 @@ test('a newly deployed operator does not attack during its deployment clip in na
   assert.ok(b.time - start >= born + attackReleaseDelay(clocks.clocks[VANILLA], u.s.interval) - 1e-6);
 });
 
+test('a controller that releases its own hit through forceAttack is not delayed a second time in native combat', () => {
+  // Shu's controller plays Attack_1 and accepts the release only inside its forceAttack call.
+  const SHU = 'char_2025_shu';
+  const b = new StandardBattle(mvp, {operators:[defaultBuild(mvp.operators[SHU])]}, {nativeCombat:true});
+  b.setViewport('fullscreen-workspace');
+  b.addDp('arkpedia', 99);
+  const u = b.deployOperator(SHU, 2, 7, 'RIGHT');
+  const target = b.spawnEnemy('enemy_1007_slime', {pos:[2,7]});
+  Object.assign(target.base, {maxHp:100000, def:0, atk:0}); target.markDirty(); target.hp = target.s.maxHp;
+  const start = b.time;
+  while (target.hp === target.s.maxHp && b.time < start + 10) b.step();
+  assert.ok(target.hp < target.s.maxHp, 'Shu hits the enemy she blocks');
+  assert.equal(u.profile.windup(b, u), 0);
+  assert.deepEqual(b.errors, []);
+});
+
 test('legacy combat keeps the immediate release', () => {
   assert.ok(firstHitDelay(false).delay <= 2 / 30);
 });

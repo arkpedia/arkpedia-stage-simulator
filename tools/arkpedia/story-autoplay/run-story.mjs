@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3]
+// Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3|--modes daily,campaign]
 //        [--attempts 16] [--out .cache/story-autoplay/results.json] [--shard 0/4] [--verbose]
 // Plays normal-mode main story stages headlessly with squads drawn from the account export.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -16,7 +16,9 @@ const attempts = Number(args.attempts ?? 16), verbose = !!args.verbose, searchBu
 const out = args.out ?? '.cache/story-autoplay/results.json';
 const manifest = JSON.parse(readFileSync(new URL('../../../data/arkpedia-library.json', import.meta.url)));
 const isNormalMain = e => e.mode === 'main' && !/_(challenge_mode|adverse_environment|six_star)$/.test(e.id) && !/^tr-/.test(e.id);
-let stages = manifest.stages.filter(isNormalMain);
+// --modes daily,campaign: every stage of those library modes (farming stages, annihilation) instead of the story.
+const modes = args.modes ? new Set(String(args.modes).split(',')) : null;
+let stages = manifest.stages.filter(e => modes ? modes.has(e.mode) : isNormalMain(e));
 if (args.stages) { const want = new Set(String(args.stages).split(',')); stages = manifest.stages.filter(e => want.has(e.id)); }
 if (args.chapters) {
   const [lo, hi] = String(args.chapters).split('-').map(Number);
@@ -38,9 +40,11 @@ for (const entry of stages) {
   try {
     const info = await stageInfo(session, entry.id);
     const focus = new Map(), bestAttempts = [null, null];
+    // Annihilation (campaign) maps run 400+ enemies over far more than the story's 20 minutes.
+    const campaign = entry.mode === 'campaign', maxTime = campaign ? 3600 : 1200, probeTime = campaign ? 3600 : 900;
     // Recon does not depend on the squad: run it once per stage.
     const first = info.fixed ? [] : chooseSquad(session, info, {});
-    const rec = recon((await prepareStage(session, entry.id, first.map(s => s.build))).make(1));
+    const rec = recon((await prepareStage(session, entry.id, first.map(s => s.build))).make(1), { maxTime: probeTime });
     const tracks = [...rec.tracks.values()], airShare = tracks.length ? tracks.filter(t => t.fly).length / tracks.length : 0;
     // Early pressure: two or more spawn-to-goal lanes (or fliers) arriving within 40 s favour cheap squads on odd attempts.
     const earlyLanes = new Set(tracks.filter(t => t.tiles.length && t.tiles.at(-1)[1] < 40).map(t => t.fly ? 'air' : `${t.tiles[0][0]}>${t.home}`));
@@ -65,7 +69,7 @@ for (const entry of stages) {
         plan = makePlan(probe, rec, fixedSquad, prepared.data, { rng, focus, laneBy, legacy });
       } else plan = makePlan(prepared.make(1), rec, squad, prepared.data, { rng, focus, laneBy, legacy });
       const battle = prepared.make(1);
-      const res = play(battle, plan, { devices: a % 3 !== 2 });
+      const res = play(battle, plan, { devices: a % 3 !== 2, maxTime });
       // Leaked lanes get more coverage next time.
       for (const id of res.leakedIds) { const lane = plan.laneOfId?.get(id); if (lane) focus.set(lane, (focus.get(lane) ?? 0) + 1); }
       delete res.leakedIds;
@@ -83,7 +87,7 @@ for (const entry of stages) {
     for (const bestAttempt of bestAttempts) {
       if (best?.reason === 'cleared' || best?.reason === 'unfinished' || !bestAttempt || searchBudget <= 0) continue;
       const { prepared, devices } = bestAttempt;
-      const evaluate = p => { const r = play(prepared.make(1), p, { devices, maxTime: 900 }); delete r.leakedIds; return r; };
+      const evaluate = p => { const r = play(prepared.make(1), p, { devices, maxTime: probeTime }); delete r.leakedIds; return r; };
       const out = improvePlan(prepared.make(1), rec, bestAttempt.plan, prepared.data, evaluate, { budget: searchBudget });
       out.res.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
       out.res.searched = out.tries;

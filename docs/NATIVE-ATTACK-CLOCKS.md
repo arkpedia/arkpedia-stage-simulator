@@ -56,7 +56,11 @@ not changed by this gate.
 * Operators (`content/arkpedia-operator-attack-clock.js`): a regular operator
   whose kit did not time its own attack gets `profile.windup`. Skill attacks
   that replace the attack profile keep their existing release, since they play
-  other clips.
+  other clips. Reviewed controllers that play their own clip and release the
+  hit through `forceAttack` / `launchAttack` (`noAttack`,
+  `requiresAcceptedLaunch`; 65 of the clocked operators, e.g. Shu, Mudrock,
+  Pepe) get no wind-up: they already waited for the event, and a second delay
+  would fall outside their acceptance window and drop the hit.
 * Enemies (`ai.js` `attackStand`, `enemyStrikeDelay`): the swing starts when
   the cooldown ends and a target is in reach; the strike follows after the
   wind-up. Stun, fear, disarm or a control epoch change cancel an unreleased
