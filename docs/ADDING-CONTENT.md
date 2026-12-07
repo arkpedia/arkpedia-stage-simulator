@@ -138,6 +138,11 @@ replacement is atomic; rerunning completes an interrupted snapshot refresh.
 The renderer uses the model's own asset pin and replaces a temporary marker when
 streaming finishes. No per-stage copy or code branch is needed.
 
+An enemy of an available stage that has no model must be listed in
+`data/arkpedia-enemy-artwork-gaps.json` with one of its reasons;
+`test/arkpedia-enemy-artwork-coverage.test.js` fails otherwise, and also when a
+listed enemy has gained a model. Remove the entry when you register the body.
+
 Device bodies follow the same process with
 `extract-native-device-models.py --ids <JSON-array> --out <directory>` and
 `device-artwork.mjs --commit <SHA> --ids <JSON-array> --write`. The separate

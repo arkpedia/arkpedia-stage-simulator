@@ -25,6 +25,10 @@ try {
   page.on('response',r=>{if(r.url().includes('/models/')&&r.status()>=400)failures.push({url:r.url(),status:r.status()});});
   page.on('requestfailed',r=>{if(r.url().includes('/models/'))failures.push({url:r.url(),error:r.failure()?.errorText});});
   await page.goto(origin+'/arkpedia/?experimental=1&snapshot=1',{waitUntil:'domcontentloaded'});
+  // The client loads its graphics library only when a battle starts; a gallery needs it at once.
+  await page.evaluate(async()=>{for(const src of ['/vendor/pixi.min.js','/vendor/pixi-spine.js']){
+   if(src.includes('spine')?globalThis.PIXI?.spine:globalThis.PIXI)continue;
+   await new Promise((done,fail)=>{const e=document.createElement('script');e.src=src;e.onload=done;e.onerror=()=>fail(Error('Cannot load '+src));document.head.append(e);});}});
   await page.waitForFunction(()=>globalThis.PIXI?.spine?.Spine);
   await page.evaluate(async()=>{
    const data=await(await fetch('/data/arkpedia-mvp.json')).json();
