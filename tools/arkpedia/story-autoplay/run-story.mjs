@@ -27,6 +27,8 @@ if (args.chapters) {
   const [lo, hi] = String(args.chapters).split('-').map(Number);
   stages = stages.filter(e => { const m = /^(\d+)-/.exec(e.id); return m && +m[1] >= lo && +m[1] <= (hi ?? lo); });
 }
+// The plan as replayable data (guide.mjs): deploy order, tiles, facing and each operator's build.
+const compactPlan = plan => plan.map(p => ({ id: p.id, r: p.r, c: p.c, dir: p.dir, role: p.role, build: p.build }));
 const chapterOf = id => { const m = /^(?:[a-z]+)?(\d+)-(\d+)/.exec(id); return m ? [+m[1], +m[2]] : [99, 0]; };
 stages.sort((a, b) => { const [x, y] = chapterOf(a.id), [u, v] = chapterOf(b.id); return x - u || y - v || a.id.localeCompare(b.id); });
 // --shard i/n: every n-th stage from i (0-based), to run several processes side by side.
@@ -76,7 +78,7 @@ for (const entry of stages) {
       // Leaked lanes get more coverage next time.
       for (const id of res.leakedIds) { const lane = plan.laneOfId?.get(id); if (lane) focus.set(lane, (focus.get(lane) ?? 0) + 1); }
       delete res.leakedIds;
-      res.squad = plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`); if (economy) res.economy = true;
+      res.squad = plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`); res.plan = compactPlan(plan); res.devices = a % 3 !== 2; if (economy) res.economy = true;
       tries.push(res);
       const better = (x, y) => (x.reason === 'cleared') !== (y.reason === 'cleared') ? x.reason === 'cleared'
         : x.leaked !== y.leaked ? x.leaked < y.leaked : x.killed > y.killed;
@@ -92,7 +94,7 @@ for (const entry of stages) {
       const { prepared, devices } = bestAttempt;
       const evaluate = p => { const r = play(prepared.make(1), p, { devices, maxTime: probeTime }); delete r.leakedIds; return r; };
       const out = improvePlan(prepared.make(1), rec, bestAttempt.plan, prepared.data, evaluate, { budget: searchBudget });
-      out.res.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
+      out.res.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`); out.res.plan = compactPlan(out.plan); out.res.devices = devices;
       out.res.searched = out.tries;
       tries.push(out.res);
       if (fitness(out.res) > fitness(best)) { best = out.res; bestRun = { plan: out.plan, prepared, devices }; }

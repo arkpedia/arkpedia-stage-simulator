@@ -464,8 +464,8 @@ function useDevices(battle, log = null) {
   return used;
 }
 
-export function play(battle, plan, { maxTime = 1200, onStep = null, devices = true, reaction = null } = {}) {
-  const pending = [...plan], leakedIds = [], log = [], waits = new Map(), everDeployed = new Set();
+export function play(battle, plan, { maxTime = 1200, onStep = null, devices = true, reaction = null, log: sharedLog = null } = {}) {
+  const pending = [...plan], leakedIds = [], log = sharedLog ?? [], waits = new Map(), everDeployed = new Set();
   // With a reaction delay, an action becomes due a random time after it was first possible; the wait restarts if it
   // stops being possible.
   const due = key => {
