@@ -91,9 +91,11 @@ export function recon(battle, { maxTime = 900 } = {}) {
   const sample = 0.25; let next = 0;
   const leaked = new Map();
   battle.on('enemyLeak', ({ enemy }) => leaked.set(enemy.id, battle.time));
-  // Hazard: seconds each tile spends inside a pollution field (Twigs That Crave, Witherer death zones). An operator
+  // Hazard: seconds each tile spends inside a pollution field (Twigs That Crave, Witherer death zones, Originium
+  // pollution), weighted by damage. An operator
   // there takes pure damage every second, so the planner avoids those tiles.
   const hazard = new Map(), { r0, r1, c0, c1 } = battle.rect;
+  const bombPaths = new Map();
   while (!battle.finished && battle.time < maxTime) {
     battle.step();
     if (battle.time < next) continue;
@@ -105,8 +107,33 @@ export function recon(battle, { maxTime = 900 } = {}) {
         if (inside) hazard.set(key(r, c), (hazard.get(key(r, c)) ?? 0) + sample);
       }
     }
+    // Originium pollution (toxic tiles, Chimera and storm auras) can be far stronger, such as chapter 14's 200 true
+    // damage a second: weigh each source by its damage per second against the Twigs' 50.
+    for (const src of battle._originiumPollution?.values() ?? []) {
+      if (src.owner && !(src.owner.alive && src.owner.deployed && !src.owner.hidden)) continue;
+      const weight = sample * Math.max(0.5, (src.damage ?? 50) / (src.interval || 1) / 50);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const probe = { x: c, y: r, side: 'ally', kind: 'operator', alive: true, deployed: true, isFlying: false, s: { flags: {} }, def: {} };
+        let inside = false; try { inside = src.contains(probe); } catch { inside = false; }
+        if (inside) hazard.set(key(r, c), (hazard.get(key(r, c)) ?? 0) + weight);
+      }
+    }
+    // Explosives Loading Points (chapter 13): send every bomb when ready and keep its carrier hit, as a guarding
+    // operator would, so the bomb runs its whole route; its tiles are where a guard must reach the carrier.
+    const loaders = battle.stageBombLoaders;
+    if (loaders?.entries?.size) {
+      for (const [id, d] of loaders.entries) {
+        try { if (!loaders.error(id)) loaders.activate(id); } catch { /* not ready */ }
+        const bomb = d.bomb; if (!bomb?.alive) continue;
+        const ab = bomb.mem?.ab?.list?.find(x => typeof x.carrierHit === 'function');
+        if (ab) ab.carrierHit(battle, bomb, ab);
+        const path = bombPaths.get(id) ?? new Set(); bombPaths.set(id, path);
+        path.add(key(Math.round(bomb.y), Math.round(bomb.x)));
+      }
+    }
     for (const e of battle.enemies) {
       if (!e.alive || e.hidden) continue;
+      if (e.mem?.bombMain) continue; // a bomb's carrier is no lane
       const r = Math.round(e.y), c = Math.round(e.x), k = key(r, c), fly = e.motion === 'FLY';
       const t = traffic.get(k) ?? { ground: 0, air: 0, hp: 0, enemies: new Set(), airEnemies: new Set() };
       if (fly) { t.air += sample; t.airEnemies.add(e.id); } else { t.ground += sample; t.enemies.add(e.id); }
@@ -128,7 +155,7 @@ export function recon(battle, { maxTime = 900 } = {}) {
     const end = tr.tiles.at(-1)?.[1] ?? 0;
     for (const [k, t] of tr.tiles) remaining.set(k, Math.min(remaining.get(k) ?? Infinity, end - t));
   }
-  return { traffic, first, tracks, remaining, hazard, duration: battle.time, total: tracks.size };
+  return { traffic, first, tracks, remaining, hazard, bombPaths, duration: battle.time, total: tracks.size };
 }
 
 const ROLE = { PIONEER: 'vanguard', TANK: 'blocker', WARRIOR: 'blocker', SNIPER: 'ranged', CASTER: 'ranged', MEDIC: 'medic', SUPPORT: 'support', SPECIAL: 'special' };
@@ -365,6 +392,35 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
     for (const id of lane.ids) blockedIds.add(id);
     plan.push({ ...best.s, r: best.r, c: best.c, dir: best.d, first: lane.arrival - 0.5, urgent: true, laneGuard: true });
   }
+  // Bomb guards (chapter 13): each Explosives Loading Point's bomb moves only while operators hit its carrier, and
+  // destroys the Bloodcalling Altar it reaches (ending its Boneguard rebirths). Up to three ranged operators per bomb
+  // route cover as much of it as they can: a bomb at 0 SP cannot start, so its first two tiles count triple, and the
+  // last three (next to the Altar) double; they are the first
+  // ranged operators deployed after the lane defenders.
+  if (!legacy) for (const path of recon.bombPaths?.values() ?? []) {
+    const order = [...path], open = new Set(order);
+    const weight = new Map(order.map((k, i) => [k, i < 2 ? 3 : i >= order.length - 3 ? 2 : 1]));
+    for (let g = 0; g < 3 && open.size && ranged.length && order.length >= 2; g++) {
+      let best = null;
+      for (const s of ranged) {
+        const rec = record(s);
+        for (const [r, c, t] of tiles) {
+          if (taken.has(key(r, c)) || !deployable('RANGED', t)) continue;
+          for (const d of DIRS) {
+            const reach = rangeKeysFor(rec, r, c, d).filter(k => open.has(k));
+            if (!reach.length) continue;
+            const score = reach.reduce((n, k) => n + weight.get(k), 0) * safe(key(r, c)) * jitter();
+            if (!best || score > best.score) best = { s, r, c, d, score, reach };
+          }
+        }
+      }
+      if (!best || (g > 0 && best.reach.length < 2)) break;
+      for (const k of best.reach) open.delete(k);
+      taken.add(key(best.r, best.c));
+      ranged.splice(ranged.indexOf(best.s), 1);
+      plan.push({ ...best.s, r: best.r, c: best.c, dir: best.d, first: Infinity, bombGuard: true });
+    }
+  }
   for (const s of ranged) {
     const rec = record(s); let best = null;
     for (const [r, c, t] of tiles) {
@@ -444,7 +500,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
   }
   // Order: urgent entries (lane blockers, anti-air) by arrival, then ranged DPS, medic, then the rest.
   const urgent = plan.filter(p => p.urgent).sort((a, b) => a.first - b.first);
-  const rangedPlan = plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && !p.urgent);
+  const rangedPlan = plan.filter(p => p.op.position !== 'MELEE' && p.role !== 'medic' && !p.urgent).sort((a, b) => Number(!!b.bombGuard) - Number(!!a.bombGuard));
   const medicPlan = plan.filter(p => p.role === 'medic');
   const reinforce = plan.filter(p => p.op.position === 'MELEE' && !p.urgent);
   const ordered = [...urgent];
@@ -487,6 +543,9 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
     return battle.time + 1e-9 >= waits.get(key);
   };
   battle.on('enemyLeak', ({ enemy }) => leakedIds.push(enemy.id));
+  // Deaths per planned operator: the local search moves the ones that keep falling.
+  const deaths = {}, planned = new Set(plan.map(p => p.id));
+  battle.on('death', ({ unit }) => { if (unit?.side !== 'ally') return; const id = [...planned].find(k => battle.bench[k]?.unit === unit); if (id) deaths[id] = (deaths[id] ?? 0) + 1; });
   let deviceUses = 0;
   const deployedAt = new Map();
   let lastKills = -1, lastProgressAt = 0;
@@ -550,7 +609,7 @@ export function play(battle, plan, { maxTime = 1200, onStep = null, devices = tr
     reason: battle.finished ? battle.reason : 'unfinished', time: +battle.time.toFixed(2), killed: battle.killed, total: battle.total,
     leaked: battle.leakedCount, life: battle.life, errors: battle.errors?.length ?? 0, errorSamples: (battle.errors ?? []).slice(0, 3),
     stalledFor: +(battle.time - lastProgressAt).toFixed(1), deployed: plan.length - pending.length,
-    deviceUses, leakedIds, anomalies, log,
+    deviceUses, leakedIds, anomalies, log, deaths,
   };
 }
 
@@ -576,7 +635,15 @@ export function improvePlan(battle, recon, plan, data, evaluate, { budget = 40, 
   // A clear that leaks keeps searching: fewer leaks is a three-star clear and leaves more margin for a player's timing.
   while (tries++ < budget && !(bestRes.reason === 'cleared' && !bestRes.leaked)) {
     const next = best.map(p => ({ ...p })); next.laneOfId = best.laneOfId;
-    const i = Math.floor(rng() * next.length), p = next[i], roll = rng();
+    // Half the time, mutate an operator that died in the best run (weighted by deaths): its tile or order is the
+    // likeliest weak point.
+    const fallen = next.map((q, at) => [at, bestRes.deaths?.[q.id] ?? 0]).filter(([, n]) => n > 0);
+    let i = Math.floor(rng() * next.length);
+    if (fallen.length && rng() < 0.5) {
+      let pick = rng() * fallen.reduce((s, [, n]) => s + n, 0);
+      for (const [at, n] of fallen) { pick -= n; if (pick <= 0) { i = at; break; } }
+    }
+    const p = next[i], roll = rng();
     if (roll < 0.5) {
       const options = useful.get(p.op.position === 'MELEE' ? 'MELEE' : 'RANGED') ?? [];
       const taken = new Set(next.filter(q => q !== p).map(q => key(q.r, q.c)));
