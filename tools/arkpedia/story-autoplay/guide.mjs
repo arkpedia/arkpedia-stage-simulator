@@ -7,7 +7,7 @@
 // Usage: node tools/arkpedia/story-autoplay/guide.mjs --account <backup.json> --results <sweep.json>
 //          [--stages 0-1,1-7] [--out .cache/story-autoplay/guide]
 // Only results carrying a `plan` (run-story.mjs stores one) can be replayed.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createSession, prepareStage, play } from './autoplay.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -71,7 +71,9 @@ function buildCell(build, stageOps) {
   return { op, skill, module };
 }
 
-const index = [];
+const indexLine = (id, res, same) => { const entry = entries.get(id);
+  return `<li><a href="${id}.html">${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</a> ${res.robustSeeds ? `· seeds ${res.robustSeeds} · timing ${res.robustTiming}` : ''}${same ? '' : ' · <b>replay differs</b>'}</li>`; };
+const index = new Map();
 for (const id of stages) try {
   const res = results[id], entry = entries.get(id);
   const prepared = await prepareStage(session, id, res.plan.map(p => p.build));
@@ -107,10 +109,18 @@ Deploy in this order as soon as you have the DP; times are when the simulator di
 <p>Map: <span style="color:#c43c3c">■</span> spawn, <span style="color:#3b6fd1">■</span> goal, grey: melee tiles, light: ranged tiles; red dots: enemies; the line shows the facing.</p>
 <h2>Steps</h2><ol>${steps}</ol></body></html>`;
   writeFileSync(`${out}/${id}.html`, html);
-  index.push(`<li><a href="${id}.html">${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</a> ${res.robustSeeds ? `· seeds ${res.robustSeeds} · timing ${res.robustTiming}` : ''}${same ? '' : ' · <b>replay differs</b>'}</li>`);
+  index.set(id, indexLine(id, res, same));
   console.log(id, replay.reason, `${log.length} actions`);
 } catch (error) {
   console.log(id, 'guide failed:', String(error?.message ?? error).slice(0, 160));
 }
+// The index lists every guide page in the folder, not only the stages written by this run.
+for (const [id, res] of Object.entries(results)) {
+  const page = `${out}/${id}.html`;
+  if (index.has(id) || res?.reason !== 'cleared' || !existsSync(page)) continue;
+  index.set(id, indexLine(id, res, !readFileSync(page, 'utf8').includes('This replay did not clear')));
+}
+const order = new Map(manifest.stages.map((e, i) => [e.id, i]));
+const lines = [...index].sort(([a], [b]) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9)).map(([, line]) => line);
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Clear guides</title></head>
-<body style="font:14px system-ui,sans-serif;max-width:900px;margin:24px auto"><h1>Clear guides</h1><ul>${index.join('')}</ul></body></html>`);
+<body style="font:14px system-ui,sans-serif;max-width:900px;margin:24px auto"><h1>Clear guides</h1><ul>${lines.join('')}</ul></body></html>`);
