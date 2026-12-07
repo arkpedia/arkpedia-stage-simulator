@@ -8,7 +8,7 @@ import {
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
 import { fitStorySquad, queueStorySquad, readStorySquad } from "./story-squad.js";
-import { briefingMap, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
+import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
 import { swipeFacing } from "/shared/arkpedia/placement.js";
@@ -214,7 +214,7 @@ function prep() {
   <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
   <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1></div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
   <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
-  <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>
+  <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
   <p class="error" id="prep-error" role="status" aria-live="polite"></p>
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
