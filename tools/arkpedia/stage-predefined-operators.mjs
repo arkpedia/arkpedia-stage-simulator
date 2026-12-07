@@ -47,6 +47,8 @@ export function compilePredefinedOperators(level, geometry, operators, rules = {
   if (!operators) throw Error('Missing predefined operator records');
   if (!cards.length && typeof level.options?.isTrainingLevel !== 'boolean') throw Error('Unknown predefined squad mode');
   const squadMode = cards.length || level.options?.isTrainingLevel ? 'fixed' : 'player';
+  // The input-card rune (15-19) keeps only stage-supplied cards: it needs the preset cards to stand in for the squad.
+  if (rules?.inputCardsDeleted && squadMode !== 'fixed') throw Error('Input cards deleted without a preset squad');
   const catalogue = catalogueFor({ operators }), ids = new Map(), keys = new Set();
   const entries = [...cards.map(p => ({ kind: 'card', p })), ...actors.map(p => ({ kind: 'actor', p }))].map(({ kind, p }) => {
     const raw = p.inst, id = raw?.characterKey, key = p.alias || id, op = operators[id];
@@ -60,7 +62,8 @@ export function compilePredefinedOperators(level, geometry, operators, rules = {
       || p.overrideSkillBlackboard != null || p.overrideTalents != null)
       throw Error(`Unsupported predefined operator override: ${id}`);
     const elite = typeof raw.phase === 'number' ? raw.phase : Number(String(raw.phase).replace('PHASE_', ''));
-    if (!Number.isSafeInteger(p.skillIndex) || p.skillIndex < -1 || (p.skillIndex === -1 && op.skills.length && op.rarity > 3))
+    // `skillIndex` -1 equips no skill, whatever the rarity (6-17's Amiya, Blaze and Greythroat arrive at E2 with none).
+    if (!Number.isSafeInteger(p.skillIndex) || p.skillIndex < -1)
       throw Error(`Unsupported predefined operator skill selection: ${id}`);
     const disableSkill = p.skillIndex === -1 && op.skills.length > 0;
     const skill = p.skillIndex === -1 ? op.skills[0] ?? null : op.skills[p.skillIndex];

@@ -63,6 +63,10 @@ export function installNativeStageRules(b, rules) {
       if (rules.enemyDynamicAbilities[e.defId]?.includes('invisible'))
         b.addBuff(e, { key: 'stage:invisible', flags: { stealth: true }, data: { stealthRestore: 3 } });
     });
+  // 15-19 character_not_withdrawable: every ally-side unit is NOT_WITHDRAWABLE while it stands (the player cannot retreat).
+  if (rules?.environmentBuffs?.includes('character_not_withdrawable')) b.on('deploy', ({ unit: u }) => {
+    if (u.side === 'ally' && u.alive && u.deployed) b.addBuff(u, { key: 'char_not_withdrawable', persist: true, flags: { noRetreat: true } });
+  });
   if (rules?.environmentBuffs?.includes('common_char_melee_built')) {
     b.stageExtraBattleInfo ??= {};
     b.stageExtraBattleInfo.melee_built = 0;

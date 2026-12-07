@@ -256,6 +256,10 @@ export function compileStageWaves(level, geometry, rules = {}, predefined = null
           if (random || action.count !== 1 || !predefined?.entries.some(e => e.key === action.key && e.kind === 'actor'))
             throw Error(`Unsupported scheduled withdrawal: ${action.key}`);
           activations.push({ key: action.key, offset, interval, count: 1, order, withdraw: true });
+        } else if (type === 'BATTLE_EVENTS') {
+          // 15-19: `battle_event_prts_error` reaches Mainline15PrtsManager's PrtsErrorMetaController, which only types
+          // PRTS error text and redraws the shown life count (AVGTypeWriterText, UILifePoint.UpdateData): no battle state.
+          if (action.key !== 'battle_event_prts_error' || random || action.count !== 1) throw Error(`Unsupported battle event: ${action.key}`);
         } else if (type !== 'SPAWN' && !presentation.has(type)) throw Error(`Unsupported scheduled action: ${type}`);
         actionCount += action.count;
         duration = Math.max(duration, span);

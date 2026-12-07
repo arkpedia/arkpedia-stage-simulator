@@ -154,6 +154,15 @@ export function nativeStageRuleReviewed(key, source = evidence) {
       && melee._succeedNodes.length === 1 && isLog(melee._succeedNodes[0])
       && melee._failNodes.length === 1 && all._succeedNodes.length === 1 && isLog(all._succeedNodes[0]) && all._failNodes === null;
   }
+  if (key === 'character_not_withdrawable') {
+    // 15-19: every ally-side unit carries NOT_WITHDRAWABLE (Torappu.AbnormalFlag 27) for as long as it stands.
+    const [p] = rows, [buff] = p?._buffs ?? [], opts = p?._options;
+    return rows.length === 1 && opts?.targetSide === 1 && opts.targetMotion === 3 && opts.targetCategory === 7
+      && Object.entries(opts).filter(([k]) => !['targetSide', 'targetMotion', 'targetCategory'].includes(k)).every(([, v]) => v === 0)
+      && p._buffs.length === 1 && passive(buff) && buff.buffKey === 'char_not_withdrawable' && buff.disableOverride === 1
+      && buff.attributes.abnormalFlags?.join() === '27' && emptyAttributes(buff.attributes, 'abnormalFlags')
+      && buff.blackboard.length === 0 && p._deckBuffs?.length === 0;
+  }
   if (key === 'deploy_damage') {
     const [p] = rows, [buff] = p?._buffs ?? [], opts = p?._options;
     const events = source.templates[key]?.eventToActions, [damage] = events?.ON_OWNER_POST_BORN ?? [];

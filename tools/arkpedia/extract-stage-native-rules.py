@@ -37,7 +37,8 @@ for group, keys in [('dynamicabilities', ['silenceimmue', 'invisible', 'stunimmu
                                      'common_apply_deploy_cost_post_delta', 'character_deploy_bleed', 'character_deploy_stun',
                                      'crisisv2_05_sp_recovery_down', 'crisisv2_05_stun_on_hit_by_print', 'crisisv2_05_withdraw_surrounded_character',
                                      'enemy_add_block_volume', 'enemy_status_resistance', 'crisisv2_05_trigger_branch_on_reach_exit',
-                                     'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times'])]:
+                                     'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times',
+                                     'character_not_withdrawable'])]:
     path = f'battle/prefabs/[uc]{group}.ab'
     raw, row = (CACHE / 'bundles' / path).read_bytes(), members[path]
     assert len(raw) == row['abSize'] and hashlib.md5(raw).hexdigest() == row['md5']

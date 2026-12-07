@@ -1,10 +1,10 @@
 {
   "combatStages": 3936,
-  "available": 1488,
-  "blocked": 2448,
+  "available": 1490,
+  "blocked": 2446,
   "componentObjects": 9956,
   "componentBytes": 25392099,
-  "manifestBytes": 1340787,
+  "manifestBytes": 1340914,
   "inlineStageBytes": 34469762,
   "referencedComponentBytes": 37950244,
   "priorities": [
@@ -23560,16 +23560,6 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Unsupported stage rune: level_input_card_delete",
-      "stages": [
-        "15-19"
-      ],
-      "soleReportedBlockerStages": [
-        "15-19"
-      ]
-    },
-    {
-      "kind": "stage-rules",
       "reason": "Invalid rune parameter: char_talent_blackb_assign.char",
       "stages": [
         "15-2"
@@ -23682,16 +23672,6 @@
       ],
       "soleReportedBlockerStages": [
         "4-10_challenge_mode"
-      ]
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator skill selection: char_002_amiya",
-      "stages": [
-        "6-17"
-      ],
-      "soleReportedBlockerStages": [
-        "6-17"
       ]
     },
     {

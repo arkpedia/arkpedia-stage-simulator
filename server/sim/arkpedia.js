@@ -570,7 +570,9 @@ export class StandardBattle extends Battle {
     const restriction = this.deploymentRestrictionError(id);
     if (restriction) return restriction;
     if (!fromSkill && entry.readyAt > this.time) return "Operator is still redeploying.";
-    if (this.deployedSlots() + this.deploymentSlotCost(id) > this.unitLimit)
+    // The unit limit gates the player's placements; a level's script still places its preset actors (6-17 is a
+    // training level with characterLimit 0 whose three operators are all ACTIVATE_PREDEFINED).
+    if (!predefined && this.deployedSlots() + this.deploymentSlotCost(id) > this.unitLimit)
       return "Deployment limit reached.";
     if (
       !Number.isInteger(row) ||

@@ -93,7 +93,7 @@ export function compileStageRules(source, receipt) {
   let enemySkillCooldownScale = 1;
   const enemySkillPeriodScoped = {}, enemySkillInitPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
-  let excludePredefinedTraps = false, predefinedDeckCards = false;
+  let excludePredefinedTraps = false, predefinedDeckCards = false, inputCardsDeleted = false;
   const enemyExcluding = [];
   const hiddenGroupsOff = new Set();
   const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, tokenCostAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
@@ -168,6 +168,14 @@ export function compileStageRules(source, receipt) {
       if (rune.blackboard?.length || cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) !== 1023 || !['ALL', 3].includes(rune.buildableMask))
         throw Error('Unsupported deck-card rune targeting');
       predefinedDeckCards = true; continue;
+    }
+    // 15-19: `Torappu.Battle.Runes.Internal.LInputCardDelete.PreprocessBattlePlayerData` (GameAssembly RVA 0xa3ffb0)
+    // rebuilds the player's two card lists (BattlePlayerData +0x18, +0x20) from only the cards whose flag at +0x91 is
+    // set, the stage-supplied ones: the player's own squad is removed and the preset cards remain. No parameters.
+    if (rune.key === 'level_input_card_delete') {
+      if (rune.blackboard?.length || rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask))
+        throw Error('Unsupported input-card rune targeting');
+      inputCardsDeleted = true; continue;
     }
     if (rune.key === 'env_system_new') {
       const keys = (rune.blackboard ?? []).filter(entry => entry.key === 'key');
@@ -496,6 +504,8 @@ export function compileStageRules(source, receipt) {
       continue;
     }
     if (rune.key === 'env_gbuff_new') {
+      // common_char_melee_built: a melee-built count; character_not_withdrawable (15-19): no ally may be retreated.
+      const ENVIRONMENT_BUFFS = ['common_char_melee_built', 'character_not_withdrawable'];
       const [entry] = rune.blackboard ?? [];
       if (entry?.key === 'key' && entry.value === 0 && ['periodic_damage', 'kill_to_add_cost', 'sp_recovery_reduction'].includes(entry.valueStr)) {
         if (!['ALL', 1023].includes(rune.professionMask) || !['ALL', 3].includes(rune.buildableMask)
@@ -508,7 +518,7 @@ export function compileStageRules(source, receipt) {
         mainline16.hide = compileMainline16Rule(rune, MAINLINE16_HIDE); continue;
       }
       if (rune.blackboard?.length !== 1 || entry.key !== 'key' || entry.value !== 0
-        || entry.valueStr !== 'common_char_melee_built' || !nativeStageRuleReviewed(entry.valueStr)
+        || !ENVIRONMENT_BUFFS.includes(entry.valueStr) || !nativeStageRuleReviewed(entry.valueStr)
         || environmentBuffs.includes(entry.valueStr)) throw Error('Unsupported environment buff');
       environmentBuffs.push(entry.valueStr);
       continue;
@@ -788,6 +798,7 @@ export function compileStageRules(source, receipt) {
     ...(deploymentExcludedProfessionMask ? { deploymentExcludedProfessionMask } : {}),
     ...(excludePredefinedTraps ? { excludePredefinedTraps } : {}),
     ...(predefinedDeckCards ? { predefinedDeckCards } : {}),
+    ...(inputCardsDeleted ? { inputCardsDeleted } : {}),
     ...(enemySkillCooldownScale !== 1 ? { enemySkillCooldownScale } : {}),
     ...(Object.keys(enemySkillPeriodScoped).length ? { enemySkillPeriodScoped } : {}),
     ...(Object.keys(enemySkillInitPeriodScoped).length ? { enemySkillInitPeriodScoped } : {}),
