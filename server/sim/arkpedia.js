@@ -331,9 +331,14 @@ export class StandardBattle extends Battle {
         const gun = stageDeviceSpec(d).artillery ? { ...stageDeviceSpec(d).artillery, ...artilleryDefinition(d.instance) } : null;
         return { ...d, sp: gun?.initSp ?? 0, acc: 0, active: !((d.branchActivated || d.scheduledActivation) && d.hidden), ...(gun ? { artillery: gun } : {}) };
       });
+    // Toxic tiles (tile_toxic, _toxicroad, _toxicwall, _toxichill) are DynamicBuffTiles: mode 0 carries no buff and
+    // mode 1 carries buff_originum[tile]. DynamicBuffTile.Init takes the start mode from the tile's blackboard
+    // `dynamic` and keeps the prefab's _modeIndex 0 without one, so only `dynamic: 1` tiles start polluted (and only
+    // those can be consumed by a storm or cleared by Light of Glory).
     const pollution = [];
     data.stage.geometry.tileGrid.forEach((row, r) => row.forEach((type, c) => {
-      if (String(data.stage.geometry.tileLegend[type]?.key ?? '').includes('toxic')) pollution.push([r, c]);
+      const legend = data.stage.geometry.tileLegend[type];
+      if (String(legend?.key ?? '').includes('toxic') && legend.blackboard?.dynamic === 1) pollution.push([r, c]);
     }));
     this.mvpStagePollution = new Set(pollution.map(([r, c]) => `${r},${c}`));
     for (const d of this.mvpStageDevices) {

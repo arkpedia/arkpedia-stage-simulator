@@ -135,3 +135,19 @@ test('Storm is invulnerable, non-attacking and follows the newest Beacon tile on
   const at = e.x; h.run(1); assert.ok(e.x > at);
   b.leak(e); assert.ok(e.alive); assert.deepEqual(b.errors, []);
 });
+
+test('only toxic tiles whose blackboard starts them in mode 1 are polluted (14-9)', async () => {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const { loadContentContext, planStage } = await import('../tools/arkpedia/content-inventory.mjs');
+  const context = await loadContentContext(), plan = await planStage(context, '14-9', { waves: true });
+  const b = new StandardBattle({ ...context.mvp, stage: plan.stage, enemies: { ...context.mvp.enemies, ...plan.stage.enemies } },
+    { operators: [defaultBuild(context.mvp.operators.char_123_fang)] });
+  const { tileGrid, tileLegend } = plan.stage.geometry, expected = new Set();
+  tileGrid.forEach((row, r) => row.forEach((type, c) => {
+    if (tileLegend[type].key.includes('toxic') && tileLegend[type].blackboard?.dynamic === 1) expected.add(`${r},${c}`);
+  }));
+  // 18 of the map's 39 toxic tiles start in mode 1; the others stay clean (DynamicBuffTile mode 0).
+  assert.equal(expected.size, 18);
+  assert.deepEqual([...b.mvpStagePollution].sort(), [...expected].sort());
+});
