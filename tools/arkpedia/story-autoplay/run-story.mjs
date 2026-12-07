@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Usage: node tools/arkpedia/story-autoplay/run-story.mjs --account <backup.json> [--stages 0-1,1-7|--chapters 0-3|--modes daily,campaign]
 //        [--attempts 16] [--out .cache/story-autoplay/results.json] [--shard 0/4] [--verbose]
-//        [--robust 8] [--reaction 1.5]: replay a clear that many times with other battle seeds and a random 0–reaction s
-//        delay before each deploy and skill (a player by hand); the result's `robust` is how many of them clear.
+//        [--robust 4] [--reaction 0.5]: replay a clear `robust` times with other battle seeds at the exact timings
+//        (`robustSeeds`), and `robust` times with a random 0–reaction s delay before each deploy and skill, a player
+//        acting by hand (`robustTiming`): how many of each clear.
 // Plays normal-mode main story stages headlessly with squads drawn from the account export.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -14,7 +15,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
   return acc;
 }, []));
 if (!args.account) throw Error('--account <arkpedia backup json> is required');
-const robustRuns = Number(args.robust ?? 8), reactionMax = Number(args.reaction ?? 1.5);
+const robustRuns = Number(args.robust ?? 4), reactionMax = Number(args.reaction ?? 0.5);
 const attempts = Number(args.attempts ?? 16), verbose = !!args.verbose, searchBudget = Number(args.search ?? 60);
 const out = args.out ?? '.cache/story-autoplay/results.json';
 const manifest = JSON.parse(readFileSync(new URL('../../../data/arkpedia-library.json', import.meta.url)));
@@ -102,13 +103,12 @@ for (const entry of stages) {
     }
     // Robustness: the same plan by hand (reaction delays) and with other battle seeds.
     if (best?.reason === 'cleared' && bestRun && robustRuns > 0) {
-      const runs = [];
-      for (let k = 0; k < robustRuns; k++) {
-        const r = play(bestRun.prepared.make(2 + k), bestRun.plan, { devices: bestRun.devices, maxTime, reaction: { rng: mulberry(7000 + k), max: reactionMax } });
-        runs.push(r.reason === 'cleared' ? r.leaked : r.reason);
-      }
-      best.robust = `${runs.filter(x => typeof x === 'number').length}/${robustRuns}`;
-      best.robustRuns = runs;
+      const replay = (seed, reaction) => { const r = play(bestRun.prepared.make(seed), bestRun.plan, { devices: bestRun.devices, maxTime, reaction }); return r.reason === 'cleared' ? r.leaked : r.reason; };
+      const seeds = [], timing = [];
+      for (let k = 0; k < robustRuns; k++) seeds.push(replay(2 + k, null));
+      for (let k = 0; k < robustRuns; k++) timing.push(replay(1, { rng: mulberry(7000 + k), max: reactionMax }));
+      const score = runs => `${runs.filter(x => typeof x === 'number').length}/${runs.length}`;
+      best.robustSeeds = score(seeds); best.robustTiming = score(timing); best.robustRuns = { seeds, timing };
     }
   } catch (error) {
     best = { reason: 'crash', error: String(error?.stack ?? error).split('\n').slice(0, 4).join(' | ') };
@@ -116,7 +116,7 @@ for (const entry of stages) {
   results[entry.id] = { ...best, attempts: tries.length, ms: Date.now() - t0 };
   const anomalyKinds = [...new Set(tries.flatMap(t => (t.anomalies ?? []).map(a => a.kind)))];
   if (anomalyKinds.length) results[entry.id].anomalyKinds = anomalyKinds;
-  console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), best?.robust ? `robust ${best.robust}` : '', anomalyKinds.length ? `[${anomalyKinds.join(',')}]` : '', best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), best?.robustSeeds ? `seeds ${best.robustSeeds} timing ${best.robustTiming}` : '', anomalyKinds.length ? `[${anomalyKinds.join(',')}]` : '', best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(results, null, 1));
 }

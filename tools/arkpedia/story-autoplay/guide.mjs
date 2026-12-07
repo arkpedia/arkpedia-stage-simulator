@@ -98,14 +98,14 @@ ol{list-style:none;padding:0}li{padding:6px 0;border-bottom:1px solid #eee}li.sk
 .t{display:inline-block;width:48px;font-variant-numeric:tabular-nums;font-weight:600}.dp{display:inline-block;width:64px;color:#666}
 .shot{margin:6px 0 4px 0}.note{background:#f4f1e8;padding:8px 12px;border-radius:6px}</style></head><body>
 <h1>${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</h1>
-<p class="note">Simulated clear: ${res.killed}/${res.total} enemies, ${res.leaked} leaked. ${res.robust ? `Cleared ${res.robust} replays with other seeds and up to 1.5 s delay per action.` : ''}
+<p class="note">Simulated clear: ${res.killed}/${res.total} enemies, ${res.leaked} leaked. ${res.robustSeeds ? `Exact timings with other battle seeds: cleared ${res.robustSeeds}. With up to 0.5 s delay on every action: cleared ${res.robustTiming}${+res.robustTiming.split("/")[0] < +res.robustTiming.split("/")[1] ? " (timing-sensitive: deploy and use skills on time, pausing if needed)" : ""}.` : ''}
 ${same ? '' : `<b>This replay did not clear (${esc(replay.reason)}): the guide may be out of date.</b>`}
 Deploy in this order as soon as you have the DP; times are when the simulator did it. Manual skills are used as soon as they are ready.</p>
 <h2>Squad</h2><table><tr><th>#</th><th>Operator</th><th>Build</th><th>Skill</th><th>Module</th><th>Role</th></tr>${squad}</table>
 <p>Map: <span style="color:#c43c3c">■</span> spawn, <span style="color:#3b6fd1">■</span> goal, grey: melee tiles, light: ranged tiles; red dots: enemies; the line shows the facing.</p>
 <h2>Steps</h2><ol>${steps}</ol></body></html>`;
   writeFileSync(`${out}/${id}.html`, html);
-  index.push(`<li><a href="${id}.html">${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</a> ${res.robust ? `· robust ${res.robust}` : ''}${same ? '' : ' · <b>replay differs</b>'}</li>`);
+  index.push(`<li><a href="${id}.html">${esc(entry?.code ?? id)} ${esc(entry?.name ?? '')}</a> ${res.robustSeeds ? `· seeds ${res.robustSeeds} · timing ${res.robustTiming}` : ''}${same ? '' : ' · <b>replay differs</b>'}</li>`);
   console.log(id, replay.reason, `${log.length} actions`);
 }
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Clear guides</title></head>
