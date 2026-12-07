@@ -68,9 +68,9 @@ for (const entry of stages) {
       if (!bestAttempt || fitness(res) > fitness(bestAttempt.res)) bestAttempt = { res, plan, prepared, devices: a % 3 !== 2 };
     }
     // Still failing: local search from the best attempt's plan.
-    if (best?.reason !== 'cleared' && bestAttempt && searchBudget > 0) {
+    if (best?.reason !== 'cleared' && best?.reason !== 'unfinished' && bestAttempt && searchBudget > 0) {
       const { prepared, devices } = bestAttempt;
-      const evaluate = p => { const r = play(prepared.make(1), p, { devices }); delete r.leakedIds; return r; };
+      const evaluate = p => { const r = play(prepared.make(1), p, { devices, maxTime: 900 }); delete r.leakedIds; return r; };
       const out = improvePlan(prepared.make(1), rec, bestAttempt.plan, prepared.data, evaluate, { budget: searchBudget });
       out.res.squad = out.plan.map(p => `${p.op.name}@${p.r},${p.c}${p.dir[0]}`);
       out.res.searched = out.tries;
