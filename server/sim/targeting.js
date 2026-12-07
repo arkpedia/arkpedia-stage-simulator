@@ -127,10 +127,13 @@ export function enemyAttackRadius(e){
  * taunt; the Anti-Witchcraft bomb is "prioritized by both enemy and friendly units"): only those whose reviewed runtime
  * opts in with `profile.enemyTargetable` (the Mark of Epoch never does). Centre within `reach` of (x, y).
  */
-export function targetableNeutrals(b, e, x, y, reach) {
+export function targetableNeutrals(b, e, x, y, reach, { markedShot = false } = {}) {
   if (!b.neutralUnits?.length || !(reach > 0)) return [];
   const r2 = reach * reach + 1e-9;
+  // `profile.markedShotOnly`: only the reviewed marked-shot selectors (Patrol Captain, Ursus Raider — handbook "Can use
+  // long-ranged weapons to attack <Ursus Civilians>") may take the unit; ordinary enemy selectors never do.
   return b.neutralUnits.filter(u => u !== e && u.alive && !u.hidden && u.deployed !== false && u.profile?.enemyTargetable === true
+    && (markedShot || !u.profile.markedShotOnly)
     && !u.s.flags.untargetable && (u.x - x) ** 2 + (u.y - y) ** 2 <= r2);
 }
 

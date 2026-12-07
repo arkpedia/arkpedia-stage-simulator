@@ -23,7 +23,8 @@ function buildFighter(p, story) {
   const opposing = (b, e, radius, extra = null) => {
     const ops = sortAllyTargets(e, b.alliesInRadius(e.x, e.y, radius + ALLY_COLLIDER_RADIUS)
       .filter(u => live(u) && canTargetAlly(e, u, true) && (!extra || extra(u))));
-    const neutrals = targetableNeutrals(b, e, e.x, e.y, radius)
+    // The story Talulah's breath and corona reach the civilians (JT8-1), like the marked shot.
+    const neutrals = targetableNeutrals(b, e, e.x, e.y, radius, { markedShot: true })
       .filter(u => !extra || extra(u)).sort(byDistance(e));
     return [...ops, ...neutrals];
   };
@@ -129,7 +130,7 @@ export function neutralShot(p) {
         return;
       }
       if (e.blockedBy || !e.canAct || e.s.flags.disarm || e.atkCd > 1e-9) return;
-      const target = targetableNeutrals(b, e, e.x, e.y, p.radius)
+      const target = targetableNeutrals(b, e, e.x, e.y, p.radius, { markedShot: true })
         .filter(u => !u.isFlying && u.findBuff(p.mark)).sort(byDistance(e))[0];
       if (!target) return;
       e.atkCd = e.s.interval;

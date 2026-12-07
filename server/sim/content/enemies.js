@@ -470,6 +470,7 @@ export const featureAbilities = Object.freeze({
       e.profile.noAttack = true;
       e.profile.neutralExit = true;
       e.profile.enemyTargetable = true;
+      e.profile.markedShotOnly = true;
       e.profile.waitForStaticRoadblocks = true;
       b.addBuff(e, { key: 'mark_neutral[effect]', persist: true, flags: { unblockable: true } });
     },
