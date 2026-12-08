@@ -15,11 +15,14 @@ export const MAINLINE17_SYSTEM = 'env_v073_mainline17_ctrl', LEAK_SOURCE = 'enem
 export const MAINLINE17_ENEMIES = Object.freeze(['enemy_10201_muinf', 'enemy_10201_muinf_2', 'enemy_10202_mubow', 'enemy_10202_mubow_2',
   'enemy_10203_mumag', 'enemy_10203_mumag_2', 'enemy_10204_mudia', 'enemy_10204_mudia_2', 'enemy_10205_mufly', 'enemy_10205_mufly_2',
   'enemy_10206_muveg', 'enemy_10206_muveg_2', 'enemy_10207_mubrut', 'enemy_10207_mubrut_2', 'enemy_10208_mucow', 'enemy_10208_mucow_2',
-  'enemy_10209_mubag', 'enemy_10209_mubag_2', 'enemy_10210_muwiz', 'enemy_1590_muama', 'enemy_1591_mutwin', 'enemy_1591_mutwin_2', LEAK_SOURCE,
+  'enemy_10209_mubag', 'enemy_10209_mubag_2', 'enemy_10210_muwiz', 'enemy_10210_muwiz_2', 'enemy_1590_muama', 'enemy_1591_mutwin', 'enemy_1591_mutwin_2', LEAK_SOURCE,
   // 17-18's second ids of four of them (enemy-renamed.js).
   ...Object.values(RENAMED_ENEMIES),
   // The last boss (enemy-last-boss-features.js).
   'enemy_1593_musnake']);
+/** Enemies with no part in the system at all (17-16's Army squad, enemy-army-features.js): accepted only in a level
+ * where no Leak Source can appear (no Leak Marker, no Leak Source sent or placed). */
+export const MAINLINE17_UNRELATED_ENEMIES = Object.freeze(['enemy_10120_uaghst', 'enemy_10125_uacomd']);
 /** A supplied Roadblock is an ordinary device: a Leak Source is never put on its tile, and no ray stops at it. */
 export const MAINLINE17_CARDS = Object.freeze(['trap_001_crate']);
 const LEAK_MARKER = 'trap_329_rift';
@@ -82,18 +85,24 @@ function branchesReviewed(level, compiledRules, sent) {
  * (a wave may send a Leak Source: it stays where its route starts), no device but Leak Markers standing from the
  * start, no supplied card but the Roadblock, no branch, only ordinary tiles.
  * A level whose waves place its own operators (TR-28, the chapter's scripted lesson) is refused: skipped by the owner's
- * decision of 2026-11-30, like the watch-only scenes. */
+ * decision of 2026-11-30, like the watch-only scenes. Waves that only reveal hidden operator cards (17-16: four cards at
+ * 13 s, deployed by the player) are not that: each such action names one hidden predefined character card, once. */
 export function mainline17Supported(level, compiledRules = null) {
   const insts = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenInsts ?? []);
   const cards = [level.predefines, level.hardPredefines].flatMap(x => x?.tokenCards ?? []);
   const sent = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key)));
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...sent]);
-  const scripted = (level.waves ?? []).some(w => (w.fragments ?? []).some(f => (f.actions ?? []).some(a => a.actionType === 'ACTIVATE_PREDEFINED')));
+  const activations = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['ACTIVATE_PREDEFINED', 6].includes(a.actionType))));
+  const hiddenCards = [level.predefines, level.hardPredefines].flatMap(x => x?.characterCards ?? []).filter(c => c.hidden === true && typeof c.alias === 'string');
+  const revealsOnly = activations.every(a => a.count === 1 && hiddenCards.filter(c => c.alias === a.key).length === 1)
+    && new Set(activations.map(a => a.key)).size === activations.length;
+  const scripted = activations.length > 0 && !revealsOnly;
+  const leakFree = !insts.length && !ids.has(LEAK_SOURCE);
   // A hidden Leak Marker that no wave action names never appears (17-13's second one): the stage build leaves it out.
   // One that an action switches on is not built.
   const named = new Set((level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).map(a => a.key))));
   return !scripted && insts.every(t => t.inst?.characterKey === LEAK_MARKER && (t.hidden !== true || typeof t.alias === 'string' && !named.has(t.alias))) && cards.every(c => MAINLINE17_CARDS.includes(c.inst?.characterKey) && c.hidden !== true) && branchesReviewed(level, compiledRules, sent)
-    && [...ids].every(id => MAINLINE17_ENEMIES.includes(id))
+    && [...ids].every(id => MAINLINE17_ENEMIES.includes(id) || leakFree && MAINLINE17_UNRELATED_ENEMIES.includes(id))
     // A Leak Source's own data is the database's: a level that rewrites it is not reviewed.
     && !(level.enemyDbRefs ?? []).some(r => r.id === LEAK_SOURCE && (r.overwrittenData != null || ![0, undefined].includes(r.level)))
     && !(level.mapData?.tiles ?? []).some(t => !ORDINARY_TILES.includes(t.tileKey));

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { FIVE_STAR_MEDIC_OPERATORS } from '../../../shared/arkpedia/five-star-medic-operators.js';
 import evidence from '../../../data/arkpedia-five-star-medic-prefabs.json' with { type: 'json' };
-import { absoluteRangeKeys, canTargetEnemy, sortEnemyTargets } from '../targeting.js';
+import { absoluteRangeKeys, canTargetEnemy, sortEnemyTargets, tileKeyOf } from '../targeting.js';
 import { bodyInKeys } from '../body.js';
 import { aggregateMods, RESIST_STATUSES } from '../buffs.js';
 
@@ -21,9 +21,9 @@ const abnormal = a => [...RESIST_STATUSES].some(s => a.s.flags[s]) || (a.findBuf
 
 /** Source named spRecover channel: highest live producer, separate from personal
  * SP buffs. Future source-reviewed producers may share this channel. */
-export function registerNamedSpRecovery(b, u, value, eligible = () => true) {
+export function registerNamedSpRecovery(b, u, value, eligible = () => true, key = u.id) {
   const sources = b._arkpediaSpRecover ??= new Map();
-  sources.set(u.id, { unit: u, value, eligible });
+  sources.set(key, { unit: u, value, eligible });
   const sync = () => {
     for (const ally of b.allyUnits) {
       let highest = null;
@@ -196,7 +196,10 @@ export function installFiveStarMedic({ battle: b, unit: u, def }) {
   if (!FIVE_STAR_MEDIC_OPERATORS[id]) return;
   const talent = def.talents[0]?.bb;
   if (!talent) return;
-  if (id === 'char_128_plosis') registerNamedSpRecovery(b, u, talent.sp_recovery_per_sec);
+  if (id === 'char_128_plosis' && def.raw?.module?.spAuraAll) {
+    registerNamedSpRecovery(b, u, def.raw.module.spAuraAll);
+    registerNamedSpRecovery(b, u, talent.sp_recovery_per_sec, ally => !!u.rangeKeySet?.has(tileKeyOf(ally)), `${u.id}:range`);
+  } else if (id === 'char_128_plosis') registerNamedSpRecovery(b, u, talent.sp_recovery_per_sec);
   else if (id === 'char_275_breeze') {
     const sync = () => syncBreeze(b, u, def);
     for (const event of ['deploy', 'death', 'tick']) b.on(event, sync, { owner: u });

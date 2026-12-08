@@ -1,10 +1,10 @@
 {
   "combatStages": 3936,
-  "available": 1491,
-  "blocked": 2445,
+  "available": 1492,
+  "blocked": 2444,
   "componentObjects": 9956,
   "componentBytes": 25392099,
-  "manifestBytes": 1340977,
+  "manifestBytes": 1341034,
   "inlineStageBytes": 34469762,
   "referencedComponentBytes": 37950244,
   "priorities": [
@@ -20992,7 +20992,6 @@
       "kind": "environment",
       "reason": "Unsupported chapter 17 Leak Sources",
       "stages": [
-        "17-16",
         "tr-28"
       ],
       "soleReportedBlockerStages": [
@@ -23635,22 +23634,6 @@
       "id": "enemy_3011_dyegrd",
       "stages": [
         "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_10210_muwiz_2",
-      "stages": [
-        "17-16"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_488_buildr",
-      "stages": [
-        "17-16"
       ],
       "soleReportedBlockerStages": []
     },

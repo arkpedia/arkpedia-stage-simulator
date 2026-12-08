@@ -524,7 +524,8 @@ export function leakDrinker(p) {
 const WAR_SHIELD = 'warSorcerer:shield', RENEWING = 'warSorcerer:cast', STOLEN = 'warSorcerer:stolen', TAKEN = 'warSorcerer:taken';
 export function warSorcerer(p) {
   if (!(p?.attack?.speed > 0 && p.attack.radius > 0 && p.shield?.threshold > 0 && p.renew?.windup > 0 && p.renew.duration > p.renew.windup
-    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal))
+    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal
+    && (p.leave == null || p.leave.at > 0 && p.leave.clip > 0)))
     throw Error('Invalid Ursus War Sorcerer parameters');
   const shieldOn = (b, e, a) => { a.shield = true; b.addBuff(e, { key: WAR_SHIELD, persist: true, visible: true, mods: { defPct: p.shield.def, resFlat: p.shield.res } }); };
   const shieldOff = (b, e, a) => { a.shield = false; a.broken += 1; b.removeBuff(e, WAR_SHIELD); };
@@ -563,6 +564,7 @@ export function warSorcerer(p) {
     spawn(b, e, a) {
       casts.spawn(b, e, a);
       a.broken = 0; a.cancelled = 0; a.renew = null; a.renews = 0; a.stolen = 0; a.locks = 0; a.leaks = 0; a.from = new Map(); a.splashes = 0;
+      a.leaveIn = p.leave ? p.leave.at : null; a.left = false;
       shieldOn(b, e, a);
       e.profile.deferHit = true; e.profile.shot = 'enemy';
       // enemy_muwiz_t[shield] ON_TAKE_DAMAGE, on the damage as it would land: below the threshold it is cancelled; at or
@@ -595,6 +597,18 @@ export function warSorcerer(p) {
     },
     tick(b, e, a, dt) {
       for (const [t, had] of a.from) if (!live(t) || t.deploySeq !== had.life) a.from.delete(t);
+      // Leave (enemy_10210_muwiz_2): its cooldown runs on world time from its spawn; once ready, the first moment it can
+      // cast (not Stunned, no other skill of its own running; Silence does not hold it) it is gone, defeated.
+      if (a.leaveIn != null) {
+        a.leaveIn -= dt;
+        if (a.leaveIn <= 1e-9 && e.canAct && !a.renew && !a.cast) {
+          a.left = true; a.leaveIn = null;
+          e.mem.regularDeathVisual = { clip: 'Leave', die: 'Leave', duration: p.leave.clip };
+          b.emit('warSorcererLeft', { enemy: e });
+          b.kill(e, null);
+          return;
+        }
+      }
       if (a.renew) {
         if (!e.canAct) { endRenew(b, e, a); return; }
         a.renew.t += dt;

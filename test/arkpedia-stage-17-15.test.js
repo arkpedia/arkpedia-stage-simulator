@@ -58,7 +58,7 @@ const spots = roads => {
   throw Error('no such tiles');
 };
 
-test('the Ursus War Sorcerer is reviewed; its scripted stronger record is not; a changed number or reaction is refused', () => {
+test('the Ursus War Sorcerer is reviewed (its 17-16 record too: arkpedia-stage-17-16.test.js); a changed number or reaction is refused', () => {
   assert.deepEqual([support.enemies[WAR_SORCERER].policy, support.enemies[WAR_SORCERER].reasons], ['stats-attacks-and-features', []]);
   assert.equal(warSorcererNative(record(WAR_SORCERER), nat(WAR_SORCERER)), true);
   assert.deepEqual(warSorcererParams(record(WAR_SORCERER)), { attack: { speed: 8, radius: 1 }, shield: { threshold: 1200, def: .2, res: -20 },
@@ -70,8 +70,8 @@ test('the Ursus War Sorcerer is reviewed; its scripted stronger record is not; a
     assert.equal(warSorcererNative(edit(fn), nat(WAR_SORCERER)), false, name);
   const late = clone(clocks); late.enemies[WAR_SORCERER].events.Skill[0].time = 5;
   assert.equal(warSorcererNative(record(WAR_SORCERER), nat(WAR_SORCERER), late), false);
-  assert.equal(support.enemies.enemy_10210_muwiz_2.policy, null);
-  assert.equal(manifest.stages.find(s => s.id === '17-16').availability, 'blocked');
+  // The plain record has no Leave: one added to it is refused.
+  assert.equal(warSorcererNative(edit(r => { r.skills.push({ ...clone(r.skills[0]), prefabKey: 'Leave', priority: 1, initCooldown: 120, bb: {} }); }), nat(WAR_SORCERER)), false);
 });
 
 test('the War Shield cancels every Physical or Arts hit below 1200; one of 1200 or more goes through and switches it off', async () => {

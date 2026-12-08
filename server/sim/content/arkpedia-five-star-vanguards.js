@@ -115,6 +115,13 @@ export function customizeFiveStarVanguardKit({ id, def, unit, kit }) {
 export function installFiveStarVanguard({ battle: b, unit: u, def }) {
   if (!FIVE_STAR_VANGUARD_OPERATORS[def.charId]) return;
   const id = def.charId, talent = def.talents[0]?.bb;
+  // A preset module's trait (predefined-modules.js): Buildr's SOL-X, while she blocks at least one enemy.
+  const blocking = def.raw?.module?.blockingStatPct;
+  if (id === 'char_488_buildr' && blocking) {
+    const key = 'buildr:sol-x';
+    b.on('tick', () => buff(b, u, key, { atkPct: blocking.atk, defPct: blocking.def },
+      live(u) && u.blocking.some(e => e.alive && e.blockedBy === u)), { owner: u });
+  }
   if (id === 'char_115_headbr' && def.skill.id === 'skchr_headbr_2') {
     b.on('kill', ({ killer, victim }) => {
       if (live(u) && u.skill.active && live(killer) && killer.def.profession === 'PIONEER' && victim.side === 'enemy')
