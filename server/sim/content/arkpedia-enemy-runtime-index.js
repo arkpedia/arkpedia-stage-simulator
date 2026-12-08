@@ -16,6 +16,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-stage-prts-control',load:()=>import('./arkpedia-stage-prts-control.js'),exports:{intrusiveCall:'intrusiveCall'}},
   {key:'arkpedia-enemy-kindling-revenant',load:()=>import('./arkpedia-enemy-kindling-revenant.js'),exports:{revenantFirst:'revenantFirst',revenantSecond:'revenantSecond'}},
   {key:'arkpedia-enemy-miner-guerrilla',load:()=>import('./arkpedia-enemy-miner-guerrilla.js'),exports:{minerGuerrilla:'minerGuerrilla'}},
+  {key:'arkpedia-enemy-broken-blade',load:()=>import('./arkpedia-enemy-broken-blade.js'),exports:{brokenBlade:'brokenBlade'}},
   {key:'arkpedia-enemy-abnormal',load:()=>import('./arkpedia-enemy-abnormal.js'),exports:{minerBarrier:'minerBarrier'}},
   {key:'arkpedia-enemy-stupor',load:()=>import('./arkpedia-enemy-stupor.js'),exports:{stuporCore:'stuporCore'}},
   {key:'arkpedia-enemy-mirbst',load:()=>import('./arkpedia-enemy-mirbst.js'),exports:{rampagingBeast:'rampagingBeast'}},

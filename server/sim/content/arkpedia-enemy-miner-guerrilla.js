@@ -17,7 +17,7 @@ const dist2 = (a, u) => (u.x - a.x) ** 2 + (u.y - a.y) ** 2;
 const rangeKey = (r, c) => r * COLS + c;
 
 export function minerGuerrilla(p) {
-  if (!(p?.radius > 0 && p.attack?.dur >= p.attack.hit && p.heal?.interval > 0 && p.heal.scale > 0 && p.fear?.interval > 0 && p.fear.damage > 0 && p.clear?.interval > 0 && p.clear.duration > 0
+  if (!(p?.radius > 0 && p.attack?.dur >= p.attack.hit && p.heal?.interval > 0 && p.heal.scale > 0 && p.fear?.interval > 0 && p.fear.damage >= 0 && p.clear?.interval > 0 && p.clear.duration > 0
     && typeof p.mark === 'string')) throw Error('Invalid Miner Guerrilla parameters');
   // Its selector: one ground unit of the enemy side, selectable or not (`_ignoreTargetFree`), never another neutral.
   // Chapter 16's devices (a Heavily Polluted Facility, a Rock Wall) are taken from their own runtime: the ones its
@@ -52,7 +52,7 @@ export function minerGuerrilla(p) {
       // mcreep_t[fear_blood]: true damage while feared.
       if (e.s.flags.fear) {
         a.fearT += dt;
-        if (a.fearT + 1e-9 >= p.fear.interval) { a.fearT -= p.fear.interval; a.feared += 1; b.dealDamage(null, e, { amount: p.fear.damage, type: 'true', applyWay: 'none', tags: ['minerGuerrilla:fear'] }); }
+        if (a.fearT + 1e-9 >= p.fear.interval) { a.fearT -= p.fear.interval; a.feared += 1; if (p.fear.damage > 0) b.dealDamage(null, e, { amount: p.fear.damage, type: 'true', applyWay: 'none', tags: ['minerGuerrilla:fear'] }); }
       } else a.fearT = 0;
       if (!e.alive) return;
       if (a.swing) {

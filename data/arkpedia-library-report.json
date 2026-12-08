@@ -1,10 +1,10 @@
 {
   "combatStages": 3936,
-  "available": 1492,
-  "blocked": 2444,
+  "available": 1493,
+  "blocked": 2443,
   "componentObjects": 9956,
   "componentBytes": 25392099,
-  "manifestBytes": 1341034,
+  "manifestBytes": 1341085,
   "inlineStageBytes": 34469762,
   "referencedComponentBytes": 37950244,
   "priorities": [
@@ -23594,46 +23594,6 @@
       "id": "enemy_1566_mpascl",
       "stages": [
         "15-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-alias",
-      "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3010_mcreep",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 16 pollution sources",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_3010_mcreep.FearLoseBlood.value",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3010_mcreep_a",
-      "stages": [
-        "16-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3011_dyegrd",
-      "stages": [
-        "16-9"
       ],
       "soleReportedBlockerStages": []
     },

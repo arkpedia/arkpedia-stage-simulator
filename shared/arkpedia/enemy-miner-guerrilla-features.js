@@ -9,11 +9,14 @@
 // - GetHeal `mcreep_t[get_heal]`, every 1 s, for each deployed Medic: if it is not at full HP and its tile is in that
 //   Medic's attack range, it is healed for `heal_scale` x that Medic's ATK.
 // - FearLoseBlood `mcreep_t[fear_listener]` (checked every 0.3 s): while it has `fear`, `mcreep_t[fear_blood]`
-//   deals `value` true damage every 1 s.
+//   deals `value` true damage every 1 s. A level may set `value` to 0 (16-9): no damage then.
+// - 16-9 also defines it under a second id, `enemy_3010_mcreep_a` (enemy-renamed.js): 12000 HP, immune to Fear, off the
+//   defeated count, with the same `value` 0; the prefab and kit are this one.
 // - TileEscapeShadowManager `mcreep_t[work_espace_shadow]`, every 0.3 s while not feared:
 //   Main16ChangeTileShadowViaRange `x-4` (its tile and the eight around it) are cleared of pollution for a while
 //   (PRTS: 3 s, refreshed). The chapter's pollution is not built yet; the parameters are carried.
 import clocks from '../../data/arkpedia-miner-guerrilla-animations.json' with { type: 'json' };
+import { ownOrRenamed } from './enemy-renamed.js';
 
 export const MINER_GUERRILLA = 'enemy_3010_mcreep', NEUTRAL_MARK = 'mark_neutral[effect]';
 const TEXT = '友方单位，在医疗干员攻击范围内可恢复生命';
@@ -21,13 +24,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
 const types = list => (list ?? []).map(type).join();
 const anim = clocks.enemies[MINER_GUERRILLA];
-export const isMinerGuerrilla = r => r?.prefabKey === MINER_GUERRILLA && r.key === MINER_GUERRILLA;
+export const isMinerGuerrilla = r => r?.prefabKey === MINER_GUERRILLA && ownOrRenamed(r);
 
 export function minerGuerrillaNative(r, n) {
   const bb = r?.talents?.bb ?? {};
   if (!isMinerGuerrilla(r) || r.stats.motion !== 'WALK' || r.stats.rawRangeRadius !== 1 || r.stats.lpr !== 0 || r.skills.length
     || !same(Object.keys(bb).sort(), ['FearLoseBlood.value', 'GetHeal.heal_scale', 'TileEscapeShadowManager.times'])
-    || !(bb['GetHeal.heal_scale'] > 0) || !(bb['FearLoseBlood.value'] > 0) || !(bb['TileEscapeShadowManager.times'] > 0)) return false;
+    || !(bb['GetHeal.heal_scale'] > 0) || !(bb['FearLoseBlood.value'] >= 0) || !(bb['TileEscapeShadowManager.times'] > 0)) return false;
   const T = k => n?.$template?.(k)?.eventToActions, root = n?.[MINER_GUERRILLA]?.[0];
   const buffs = name => (n?.[name] ?? []).flatMap(c => c._buffs ?? []), passive = buffs('Passive');
   const heal = buffs('GetHeal')[0], healer = n?.$ref?.((n?.GetHeal ?? [])[0]?._targetValidator)?._targetOptions;
@@ -67,6 +70,6 @@ export const MINER_GUERRILLA_FEATURES = Object.freeze({
   'talent:GetHeal': miner('Miner Guerrilla: a neutral route actor that strikes enemies in reach and is healed by Medics in range', {
     unitProperties: { side: 'neutral' }, nativeClaim: () => ({ active: 1 }), explains: text => text === TEXT,
     ability: r => ({ kind: 'minerGuerrilla', params: () => minerGuerrillaParams(r) }) }),
-  'talent:FearLoseBlood': miner('true damage each second while feared (kind minerGuerrilla)'),
+  'talent:FearLoseBlood': miner('true damage each second while feared (kind minerGuerrilla)', { stageOverrides: { 'FearLoseBlood.value': v => v === 0 } }),
   'talent:TileEscapeShadowManager': miner('clears pollution around itself (kind minerGuerrilla; the pollution is not built yet)'),
 });

@@ -42,12 +42,13 @@ const definition = (base, { attributes = {}, talents = null, skills = null, extr
     spData: { spType: 'INCREASE_WITH_TIME', maxSp: 0, initSp: 0, increment: 1 }, ...extra } };
 };
 
-test('the four second ids are the reviewed pairs, and each keeps its prefab\'s kit', () => {
-  assert.deepEqual(RENAMED_ENEMIES, { enemy_10201_muinf_2: 'enemy_10201_muinf_2_a', enemy_10203_mumag_2: 'enemy_10203_mumag_2_a',
+test('the four chapter 17 second ids are reviewed pairs, and each keeps its prefab\'s kit (16-9\'s: arkpedia-stage-16-9.test.js)', () => {
+  const CH17 = Object.fromEntries(Object.entries(RENAMED_ENEMIES).filter(([base]) => base !== 'enemy_3010_mcreep'));
+  assert.deepEqual(CH17, { enemy_10201_muinf_2: 'enemy_10201_muinf_2_a', enemy_10203_mumag_2: 'enemy_10203_mumag_2_a',
     enemy_10204_mudia_2: 'enemy_10204_mudia_2_a', enemy_10207_mubrut_2: 'enemy_10207_mubrut_2_a' });
-  for (const id of Object.values(RENAMED_ENEMIES)) assert.ok(MAINLINE17_ENEMIES.includes(id), id);
+  for (const id of Object.values(CH17)) assert.ok(MAINLINE17_ENEMIES.includes(id), id);
   const matchers = { enemy_10201_muinf_2: isLeakHealer, enemy_10203_mumag_2: isXenofungus, enemy_10204_mudia_2: isSplitter, enemy_10207_mubrut_2: isTripleHitter };
-  for (const [base, id] of Object.entries(RENAMED_ENEMIES)) {
+  for (const [base, id] of Object.entries(CH17)) {
     const original = records.enemies[base].levels[0];
     const { record, decision, base: named } = compileStageEnemyAlias(definition(base), records, support);
     assert.equal(named, base); assert.equal(record.key, id); assert.equal(record.prefabKey, base); assert.equal(record.assetPrefabKey, base);

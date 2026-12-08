@@ -31,6 +31,7 @@ import { BLOOD_LORD_FEATURES, isBloodLord, bloodLordNative, isBloodLordTwo, bloo
 import { REVENANT_FEATURES, REVENANT_SHARED_FEATURES, isRevenant, isRevenantSecond, revenantSecondNative } from './enemy-kindling-revenant-features.js';
 import { REVENANT_FIRST, REVENANT_SECOND } from './stage-kindling-revenant-beams.js';
 import { MINER_GUERRILLA_FEATURES } from './enemy-miner-guerrilla-features.js';
+import { BROKEN_BLADE_FEATURES } from './enemy-broken-blade-features.js';
 import { ARMY_FEATURES, engageNative } from './enemy-army-features.js';
 import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
@@ -1599,6 +1600,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...PRTS_SOURCE_FEATURES,
   // Miner Guerrilla (chapter 16): a neutral route actor.
   ...MINER_GUERRILLA_FEATURES,
+  ...BROKEN_BLADE_FEATURES,
   // Chapter 16's army soldiers that engage Miner Guerrillas.
   ...ARMY_FEATURES,
   ...RAMPAGING_BEAST_FEATURES,

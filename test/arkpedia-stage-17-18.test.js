@@ -108,7 +108,8 @@ test('17-18 is published with its level\'s own enemies and rules', async () => {
   assert.equal(b.stageMainline17.markers.length, 1);
   assert.deepEqual(Object.keys(b.stageBranches.branches), ['boss']);
   assert.deepEqual(b.stageBranches.branches.boss.spawns.map(s => [s.enemyKey, s.count, s.offset]), [[LAST_BOSS, 1, 3], ['enemy_10207_mubrut_2_a', 1, 6], ['enemy_10207_mubrut_2_a', 1, 9]]);
-  for (const [base, id] of Object.entries(RENAMED_ENEMIES)) {
+  // The chapter 17 pairs (16-9 has the Miner Guerrilla's).
+  for (const [base, id] of Object.entries(RENAMED_ENEMIES).filter(([base]) => base !== 'enemy_3010_mcreep')) {
     const r = stage.enemies[id], kinds = x => x.runtimeFeatures.entries.map(y => y.ability?.kind).filter(Boolean);
     assert.equal(r.prefabKey, base); assert.equal(r.notCountInTotal, true, id);
     assert.deepEqual(kinds(r), kinds(stage.enemies[base]), id);
