@@ -32,6 +32,8 @@ import { REVENANT_FEATURES, REVENANT_SHARED_FEATURES, isRevenant, isRevenantSeco
 import { REVENANT_FIRST, REVENANT_SECOND } from './stage-kindling-revenant-beams.js';
 import { MINER_GUERRILLA_FEATURES } from './enemy-miner-guerrilla-features.js';
 import { BROKEN_BLADE_FEATURES } from './enemy-broken-blade-features.js';
+import { ASCALON_FEATURES, ASCALON_SHARED_FEATURES, ASCALON, isAscalon } from './enemy-ascalon-features.js';
+import { SORROW_FEATURES, SORROW_SHARED_FEATURES, THERESIA, AMIYA, isSorrow, isTheresia, theresiaNative } from './enemy-sorrow-features.js';
 import { ARMY_FEATURES, engageNative } from './enemy-army-features.js';
 import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
@@ -48,9 +50,9 @@ import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
 import {FROSTNOVA_FEATURES,isFrostNova,frostNovaNative} from './enemy-frostnova-features.js';
 import {PHANTOM_MIDBOSS_FEATURES,isLostColossus,lostColossusNative,LOST_COLOSSUS_STUN_ATTACK,LOST_COLOSSUS_EXPLAINS} from './enemy-phantom-midboss-features.js';
 /** Bosses whose own contract implements their forms and revive: the shared form/reborn keys defer to it. */
-const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative]];
+const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative]];
 const formBoss=r=>FORM_BOSSES.find(([is])=>is(r))?.[1]??null;
-const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord'];
+const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA];
 import {isIcefieldArts,icefieldArtsNative,icefieldBlastParams,ICEFIELD_BLAST_DESCRIPTION} from './enemy-icefield-arts-features.js';
 import {FAMIGLIA_CAPO_FEATURES} from './enemy-famiglia-capo-features.js';
 import {FAMIGLIA_SILENCER_FEATURES,isFamigliaSilencer,famigliaSilencerNative,FAMIGLIA_SILENCER_STEALTH} from './enemy-famiglia-silencer-features.js';
@@ -536,7 +538,7 @@ function withFamily(base, is, shared, rootKeys) {
   }
   return out;
 }
-export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
+export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily({
   ...FLAYER_FEATURES,
   ...SAINT_STATUE_FEATURES,
   ...SIEGEBREAKER_FEATURES,
@@ -1601,6 +1603,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   // Miner Guerrilla (chapter 16): a neutral route actor.
   ...MINER_GUERRILLA_FEATURES,
   ...BROKEN_BLADE_FEATURES,
+  ...ASCALON_FEATURES,
+  ...SORROW_FEATURES,
   // Chapter 16's army soldiers that engage Miner Guerrillas.
   ...ARMY_FEATURES,
   ...RAMPAGING_BEAST_FEATURES,
@@ -1625,7 +1629,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     nativeClaim: (p, nat) => nat?.HorizontalLineAttack ? null : awake.nativeClaim(p, nat),
     ability: r => isAma10(r) ? null : awake.ability,
     note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink'], r => isAma10(r) || isTwin(r)),
-}, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]));
+}, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]),
+  isAscalon, ASCALON_SHARED_FEATURES, [ASCALON]),
+  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
 export const ENEMY_FEATURE_PATTERNS = Object.freeze([

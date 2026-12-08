@@ -376,6 +376,7 @@ export class StandardBattle extends Battle {
     this.stageHeatVents = deviceRuntime.create('heatVents', this, data.stage);
     this.stageCarts = deviceRuntime.create('carts', this, data.stage);
     this.stageCharlesLynch = deviceRuntime.create('charlesLynch', this, data.stage);
+    this.stageSwordBearer = deviceRuntime.create('swordBearer', this, data.stage);
     this.stageRevenant = deviceRuntime.create('kindlingRevenant', this, data.stage);
     this.stageWeakeningNodes = deviceRuntime.create('weakeningNodes', this, data.stage);
     this.stageMainline16 = deviceRuntime.create('mainline16', this, data.stage);
@@ -455,6 +456,7 @@ export class StandardBattle extends Battle {
     if (this.stageHeatVents?.activate(key)) return;
     if (this.stageMainline16?.reveal(key)) return;
     if (this.stageCharlesLynch?.activate(key)) return;
+    if (this.stageSwordBearer?.reveal(key)) return;
     // A hidden supply card: its stock arrives once, when the wave action reveals it (TR-8's crates).
     const supply = (this.stage.tokens ?? this.stage.raw?.tokens ?? []).find(t => t.unitId === key && t.hiddenCount > 0);
     if (supply) { if (!this.revealedStageCards?.has(key)) { (this.revealedStageCards ??= new Set()).add(key); this.grantStageToken(key, supply.hiddenCount); } return; }

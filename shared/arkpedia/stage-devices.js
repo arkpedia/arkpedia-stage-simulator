@@ -31,6 +31,7 @@ import { cartsNativeReviewed } from './stage-carts.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-friendly-devices.js';
 import { gasControllerNativeReviewed } from './stage-gas-controller.js';
+import { swordBearerNativeReviewed } from './stage-sword-bearer.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
@@ -197,6 +198,15 @@ export const STAGE_DEVICES = Object.freeze({
   // PRTS 活性态萨卡兹术师结晶(装置) (H15-3): seven level-placed crystals, switched on at 0 s like the drink machines.
   'Active Sarkaz Caster Crystal': Object.freeze({ keys: Object.freeze(['trap_234_mpmageb']), staticLevelReview: true, activatable: true,
     prtsStatic: 'enemy_10079_mpmage_2', spawns: Object.freeze(['enemy_10079_mpmage_2']), maxLevel: 1, skillIndices: Object.freeze([-1]) }),
+  // PRTS 雪中的残影(装置) (15-2): four crystals the level switches on at 0 s, placed as their enemy's fixed form.
+  "'Shadow in the Snow'": Object.freeze({ keys: Object.freeze(['trap_232_mpgroub']), staticLevelReview: true, activatable: true,
+    prtsStatic: 'enemy_10076_mpgrou_2', spawns: Object.freeze(['enemy_10076_mpgrou_2']), maxLevel: 1, skillIndices: Object.freeze([-1]) }),
+  // 15-2 (stage-sword-bearer.js; runtime arkpedia-stage-sword-bearer.js). Theresis: hidden until the level's first
+  // action switches her on by her key; the player's one action is her skill. Shadows of the Lord: four hidden Shadows
+  // her skill's branch `summon_trap` brings out.
+  Theresis: Object.freeze({ keys: Object.freeze(['trap_228_mptxs']), staticLevelReview: true, activatable: true, swordBearer: true, maxLevel: 1 }),
+  'Shadows of the Lord': Object.freeze({ keys: Object.freeze(['trap_761_skzthx']), staticLevelReview: true, swordBearer: true, maxLevel: 1,
+    skillIndices: Object.freeze([-1]) }),
   // Chapter 16 (stage-mainline16-devices.js; runtime arkpedia-stage-mainline16.js). PRTS 严重污染设施: pollutes the tiles
   // around it while it stands. PRTS 阻道岩壁: holds a tile until Miner Guerrillas break it. PRTS 隐蔽矿道: gathers Miner
   // Guerrillas along its own action of the level's branch; its skill switches them between waiting and setting out.
@@ -256,7 +266,7 @@ export function stageDeviceSpec(device) {
   const spec = STAGE_DEVICES[device?.name];
   // A hidden Turret or Ice Crystal is accepted only when an activation branch switches it on (Faust's ballistae).
   if (!spec || spec.keys && !spec.keys.includes(device.key) || spec.staticLevelReview && !spec.scheduled && device.hidden !== false
-    && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard) && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
+    && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard || spec.swordBearer && device.key === 'trap_761_skzthx') && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
       || spec.activatable && device.hidden === true && device.scheduledActivation === true && typeof device.alias === 'string'
       // A Loading Point a Bloodcalling Altar's ActiveOutset reveals on the Altar's tile.
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
@@ -294,6 +304,7 @@ export function stageDeviceSpec(device) {
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()
     || spec.gasController && !gasControllerNativeReviewed()
+    || spec.swordBearer && !swordBearerNativeReviewed()
     || spec.electricCoil && !electricCoilNativeReviewed()) return null;
   return spec;
 }

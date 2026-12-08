@@ -330,6 +330,13 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         palsyImmune: 'palsy', attractImmune: 'attract', teleportImmune: 'teleport', groundBoundImmune: 'groundBound' }[key];
       if (typeof value === 'boolean' && (immunity && value === !!stats.immunities[immunity]
         || extraImmunity && value === stats.otherImmunities.includes(extraImmunity))) continue;
+      // A changed immunity is a stat like the others: the status layer reads these same fields.
+      if (typeof value === 'boolean' && immunity) { stats.immunities[immunity] = value; continue; }
+      if (typeof value === 'boolean' && extraImmunity) {
+        stats.otherImmunities = value ? [...stats.otherImmunities, extraImmunity]
+          : stats.otherImmunities.filter(k => k !== extraImmunity);
+        continue;
+      }
       if (key === 'spRecoveryPerSec' && !record.skills.length && record.sp?.maxSp === 0
         && record.sp.initSp === 0 && value === record.sp.increment) { stats.spRecoveryPerSec = value; continue; }
       if (!(key in OVERRIDE) || !Number.isFinite(value))

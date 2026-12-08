@@ -517,7 +517,7 @@ export function makePlan(battle, recon, squad, data, { rng = null, focus = null,
  * `reaction` ({ rng, max }): a player acting by hand: each deploy and manual skill waits a random 0–max s after it
  * becomes possible. The result's `log` lists every action (deploy, redeploy, skill, device) with its time.
  */
-const DEVICE_SYSTEMS = [['stageBombLoaders'], ['stageRevenant'], ['stageWeakeningNodes'], ['stageMainline16'], ['stageMainline17'], ['stageCarts'], ['manualStageDevices']];
+const DEVICE_SYSTEMS = [['stageBombLoaders'], ['stageRevenant'], ['stageWeakeningNodes'], ['stageMainline16'], ['stageMainline17'], ['stageSwordBearer'], ['stageCarts'], ['manualStageDevices']];
 /** Activate every ready manual stage device (the player's device panel: error(id) null, then activate(id)). */
 function useDevices(battle, log = null) {
   let used = 0;

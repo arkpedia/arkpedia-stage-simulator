@@ -29,6 +29,7 @@ const DAMAGE_TAKEN = Object.freeze({ 'enemy_damage_scale[phy][additive]': 'phys'
 import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
 import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './stage-mainline16.js';
+import { SWORD_BEARER_RUNE, compileSwordBearerRule } from './stage-sword-bearer-rule.js';
 import { MAINLINE17_BOSS_SYSTEM, compileMainline17BossRule, mainline17BossRoom } from './stage-mainline17-boss.js';
 import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
@@ -83,6 +84,7 @@ export function compileStageRules(source, receipt) {
     throw Error('Invalid or incompatible variant rule receipt');
   const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
+  let swordBearer = null;
   const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false, inkPrint = null;
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
@@ -638,6 +640,11 @@ export function compileStageRules(source, receipt) {
       }
       continue;
     }
+    // 15-2: the Shadows of the Lord's talent values (stage-sword-bearer.js).
+    if (rune.key === SWORD_BEARER_RUNE) {
+      if (swordBearer) throw Error('Repeated Shadows of the Lord talent rule');
+      swordBearer = compileSwordBearerRule(rune); continue;
+    }
     const bb = {};
     let targets = null, excluded = null;
     for (const entry of rune.blackboard ?? []) {
@@ -788,6 +795,7 @@ export function compileStageRules(source, receipt) {
     ...(prtsControl ? { prtsControl } : {}),
     ...(originiumBursts ? { originiumBursts } : {}),
     ...(mainline16.system ? { mainline16: true } : {}),
+    ...(swordBearer ? { swordBearer } : {}),
     ...(mainline17 ? { mainline17: true } : {}),
     ...(mainline17Boss ? { mainline17Boss: true } : {}),
     ...(inkPrint ? { inkPrint } : {}),

@@ -1,10 +1,10 @@
 {
   "combatStages": 3936,
-  "available": 1493,
-  "blocked": 2443,
+  "available": 1495,
+  "blocked": 2441,
   "componentObjects": 9956,
   "componentBytes": 25392099,
-  "manifestBytes": 1341085,
+  "manifestBytes": 1341196,
   "inlineStageBytes": 34469762,
   "referencedComponentBytes": 37950244,
   "priorities": [
@@ -16442,7 +16442,6 @@
       "kind": "device",
       "id": "Shadows of the Lord",
       "stages": [
-        "15-2",
         "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5",
         "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5-b",
         "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5-c",
@@ -23522,78 +23521,6 @@
       "stages": [
         "zt-s-5",
         "zt-s-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3007_lrssia",
-      "stages": [
-        "14-22"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_3007_lrssia.ProjectileShieldP1_1.cooldown",
-      "stages": [
-        "14-22"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3008_lramiy",
-      "stages": [
-        "14-22"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy skill/SP override: enemy_3008_lramiy",
-      "stages": [
-        "14-22"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: char_talent_blackb_assign.char",
-      "stages": [
-        "15-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Theresis",
-      "stages": [
-        "15-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "'Shadow in the Snow'",
-      "stages": [
-        "15-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3009_mpprss",
-      "stages": [
-        "15-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1566_mpascl",
-      "stages": [
-        "15-2"
       ],
       "soleReportedBlockerStages": []
     },

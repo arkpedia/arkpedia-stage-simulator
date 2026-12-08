@@ -37,10 +37,9 @@ test('a level is inert only without the Intrusive Call and without a drag tile',
   assert.equal(prtsControlInert({ ...level, mapData: { tiles: [{ tileKey: PRTS_DRAG_TILE }] } }), false);
 });
 
-test('15-4 compiles with the system and runs its 30 enemies; 15-2 stays blocked', async () => {
+test('15-4 compiles with the system and runs its 30 enemies', async () => {
   const entry = manifest.stages.find(s => s.id === '15-4');
   assert.equal(entry.availability, 'available');
-  assert.equal(manifest.stages.find(s => s.id === '15-2').availability, 'blocked');
   const stage = await loader.load(entry);
   assert.equal(stage.rules.prtsControl, true);
   assert.equal(Object.hasOwn(stage.enemies, PRTS_INTRUSIVE_CALL), false);

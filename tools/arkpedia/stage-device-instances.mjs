@@ -59,12 +59,15 @@ export function selectStaticDeviceInstances(devices, level, rules = {}) {
     const active = Object.hasOwn(toggles, p.alias) ? toggles[p.alias] : p.hidden === false;
     // An activatable device (the artillery) that starts hidden may be switched on by its own alias; the battle
     // keeps it off until that action runs. Any other activation still needs a device-specific controller.
-    const switchedOn = base?.activatable && !active && !!p.alias && activations.length > 0 && activations.every(a => a.key === p.alias)
-      && original.filter(e => e.alias === p.alias).length === 1;
+    // An instance without an alias is switched on by its key when it is the level's only one of that key (15-2's
+    // Theresis: ACTIVATE_PREDEFINED trap_228_mptxs); it carries the key as its alias from here on.
+    const handle = p.alias || (source.filter(e => e.inst?.characterKey === d.key).length === 1 && !source.some(e => e.alias === d.key) ? d.key : null);
+    const switchedOn = base?.activatable && !active && !!handle && activations.length > 0 && activations.every(a => a.key === handle)
+      && (p.alias ? original.filter(e => e.alias === p.alias).length === 1 : true);
     if (!scheduled && activations.length && !switchedOn)
       throw Error(`Scheduled device activation requires a controller: ${d.key}`);
     if (active || scheduled) { selected.push({ ...d, hidden: !active, alias: p.alias }); retained.push({ ...p, hidden: !active }); }
-    else if (switchedOn) { selected.push({ ...d, hidden: true, alias: p.alias, scheduledActivation: true }); retained.push({ ...p, hidden: true, scheduledActivation: true }); }
+    else if (switchedOn) { selected.push({ ...d, hidden: true, alias: handle, scheduledActivation: true }); retained.push({ ...p, alias: handle, hidden: true, scheduledActivation: true }); }
     else if (base?.bombLoader && p.hidden === true && !activations.length && altarRevealsLoader(p, source)) {
       selected.push({ ...d, hidden: true, alias: p.alias, altarActivated: true }); retained.push(p);
     }
