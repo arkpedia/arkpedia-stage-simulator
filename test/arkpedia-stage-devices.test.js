@@ -63,10 +63,11 @@ test('the Londinium artillery hits both sides in its reviewed shape', async () =
 });
 
 test('the EP14 controller drains pollution tiles', () => {
+  // Only tiles that start in mode 1 (`dynamic: 1`) are polluted; row 3, column 1 is one.
   const stage = JSON.parse(readFileSync(new URL('../data/arkpedia-stage-14-2.json', import.meta.url)));
   const data = { ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } };
   const battle = new StandardBattle(data, { operators: Object.values(data.operators).slice(0, 5).map(defaultBuild) });
-  const enemy = battle.spawnEnemy('enemy_1007_slime', { pos: [2, 1] });
+  const enemy = battle.spawnEnemy('enemy_1007_slime', { pos: [3, 1] });
   const hp = enemy.hp;
   battle.addBuff(enemy, { key: 'hold', flags: { noMove: true } });
   for (let n = 0; n < 34; n++) battle.step();
