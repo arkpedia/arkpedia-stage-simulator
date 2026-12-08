@@ -34,3 +34,25 @@ test('Oneiros requires a target within the scaled 2.25 range but retains the 3x3
   assert.equal(cast.casts,1);assert.deepEqual(new Set(hits.map(c=>c.target)),new Set([target,side]));
   assert.ok(hits.every(c=>c.dmg.type==='arts'));assert.ok(target.s.flags.cold);assert.ok(side.s.flags.cold);assert.deepEqual(b.errors,[]);
 });
+// 4-10 Challenge: the global ebuff_skill_radius (native ESkillRangeMul.DoPreprocessEnemySkill) multiplies a skill's
+// range_radius, or sets it to the bare scale when the skill has none; EnemySkill.AssignData reads it as the trigger radius.
+test("4-10 Challenge widens FrostNova's Ice Nova reach, narrows Ice Shield to the bare scale, and keeps the splash", async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { frostNovaParams } = await import('../shared/arkpedia/enemy-frostnova-features.js');
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const entry = manifest.stages.find(s => s.id === '4-10_challenge_mode');
+  assert.equal(entry?.availability, 'available');
+  const stage = await loader.load(entry), f = Math.fround;
+  const nova = stage.enemies.enemy_1505_frstar;
+  assert.equal(nova.stageSkillRadiusScale, 1.49);
+  assert.ok(Math.abs(nova.stats.rangeRadius - 2 * 1.49) < 1e-9, 'the attack-radius rune widens her ordinary attack separately');
+  for (const id of ['enemy_1002_nsabr', 'enemy_1011_wizard_2']) assert.equal(stage.enemies[id].stageSkillRadiusScale, undefined, `${id} has no skills`);
+  const plain = frostNovaParams(ENEMY_RECORDS.enemies.enemy_1505_frstar.levels[0]), scaled = frostNovaParams(nova);
+  assert.deepEqual([plain.blast.range, plain.blast.radius, plain.shield.radius], [2.5, 2, 2]);
+  assert.deepEqual([scaled.blast.range, scaled.blast.radius, scaled.shield.radius], [f(f(2.5) * f(1.49)), 2, f(1.49)]);
+  // Winter's Scar shares skill:IceShield without a reviewed mapping.
+  const scar = ENEMY_RECORDS.enemies.enemy_1510_frstar2?.levels[0];
+  if (scar) assert.throws(() => applyStageEnemySkillRadius(scar, 1.49), /Unsupported/);
+});

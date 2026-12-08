@@ -66,6 +66,14 @@ const TWO_SKILLS = [{ prefabKey: 'BloodFog2', priority: 0, cooldown: 30, initCoo
 // The record's 0.9, or the 0.3 that 14-20 writes; no other value is placed by a stage.
 const sanctuaryValue = v => v === .9 || v === .3;
 const twoTalents = r => ({ ...TWO_TALENTS, ...r.talents.bb });
+const listenRatio = v => Number.isFinite(v) && v >= 0 && v < 1;
+/** A level-1 stage override is read against level zero's talents with level 1's sparse values on top. */
+function overlayTwoTalents(r) {
+  const bb = twoTalents(r), groups = {};
+  for (const k of Object.keys(bb)) { const i = k.indexOf('.'); (groups[k.slice(0, i)] ??= []).push(k.slice(i + 1)); }
+  for (const g of Object.values(groups)) g.sort();
+  return { bb, bbStr: { ...r.talents.bbStr }, groups };
+}
 const ordered = bb => JSON.stringify(Object.keys(bb).sort().map(k => [k, bb[k]]));
 const skillsAre = (got, want) => got?.length === want.length && want.every((s, i) => got[i]?.prefabKey === s.prefabKey
   && got[i].cooldown === s.cooldown && got[i].initCooldown === s.initCooldown && ordered(got[i].bb) === ordered(s.bb) && same(got[i].bbStr, s.bbStr));
@@ -124,8 +132,10 @@ export function bloodLordTwoNative(r, n) {
   if (!isBloodLordTwo(r) || r.rank !== 'BOSS' || r.applyWay !== 'MELEE' || !skillsAre(r.skills, TWO_SKILLS)) return false;
   const bb = twoTalents(r);
   // 14-20 places him with a weaker Sanctuary (`HpAura.damage_resistance` 0.3 for the record's 0.9).
-  if (ordered({ ...bb, 'HpAuraCtrl.duration': 15, 'HpAura.damage_resistance': .9 }) !== ordered(TWO_TALENTS)
-    || ![10, 15].includes(bb['HpAuraCtrl.duration']) || !sanctuaryValue(bb['HpAura.damage_resistance'])) return false;
+  // H13-3 writes `Attack.attack@hp_ratio` 0.25 (enemy_blord2_listener under Blood Affliction).
+  if (ordered({ ...bb, 'HpAuraCtrl.duration': 15, 'HpAura.damage_resistance': .9, 'Attack.attack@hp_ratio': 0 }) !== ordered(TWO_TALENTS)
+    || ![10, 15].includes(bb['HpAuraCtrl.duration']) || !sanctuaryValue(bb['HpAura.damage_resistance'])
+    || !listenRatio(bb['Attack.attack@hp_ratio'])) return false;
   const T = k => n?.$template?.(k)?.eventToActions;
   const combat = (n?.Combat ?? [])[0], affliction = T('enemy_blord2_extra_damage[timer]');
   const fog = (n?.BloodFog2 ?? []).find(c => c._projectileKey), fogSel = n?.$ref?.(fog?._selector);
@@ -188,7 +198,8 @@ export function bloodLordTwoParams(r) {
   const s = k => edict.bb[`enemy_blord2_fog[summon].${k}`];
   return {
     affliction: { duration: bb['Attack.attack@duration'], base: bb['Attack.attack@baseDamage'], add: bb['Attack.attack@addOnDamage'],
-      ramp: bb['Attack.attack@addOnDuration'], redeploy: bb['Attack.attack@respawn_time'], firstTick: 1 },
+      ramp: bb['Attack.attack@addOnDuration'], redeploy: bb['Attack.attack@respawn_time'], firstTick: 1,
+      hpRatio: bb['Attack.attack@hp_ratio'] ?? 0, listen: f32(.1) },
     aura: { sanctuary: bb['HpAura.damage_resistance'], heal: bb['HpAura.hp_recovery_per_sec'], radius: f32(1.7), off: bb['HpAuraCtrl.duration'], check: .5 },
     edict: { initial: edict.initCooldown, cooldown: edict.cooldown, duration: edict.bb.duration, amber: edict.bbStr['enemy_blord2_fog[summon].enemy_key'],
       every: s('interval'), delay: s('delay'), offset: s('offset_bound'), end: clip('B_Skill_1_End'), release: hit('B_Skill_1_End'),
@@ -206,9 +217,16 @@ export const BLOOD_LORD_FEATURES = Object.freeze({
     dependsOn: r => [r.skills[0].bbStr.enemy_key],
     stageSparseSkills: r => r.skills,
     stageSkillSetOverride: (record, keys) => isBloodLord(record) && same(keys, ['BloodFog']),
-    stageSkillOverrides: { BloodFog: { max_target: v => Number.isInteger(v) && v >= 1 } },
+    // H13-3: Blood Mist ASPD -50, and hp_ratio 0.25: enemy_blord2_listener (every 0.1 s while the mist holds) kills an
+    // operator below that HP ratio (FilterByTargetHpRatio LT, InstantKill). BloodFountain's timing and stun/atk_scale
+    // are inert: its trigger is NeverTrigger, the HP-zero hook ignores readiness, and Blood Surge reads the Throne's own
+    // blackboard.
+    stageSkillOverrides: { BloodFog: { max_target: v => Number.isInteger(v) && v >= 1, attack_speed: v => Number.isFinite(v) && v <= 0,
+      hp_ratio: v => Number.isFinite(v) && v >= 0 && v < 1 } },
     note: 'Duq\'arael, first form: Blood Mist on a random operator; undying, his defeat makes the Throne of Blood surge and revive him' },
   'skill:BloodFountain': { matchesRecord: isBloodLord, covers: bloodLordNative, ability: null,
+    stageSkillTimingOverrides: { BloodFountain: { cooldown: v => v >= 0, initCooldown: v => v >= 0 } },
+    stageSkillInjectedParameters: { BloodFountain: { stun: { type: 'number', validate: v => v >= 0 }, atk_scale: { type: 'number', validate: v => v >= 0 } } },
     note: 'Duq\'arael, first form: Blood Surge from the Throne (implemented with skill:BloodFog, kind bloodLord)' },
   'skill:BloodFog2': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, nativeClaim: () => ({ wrappers: 2, active: 3 }),
     ability: r => ({ kind: 'bloodLordTwo', params: () => bloodLordTwoParams(r) }),
@@ -220,7 +238,8 @@ export const BLOOD_LORD_FEATURES = Object.freeze({
     note: 'Duq\'arael, second form: Crimson Edict, Sunken Death, Blood Affliction and his Sanctuary/heal aura' },
   'skill:BloodFountain2': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, ability: null,
     note: 'Sunken Death (implemented with skill:BloodFog2, kind bloodLordTwo)' },
-  'talent:HpAuraCtrl': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, ability: null, note: 'aura switch (kind bloodLordTwo)' },
+  'talent:HpAuraCtrl': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, ability: null, note: 'aura switch (kind bloodLordTwo)',
+    stageSparseTalents: r => r.level === 1 ? overlayTwoTalents(r) : null, stageOverrides: { 'Attack.attack@hp_ratio': listenRatio } },
   'talent:HpAura': { matchesRecord: isBloodLordTwo, covers: bloodLordTwoNative, ability: null, note: 'Sanctuary and heal aura (kind bloodLordTwo)',
-    stageOverrides: { 'HpAura.damage_resistance': sanctuaryValue } },
+    stageOverrides: { 'HpAura.damage_resistance': sanctuaryValue, 'Attack.attack@hp_ratio': listenRatio } },
 });

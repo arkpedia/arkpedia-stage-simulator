@@ -84,6 +84,14 @@ export class StageDemolition {
     u.mem.battlefieldRuins = true;
     return u;
   }
+  /** A level-placed Demolition Device switched on by its wave action (TR-19): its body appears on its tile, facing as
+   *  placed, and goes off like a deployed card. */
+  place(device) {
+    const unit = this.b.spawnDevice('token:trap_045_dublst', device.row, device.col, { hp: device.blast.hp, def: 0, blockCnt: 0,
+      obstacle: false, name: device.name });
+    if (unit) this.install(unit, device.blast, device.direction);
+    return unit;
+  }
   install(unit, spec, dir) {
     const b = this.b;
     configureStageSupply(unit, spec); unit.dir = dir; unit.tags.add('dupilr');

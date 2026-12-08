@@ -51,3 +51,7 @@ parity or device artwork parity. Shared fallback rendering remains. Boss-directe
 collapse and Deep Pool Incinerator death attacks still require their own enemy
 source integration; generic unrelated explosions do not gain demolition tags.
 New stages remain in the developer catalogue.
+
+## TR-19: a scripted Demolition Device (2026-12-08)
+
+TR-19 holds a hidden `trap_045_dublst` at (3,3), facing RIGHT. A wave action switches it on, and it blasts once with its native `demolitionDefinition` (2,000 damage), toppling a Tattered Pillar. The stage spec `demolitionBlast` uses the same native-review gate as the player card. A second hidden instance is the aliased Demolition Device card. Its `ACTIVATE_PREDEFINED` names the alias, and the card count goes 0 → 1 (`stage-supply-cards.mjs` now accepts a hidden card revealed by its alias). `test/arkpedia-stage-tr-19.test.js` covers placement, the pillar and the card.

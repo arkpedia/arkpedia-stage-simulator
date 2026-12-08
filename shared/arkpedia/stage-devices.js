@@ -7,6 +7,7 @@ import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativ
 import { altarSelectorReviewed } from './stage-altar.js';
 import { mineNativeReviewed } from './stage-mines.js';
 import { demolitionNativeReviewed } from './stage-demolition.js';
+import { witheredAltarNativeReviewed } from './stage-withered-altars.js';
 import { sceneryNativeReviewed } from './stage-scenery.js';
 import { rewardDeviceNativeReviewed } from './stage-reward-devices.js';
 import { gramophoneNativeReviewed } from './stage-gramophones.js';
@@ -90,6 +91,14 @@ export const STAGE_DEVICES = Object.freeze({
     // recovery and takes 50 True environment damage per second (skill 1).
     environment: Object.freeze({ damage: 50, spMul: 0.2, interval: 1 }),
   }),
+  // TR-19: a Demolition Device the level places, hidden until its wave action switches it on; then it acts as a
+  // deployed one (stage-demolition.js `demolitionDefinition`, runtime StageDemolition.place).
+  'Demolition Device': Object.freeze({ keys: Object.freeze(['trap_045_dublst']), demolitionBlast: true, staticLevelReview: true,
+    activatable: true, directional: true, maxLevel: 1 }),
+  // TR-25: a Withered Altar the level places, hidden until its wave action (by its key) switches it on; then it stands
+  // like a placed card (stage-withered-altars.js `witheredAltarDefinition`, runtime spawnWitheredAltar).
+  'Withered Altar': Object.freeze({ keys: Object.freeze(['trap_161_lrcage']), placedAltar: true, staticLevelReview: true,
+    activatable: true, maxLevel: 30, spawns: Object.freeze(['enemy_1421_lrchld']) }),
   'Tattered Pillar': Object.freeze({ keys: Object.freeze(['trap_043_dupilr']), demolition: true, staticLevelReview: true, maxLevel: 30,
     // PRTS: 5000 HP, 12000 ATK, 0 DEF/RES. Only adjacent friendlies can damage it;
     // the first lethal hit leaves it at 1 HP and invulnerable for 2 s; the next
@@ -230,7 +239,7 @@ export const STAGE_DEVICES = Object.freeze({
   'Core Amplifier': Object.freeze({
     // PRTS 核心增幅器 (14-18): the cores the first form dwells in; in the second form their manual skill pushes the gold
     // beams. Its level is its skill level; `branch_id` names the branch whose next phase runs when it is broken.
-    keys: Object.freeze(['trap_159_lrcore']), staticLevelReview: true, revenantCore: true, maxLevel: 4,
+    keys: Object.freeze(['trap_159_lrcore']), staticLevelReview: true, revenantCore: true, maxLevel: 8,
     skillLevels: Object.freeze([1, 2, 3, 4]), spawns: Object.freeze(['enemy_1553_lrdead']),
   }),
   'Bomb Loading Point': Object.freeze({
@@ -279,7 +288,8 @@ export function stageDeviceSpec(device) {
     || spec.frostsFriend && !frostsFriendNativeReviewed()
     || spec.oreFriend && !oreFriendNativeReviewed()
     || spec.mine && !mineNativeReviewed()
-    || spec.demolition && !demolitionNativeReviewed()
+    || (spec.demolition || spec.demolitionBlast) && !demolitionNativeReviewed()
+    || spec.placedAltar && !witheredAltarNativeReviewed()
     || spec.scenery && !sceneryNativeReviewed(device.key)
     || spec.manual && !manualDeviceNativeReviewed(device.key)
     || spec.capturable && !capturableDeviceNativeReviewed(device.key)

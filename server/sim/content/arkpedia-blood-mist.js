@@ -16,14 +16,14 @@
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
 import { BLOOD_AMBER_KEY } from '../../../shared/arkpedia/stage-blood-throne.js';
 
-const MIST = 'bloodMist', REDEPLOY = 'bloodMist:redeploy';
+const MIST = 'bloodMist', REDEPLOY = 'bloodMist:redeploy', LISTEN = Math.fround(.1);
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
 const isAmber = e => e.defId === BLOOD_AMBER_KEY || e.def?.key === BLOOD_AMBER_KEY;
 const pos = v => Number.isFinite(v) && v > 0;
 
 export function validMist(p) {
   return pos(p?.lifetime) && pos(p.radius) && p.base >= 0 && p.add >= 0 && pos(p.ramp) && Number.isFinite(p.aspd) && p.redeploy >= 1
-    && pos(p.spawnDelay) && typeof p.spawnEnemy === 'string';
+    && pos(p.spawnDelay) && typeof p.spawnEnemy === 'string' && (p.hpRatio == null || p.hpRatio >= 0 && p.hpRatio < 1);
 }
 
 /** The redeployment penalty (×`mul`) while any holder lasts; one buff, so mist and Affliction never stack. */
@@ -85,7 +85,7 @@ export class BloodMists {
     holdRedeploy(b, u, m, m.p.redeploy);
     // Ticks 1 s apart from the hit (the first at once); the one due at the mist's own end is not dealt, since the effect
     // detaches with the stopped mist.
-    (m.ticks ??= new Map()).set(u, { start: b.time, next: b.time });
+    (m.ticks ??= new Map()).set(u, { start: b.time, next: b.time, listen: b.time });
     this.hurt(u, m);
   }
   hurt(u, m) {
@@ -94,6 +94,12 @@ export class BloodMists {
       b.dealDamage(null, u, { amount: rampDamage(m.p, t.next - t.start), type: 'arts', sourceless: true, noSp: true, canDodge: false,
         applyWay: 'none', tags: ['periodic', 'bloodMist'] });
       t.next += 1;
+    }
+    // enemy_blord2_listener (H13-3's hp_ratio): every 0.1 s from the hit, while the mist holds, an operator below that
+    // HP ratio is killed (FilterByTargetHpRatio LT, InstantKill).
+    if (m.p.hpRatio > 0) while (t && live(u) && b.time + 1e-9 >= t.listen && t.listen + 1e-9 < m.end) {
+      if (u.hp < u.s.maxHp * m.p.hpRatio) { b.kill(u, null); break; }
+      t.listen += LISTEN;
     }
   }
   clear(u, m) {

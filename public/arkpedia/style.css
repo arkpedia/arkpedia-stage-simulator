@@ -678,3 +678,14 @@ footer {
 .operator-details { position: relative; background: #1e3139; color: white; border-color: #73858c; font-size: 12px; padding: 4px 8px; min-height: 32px; }
 .status-note:empty { display: none; }
 .battle-board:has(.command[data-alive="false"]:not(.expanded)) .status-note { left: 12px; max-width: 44%; }
+
+/* Londinium artillery (BossHudTrap): boss-style SP bars at the top of the field. */
+.artillery-hud { position:absolute; top:86px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; pointer-events:none; z-index:5; }
+.artillery-hud:empty { display:none; }
+.artillery-hud-row { min-width:260px; padding:6px 10px; background:#10191de6; border:1px solid #e5574a66; border-radius:4px; color:#f2e6e4; font-size:12px; display:grid; gap:4px; }
+.artillery-hud-row b { font-weight:600; letter-spacing:.02em; }
+.artillery-hud-bar { height:6px; background:#263238; border-radius:3px; overflow:hidden; }
+.artillery-hud-fill { display:block; height:100%; background:#e5574a; transition:width .2s linear; }
+.artillery-hud-row small { color:#c9b3af; }
+.artillery-hud-row.warning { border-color:#ff3b30; animation:artillery-warn .5s ease-in-out infinite alternate; }
+@keyframes artillery-warn { from { box-shadow:0 0 0 #ff3b3000; } to { box-shadow:0 0 12px #ff3b30aa; } }

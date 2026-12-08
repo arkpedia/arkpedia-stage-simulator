@@ -83,4 +83,4 @@ This batch publishes 13-14 and 13-14 adverse (1,151 available; main story 426 of
   - The contact is the circle plus Amber's 0.1 collider, measured centre to centre. Amber's collider and its `enemy_dcolle_mark` come from the prefab dump, not from pinned evidence.
   - With several Amber in reach in one tick, the nearest are taken first.
   - The dropped Amber appear at the Collector's position, spread as `spawnChildren` does, not with the template's ±0.2 random offset.
-- The SP bullets are not drawn; the mark count is the same number.
+- The SP bullets are drawn as pips under the HP bar (one per mark, up to `max_stack_cnt`), not with the game's bullet art.

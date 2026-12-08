@@ -21,7 +21,7 @@ An ordinary melee attack at the Attack clip's event.
 ## TL: attacks surrounding Throttle Valves
 
 TL is a skill with no cooldown and no SP. Its familyMask-1 wrapper has a trigger selector: a 0.5 circle, filter tag `trap_dhtl` (the Throttle Valve), and one target.
-- **Target.** When a valve is in reach, it casts the Attack clip on it. The nearest valve is chosen; `_postFilter` 4 is read as the nearest.
+- **Target.** When a valve is in reach, it casts the Attack clip on it. Among valves in reach it takes the one with the highest hatred (`_postFilter` 4, HATRED_DES): the highest taunt, then the latest placed.
 - **The hit.** At the event, `enemy_dhxts_hit_tl` lands on the valve: `DamageViaMaxHpRatio`, Pure, no SP. The damage is `hp_ratio` (1%, or 2% for Hard-Snouted) of the valve's own maximum HP. `_getMaxHpFromTarget=false` is read as the recipient's maximum HP, the reading reviewed in `docs/STAGE-POWER-ARMOR-REVIEW.md`.
 - **During the cast.** It stands still and makes no ordinary attack.
 - **Repeats.** With no cooldown, it casts again as soon as the clip ends while a valve stays in reach.
@@ -61,7 +61,7 @@ The library rebuild published VEC-SP04 and VEC-SP05 (1,024 available); no other 
 
 ## Boundaries
 
-- **Valve order.** `_postFilter` 4 is read as the nearest valve.
+- **Valve order (native).** `_postFilter` 4 is HATRED_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredDes` (0x180770010). Character hatred is the taunt level, then the creation time (latest first), then the lower instanceUid.
 - **Cast speed.** The TL cast runs the Attack clip at its own length, slowed by Slow effects (`slowDownRate`). `_maxAnimScale` −1 suggests attack speed does not shorten it; this is unchecked.
 - **Stunned while casting.** A Stun during the cast does not cancel it in this runtime. That is unchecked in game; it matters only once valves exist.
 - **Presentation.** The hit spark and the stealth effect are not reproduced.

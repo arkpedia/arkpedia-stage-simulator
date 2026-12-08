@@ -21,6 +21,11 @@ const afflicted = b => {
           applyWay: 'none', tags: ['periodic', 'bloodAffliction'] });
         d.next += 1;
       }
+      // enemy_blord2_listener with the Attack's hp_ratio (H13-3): every 0.1 s while the Affliction lasts.
+      if (d.ramp.hpRatio > 0) while (live(u) && b.time + 1e-9 >= d.listen) {
+        if (u.hp < u.s.maxHp * d.ramp.hpRatio) { b.kill(u, null); break; }
+        d.listen += d.ramp.listen;
+      }
     }
   });
   return set;
@@ -119,7 +124,7 @@ export function bloodLordTwo(p) {
     if (cur) { cur.timeLeft = p.affliction.duration; return; }
     // enemy_blord_fog_damage as enemy_blord2_extra_damage (waitFirstTriggerInterval): ticks 1 s apart from the first hit.
     b.addBuff(u, { key: AFFLICT, source: e, visible: true, duration: p.affliction.duration,
-      data: { start: b.time, next: b.time + p.affliction.firstTick, ramp: p.affliction } });
+      data: { start: b.time, next: b.time + p.affliction.firstTick, listen: b.time, ramp: p.affliction } });
     holdRedeploy(b, u, AFFLICT, p.affliction.redeploy); afflicted(b).add(u);
   };
   const auraOn = (b, a) => b.time + 1e-9 >= a.auraOffUntil;

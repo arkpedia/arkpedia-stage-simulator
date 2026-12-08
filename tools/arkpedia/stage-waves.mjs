@@ -247,9 +247,12 @@ export function compileStageWaves(level, geometry, rules = {}, predefined = null
         if (type === 'ACTIVATE_PREDEFINED') {
           if (random && action.count !== 1) throw Error('Unsupported random activation count');
           const empty = random && action.key === '';
-          if (!empty && !predefined?.entries.some(e => e.key === action.key) && !deviceAliases.includes(action.key))
+          // A hidden supply card named by its alias (TR-19's `trap_045_dublst#2`) is revealed by its unit id.
+          const card = (level.predefines?.tokenCards ?? []).filter(c => c.hidden === true && c.alias === action.key);
+          const key = card.length === 1 && STAGE_TOKEN_UNITS[card[0].inst?.characterKey]?.supplyCard ? card[0].inst.characterKey : action.key;
+          if (!empty && key === action.key && !predefined?.entries.some(e => e.key === action.key) && !deviceAliases.includes(action.key))
             throw Error(`Unsupported scheduled predefined target: ${action.key}`);
-          (empty ? emptyChoices : activations).push({ key: action.key, offset, interval, count: action.count, order,
+          (empty ? emptyChoices : activations).push({ key, offset, interval, count: action.count, order,
             ...(random ? { random: { group: random, weight: action.weight } } : {}) });
         } else if (type === 'WITHDRAW_PREDEFINED') {
           // 14-10: a preset operator is retreated by the script (no refund; the successor that follows redeploys it).

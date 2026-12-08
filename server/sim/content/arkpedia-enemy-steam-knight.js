@@ -2,7 +2,7 @@
 // "The Last Steam Knight" (enemy_1533_stmkgt). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-steam-knight-features.js). Forms: 'first' -> 'reviving' -> 'second' -> dead; a HeroBomb
 // (the native HeroBomb_1 / HeroBomb_2 modes) runs inside either form as `a.bomb`.
-import { canTargetAlly } from '../targeting.js';
+import { aggroCmp, canTargetAlly } from '../targeting.js';
 
 const CAST = 'ab:stmkgtCast', HOLD = 'ab:stmkgtHold', DEBUFF = 'stmkgt_t_debuff', BOOST = 'stmkgt_t_boost',
   SECOND = 'stmkgt_boost[second]', INV = 'stmkgt_t_state_2[reborn_invincible]', AFTER = 'stmkgt2_after_boost[weak]';
@@ -58,7 +58,8 @@ export function steamKnight(p) {
   // --- HeroBomb (誓死) ---
   const bombSpec = a => form2(a) ? p.bomb.second : p.bomb.first;
   const byMaxHp = (b, e, n) => b.allies().filter(u => live(u) && !u.isFlying && canTargetAlly(e, u, true))
-    .sort((x, y) => y.s.maxHp - x.s.maxHp || x.deploySeq - y.deploySeq).slice(0, n);
+    // `_postFilter` 19, MAX_HP_DES (_Filter_MaxHpDes 0x180772560): the highest max HP, then hatred (aggroCmp).
+    .sort((x, y) => y.s.maxHp - x.s.maxHp || aggroCmp(x, y)).slice(0, n);
   const startBomb = (b, e, a) => {
     a.pendingBomb = false;
     if (a.cast) finishCast(b, e, a);
@@ -91,7 +92,8 @@ export function steamKnight(p) {
       area.ticks++;
       const target = b.allies(null, { includeTargetableDevices: true })
         .filter(u => live(u) && canTargetAlly(e, u, true) && area.tiles.has(key(Math.round(u.y), Math.round(u.x))))
-        .sort((x, y) => y.hp / y.s.maxHp - x.hp / x.s.maxHp || x.deploySeq - y.deploySeq)[0];
+        // `_postFilter` 45, HP_RATIO_DES (_Filter_HpRatioDes 0x180771060): the highest HP ratio, then hatred.
+        .sort((x, y) => y.hp / y.s.maxHp - x.hp / x.s.maxHp || aggroCmp(x, y))[0];
       if (!target) continue;
       area.hits++;
       const scale = a.bomb.spec.scale;

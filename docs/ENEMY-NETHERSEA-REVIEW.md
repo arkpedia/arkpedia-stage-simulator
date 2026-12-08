@@ -59,5 +59,5 @@ The library rebuild published SN-1 and SN-2 (1,035 available); no other stage's 
 ## Boundaries
 
 - **Brand source.** Brand is read from the tile. Other sources of `buff_creep[tile]` (operators or devices that grant it) are not modelled.
-- **`_postFilter` 4.** It is read as the ordinary enemy order among the Spewer's candidates.
+- **`_postFilter` 4.** It is HATRED_DES (decoded at `_Filter_HatredDes` 0x180770010): the highest taunt, then the latest deployed. The Spewer's attack keeps the engine's order, which is that plus its blocker first.
 - **Regressed variants.** The tombstone ("Leaves its remains") variants `_3`/`_4` are not admitted.

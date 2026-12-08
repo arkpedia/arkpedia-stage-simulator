@@ -319,7 +319,7 @@ test('both forms keep attacking after their casts: form 1 after Blood Mist, form
   assert.ok(op.findBuff('bloodAffliction'), 'Blood Affliction from a real hit');
 });
 
-for (const id of ['13-21', '13-21_adverse_environment']) {
+for (const id of ['13-21', '13-21_adverse_environment', 'h13-3_adverse_environment']) {
   test(`headless ${id} clears: bombs destroy the Throne, the second form falls`, async () => {
     const b = battle(await load(id));
     b.life = 999;
@@ -385,4 +385,47 @@ test('H13-4 adverse: BloodFog drops 2 mists per cast; BloodFog2 spawns Ambers ev
   assert.equal(b2.reason, 'cleared');
   assert.equal(b2.stageBloodThrone.alive, false);
   assert.equal(forms, 1);
+});
+
+test('H13-3 adverse: under his Blood Mist (ASPD -50) or Blood Affliction an operator below 25% HP is killed within 0.1 s', async () => {
+  const stage = await load('h13-3_adverse_environment');
+  assert.equal(stage.enemies[BLOOD_LORD].skills[0].bb.hp_ratio, 0.25);
+  assert.equal(stage.enemies[BLOOD_LORD_TWO].talents.bb['Attack.attack@hp_ratio'], 0.25);
+  const step = (b, s) => until(b, () => false, b.time + s);
+  // First form: the mist lands on the operator (BloodFog 10 s after he appears); the Lord leaves, the mist stays. He comes
+  // once the Throne's own first mist (5-15 s, which may cover the operator; mists do not stack) is over.
+  const b = await quiet('h13-3_adverse_environment');
+  const op = deploy(b); assert.ok(op);
+  b.addBuff(op, { key: 'test:undying', persist: true, flags: { undeadable: true } });
+  b.after(1e6, () => {}, { holdsBattle: true });
+  until(b, () => b.time >= 15.5, 16);
+  const one = place(b, BLOOD_LORD, op.tileR, op.tileC + 2 < b.regularMapSize.cols ? op.tileC + 2 : op.tileC - 2);
+  assert.ok(until(b, () => { op.hp = op.s.maxHp; return op.mem.bloodMist?.source === one; }, 30));
+  b._remove(one, 'withdraw', null, true);
+  b.removeBuff(op, 'test:undying');
+  assert.equal(op.mem.bloodMist.p.aspd, -50);
+  op.hp = op.s.maxHp * 0.4; step(b, 0.3);
+  assert.equal(op.alive, true, 'above the ratio');
+  op.hp = op.s.maxHp * 0.24; const t0 = b.time;
+  assert.ok(until(b, () => !op.alive, t0 + 0.15), 'executed under the mist');
+
+  // Second form: a hit's Blood Affliction carries the same listener.
+  const c = await quiet('h13-3_adverse_environment');
+  c.stageBloodThrone.bombed();
+  until(c, () => c.enemies.some(e => e.alive && e.defId === BLOOD_LORD_TWO), c.time + 1);
+  const two = c.enemies.find(u => u.alive && u.defId === BLOOD_LORD_TWO), op2 = deploy(c);
+  assert.ok(op2);
+  c.emit('damaged', { source: two, target: op2, amount: 1, hpLoss: 1, type: 'arts', dmg: { isAttack: true, type: 'arts' }, credit: two });
+  assert.ok(op2.findBuff('bloodAffliction'));
+  c._remove(two, 'withdraw', null, true);
+  op2.hp = op2.s.maxHp * 0.4; step(c, 0.3);
+  assert.equal(op2.alive, true);
+  op2.hp = op2.s.maxHp * 0.24; const t1 = c.time;
+  assert.ok(until(c, () => !op2.alive, t1 + 0.15), 'executed under Blood Affliction');
+});
+
+test('13-21: the Blood Lords carry no listener (hp_ratio 0)', async () => {
+  const stage = await load('13-21');
+  assert.equal(stage.enemies[BLOOD_LORD].skills[0].bb.hp_ratio ?? 0, 0);
+  assert.equal(bloodLordTwoParams(stage.enemies[BLOOD_LORD_TWO]).affliction.hpRatio, 0);
 });

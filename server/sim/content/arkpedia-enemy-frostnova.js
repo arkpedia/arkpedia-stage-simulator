@@ -2,7 +2,7 @@
 // FrostNova (enemy_1505_frstar). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-frostnova-features.js).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
-import { canTargetAlly } from '../targeting.js';
+import { aggroCmp, canTargetAlly } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
 const NOVA = 'arctic_blast', CAST = 'ab:frstarCast', REBORN_UP = 'reborn_up';
@@ -14,7 +14,8 @@ export function frostNova(p) {
 
   const novaTarget = (b, e) => b.alliesInRadius(e.x, e.y, p.blast.range + ALLY_COLLIDER_RADIUS)
     .filter(u => live(u) && !u.isFlying && canTargetAlly(e, u, true))
-    .sort((x, y) => Math.hypot(x.x - e.x, x.y - e.y) - Math.hypot(y.x - e.x, y.y - e.y))[0] ?? null;
+    // _postFilter 4 is HATRED_DES (FilterUtil._Filter_HatredDes): highest taunt, then the latest deployed. Not the nearest.
+    .sort((x, y) => aggroCmp(x, y))[0] ?? null;
   // IceShield's tile selector: deployable tiles within its collider that are not sealed yet.
   const shieldTiles = (b, e) => {
     const out = [], r0 = Math.round(e.y), c0 = Math.round(e.x), n = Math.ceil(p.shield.radius);

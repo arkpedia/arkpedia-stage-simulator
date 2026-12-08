@@ -30,8 +30,11 @@ schema than the CN inspection table; the gate checks fields actually serialized
 in that retained Global version.
 
 Range projection follows the existing enemy engine's record radius plus the
-shared ally body radius. Fixed destination timing, root-tile occupancy, stable
-deployment-order tie breaks, projectile expiry-before-sampling, pending payload
+shared ally body radius. The lock's `_postFilter` 19 (MAX_HP_DES) and the
+bombardment's 45 (HP_RATIO_DES) are decoded from `FilterUtil.Filter`'s jump
+table (0x180769490): ties go to hatred (the highest taunt, then the latest
+deployed, then the lower instanceUid). Fixed destination timing, root-tile
+occupancy, projectile expiry-before-sampling, pending payload
 ownership across source death and simultaneous-source delayed hits are explicit
 local mappings. Compiled C# methods, native particle/audio playback and exact
 Unity-frame parity are not certified. The initial native preparation note is a

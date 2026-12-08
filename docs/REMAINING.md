@@ -8,9 +8,9 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 | Operator forms | 431 | 431 |
 | Source skills registered | 949 | 949 |
 | Enemies supported | 955 | 2163 |
-| Capability-checked combat stages | 1495 | 3936 |
+| Capability-checked combat stages | 1498 | 3936 |
 
-The generated library can load 1495 stages; 2441
+The generated library can load 1498 stages; 2438
 have missing capabilities. The legacy catalogue contains 905
 entries (564 public, 341 developer-only, 1 embedded).
 318 story/non-combat source entries are excluded from the combat target.
@@ -31,14 +31,14 @@ source checks or determine admission to the generated library.
 
 | Mode | Loadable | Missing capabilities | Total |
 |---|---:|---:|---:|
-| main | 559 | 5 | 564 |
+| main | 563 | 1 | 564 |
 | sub | 84 | 2 | 86 |
 | activity | 683 | 1483 | 2166 |
 | event | 0 | 171 | 171 |
 | daily | 35 | 0 | 35 |
 | campaign | 12 | 23 | 35 |
 | integrated_strategies | 53 | 472 | 525 |
-| contingency_contract | 1 | 18 | 19 |
+| contingency_contract | 0 | 19 | 19 |
 | climb_tower | 68 | 159 | 227 |
 | reclamation | 0 | 106 | 106 |
 | guide | 0 | 2 | 2 |
@@ -50,7 +50,7 @@ not imply that every listed stage becomes playable.
 
 | Kind | Dependency | Affected stages |
 |---|---|---:|
-| branch-program | Missing or unsupported stage branch binding | 815 |
+| branch-program | Missing or unsupported stage branch binding | 528 |
 | device | Artifact Center | 179 |
 | stage-rules | Invalid or incompatible variant rule receipt | 154 |
 | enemy | enemy_2119_dyshhj_2 | 115 |
@@ -62,19 +62,19 @@ not imply that every listed stage becomes playable.
 | device | Magic Gourd | 86 |
 | device | Iron Gourd | 86 |
 | device | Icebreaker Games Control | 79 |
+| branch-program | Unsupported branch action: normal_route1 | 78 |
 | device | Entitative Program Controller | 78 |
 | device | Spiked Treasure Chest | 77 |
 | device | Roadblocks | 76 |
 | device | Treasure Chest | 74 |
 | environment | Unsupported stage environment: night_map_default | 69 |
+| branch-program | Unsupported branch action: default | 68 |
 | environment | Unsupported stage environment: act1vautochess_time_out_global_buff | 65 |
 | device | Blizzard | 64 |
 | device | City Neon | 63 |
 | device | Vengeful Mafioso | 60 |
 | environment | Unsupported stage environment: act27sisde_enemy_global_buff | 60 |
 | device | Entitative Program | 60 |
-| device | Mobile Tactical Hangar | 57 |
-| enemy | enemy_2102_dytmbr | 55 |
 
 ## Workflow
 

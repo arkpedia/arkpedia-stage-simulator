@@ -28,12 +28,14 @@
 // - Every `dmg_interval` s a non-device ally unit in red takes min(bound, base + step x (enemy energy - 1)) Arts
 //   damage and an enemy in gold the same from the ally numbers as true damage, both without a source; the Revenant
 //   takes the gold damage x `atk_scale_to_boss`.
-// [inference] The meeting rule is not in any data. `revenantBeamReach` reads `difs`/`offsets` as: with the allies ahead
-// by d (0 to 6; behind counts as 0) the gold beams reach `offsets[d]` columns from the guns and the red beams the rest;
-// before the first core skill the red beams reach the guns; the gold beams reach the Revenant only at their furthest
-// (d at the last `difs` entry). Why this reading: the cores start charged, so four skills put the allies 3 ahead, and
-// the Revenant's extra cast at low HP then pushes the gold beams off it once. The other reading (the red beams reach
-// `offsets[enemy lead]` columns and any ally lead reaches the Revenant) would end the form with those four skills.
+// The meeting rule (native, Mainline14LrdeadP2Manager; `revenantBeamReach`): with the allies ahead by d (raw counts) the
+// cross sits `offsets[d]` columns from the guns; past the table it sits at the exceed offset (ally start - 3: 8 on 14-18,
+// 9 on H14-3) and the marked Revenant is hit wherever it stands; behind, at the guns (0.5) once the gold beams have fired,
+// else far past them (-100: red everywhere). Red takes allies before the cross, gold enemies at or past it; the
+// blackboard's `enemy_eff_start_col` only places the visuals. On both stages the Revenant stands at column 1, so the
+// gold beams reach it only 7 or more ahead.
+// [inference] Units are taken on the guns' five rows; the controller's unit getter was not traced to a row filter. The
+// lead moves the cross only once `_allyStartEffectDelay` (0.5 s) has passed; here it moves at once.
 import native from '../../data/arkpedia-device-native-source.json' with { type: 'json' };
 import tables from '../../data/arkpedia-device-source.json' with { type: 'json' };
 import { REVENANT_SYSTEM } from './stage-kindling-revenant-beams.js';
@@ -44,7 +46,8 @@ const type = a => a?.$type?.split('+')[1]?.split(',')[0];
 const types = list => (list ?? []).map(type).join();
 const keys = list => (list ?? []).map(b => b.buffKey).join();
 export const REVENANT_CORE = 'trap_159_lrcore', REVENANT_GUN = 'trap_160_lrlgun';
-const CORE_HP = Object.freeze([5000, 15000, 22500, 30000]);
+// Levels 1-4: 14-18; 5-8: H14-3 (the table's own keyframes).
+const CORE_HP = Object.freeze([5000, 15000, 22500, 30000, 25000, 37500, 50000, 62500]);
 
 export function revenantGunNativeReviewed(e = native, t = tables) {
   const P = k => e.prefabs?.[k]?.components ?? [], T = k => e.templates?.[k]?.eventToActions;
@@ -129,7 +132,7 @@ export function revenantCoreNativeReviewed(e = native, t = tables) {
     && type(trigger?.[0]) === 'IfElse' && types(trigger[0]._failNodes) === 'Mainline14TriggerSkill,CreateBuffUseAbilitySelector'
     && trigger[0]._failNodes[0]._evnSysKey === REVENANT_SYSTEM && trigger[0]._failNodes[1]._abilityName === 'SelectCore'
     && trigger[0]._failNodes[1]._excludeTarget === true && lock?.lifeTime === f32(1.8) && same(lock.attributes?.abnormalFlags, ['SKILL_NOT_ACTIVATABLE'])
-    && record?.name === '核心增幅器' && same(frames.slice(0, 4).map(f => [f.level, f.data.maxHp, f.data.def, f.data.magicResistance]),
+    && record?.name === '核心增幅器' && same(frames.slice(0, 8).map(f => [f.level, f.data.maxHp, f.data.def, f.data.magicResistance]),
       CORE_HP.map((hp, i) => [i + 1, hp, 200, 20]))
     && same((talent(1)?.[0]?.blackboard ?? []).map(x => [x.key, x.value]), [['atk', 20], ['range_radius', .7]])
     && levels.length === 4 && levels.every((l, i) => l.skillType === 'MANUAL' && l.spData.spType === 'INCREASE_WHEN_TAKEN_DAMAGE'
@@ -146,7 +149,7 @@ export function revenantGunDefinition(instance) {
 
 /** `branchId` is the level branch whose next phase runs when this core is broken (`MoveNextLevelBranch`), or absent. */
 export function revenantCoreDefinition(instance) {
-  if (!revenantCoreNativeReviewed() || !Number.isSafeInteger(instance?.level) || instance.level < 1 || instance.level > 4
+  if (!revenantCoreNativeReviewed() || !Number.isSafeInteger(instance?.level) || instance.level < 1 || instance.level > CORE_HP.length
     || !Number.isSafeInteger(instance.skillLevel) || instance.skillLevel < 1 || instance.skillLevel > 4 || !(instance.branchId == null || typeof instance.branchId === 'string' && instance.branchId))
     throw Error('Unsupported Core Amplifier instance');
   return { hp: CORE_HP[instance.level - 1], def: 200, res: 20, unlock: instance.skillLevel, spCost: 25, initSp: 25, lock: f32(1.8),

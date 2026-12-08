@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Talulah (enemy_1503_talula). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-talulah-features.js). Native modes: Default and HalfState (enraged).
-import { sortAllyTargets, canTargetAlly } from '../targeting.js';
+import { aggroCmp, canTargetAlly } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { applyBurningBreath } from './arkpedia-burning-breath.js';
 
@@ -13,8 +13,10 @@ export function talulah(p) {
 
   // --- Burning Breath: true damage each second rising from `base` to `base + add` over `ramp` s; resisted (duration) ---
   const breathe = (b, e, target, s) => { applyBurningBreath(b, e, target, s, { tag: 'talulahBreath' }); };
-  // DragonFire's trigger has no collider: one operator anywhere on the field that is not already burning.
-  const breathTarget = (b, e) => sortAllyTargets(e, b.allies().filter(u => live(u) && canTargetAlly(e, u, true) && !u.findBuff(BREATH)))[0] ?? null;
+  // DragonFire's trigger has no collider: one operator anywhere on the field that is not already burning. Its
+  // `_postFilter` 4 is HATRED_DES: the highest taunt, then the latest deployed; her blocker gets no priority.
+  const breathTarget = (b, e) => b.allies().filter(u => live(u) && canTargetAlly(e, u, true) && !u.findBuff(BREATH))
+    .sort((x, y) => aggroCmp(x, y))[0] ?? null;
   const coronaTargets = (b, e, s) => b.alliesInRadius(e.x, e.y, s.radius + ALLY_COLLIDER_RADIUS).filter(u => live(u) && canTargetAlly(e, u, true));
 
   const release = (b, e, a) => {

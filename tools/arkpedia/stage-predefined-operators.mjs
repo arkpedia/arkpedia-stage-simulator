@@ -21,6 +21,16 @@ export function predefinedTrust(points) {
   return lower.data.battlePhase * 2;
 }
 
+/** A preset operator's skill override that changes nothing: exactly the level editor's `branch_id` / `action_index`
+ * pair (TR-21 sets route1 / 0 on every preset), keys only token and device skills read (sktok_*: they run a level
+ * branch). An operator whose own skills carry either key, or any other override, still blocks the stage. */
+export function inertSkillOverride(rows, op) {
+  if (rows == null) return true;
+  const keys = rows.map(r => r?.key).sort();
+  const own = new Set((op?.skills ?? []).flatMap(s => s.levels ?? []).flatMap(l => l.blackboard ?? []).map(b => b.key));
+  return keys.length === 2 && keys[0] === 'action_index' && keys[1] === 'branch_id' && !own.has('branch_id') && !own.has('action_index');
+}
+
 /** Source-owned cards and actors share normal operator records and kits. Reject
  * duplicate identities and unimplemented instance overrides before publication. */
 export function compilePredefinedOperators(level, geometry, operators, rules = {}, cardFavorPhase = null) {
@@ -59,7 +69,7 @@ export function compilePredefinedOperators(level, geometry, operators, rules = {
     if (!op || (prior && !successor) || keys.has(key)) throw Error(`Unknown or duplicate predefined operator: ${id}`);
     ids.set(id, { kind, key }); keys.add(key);
     if (typeof p.hidden !== 'boolean' || (p.uniEquipIds?.length ?? 0) > 1 || p.masterInfos?.length || p.tmplId
-      || p.overrideSkillBlackboard != null || p.overrideTalents != null)
+      || !inertSkillOverride(p.overrideSkillBlackboard, op) || p.overrideTalents != null)
       throw Error(`Unsupported predefined operator override: ${id}`);
     const elite = typeof raw.phase === 'number' ? raw.phase : Number(String(raw.phase).replace('PHASE_', ''));
     // `skillIndex` -1 equips no skill, whatever the rarity (6-17's Amiya, Blaze and Greythroat arrive at E2 with none).

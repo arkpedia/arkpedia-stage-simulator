@@ -74,6 +74,11 @@ test('14-20: Duq\'arael\'s second form holds a 30% Sanctuary; Logos\'s S3 damage
   assert.ok(until(b, () => (crown = b.enemies.find(e => e.alive && e.defId === BLOOD_LORD_TWO)?.findBuff('ab:crimsonCrown')) != null, 900), 'the second form arrives');
   assert.ok(Math.abs(crown.mods.physTakenMul - .7) < 1e-9 && Math.abs(crown.mods.artsTakenMul - .7) < 1e-9);
   assert.ok(injury > 0);
+  // The marker is presentation only: the view's flag on the listed enemies (or all of them when the list is null).
+  const listed = b.stageEnvironments[0].enemies;
+  const signed = b.enemies.filter(e => e.mem.enemySign);
+  assert.ok(signed.some(e => e.defId === BLOOD_LORD_TWO), 'the second form carries the marker');
+  if (listed) assert.ok(signed.every(e => listed.includes(e.defId)));
 });
 
 test('headless 14-20, its adverse variant and H14-4 adverse run to the end', async () => {

@@ -92,7 +92,7 @@ export function compileStageRules(source, receipt) {
   const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [], sideRules = {}, enemyRules = {}, rangeExtendable = [], selectorRunes = {};
   let deployCostDelta = null;
   const reedTileParameters = {}, reedIgnitions = [];
-  let enemySkillCooldownScale = 1;
+  let enemySkillCooldownScale = 1, enemySkillRadiusGlobal = 1;
   const enemySkillPeriodScoped = {}, enemySkillInitPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
   let excludePredefinedTraps = false, predefinedDeckCards = false, inputCardsDeleted = false;
@@ -386,7 +386,7 @@ export function compileStageRules(source, receipt) {
         continue;
       }
       if (!allMask) throw Error('Unsupported rune targeting: char_skill_cd_mul');
-      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm', 'trap_076_bgarms'].includes(target.valueStr) || !validScale)
+      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm', 'trap_076_bgarms', 'trap_159_lrcore'].includes(target.valueStr) || !validScale)
         throw Error('Unsupported device skill-cost rule');
       deviceSkillCost[target.valueStr] = (deviceSkillCost[target.valueStr] ?? 1) * scale.value;
       continue;
@@ -679,6 +679,10 @@ export function compileStageRules(source, receipt) {
     }
     if (rune.key === 'ebuff_skill_cd' && Object.keys(bb).join() === 'scale') {
       enemySkillCooldownScale *= bb.scale;
+    } else if (rune.key === 'ebuff_skill_radius' && !targets && Object.keys(bb).join() === 'range_scale') {
+      // 4-10 Challenge. Native ESkillRangeMul.DoPreprocessEnemySkill runs on every skill of every enemy: it multiplies the
+      // skill blackboard's range_radius, or sets it to the scale when the skill has none (build-stage.mjs applies it).
+      enemySkillRadiusGlobal *= bb.range_scale;
     } else if (rune.key === 'enemy_skill_radius_mul' && targets && Object.keys(bb).join() === 'scale') {
       for (const id of targets) enemySkillRadiusScoped[id] = (enemySkillRadiusScoped[id] ?? 1) * bb.scale;
     } else if (['ebuff_talent_blackb_mul', 'enemy_talent_blackb_mul'].includes(rune.key) && Object.keys(bb).length) {
@@ -808,6 +812,7 @@ export function compileStageRules(source, receipt) {
     ...(predefinedDeckCards ? { predefinedDeckCards } : {}),
     ...(inputCardsDeleted ? { inputCardsDeleted } : {}),
     ...(enemySkillCooldownScale !== 1 ? { enemySkillCooldownScale } : {}),
+    ...(enemySkillRadiusGlobal !== 1 ? { enemySkillRadiusGlobal } : {}),
     ...(Object.keys(enemySkillPeriodScoped).length ? { enemySkillPeriodScoped } : {}),
     ...(Object.keys(enemySkillInitPeriodScoped).length ? { enemySkillInitPeriodScoped } : {}),
     ...(Object.keys(predefinedDevices).length ? { predefinedDevices } : {}),

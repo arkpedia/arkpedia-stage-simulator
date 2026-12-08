@@ -29,8 +29,9 @@ export class StageBloodAltars {
     for (const d of altars) {
       if (d.hidden) throw Error('Hidden Bloodcalling Altar requires an activation controller');
       const spec = bloodAltarDefinition(d.instance);
-      // 13-19's Altars name branches the level lacks: accepted only where nothing can carry a mark that runs one.
-      if (!b.stageBranches?.branches[spec.branchId] && (!b.stageBranches || carriers.length))
+      // An Altar may name a branch the level lacks (13-19; H13-3's bonore_dfello4): native Scheduler.TryPickRandomBranch
+      // finds no branch and returns false, so its pulses still consume marks (Amber dies) but summon nothing.
+      if (!b.stageBranches?.branches[spec.branchId] && !b.stageBranches && carriers.length)
         throw Error(`Missing Bloodcalling Altar branch program: ${spec.branchId}`);
       if (spec.outsetAlias && !b.stageBombLoaders?.hidden?.has(spec.outsetAlias)) throw Error(`Missing hidden Loading Point: ${spec.outsetAlias}`);
       if (piloted && !b.stageBranches.branches[spec.pilotBranchId]) throw Error(`Missing Bloodcalling Altar pilot branch: ${spec.pilotBranchId}`);
@@ -147,10 +148,9 @@ export class StageBloodAltars {
       // A drifting Boneguard (enemy_spnwiz_ghost_mark) takes the other branch: trap_bonore_spnwiz_revive[trigger]
       // finishes its ghost mark, which revives it (enemy-boneguard runtime), and its mark finishes; no phase runs.
       if (isGhost(e)) { e.mem.boneguardRevive = true; continue; }
-      if (!b.stageBranches.branches[a.spec.branchId]) throw Error(`Bloodcalling Altar pulse needs a missing branch: ${a.spec.branchId}`);
-      const n = Math.min(MAX_STACK, this.marks(e));
+      const n = Math.min(MAX_STACK, this.marks(e)), live = !!b.stageBranches.branches[a.spec.branchId];
       if (isAmber(e)) b.kill(e, null); else e.mem.bonoreMarks = 0;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; live && i < n; i++) {
         b.stageBranches.startRandomPhase(a.spec.branchId, { blockGameFinish: false });
         a.conversions++;
       }

@@ -41,6 +41,8 @@
 //   `10`) gives her the attack range `y-3` (one tile further ahead) and keeps the SP recovery +0.3/s for every ally;
 //   part `plosis_equip_1_3_p2` makes talent 0 (`11`) +0.35/s for allies within her attack range. Only the highest
 //   such effect applies to an ally (`spRecover`, loaded from the buff database).
+//   At stage 1 (TR-21): +60 max HP, +30 ATK, and part `plosis_equip_1_1_p1` (hidden talent `10`, no blackboard, no buff)
+//   only gives her the range `y-3`; her own Skill Aura (talent 0) stays as it is.
 // - Mulberry, WDM-X `uniequip_002_mberry` stage 3: +80 max HP, +35 ATK. Trait (data only): Elemental Injury healed at
 //   `ep_heal_ratio` 0.6 of ATK. Hidden talent `mberry_equip_1_3_p1` (`mberry_e_002_t_10`) scales that by her first
 //   skill's `heal_scale` while it runs: reviewed only with her second skill, where it never acts. Talent 0 (data only):
@@ -277,6 +279,20 @@ export function ptilopsisModuleReviewed(e = source) {
     && range?.id === 'y-3' && range.direction === 1 && same(range.grids.map(g => [g.row, g.col]),
       [[1, -1], [1, 0], [1, 1], [1, 2], [0, -1], [0, 0], [0, 1], [0, 2], [0, 3], [-1, -1], [-1, 0], [-1, 1], [-1, 2]]);
 }
+export function ptilopsisModule1Reviewed(e = source) {
+  const module = e.modules?.[PTILOPSIS_MODULE], phase = module?.battle?.phases?.[0], [display, talent] = phase?.parts ?? [];
+  const rows = part(e, 'plosis_equip_1_1_p1'), key = rows.find(c => '_overwriteTalentKey' in c), range = e.ranges?.['y-3'];
+  return !!module && module.tables == null && module.equip?.charId === PTILOPSIS && module.equip.unlockEvolvePhase === 'PHASE_2' && module.equip.unlockLevel === 50
+    && phase.equipLevel === 1 && phase.parts.length === 2 && same(pairs(phase.attributeBlackboard), [['max_hp', 60], ['atk', 30]]) && same(phase.tokenAttributeBlackboard, {})
+    && phase.parts.every(p => p.isToken === false && p.validInGameTag == null && p.validInMapTag == null)
+    && display.target === 'DISPLAY' && display.resKey == null && displayOnly(display.overrideTraitDataBundle?.candidates) && display.addOrOverrideTalentDataBundle?.candidates == null
+    && talent.target === 'TALENT' && talent.resKey === 'plosis_equip_1_1_p1' && talent.overrideTraitDataBundle?.candidates == null
+    && hiddenTalent(talent.addOrOverrideTalentDataBundle?.candidates, '10', [], 'y-3') && talent.addOrOverrideTalentDataBundle.candidates[0].displayRangeId === true
+    // No buff: the part overrides the range and nothing else.
+    && rows.length === 2 && rows.every(c => !('_buffs' in c) && !('_passiveBuffs' in c))
+    && key?._overwriteTalentKey === '10' && key._overrideDefaultRangeId === 1 && key._applyTalentScale === 0 && key._influenceSkillBlackboard === 0
+    && range?.id === 'y-3' && range.direction === 1;
+}
 export function mulberryModuleReviewed(e = source) {
   const p = frame(e, MULBERRY_MODULE, MULBERRY, 'wdm-x', [['max_hp', 80], ['atk', 35]], [['TRAIT_DATA_ONLY', null], ['TALENT', 'mberry_equip_1_3_p1'], ['TALENT_DATA_ONLY', null]]);
   const p1 = part(e, 'mberry_equip_1_3_p1'), buffs = p1.find(c => '_buffs' in c)?._buffs ?? [], go = e.templates?.mberry_e_002_t_10?.eventToActions?.ON_ABILITY_START ?? [];
@@ -334,6 +350,10 @@ export function predefinedModuleDefinition(module, build) {
       spAuraAll: .3, rangeGrid: source.ranges['y-3'].grids.map(g => [g.row, g.col]),
       trait: parts(PTILOPSIS_MODULE)[0].overrideTraitDataBundle.candidates[0].additionalDescription,
       talent: talentOf(parts(PTILOPSIS_MODULE)[2].addOrOverrideTalentDataBundle.candidates, build) };
+  if (module?.stage === 1 && module.id === PTILOPSIS_MODULE && fits(build, PTILOPSIS, 50) && ptilopsisModule1Reviewed())
+    return { id: PTILOPSIS_MODULE, stage: 1, operator: PTILOPSIS, name: name(PTILOPSIS_MODULE), stats: { maxHp: 60, atk: 30 },
+      rangeOnly: true, rangeGrid: source.ranges['y-3'].grids.map(g => [g.row, g.col]),
+      trait: source.modules[PTILOPSIS_MODULE].battle.phases[0].parts[0].overrideTraitDataBundle.candidates[0].additionalDescription, talent: null };
   if (module?.stage === 3 && module.id === MULBERRY_MODULE && fits(build, MULBERRY, 50) && build.skillId === 'skchr_mberry_2' && mulberryModuleReviewed())
     return { id: MULBERRY_MODULE, stage: 3, operator: MULBERRY, name: name(MULBERRY_MODULE), stats: { maxHp: 80, atk: 35 },
       traitBb: { ep_heal_ratio: .6 }, trait: parts(MULBERRY_MODULE)[0].overrideTraitDataBundle.candidates[0].overrideDescripton,

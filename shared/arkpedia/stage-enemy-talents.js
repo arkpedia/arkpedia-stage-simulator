@@ -152,7 +152,8 @@ export function applyStageEnemyBlackboard(record, override) {
       }
       // A skill without a blackboard in the database is written without one in a level (AMa-10's Blink, H17-4).
       applyLiteralParameters(`${record.key}.${before.prefabKey}`, before, target, skill.blackboard === null && !Object.keys(before.bb).length && !Object.keys(before.bbStr ?? {}).length ? [] : skill.blackboard,
-        features.map(f => f.stageSkillOverrides?.[before.prefabKey]).filter(Boolean), [],
+        features.map(f => f.stageSkillOverrides?.[before.prefabKey]).filter(Boolean),
+        features.map(f => f.stageSkillInjectedParameters?.[before.prefabKey]).filter(Boolean),
         features.map(f => f.stageSkillStringOverrides?.[before.prefabKey]).filter(Boolean));
     });
   }

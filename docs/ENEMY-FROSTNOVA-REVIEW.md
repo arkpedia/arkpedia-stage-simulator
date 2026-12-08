@@ -23,7 +23,7 @@ PRTS refused automated access this time. The rules not fixed by the data come fr
 
 - **Attack.** A speed-10 projectile for 100% ATK Arts damage at the Attack clip's first event, within 2.0 (the engine's normal ranged attack).
 - **Ice Nova (`ArcticBlast`).** Cooldown 8.5 s (7 s on level 1), first at the same delay, priority 1.
-  - Target: the nearest ground operator within `range_radius` 2.5.
+  - Target: the ground operator within `range_radius` 2.5 with the highest hatred (highest taunt, then the latest deployed).
   - She plays the Attack clip; after the 0.93 s pre-delay, the 0.1 s `projectile_frstar_s1` lands on the target.
   - Every operator within its 2.0 collider takes 150% ATK Arts damage and gets `arctic_blast`: -50 attack speed for 8 s.
 - **Ice Shield (`IceShield`).** Cooldown 30 s (21 s), first at the same delay, priority 2, so it goes before Ice Nova.
@@ -37,7 +37,7 @@ PRTS refused automated access this time. The rules not fixed by the data come fr
 
 `test/arkpedia-frostnova.test.js`:
 - **Admission.** Both levels are admitted. Each of these is refused: a changed revive ATK, a third tile on level 0, a changed Ice Nova pre-delay, and two revives.
-- **Ice Nova.** It casts at 8.5 s on the nearest operator. At the 0.93 s release it hits the target and an operator within 2 of it, not one farther away, for 150% ATK Arts. The -50 ASPD lasts 8 s.
+- **Ice Nova.** It casts at 8.5 s on the operator in reach with the highest hatred. At the 0.93 s release it hits the target and an operator within 2 of it, not one farther away, for 150% ATK Arts. The -50 ASPD lasts 8 s.
 - **Ice Shield.** At 30 s it picks two tiles within 2; the operator on one is defeated and both tiles are sealed. With both skills ready, Ice Shield goes first.
 - **Revive.** 5 s, full HP, ATK ×1.5, the sleep immunity gone. The next knock-out is final.
 - **Compiled 4-10.** With a Myrtle beside her, she casts Ice Nova and Ice Shield and seals tiles. She revives to full HP, with no battle errors.
@@ -49,7 +49,11 @@ The library rebuild published exactly one more stage, 4-10 (1,017 available). No
 - **Revive HP.** Full HP; the native `_hpRechargeRatio` is 0.5, read the same way as the earlier bosses whose revive HP the owner or PRTS confirmed. This is an in-game check.
 - **Revive length.** It uses the record's 5 s; the Reborn clip (Skill_2) is 7.2 s long.
 - **Sealed Floor.** Modelled as a permanent ban on deployment for the rest of the battle. No ice-block unit is placed, and `trap_004_iceblock` has no record in the pinned tables.
-- **Ice Nova target.** The selector's `_postFilter` 4 is read as the nearest ground operator.
+- **Ice Nova target (native).** `_postFilter` 4 is HATRED_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredDes` (0x180770010). Operator hatred (`Character.UpdateHatred` 0x1807f3640) is the taunt level, then the deploy time: the highest taunt wins, then the latest deployed, then the lower instanceUid. It is not the nearest; a test checks both orders.
 - **Ice Nova area.** It hits flying operators within 2 of the target as well; the projectile's target options are not otherwise restricted.
-- **4-10 Challenge is not published (`ebuff_skill_radius` blocked).** `4-10_challenge_mode` applies `ebuff_attack_radius` (`range_scale: 1.49`) and `ebuff_skill_radius` (`range_scale: 1.49`). Every other enemy in `4-10` (`enemy_1002_nsabr`, `enemy_1006_shield_2`, `enemy_1011_wizard_2`, `enemy_1029_shdsbr`, `enemy_1032_katar`, `enemy_1034_laxe`) has `skills: []`, leaving only `enemy_1505_frstar`. However, pinned prefabs and public tables leave the exact effect on FrostNova ambiguous: `Skills/ArcticBlast/Trigger` has `CircleCollider2D.m_Radius: 2.0` (`RangeChecker` `_scaleble: 0, _useBlackboardRangeId: 0, _extendable: 0`) while `enemy_database` `ArcticBlast.bb.range_radius` is `2.5`; `Skills/IceShield/Trigger` also has `CircleCollider2D.m_Radius: 2.0` (`_scaleble: 0, _useBlackboardRangeId: 0`, `IceShield.bb: { max_cnt: 2 }`); and `projectile_frstar_s1` has `CircleCollider2D.m_Radius: 2.0` with `ProjectileRangeSelector._ignoreRangeScale: 0` (the same as `projectile_iced` in `docs/ONEIROS-REVIEW.md`, which scaled only the trigger range and left splash unscaled). PRTS cites skill *trigger* radius (`所有敌人的攻击范围和技能触发范围半径都提升至149%`), whereas the English wiki cites Ice Nova's blast radius expanding to ~3 tiles (`2.0 * 1.49 = 2.98` vs `2.5 * 1.49 = 3.725`). Until `ArcticBlast` trigger vs `projectile_frstar_s1` splash vs `IceShield` scaling under `ebuff_skill_radius` is settled cleanly, `ebuff_skill_radius` / `4-10_challenge_mode` remains unimplemented and blocked.
+- **4-10 Challenge (`ebuff_skill_radius`), settled from native code (2026-12-08).** The stage applies `ebuff_attack_radius` and `ebuff_skill_radius`, both `range_scale: 1.49`; only FrostNova has skills. In the EN `GameAssembly.dll` (REA link, `linked-battle-methods.json`):
+  - `Runes.Internal.ESkillRangeMul.DoPreprocessEnemySkill` (`0x180a3ad80`) reads the rune's `scale` or `range_scale` (the same two key slots as `EAttackRangeMul`). For each enemy skill it then reads the skill blackboard's `range_radius`. If present, that becomes `range_radius × scale`; if absent, `range_radius` is set to the bare scale.
+  - `EnemySkill.AssignData` (`0x183a033b0`, with `_GetRangeRadius` inlined) passes `blackboard.GetFloat("range_radius", owner default)` to the trigger as its radius. That is why Ice Nova already targets within 2.5 rather than its 2.0 collider.
+  - `Projectiles.SelectorHitBehaviour.Init` scales its selector only by the projectile blackboard's own scale key, never by `range_radius`. So Ice Nova's 2.0 splash is unchanged.
+  - **Result.** Ice Nova targets within `f32(2.5 × 1.49)` = 3.725 and still splashes 2.0. Ice Shield, which has no `range_radius`, picks tiles within 1.49, narrower than its normal 2.0. This literal reading of the code is pinned by `test/arkpedia-stage-skill-radius.test.js`. Her ordinary attack range is 2.98 through the separate attack-radius rune. Winter's Scar has no reviewed mapping and still refuses the rune.
 - **Presentation.** The ice effects are not reproduced.

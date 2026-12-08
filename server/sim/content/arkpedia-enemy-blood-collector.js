@@ -10,7 +10,11 @@ const live = u => u?.alive && u.deployed !== false && !u.hidden;
 export function bloodCollector(p) {
   if (!(Number.isSafeInteger(p?.max) && p.max > 0 && p.contact > 0 && typeof p.amber === 'string')) throw Error('Invalid Blood Collector parameters');
   return {
-    spawn(b, e) { e.mem.bonoreMarks = 0; },
+    spawn(b, e) {
+      e.mem.bonoreMarks = 0;
+      // Its SP bullets (+1 SP per collected Amber): the renderer draws them as pips under the HP bar.
+      e.mem.hudPips = { max: p.max, get current() { return Math.min(p.max, e.mem.bonoreMarks ?? 0); } };
+    },
     tick(b, e) {
       if (!live(e) || e.mem.bonoreMarks >= p.max) return;
       // enemy_dcolle_collected: ground Amber whose collider overlaps the circle, while below max_stack_cnt; each is

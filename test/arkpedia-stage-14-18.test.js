@@ -51,7 +51,7 @@ const dummy = (b, row, col) => {
   return e;
 };
 
-test('the guns, cores and beam system are reviewed; changes and H14-3\'s numbers are refused', () => {
+test("the guns, cores and beam system are reviewed; H14-3's numbers compile; changes are refused", () => {
   assert.equal(revenantGunNativeReviewed(), true);
   assert.equal(revenantCoreNativeReviewed(), true);
   assert.equal(revenantSystemNativeReviewed(), true);
@@ -70,25 +70,28 @@ test('the guns, cores and beam system are reviewed; changes and H14-3\'s numbers
   const numbers = { enemy_eff_start_col: 4, ally_eff_start_col: 11, base_enemy_atk: 150, base_ally_atk: 150, bound_ally_atk: 400,
     bound_enemy_atk: 400, atk_scale_to_boss: 100, dmg_interval: 1, ally_atk_step: 25, enemy_atk_step: 25 };
   assert.deepEqual(compileRevenantBeamRule(rune(numbers)), RULE);
-  assert.throws(() => compileRevenantBeamRule(rune({ ...numbers, ally_eff_start_col: 12, base_enemy_atk: 50, base_ally_atk: 200, bound_ally_atk: 500,
-    bound_enemy_atk: 500, atk_scale_to_boss: 60, ally_atk_step: 50, enemy_atk_step: 50 })), /Unsupported Kindling Revenant beam rule/);
+  assert.deepEqual(compileRevenantBeamRule(rune({ ...numbers, ally_eff_start_col: 12, base_enemy_atk: 50, base_ally_atk: 200, bound_ally_atk: 500,
+    bound_enemy_atk: 500, atk_scale_to_boss: 60, ally_atk_step: 50, enemy_atk_step: 50 })), { ...RULE, allyStartCol: 12,
+    enemy: { base: 50, step: 50, bound: 500 }, ally: { base: 200, step: 50, bound: 500 }, bossScale: 60 });
+  for (const bad of [{ dmg_interval: 2 }, { base_ally_atk: 0 }, { bound_enemy_atk: 100 }, { atk_scale_to_boss: 0 }, { ally_eff_start_col: 10 }])
+    assert.throws(() => compileRevenantBeamRule(rune({ ...numbers, ...bad })), /Unsupported Kindling Revenant beam rule/, JSON.stringify(bad));
 });
 
-test('beam reach: the red beams reach the guns until the first core skill; the gold beams reach the Revenant only six ahead', () => {
-  const reach = (e, a, gold) => revenantBeamReach(RULE, e, a, gold);
-  assert.deepEqual(reach(0, 0, false), { red: null, gold: null, bossHit: false });
-  assert.deepEqual(reach(1, 0, false), { red: [4, 10], gold: null, bossHit: false });
-  assert.deepEqual(reach(1, 1, true), { red: [4, 9], gold: [10, 10], bossHit: false });
-  assert.deepEqual(reach(5, 1, true), { red: [4, 9], gold: [10, 10], bossHit: false }, 'behind counts as level');
-  assert.deepEqual(reach(1, 4, true), { red: [4, 6], gold: [7, 10], bossHit: false });
-  assert.deepEqual(reach(1, 6, true), { red: [4, 4], gold: [5, 10], bossHit: false });
-  assert.deepEqual(reach(1, 7, true), { red: null, gold: [4, 10], bossHit: true });
-  assert.deepEqual(reach(2, 7, true), { red: [4, 4], gold: [5, 10], bossHit: false }, 'one enemy cast pushes the gold beams off it');
-  assert.deepEqual(reach(1, 12, true), { red: null, gold: [4, 10], bossHit: true });
+test('beam reach (14-18): red everywhere until the first core skill; the cross follows the lead; the Revenant (column 1) only 7+ ahead', () => {
+  const reach = (e, a, gold) => revenantBeamReach(RULE, e, a, gold, 1), I = Infinity;
+  assert.deepEqual(reach(0, 0, false), { cross: 10, red: null, gold: null, bossHit: false });
+  assert.deepEqual(reach(1, 0, false), { cross: 111, red: [-I, 110], gold: null, bossHit: false });
+  assert.deepEqual(reach(1, 1, true), { cross: 10, red: [-I, 9], gold: [10, I], bossHit: false });
+  assert.deepEqual(reach(5, 1, true), { cross: 10.5, red: [-I, 10], gold: [11, I], bossHit: false }, 'behind: the cross sits at the guns');
+  assert.deepEqual(reach(1, 4, true), { cross: 7, red: [-I, 6], gold: [7, I], bossHit: false });
+  assert.deepEqual(reach(1, 7, true), { cross: 4, red: [-I, 3], gold: [4, I], bossHit: false });
+  assert.deepEqual(reach(1, 8, true), { cross: 3, red: [-I, 2], gold: [3, I], bossHit: true }, 'past the table: exceed offset 11 - 5 + 2');
+  assert.deepEqual(reach(2, 8, true), { cross: 4, red: [-I, 3], gold: [4, I], bossHit: false }, 'one enemy cast pushes the gold beams off it');
+  assert.deepEqual(reach(1, 12, true), { cross: 3, red: [-I, 2], gold: [3, I], bossHit: true });
   assert.deepEqual([1, 2, 11, 30].map(e => revenantBeamDamage(RULE.enemy, e)), [150, 175, 400, 400]);
 });
 
-test('14-18 and its adverse variant compile; H14-3 stays blocked; both forms are supported', async () => {
+test('14-18, its adverse variant and H14-3 compile; both forms are supported', async () => {
   const stage = await load('14-18');
   assert.deepEqual(stage.rules.revenantBeams, RULE);
   assert.deepEqual(stage.waveProgram.branches.branch_1.sequencePhases.map(p => p.length), [6, 7, 9]);
@@ -98,7 +101,17 @@ test('14-18 and its adverse variant compile; H14-3 stays blocked; both forms are
   assert.equal(stage.waveProgram.predefined.entries[0].build.id, 'char_1035_wisdel');
   assert.ok(stage.enemies[REVENANT_SECOND], 'the summoned second form is carried by the stage');
   await load('14-18_adverse_environment');
-  assert.equal(manifest.stages.find(s => s.id === 'h14-3_adverse_environment').availability, 'blocked');
+  // H14-3: guns at 12; four cores (levels 5-8, HP from the table) all name branch_1, which has three phases (the fourth
+  // break runs nothing); char_skill_cd_mul x1.5 makes the core skill 37 SP (floored), still starting at 25.
+  const h = await load('h14-3_adverse_environment');
+  assert.equal(h.rules.revenantBeams.allyStartCol, 12);
+  assert.deepEqual(h.waveProgram.branches.branch_1.sequencePhases.map(p => p.length), [7, 8, 4]);
+  assert.deepEqual(h.devices.filter(d => d.key === 'trap_159_lrcore').map(d => [d.instance.level, d.instance.skillLevel, d.instance.branchId]),
+    [[5, 1, 'branch_1'], [6, 2, 'branch_1'], [7, 3, 'branch_1'], [8, 4, 'branch_1']]);
+  const hb = await battle('h14-3_adverse_environment'), HR = hb.stageRevenant;
+  assert.deepEqual(HR.cores.map(c => [c.unit.s.maxHp, c.spec.spCost, c.sp]), [[25000, 37, 25], [37500, 37, 25], [50000, 37, 25], [62500, 37, 25]]);
+  assert.deepEqual(HR.guns.map(g => g.col), [12, 12, 12, 12, 12]);
+  assert.deepEqual(hb.errors, []);
   for (const key of [REVENANT_FIRST, REVENANT_SECOND]) assert.equal(support.enemies[key].policy, 'stats-attacks-and-features', key);
   assert.deepEqual(support.enemies[REVENANT_FIRST].spawns, [REVENANT_SECOND]);
 });
@@ -190,7 +203,7 @@ test('all cores broken: 5 s later the wave is released and the second form appea
   assert.ok(until(b, () => R.beams.on, born + 6));
   assert.ok(Math.abs(b.time - born - 3 - 1.84) < .1, `${b.time - born}`);
   assert.equal(R.beams.enemy, 1);
-  assert.deepEqual(R.beamReach, { red: [4, 10], gold: null, bossHit: false });
+  assert.deepEqual(R.beamReach, { cross: 111, red: [-Infinity, 110], gold: null, bossHit: false }, 'before any core skill: red everywhere');
   // The cores: second mode, full HP, charged, no damage taken.
   assert.ok(R.cores.every(c => c.second && c.unit.hp === c.unit.s.maxHp && c.sp === 25));
   smash(b, R.cores[0]);
@@ -204,7 +217,7 @@ test('all cores broken: 5 s later the wave is released and the second form appea
   assert.ok(Math.abs(b.time - second - 15) < .15, `${b.time - second}`);
 });
 
-test('the beams: red damages operators, a core skill costs 25 SP and locks the others 1.8 s, gold damages enemies and, six ahead, the Revenant x100', async () => {
+test('the beams: red damages operators, a core skill costs 25 SP and locks the others 1.8 s, gold damages enemies and, seven ahead, the Revenant x100', async () => {
   const b = await quiet(), R = b.stageRevenant;
   b.getPlayer('arkpedia').dp = 99; b.setViewport?.('fullscreen-workspace');
   const myrtle = b.deployOperator('char_151_myrtle', 3, 6, 'LEFT');
@@ -225,7 +238,7 @@ test('the beams: red damages operators, a core skill costs 25 SP and locks the o
   assert.equal(c1.sp, 0);
   assert.match(R.error(c1.id), /charging/);
   assert.match(R.error(c2.id), /just used/);
-  assert.deepEqual(R.beamReach, { red: [4, 9], gold: [10, 10], bossHit: false });
+  assert.deepEqual(R.beamReach, { cross: 10, red: [-Infinity, 9], gold: [10, Infinity], bossHit: false });
   const used = b.time;
   assert.ok(until(b, () => R.error(c2.id) == null, used + 2));
   assert.ok(Math.abs(b.time - used - 1.8) < .07, `${b.time - used}`);
@@ -243,13 +256,22 @@ test('the beams: red damages operators, a core skill costs 25 SP and locks the o
   assert.deepEqual([taken.gold[0][0], taken.gold[0][2]], [foe, 'true']);
   assert.equal(taken.gold[0][1], revenantBeamDamage(RULE.ally, R.beams.ally));
   assert.equal(taken.boss.length, 0);
-  // Push six ahead: the Revenant takes the gold damage x100.
-  while (R.beams.ally - R.beams.enemy < 6) {
+  // Push seven ahead (past the table): the Revenant, at column 1, takes the gold damage x100. Six ahead puts the cross
+  // at column 4, short of it.
+  const push = () => {
     const c = R.cores.find(x => x.sp < 25) ?? R.cores[0];
     for (let i = 0; i < 25 && c.sp < 25; i++) b.dealDamage(myrtle, c.unit, { amount: 1, type: 'phys', isAttack: true });
     until(b, () => R.error(c.id) == null, b.time + 2); R.activate(c.id);
+  };
+  while (R.beams.ally - R.beams.enemy < 6) push();
+  if (R.beams.ally - R.beams.enemy === 6) {
+    assert.deepEqual([R.beamReach.cross, R.beamReach.bossHit], [4, false]);
+    taken.boss.length = 0; until(b, () => false, b.time + 1.2);
+    if (R.beams.ally - R.beams.enemy === 6) assert.equal(taken.boss.length, 0);
   }
-  assert.equal(R.beamReach.bossHit, true);
+  while (R.beams.ally - R.beams.enemy < 7) push();
+  assert.deepEqual([R.beamReach.cross, R.beamReach.bossHit], [3, true]);
+  taken.boss.length = 0;
   until(b, () => taken.boss.length > 0, b.time + 1.2);
   assert.equal(taken.boss[0][1], revenantBeamDamage(RULE.ally, R.beams.ally) * 100);
 });
@@ -335,4 +357,15 @@ test('an operator\'s own attacks charge a second-mode core, and nothing can be d
   assert.ok(until(b, () => core.sp >= 3, b.time + 30), `SP ${core.sp} after ${hits} hits`);
   assert.ok(hits >= 3);
   assert.equal(core.unit.hp, core.unit.s.maxHp);
+});
+
+test('beam reach (native): the cross follows the raw lead; past the table the exceed offset and the Revenant anywhere', () => {
+  const rule = { allyStartCol: 12, enemyStartCol: 5, difs: [0, 1, 2, 3, 4, 5, 6], offsets: [1, 2, 3, 4, 5, 6, 7] };
+  assert.deepEqual(revenantBeamReach(rule, 0, 0, false), { cross: 11, red: null, gold: null, bossHit: false });
+  assert.deepEqual(revenantBeamReach(rule, 2, 0, false).red, [-Infinity, 111]);
+  assert.deepEqual(revenantBeamReach(rule, 3, 1, true, 1), { cross: 11.5, red: [-Infinity, 11], gold: [12, Infinity], bossHit: false });
+  assert.equal(revenantBeamReach(rule, 1, 7, true, 1).cross, 5);
+  assert.equal(revenantBeamReach(rule, 1, 7, true, 5).bossHit, true, 'standing at the cross');
+  assert.deepEqual(revenantBeamReach(rule, 1, 8, true, 1), { cross: 3, red: [-Infinity, 2], gold: [3, Infinity], bossHit: true });
+  assert.equal(revenantBeamReach(rule, 0, 20, true, -5).bossHit, true, 'past the table: anywhere');
 });

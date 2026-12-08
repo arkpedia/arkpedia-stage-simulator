@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import source from '../data/arkpedia-predefined-module-source.json' with { type: 'json' };
-import { LOGOS, LOGOS_MODULE, logosModuleReviewed, predefinedModuleDefinition } from '../shared/arkpedia/predefined-modules.js';
+import { LOGOS, LOGOS_MODULE, logosModuleReviewed, predefinedModuleDefinition, PTILOPSIS, PTILOPSIS_MODULE, ptilopsisModule1Reviewed } from '../shared/arkpedia/predefined-modules.js';
 import { withPredefinedModule } from '../shared/arkpedia/predefined-module-record.js';
 import { dirname, resolve } from 'node:path';
 import { compilePredefinedOperators } from '../tools/arkpedia/stage-predefined-operators.mjs';
@@ -157,4 +157,25 @@ test('headless 14-11 and its adverse variant run to the end with the module', as
     assert.equal(b.reason, 'cleared', id);
     assert.ok(injury > 0, id);
   }
+});
+
+test("Ptilopsis's RIN-X at stage 1 (TR-21) gives the y-3 range and its attributes, and keeps her own Skill Aura", () => {
+  assert.equal(ptilopsisModule1Reviewed(), true);
+  const changed = clone(source);
+  changed.modules[PTILOPSIS_MODULE].battle.phases[0].attributeBlackboard[1].value += 1;
+  assert.equal(ptilopsisModule1Reviewed(changed), false, 'more ATK');
+  const buffed = clone(source);
+  buffed.prefabs.plosis_equip_1_1_p1.components[0].data._buffs = [];
+  assert.equal(ptilopsisModule1Reviewed(buffed), false, 'a part that attaches buffs');
+  const build = { id: PTILOPSIS, elite: 2, level: 50, potential: 1, trust: 100, skillId: 'skchr_plosis_2', skillRank: 7 };
+  const module = predefinedModuleDefinition({ id: PTILOPSIS_MODULE, stage: 1 }, build);
+  assert.deepEqual(module.stats, { maxHp: 60, atk: 30 });
+  assert.equal(module.talent, null);
+  assert.throws(() => predefinedModuleDefinition({ id: PTILOPSIS_MODULE, stage: 2 }, build));
+  const base = recordFor(build, mvp), worn = withPredefinedModule(base, module);
+  assert.equal(worn.stats.atk, base.stats.atk + 30);
+  assert.equal(worn.stats.maxHp, base.stats.maxHp + 60);
+  assert.deepEqual(worn.talents, base.talents);
+  assert.equal(worn.rangeGrid.length, 13);
+  assert.equal('spAuraAll' in worn.module, false);
 });

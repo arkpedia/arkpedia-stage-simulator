@@ -45,7 +45,7 @@ export const DEVICE_RUNTIME_INDEX=Object.freeze([
   ordinary('magicCircuit','magicCircuit','StageMagicCircuit',()=>import('./arkpedia-stage-magic-circuit.js')),
   ordinary('flow','flowGenerator','StageFlowGenerators',()=>import('./arkpedia-stage-flow-generators.js')),
   ordinary('gramophones','gramophone','StageGramophones',()=>import('./arkpedia-stage-gramophones.js')),
-  {key:'demolition',selected:stage=>has(stage,'demolition')||token(stage,'demolition'),
+  {key:'demolition',selected:stage=>has(stage,'demolition')||has(stage,'demolitionBlast')||token(stage,'demolition'),
     load:()=>import('./arkpedia-stage-demolition.js'),exportName:'StageDemolition',create:(m,b)=>new m.StageDemolition(b)},
   ordinary('carapaces','carapace','StageCarapaces',()=>import('./arkpedia-stage-carapaces.js')),
   {...ordinary('scenery','scenery','StageScenery',()=>import('./arkpedia-stage-scenery.js')),

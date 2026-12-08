@@ -77,13 +77,25 @@ test('13-8: the Altar names branch_id twice; the last (bonore_dfello2) is the on
   assert.notEqual(route.routeIndex, (b.stageBranches.branches.bonore_dfello1.randomPhases?.[0]?.[0] ?? b.stageBranches.branches.bonore_dfello1.spawns[0]).routeIndex);
 });
 
-test('13-19: Altars whose branches the level lacks are accepted only with nothing that carries a mark', async () => {
+test('13-19: an Altar whose branch the level lacks still takes the Amber and spawns nothing (TryPickRandomBranch fails)', async () => {
   const stage = await load('13-19');
   const b = battle(stage);
   assert.equal(b.stageBloodAltars.entries.length, 2);
-  assert.equal(b.stageBranches.branches[b.stageBloodAltars.entries[0].spec.branchId], undefined);
-  const amber = { ...stage, enemies: { ...stage.enemies, [BLOOD_AMBER]: stage.enemies.enemy_1365_spnwiz } };
-  assert.throws(() => new StageBloodAltars(battle(stage), stage.devices, stage.geometry, amber), /Missing Bloodcalling Altar branch program/);
+  const a = b.stageBloodAltars.entries[0];
+  assert.equal(b.stageBranches.branches[a.spec.branchId], undefined);
+  const real = (await load('13-12')).enemies[BLOOD_AMBER];
+  const withAmber = { ...stage, enemies: { ...stage.enemies, [BLOOD_AMBER]: real } };
+  const c = battle(withAmber), entry = c.stageBloodAltars.entries[0];
+  c.life = 999;
+  const e = c.spawnEnemy(BLOOD_AMBER, { pos: [entry.row, entry.col], countInTotal: false });
+  const spawned = [];
+  c.on('enemySpawn', ({ enemy: u }) => { if (u.mem.stageBranch) spawned.push(u.defId); });
+  c.stageBloodAltars.convert(entry, [e]);
+  for (let i = 0; i < 60; i++) c.step();
+  assert.equal(e.alive, false, 'the mark end kills the Amber');
+  assert.deepEqual(spawned, []);
+  assert.equal(entry.conversions, 0);
+  assert.equal(c.errors?.length ?? 0, 0);
 });
 
 for (const id of ['13-8', '13-11', '13-15', '13-16', '13-19', 'h13-1_adverse_environment']) {

@@ -241,6 +241,20 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
       // A level-placed drink machine (15-3, 15-7, 15-11) carries its reviewed device numbers; the battle places the
       // paired enemy as its fixed form when the wave action switches it on.
       if (spec?.prtsStatic) return { ...d, staticForm: prtsStaticForm(spec.prtsStatic) };
+      // TR-25's placed Withered Altar: the card's numbers at its own level.
+      if (spec?.placedAltar) {
+        const instance = deviceInstances[`${d.key}:${d.row}:${d.col}`];
+        if (!instance) throw Error('Missing original Withered Altar instance');
+        return { ...d, altar: { ...witheredAltarDefinition({ level: instance.level, elite: 0, potential: 0, skill_index: 0,
+          skill_level: instance.skillLevel }), unitId: d.key, name: d.name } };
+      }
+      // TR-19's placed Demolition Device: the deployed card's numbers at its own level and facing.
+      if (spec?.demolitionBlast) {
+        const instance = deviceInstances[`${d.key}:${d.row}:${d.col}`];
+        if (!instance?.direction) throw Error('Missing original Demolition Device instance');
+        return { ...d, direction: instance.direction, blast: demolitionDefinition({ level: instance.level, elite: 0, potential: 0,
+          skill_index: 0, skill_level: instance.skillLevel }) };
+      }
       // Excrescent Carapaces carry their original instance too (StageCarapaces reads d.instance).
       if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.burdenbeast && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17 && !spec?.gasController) return d;
       const instance = deviceInstances[spec.guard ? `${d.key}:${d.alias}` : `${d.key}:${d.row}:${d.col}`];
@@ -395,8 +409,11 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     const multipliers = { ...compiledRules.enemyTalentScoped?.[id] };
     for (const [key, scale] of Object.entries(compiledRules.enemyTalentGlobal ?? {}))
       if (Object.hasOwn(original.talents.bb, key)) multipliers[key] = (multipliers[key] ?? 1) * scale;
+    // A global skill-radius rune touches only enemies with skills (it runs per skill); a scoped one is checked as before.
+    const radiusGlobal = original.skills?.length ? compiledRules.enemySkillRadiusGlobal ?? 1 : 1, radiusScoped = compiledRules.enemySkillRadiusScoped?.[id];
+    const radius = radiusScoped == null && radiusGlobal === 1 ? undefined : (radiusScoped ?? 1) * radiusGlobal;
     let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, compiledRules.enemyTalentAddScoped?.[id]), compiledRules.enemySkillScoped?.[id]),
-      compiledRules.enemySkillRadiusScoped?.[id]), compiledRules.enemySkillCooldownScale);
+      radius), compiledRules.enemySkillCooldownScale);
     if (compiledRules.enemySkillPeriodScoped?.[id]) record = applyStageEnemySkillPeriod(record, compiledRules.enemySkillPeriodScoped[id]);
     if (compiledRules.enemySkillInitPeriodScoped?.[id]) record = applyStageEnemySkillInitPeriod(record, compiledRules.enemySkillInitPeriodScoped[id]);
     for (const [key, multiplier] of Object.entries(compiledRules.enemies)) record.stats[key] *= multiplier;

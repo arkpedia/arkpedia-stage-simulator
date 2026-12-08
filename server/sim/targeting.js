@@ -291,6 +291,14 @@ export function sortAllyTargets(enemy, cands) {
  * 仇恨值 order of two allies for an enemy (negative ⇒ `a` first): higher taunt level, then the latest deployed
  * (`aggroSeq`). The tie-break after an enemy's special priority (优先攻击防御力最高的… — PRTS 索敌: 特殊优先级 → 仇恨值).
  */
+/**
+ * Native hatred order among enemy-side units (Enemy.get_hatred: taunt level, minus the path left to the exit; FilterUtil
+ * HATRED_DES, `_postFilter` 4): the highest taunt, then the one closest to its exit, then the earliest created
+ * (instanceUid). Negative ⇒ `a` first.
+ */
+export const enemyHatredCmp = battle => (a, b) => (b.s.taunt || 0) - (a.s.taunt || 0)
+  || battle.remainingDistance(a) - battle.remainingDistance(b) || (a.spawnSeq ?? 0) - (b.spawnSeq ?? 0);
+
 export function aggroCmp(a, b, sameTauntPriority = null) {
   const ta = a.s.taunt || 0, tb = b.s.taunt || 0;
   if (ta !== tb) return tb - ta;

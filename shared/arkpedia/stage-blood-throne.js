@@ -45,10 +45,10 @@ export function bloodMistParams(bb) {
   const get = k => bb[k] ?? bb[k.toLowerCase()];
   return { lifetime: get('projectile_life_time'), radius: f32(get('projectile_range')), base: get('baseDamage'),
     add: get('addOnDamage'), ramp: get('addOnDuration'), aspd: get('attack_speed'), redeploy: get('respawn_time'),
-    spawnDelay: get('delay'), spawnEnemy: get('enemy_key') };
+    spawnDelay: get('delay'), spawnEnemy: get('enemy_key'), hpRatio: get('hp_ratio') ?? 0 };
 }
 const MIST = Object.freeze({ lifetime: 10, radius: f32(1.7), base: 50, add: 150, ramp: 10, aspd: -40, redeploy: 2, spawnDelay: 1,
-  spawnEnemy: BLOODBORN_SPAWN });
+  spawnEnemy: BLOODBORN_SPAWN, hpRatio: 0 });
 
 /** The Blood Mist projectile and its templates, shared by every caster. */
 export function bloodMistNativeReviewed(rows, T) {

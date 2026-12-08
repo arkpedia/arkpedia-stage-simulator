@@ -19,13 +19,16 @@ const EFFECTS = {
   firstDeployCost: m => Number.isSafeInteger(m.firstDeployCost) && m.firstDeployCost < 0 && m.firstDeployCost >= -10 ? { firstDeployCost: m.firstDeployCost } : null,
   spAuraAll: m => finite(m.spAuraAll) && m.spAuraAll > 0 && m.spAuraAll <= 1 && Array.isArray(m.rangeGrid) && m.rangeGrid.length && m.rangeGrid.every(cell)
     ? { spAuraAll: m.spAuraAll } : null,
+  // Ptilopsis's stage 1: the attack range alone.
+  rangeOnly: m => m.rangeOnly === true && Array.isArray(m.rangeGrid) && m.rangeGrid.length && m.rangeGrid.every(cell) ? {} : null,
   traitBb: m => m.traitBb && typeof m.traitBb === 'object' && Object.keys(m.traitBb).length && Object.values(m.traitBb).every(v => finite(v))
     ? { traitBb: { ...m.traitBb } } : null,
 };
-const OTHER_KEYS = { epDamageRatio: ['element'], spAuraAll: ['rangeGrid'] };
+const OTHER_KEYS = { epDamageRatio: ['element'], spAuraAll: ['rangeGrid'], rangeOnly: ['rangeGrid'] };
 const traitOf = module => {
   const kinds = Object.keys(EFFECTS).filter(k => k in module);
-  const extra = Object.entries(OTHER_KEYS).flatMap(([k, keys]) => kinds.includes(k) ? [] : keys).filter(k => k in module);
+  const allowed = new Set(kinds.flatMap(k => OTHER_KEYS[k] ?? []));
+  const extra = Object.values(OTHER_KEYS).flat().filter(k => k in module && !allowed.has(k));
   return kinds.length === 1 && !extra.length ? EFFECTS[kinds[0]](module) : null;
 };
 

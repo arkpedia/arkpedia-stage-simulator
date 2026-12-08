@@ -39,15 +39,19 @@ export function frostNovaNative(r,n){
 /** Runtime parameters from the talents, the skills, the pinned components and the clips. */
 export function frostNovaParams(r){
  const t=r.talents.bb,blast=r.skills.find(s=>s.prefabKey==="ArcticBlast"),shield=r.skills.find(s=>s.prefabKey==="IceShield");
+ // A stage skill-radius rune (4-10 Challenge) rewrites each skill's range_radius before EnemySkill.AssignData reads it as the
+ // trigger radius: ArcticBlast's 2.5 is multiplied; IceShield has none, so it becomes the bare scale (1.49 < its 2.0 default).
+ // The 2.0 projectile splash never reads range_radius.
+ const k=r.stageSkillRadiusScale,mul=(bb,base)=>k==null?base:bb.range_radius!=null?f32(f32(bb.range_radius)*f32(k)):f32(k);
  return {
   // Attack: the speed-10 projectile_frstar, 100% ATK Arts, at the Attack clip's first event.
   attack:{speed:10,anim:{dur:CLOCK.durations.Attack,hit:CLOCK.events.Attack[0]}},
   // ArcticBlast: one ground operator within range_radius; after the 0.933 s pre-delay the 0.1 s projectile_frstar_s1 lands on
   // it: atk_scale x ATK Arts to every operator within its 2.0 collider, and attack_speed for `duration` s (arctic_blast).
-  blast:{cooldown:blast.cooldown,initial:blast.initCooldown,priority:blast.priority,range:blast.bb.range_radius,radius:2,scale:blast.bb.atk_scale,
+  blast:{cooldown:blast.cooldown,initial:blast.initCooldown,priority:blast.priority,range:mul(blast.bb,blast.bb.range_radius),radius:2,scale:blast.bb.atk_scale,
    aspd:blast.bb.attack_speed,duration:blast.bb.duration,anim:{dur:CLOCK.durations.Attack,hit:f32(.9330000281333923)}},
   // IceShield: up to max_cnt random deployable tiles within its 2.0 collider; InstantKill on the unit there, then trap_004_iceblock.
-  shield:{cooldown:shield.cooldown,initial:shield.initCooldown,priority:shield.priority,count:shield.bb.max_cnt,radius:2,
+  shield:{cooldown:shield.cooldown,initial:shield.initCooldown,priority:shield.priority,count:shield.bb.max_cnt,radius:mul(shield.bb,2),
    anim:{dur:CLOCK.durations.Skill_1,hit:CLOCK.events.Skill_1[0]}},
   // Reborn: a 5 s revive, then ATK +50% (MULTIPLIER). The native _hpRechargeRatio is 0.5; read as full HP like the reviewed bosses.
   revive:{dur:t["reborn.duration"],atkPct:t["reborn.atk"],hp:1},
@@ -63,6 +67,8 @@ export const FROSTNOVA_FEATURES={
   covers:(r,n)=>isWintersScar(r)||isWintersScarStory(r)?WINTERS_SCAR_SHARED.covers(r,n):feature.covers(r,n),
   explains:(text,r)=>!isWintersScar(r)&&!isWintersScarStory(r)&&lines.has(text),nativeClaim:p=>p.rootName.startsWith("enemy_1510_frstar2")?{}:{wrappers:2,active:1},
   note:"FrostNova: Arts projectile, Ice Nova, Ice Shield sealing tiles, a +50% ATK revive; Winter's Scar: run by skill:IceBurst or talent:blood",
-  ability:r=>(isWintersScar(r)||isWintersScarStory(r))?null:{kind:"frostNova",params:frostNovaParams}},
+  ability:r=>(isWintersScar(r)||isWintersScarStory(r))?null:{kind:"frostNova",params:frostNovaParams},
+  // ESkillRangeMul (docs/ENEMY-FROSTNOVA-REVIEW.md): FrostNova only; Winter's Scar has no reviewed mapping.
+  stageSkillRadius:(r,scale)=>isFrostNova(r)&&r.skills.length===2&&Number.isFinite(scale)&&scale>0&&scale<=10},
  "skill:ArcticBlast":{...feature,note:"Ice Nova (skill:IceShield)"},
 };

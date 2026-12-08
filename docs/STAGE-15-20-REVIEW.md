@@ -95,4 +95,4 @@ Sources: both prefabs, their buff templates and the Mimic's five projectiles (re
 - **The readings in the table above.**
 - **H15-4 beyond its count:** it loads, runs to the deadline and has PRTS's 37 enemies; its waves were not walked through.
 - **The card seal in the browser.** It is the one new thing the player touches, and it was only tested headless.
-- **No art:** both bosses draw as ordinary units. The orb, the beams and the held state have no drawing of their own, and the card seal shows only as a refused deploy with its message.
+- **No art:** both bosses draw as ordinary units. The orbs (hit ring, burst radius once fused), the beams (0.2 s per ray) and the held state (a cyan ring and a tether to the hand) are drawn as simple shapes. The card seal shows only as a refused deploy with its message.

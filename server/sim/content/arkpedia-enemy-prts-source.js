@@ -113,17 +113,19 @@ export function mimicMachine(p) {
     }
   };
   const beams = (b, e, a) => {
+    a.raySegments = []; // for the view: where the rays are this tick
     for (const d of a.fly.nodes) {
       if (!d.unit?.alive) continue;
       const dx = d.col - e.x, dy = d.row - e.y, len = Math.hypot(dx, dy) || 1;
       const x2 = d.col + dx / len * p.ray.extend, y2 = d.row + dy / len * p.ray.extend;
+      a.raySegments.push({ x1: e.x, y1: e.y, x2, y2, width: p.ray.width, at: b.time });
       for (const u of targets(b)) if (distToSegment(u.x, u.y, e.x, e.y, x2, y2) <= p.ray.width / 2 + ALLY_COLLIDER_RADIUS + 1e-9)
         b.dealDamage(e, u, { amount: e.s.atk * p.ray.scale, type: 'arts', applyWay: 'none', isSkill: true, tags: ['mimic:ray'] });
     }
   };
   /** Out of the air: the float and the flight's range, interval and target count go. */
   const grounded = (b, e, a) => {
-    const f = a.fly; a.fly = null;
+    const f = a.fly; a.fly = null; a.raySegments = null;
     b.removeBuff(e, AIR);
     if (f?.saved) { e.base.rangeRadius = f.saved.range; e.base.bat = f.saved.bat; e.profile.maxTargets = f.saved.targets; e.markDirty(); }
     return f;

@@ -56,7 +56,7 @@ The library rebuild published exactly three more stages: H8-2, JT8-2 and JT8-2 C
 ## Boundaries
 
 - **Burn wiring.** The prefab gives `dragon_fire` the `empty` template. The damage comes from the buff-by-id definitions (`dragon_fire[timer]`, `dragon_fire[damage]`), which her prefab does not reference, so they are not pinned. Their numbers come from the skill blackboard, and they agree with PRTS.
-- **Burning Breath target.** `_postFilter` 4 is not modelled; the engine's normal target order picks among the operators not already burning.
+- **Burning Breath target (native).** `_postFilter` 4 is HATRED_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredDes` (0x180770010). Among the operators not already burning she takes the highest taunt, then the latest deployed. Her blocker gets no priority, unlike her ordinary attack.
 - **Burn refresh.** The selector never picks a burning operator, so a refresh does not occur in practice.
 - **Enrage threshold.** At a ratio of 1.0 the threshold is met at full HP.
 - **Presentation.** The skill effects are not reproduced.

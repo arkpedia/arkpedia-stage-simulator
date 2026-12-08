@@ -126,8 +126,8 @@ Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. 
 - **Assumptions:**
   - A HeroBomb restarts the Boost cooldown from its initial value, read from the FSM restart as for the Black Snake.
   - The bombardment area is `x-4` (3×3); the projectile's selector has no range of its own.
-  - Ties in max HP and HP ratio go to the earlier-deployed unit.
-- **Presentation.** Sealed tiles have no tile marker yet, only the deployment refusal. The mark, the range effect and the shadow toggles are not drawn.
+- **Tie order (native).** The HeroBomb's `_postFilter` 19 is MAX_HP_DES (`_Filter_MaxHpDes` 0x180772560) and the bombardment's 45 is HP_RATIO_DES (`_Filter_HpRatioDes` 0x180771060), both decoded from `FilterUtil.Filter`'s jump table. Ties go to hatred: the highest taunt, then the latest deployed, then the lower instanceUid. The earlier reading (the earlier-deployed unit) was wrong.
+- **Presentation.** Sealed tiles are drawn as a grey-blue tile with a cross. The mark, the range effect and the shadow toggles are not drawn.
 
 ## Steam Knight S (11-19)
 

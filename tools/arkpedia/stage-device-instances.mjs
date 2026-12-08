@@ -83,7 +83,8 @@ const strRow = row => row?.value === 0 && typeof row.valueStr === 'string' && ro
  * last one winning [inference], and the shadowed branch is still bound), `SummonSpilot.branch_id` (its pilot branch;
  * then the Amber talent's branch, `talent@branch_id` or the skill's `bonore_dfello`, must be `branch_id`), and
  * `ActiveOutset.alias` (a hidden Loading Point on the Altar's own tile, revealed when a bomb destroys it). A branch the
- * level lacks (13-19) is marked `branchMissing`; the stage checks then refuse any Amber, Collector or pilot. */
+ * level lacks (13-19, H13-3 adverse) is marked `branchMissing`: a pulse then runs no phase (TryPickRandomBranch fails) but
+ * still kills the Amber; only a pilot stage is refused. */
 function compileAltarBlackboard(bb, p, level, all) {
   if (!Array.isArray(bb) || !bb.length || bb.some(row => !['branch_id', 'SummonSpilot.branch_id', 'talent@branch_id', 'ActiveOutset.alias'].includes(row?.key)))
     return null;
@@ -172,7 +173,7 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       && (!stageDeviceSpec(d)?.guard || p.alias === d.alias));
     if (matching.length !== 1) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = matching[0];
-    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;
+    const spec = stageDeviceSpec(d), instanced = spec.demolitionBlast || spec.placedAltar || spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;
     if (spec.twigs) {
       instances[`${d.key}:${d.row}:${d.col}`] = compileTwigsInstance(p, level);
       continue;

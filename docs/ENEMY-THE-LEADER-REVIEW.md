@@ -58,7 +58,7 @@ The library rebuild published exactly four more stages: FC-8, FC-EX-8, FC-EX-8 C
 
 ## Boundaries
 
-- **Sacrifice order.** Soldiers are taken oldest spawn first, which stands in for "lowest aggro" (`_postFilter` 46) among enemies.
+- **Sacrifice order (native).** `_postFilter` 46 is HATRED_ASC, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredAsc` (0x18076e200). Enemy hatred is the taunt level minus the path left to the exit (`Enemy.get_hatred` 0x180815180). Soldiers are therefore taken lowest taunt first, then farthest from their exit, then earliest created (instanceUid).
 - **Unretained selectors.** Form one's attack selector and the range helpers of Chain and Sacrifice are not retained; their readings follow PRTS and the retained colliders.
 - **Chain reach.** Sovereign's reach is `range_radius` plus the operator's 0.25 collider. The retained trigger collider is 2.1.
 - **Arson priority.** Arson's priority (5) only matters on entering the form, where it is cast at once.

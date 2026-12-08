@@ -3,7 +3,7 @@ import { stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { readStageOutcomes } from './content/arkpedia-stage-outcomes.js';
 import { spawnWitheredAltar } from './content/arkpedia-stage-withered-altars.js';
 import { altarSelectsUnit } from '../../shared/arkpedia/device-runtime.js';
-import { enemyStealthed } from './targeting.js';
+import { enemyStealthed, aggroCmp } from './targeting.js';
 import { installStageWorker } from './content/arkpedia-stage-workers.js';
 import { installStageMine, installPredefinedMines } from './content/arkpedia-stage-mines.js';
 import { installRangeSupply } from './content/arkpedia-stage-range-supplies.js';
@@ -460,6 +460,12 @@ export class StandardBattle extends Battle {
     // A hidden supply card: its stock arrives once, when the wave action reveals it (TR-8's crates).
     const supply = (this.stage.tokens ?? this.stage.raw?.tokens ?? []).find(t => t.unitId === key && t.hiddenCount > 0);
     if (supply) { if (!this.revealedStageCards?.has(key)) { (this.revealedStageCards ??= new Set()).add(key); this.grantStageToken(key, supply.hiddenCount); } return; }
+    // TR-25's placed Withered Altar: switched on, it stands like a placed card.
+    const altar = this.mvpStageDevices?.find(d => d.alias === key && d.scheduledActivation && d.altar);
+    if (altar) { if (!altar.active) { altar.active = true; spawnWitheredAltar(this, altar.altar, altar.row, altar.col); } return; }
+    // TR-19's placed Demolition Device: switched on, it goes off like a deployed one.
+    const blast = this.mvpStageDevices?.find(d => d.alias === key && d.scheduledActivation && d.blast);
+    if (blast) { if (!blast.active) { blast.active = true; this.stageDemolition.place(blast); } return; }
     // A scheduled artillery: it starts charging from its starting SP when switched on.
     const gun = this.mvpStageDevices?.find(d => d.alias === key && d.scheduledActivation && d.artillery);
     if (gun) { gun.active = true; return; }
@@ -1006,6 +1012,21 @@ export class StandardBattle extends Battle {
     d.sp = Math.max(0, Math.min(d.artillery.spCost, d.sp + amount));
     return true;
   }
+  /** The artillery's target (sktok_gunctrl / talent `1` AdvancedSelector: ally side, one unit; native order). */
+  _artilleryTarget() {
+    return this.allyUnits
+      .filter(a => a.alive && a.deployed && a.kind !== 'device' && !a.hidden
+        && !a.s.flags.stealth && !a.s.flags.camu && !a.s.flags.liftoff)
+      // `_postFilter` 42, BLOCK_COUNT_DES (FilterUtil 0x18076c0a0): the block count stat, then hatred (taunt, then the
+      // latest deployed; aggroCmp), then the earlier unit.
+      .sort((a, b) => (b.s.blockCnt ?? 0) - (a.s.blockCnt ?? 0) || aggroCmp(a, b))[0] ?? null;
+  }
+  /** What the boss-style artillery HUD shows (trap_058_gunctrl is a BossHudTrap: avatar and SP slider, no HP). */
+  stageArtilleryHud() {
+    return (this.mvpStageDevices ?? []).filter(d => d.artillery && d.active !== false).map(d => ({
+      id: `${d.key}@${d.row},${d.col}`, name: d.name, row: d.row, col: d.col, sp: d.sp, spCost: d.artillery.spCost,
+      spPerSecond: d.artillery.spPerSecond, markId: d.markId ?? null, shots: d.shots ?? 0, lastShotAt: d.lastShotAt ?? null }));
+  }
   _tickMvpStageDevices(dt) {
     for (const d of this.mvpStageDevices) {
       if (d.active === false) continue; // a hidden branch-activated device waits for its alias
@@ -1048,13 +1069,12 @@ export class StandardBattle extends Battle {
       } else if (def.artillery) {
         const spec = d.artillery;
         d.sp = Math.min(spec.spCost, d.sp + spec.spPerSecond * dt);
-        if (d.sp < spec.spCost) continue;
-        const target = this.allyUnits
-          .filter(a => a.alive && a.deployed && a.kind !== 'device' && !a.hidden
-            && !a.s.flags.stealth && !a.s.flags.camu && !a.s.flags.liftoff)
-          .sort((a, b) => (b.s.blockCnt ?? 0) - (a.s.blockCnt ?? 0) || b.deploySeq - a.deploySeq)[0];
-        if (!target) continue;
-        d.sp = 0;
+        // Talent `1` (GloballUniqueBuffAbility, `gunctrl_mark` / gunctrl_alert): the same selector as the shot keeps
+        // one operator marked all the time; that is the warning reticle the game draws over the next target.
+        const target = this._artilleryTarget();
+        d.markId = target?.id ?? null;
+        if (d.sp < spec.spCost || !target) continue;
+        d.sp = 0; d.shots = (d.shots ?? 0) + 1; d.lastShotAt = this.time;
         const tiles = artilleryTiles(Math.round(target.y), Math.round(target.x));
         const set = new Set(tiles.map(([r, c]) => `${r},${c}`));
         for (const u of this.units) {

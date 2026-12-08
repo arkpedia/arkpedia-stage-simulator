@@ -32,7 +32,7 @@ const MODULES = {
   uniequip_002_closur: { tables: 'cn', prefabs: ['uniequip_002_closur', 'closur_equip_1_1_p1'], templates: ['closur_e_002_tr'] },
   uniequip_002_buildr: { prefabs: ['uniequip_002_buildr', 'buildr_equip_1_3_p1'], templates: ['buildr_trait[e_002]'] },
   uniequip_002_rfalcn: { prefabs: ['uniequip_002_rfalcn', 'rfalcn_equip_1_3_p1', 'rfalcn_equip_1_3_p2'], templates: [] },
-  uniequip_002_plosis: { prefabs: ['uniequip_002_plosis', 'plosis_equip_1_3_p1', 'plosis_equip_1_3_p2'], templates: [], ranges: ['y-3'] },
+  uniequip_002_plosis: { prefabs: ['uniequip_002_plosis', 'plosis_equip_1_1_p1', 'plosis_equip_1_3_p1', 'plosis_equip_1_3_p2'], templates: [], ranges: ['y-3'] },
   uniequip_002_mberry: { prefabs: ['uniequip_002_mberry', 'mberry_equip_1_3_p1'], templates: ['mberry_e_002_t_10'] },
 };
 const META = ['uniEquipId', 'uniEquipName', 'typeIcon', 'typeName1', 'typeName2', 'charId', 'tmplId', 'type', 'unlockEvolvePhase', 'unlockLevel'];

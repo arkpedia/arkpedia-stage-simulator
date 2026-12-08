@@ -99,3 +99,39 @@ for (const [stageId, count, cost, initSp] of [['10-4', 1, 120, 0], ['10-4_advers
     assert.throws(() => b.chargeStageArtillery(NaN), /Invalid artillery charge/);
     assert.deepEqual(b.errors, []);
   });
+
+// trap_058_gunctrl is a BossHudTrap (boss-style SP bar) and its talent `1` keeps `gunctrl_mark` on the operator the next
+// shot takes; the HUD state carries both, and the shot lands on the marked operator.
+test('compiled 10-12: the HUD state and the marked target; the full gun shoots the marked operator for 3000 True', async () => {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = JSON.parse(JSON.stringify(await loader.load(manifest.stages.find(s => s.id === '10-12'))));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }] }, { seed: 1 });
+  b.life = 999; b.step(); b.getPlayer('arkpedia').dp = 99; b.setViewport?.('fullscreen-workspace');
+  b.after(1e6, () => {}, { holdsBattle: true });
+  let [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.name, hud.spCost, hud.markId, hud.shots], [ARTILLERY, 120, null, 0]);
+  let op = null;
+  for (let r = 0; r < b.regularMapSize.rows && !op; r++) for (let c = 0; c < b.regularMapSize.cols && !op; c++)
+    try { op = b.deployOperator('char_151_myrtle', r, c, 'UP'); } catch { /* next tile */ }
+  assert.ok(op);
+  op.base.maxHp = 1e5; op.markDirty(); op.hp = op.s.maxHp;
+  b.step();
+  [hud] = b.stageArtilleryHud();
+  assert.equal(hud.markId, op.id, 'the gun marks its next target at once');
+  const hits = [];
+  b.on('damaged', c => { if (c.dmg?.tags?.includes('artillery')) hits.push([c.target, c.amount, c.type, b.time]); });
+  while (b.time < 61 && !hits.length) b.step();
+  const mine = hits.filter(h => h[0] === op), others = hits.filter(h => h[0] !== op);
+  assert.equal(mine.length, 1, 'one shot on the marked operator');
+  assert.ok(others.every(h => h[0].side === 'enemy' && h[1] === 3000), 'enemies in the x-2 area are hit as well');
+  assert.deepEqual(mine[0].slice(0, 3), [op, 3000, 'true']);
+  [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.shots, hud.sp < 1, hud.markId], [1, true, op.id]);
+  assert.deepEqual(b.errors, []);
+});

@@ -64,7 +64,7 @@ export const DEVICE_FAMILIES = {
   leakMarkerDefinition: { module: 'stage-mainline17-devices', variants: keySet([''], { level: [1], skillLevel: [1] }, ['initSp']) },
   revenantGunDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1], skillLevel: [1], direction: ['LEFT'] }) },
   // The skill level is the unlock order; `branchId?` is the core's branch, if it has one.
-  revenantCoreDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1, 2, 3, 4], skillLevel: [1, 2, 3, 4] }, ['branchId?']) },
+  revenantCoreDefinition: { module: 'stage-kindling-revenant', variants: keySet([''], { level: [1, 2, 3, 4, 5, 6, 7, 8], skillLevel: [1, 2, 3, 4] }, ['branchId?']) },
   // 15-2's Theresis and Shadows of the Lord, as the level places them.
   swordBearerDefinition: { module: 'stage-sword-bearer', keyed: true, variants: keySet(['trap_228_mptxs', 'trap_761_skzthx'], { level: [1], skillLevel: [1] }) },
   gasControllerDefinition: { module: 'stage-gas-controller', variants: keySet([''], {

@@ -323,7 +323,7 @@ The skeleton of this enemy is a JSON file, not the binary kind the clip extracto
 - **H16-2 beyond a run to the end.**
 - **16-14 and 16-15 beyond a run to the end.** They opened because their enemies were all built; nothing in them was looked at by hand.
 - **In the browser, the fourth batch:** a shell landing, a burning area, a missile volley identified as such, a Commander, and 16-5 and 16-7.
-- **The burning area is not drawn.** The shell's blast shows; the 3 s area does not.
+- **The burning area** is drawn as an orange disc for its 3 s life (a `zone` effect); the game's flame art is not reproduced.
 - **A run won with a squad.** The whole-stage runs have no operators or are driven by the test.
 - **In the browser, this batch:** a Shieldguard or a Crossbowman on screen (the watched runs ended before either appeared), and CG-S-2.
 - **No art:** the devices and the Miner Guerrillas draw as markers, pollution as a purple tint, and a hidden enemy is not drawn differently by this work.
@@ -374,7 +374,7 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Shared key:** `skill:PowerAttack` belongs to other enemies too; `enemy-wine-features.js` dispatches to this review.
 - **Stage pieces:** a Hidden Tunnel a wave action switches on (16-16's two in the second arena, H16-4's one); the branch bindings (`yurodstvoBranchBindings`: a route branch and a looped sequence branch); `advanceSpawns(key, { loop })`; pollution from something other than a facility (`StageMainline16.setSource`).
 - **Tests** (`test/arkpedia-stage-16-16.test.js`): the review at both levels and its refusals; three shots then the weighted one, the Domain's five tiles and -70, the knock-out in a Domain; the Cocoon's times, a Miner Guerrilla sent to the boss; the whole move on the real 16-16 (rebirth time, the field cleared, a fifth of the redeployment time, 104 polluted tiles all in the second arena, the boss on its tile for 10 s, both tunnels switched on once); five hits in 1 s, two bursts for 45% lost, Cores at 15, 45 and 75 s; all three stages to the end with PRTS's totals (50, 50, 59).
-- **Seen differently from the game:** both arenas are on screen at once and there is no camera move; after the move the first arena stays on screen, empty. The Domain is not drawn. The boss is shown as a marker.
+- **Seen differently from the game:** both arenas are on screen at once and there is no camera move; after the move the first arena stays on screen, empty. The Domain is drawn as violet tiles (`battle.stageDomainTiles`), not with the game's art. The boss is shown as a marker.
 - **Not checked:** nothing in game. The stages were run without a real squad; the boss was knocked out by the test, not fought.
 
 ## Left in chapter 16

@@ -4,7 +4,7 @@
 // The Fighter is a neutral unit (the runtime plan's side 'neutral'): operators never select her, she holds neither a
 // wave nor the battle, and the generic enemy attack (which looks for operators) is off. She attacks hostile enemies
 // herself, exits without cost and takes `lifeOnDeath` life points when killed.
-import { canTargetEnemy, canTargetAlly, targetableNeutrals, sortAllyTargets } from '../targeting.js';
+import { canTargetEnemy, canTargetAlly, targetableNeutrals, sortAllyTargets, enemyHatredCmp } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { applyBurningBreath, BURNING_BREATH } from './arkpedia-burning-breath.js';
 
@@ -19,7 +19,7 @@ function buildFighter(p, story) {
   const hostiles = (b, e, radius, extra = null) => b.enemiesInRadius(e.x, e.y, radius)
     .filter(u => u !== e && live(u) && u.side === 'enemy' && !u.mem?.stageUnitDevice
       && canTargetEnemy(e, u, { canHitFly: true }) && (!extra || extra(u)))
-    .sort(byDistance(e));
+    .sort(enemyHatredCmp(b)); // her single-target selectors' `_postFilter` 4 (HATRED_DES); the 0s (ALL) take every one
   const opposing = (b, e, radius, extra = null) => {
     const ops = sortAllyTargets(e, b.alliesInRadius(e.x, e.y, radius + ALLY_COLLIDER_RADIUS)
       .filter(u => live(u) && canTargetAlly(e, u, true) && (!extra || extra(u))));

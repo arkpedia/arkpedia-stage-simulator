@@ -178,6 +178,7 @@ function burn(b, zone) {
     }, { priority: 40 });
   }
   zones.push({ ...zone, spent: new Map() });
+  b.fx?.('zone', { x: zone.x, y: zone.y, r: zone.radius, dur: zone.until - b.time, kind: 'burningArea' }); // drawn for its whole life
 }
 /** The burning areas now on the field (for tests and the view). */
 export const burningAreas = b => ZONES.get(b) ?? [];
