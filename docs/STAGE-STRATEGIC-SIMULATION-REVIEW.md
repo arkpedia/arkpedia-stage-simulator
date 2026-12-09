@@ -32,9 +32,7 @@ The compiler drops the tag and applies the additions in `withStrategicConditions
 - **Compiling the sets.** `planStage` compiles the whole stage again for each of the 8 allowed sets: each condition alone, and the 4 level-1 + level-2 pairs. Each set is a stage of its own because conditions switch hidden enemy groups, which the build compiles into the waves.
 - **The library entry** carries `strategic`, holding the condition texts and, for each set, its bundle or the reason it does not build. Shared components are stored once.
 - **The page.** The briefing shows the condition and the picker. A choice is the URL parameter `ss=1a,2b`; `applyStage` loads that set's bundle, and the battle note names the chosen conditions.
-- **Text.** The texts live in `data/arkpedia-strategic-simulation.json`, pinned to both stage tables.
-  - Episode 15 uses the global client's English.
-  - Episodes 16–17 are CN-only. Their texts are translated, with the original kept and shown on hover. Enemy names stay as the simulator shows them.
+- **Text.** The texts live in `data/arkpedia-strategic-simulation.json`: the global client's English for all 45 stages, from ArknightsAssets/ArknightsGamedata (`en/gamedata/excel/stage_table.json`). The CN stage table pins the stage and condition identities the levels use. The Kengxxiao global mirror stopped at 2025-11-13 (before Episode 16 reached global), so it is not the text source.
 
 ## State
 

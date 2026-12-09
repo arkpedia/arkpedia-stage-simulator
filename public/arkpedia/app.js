@@ -324,7 +324,7 @@ function modeSwitch() {
 const strategicHref = keys => stageHref(activeStage) + (keys.length ? `&ss=${strategicParam(keys)}` : '');
 /** Strategic Simulation: the stage's condition, and its four optional conditions, at most one per level, as on the
  * game's stage page. Each is a link to the stage with that choice; a set the simulator has not built is shown greyed
- * out with the reason. A translated condition keeps the CN original as its title. */
+ * out with the reason. */
 function strategicPicker() {
   const s = activeStage.strategic;
   if (!s) return '';
@@ -332,14 +332,13 @@ function strategicPicker() {
   const row = level => s.options.filter(o => o.level === level).map(o => {
     const on = chosen.includes(o.key), next = on ? chosen.filter(k => k !== o.key) : [...chosen.filter(k => Number(k[10]) !== level), o.key];
     const set = next.length ? s.sets[strategicSetKey(next)] : { bundle: true };
-    const title = o.translated ? ` title="${escape(o.original)}"` : '';
     if (!on && !set.bundle) return `<span class="strategic-option unavailable" title="${escape('Not available in the simulator yet: ' + set.reason)}">${escape(o.text)}</span>`;
-    return `<a class="strategic-option" href="${escape(strategicHref(next))}"${on ? ' aria-current="true"' : ''}${title}>${escape(o.text)}</a>`;
+    return `<a class="strategic-option" href="${escape(strategicHref(next))}"${on ? ' aria-current="true"' : ''}>${escape(o.text)}</a>`;
   }).join('');
   const cond = s.condition;
-  return `<section class="strategic" aria-label="Strategic Simulation conditions"><p class="strategic-condition"><b>Condition</b> <span${cond.translated ? ` title="${escape(cond.original)}"` : ''}>${escape(cond.text)}</span></p>
+  return `<section class="strategic" aria-label="Strategic Simulation conditions"><p class="strategic-condition"><b>Condition</b> <span>${escape(cond.text)}</span></p>
   ${[1, 2].map(level => `<div class="strategic-level" role="group" aria-label="Optional condition, level ${level}"><span class="strategic-level-name">Lv. ${level}</span>${row(level)}</div>`).join('')}
-  <p class="help">Optional conditions: at most one per level.${s.options.some(o => o.translated) || cond.translated ? ' Translated from the CN client; hover for the original.' : ''}</p></section>`;
+  <p class="help">Optional conditions: at most one per level.</p></section>`;
 }
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);

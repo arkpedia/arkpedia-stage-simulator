@@ -1,13 +1,13 @@
 {
  "schemaVersion": 1,
- "scope": "Strategic Simulation: the stage condition and the four optional conditions (one per level may be chosen), as the stage page shows them. English from the global client where it has the stage; otherwise translated from the CN text, kept in `original`, with enemy names as the simulator shows them.",
+ "scope": "Strategic Simulation: the stage condition and the four optional conditions (one per level may be chosen), as the global client stage page shows them. The CN table pins the stage and condition identities the levels use.",
  "sources": {
   "global": {
-   "repository": "Kengxxiao/ArknightsGameData_YoStar",
-   "commit": "57010cb5b2afea112cae57daa756b58676ba6850",
-   "path": "en_US/gamedata/excel/stage_table.json",
-   "gitBlob": "528033f14afd75d936e208e4363e84b90309f6bb",
-   "sha256": "3c9dd40816b26428a84fba81da3816c6981aabf369cec24fa9d15f630d8201a3"
+   "repository": "ArknightsAssets/ArknightsGamedata",
+   "commit": "162a4a1a56a8a1422efbafff5afc1ef62c84b9fe",
+   "path": "en/gamedata/excel/stage_table.json",
+   "gitBlob": "ce9b199f8e899ffaa18d4e2e342ac8dd2d47081a",
+   "sha256": "0de4d474ca386e3373ee004eeedc781f89ebb827f92d82bd75e45cd3606f8a83"
   },
   "cn": {
    "repository": "Kengxxiao/ArknightsGameData",
@@ -533,1218 +533,928 @@
   "16-10_six_star": {
    "stageId": "main_16-09#s",
    "condition": {
-    "text": "Deployment limit -2",
-    "original": "可部署单位上限-2",
-    "translated": true
+    "text": "Deployment Limit -2"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-09_1a",
      "level": 1,
-     "text": "异质源石虫 shells take more hits from the 矿工游击队 to break",
-     "original": "异质源石虫的外壳需要矿工游击队更多次的攻击破除",
-     "translated": true
+     "text": "More Miner Guerrilla attacks required to destroy Abnormal Originium Slug shells"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-09_1b",
      "level": 1,
-     "text": "异质源石虫 shell reflect damage increased",
-     "original": "异质源石虫的外壳反伤效果提升",
-     "translated": true
+     "text": "Abnormal Originium Slug shell reflect effect increased"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-09_2a",
      "level": 2,
-     "text": "异质裂兽 shells take more hits from the 矿工游击队 to break",
-     "original": "异质裂兽的外壳需要矿工游击队更多次的攻击破除",
-     "translated": true
+     "text": "More Miner Guerrilla attacks required to destroy Abnormal Manglerbeast shells"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-09_2b",
      "level": 2,
-     "text": "集团军幽灵兵 can now block 2 矿工游击队",
-     "original": "集团军幽灵兵变为可以阻挡2名矿工游击队",
-     "translated": true
+     "text": "Army Phantoms can block 2 Miner Guerrillas"
     }
    ]
   },
   "16-11_six_star": {
    "stageId": "main_16-10#s",
    "condition": {
-    "text": "Additional enemies appear",
-    "original": "出现额外敌人",
-    "translated": true
+    "text": "More enemies will appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-10_1a",
      "level": 1,
-     "text": "异质源石虫 shell reflect damage increased",
-     "original": "异质源石虫的外壳反伤效果提升",
-     "translated": true
+     "text": "Abnormal Originium Slug shell reflect effect increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-10_1b",
      "level": 1,
-     "text": "异质裂兽 shells additionally reduce physical and arts damage taken",
-     "original": "异质裂兽的外壳额外减少物理与法术伤害",
-     "translated": true
+     "text": "Abnormal Manglerbeast shells reduce additional Physical and Arts damage"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-10_2a",
      "level": 2,
-     "text": "3 ground tiles on the map are no longer available for deployment",
-     "original": "战场中3个地面位置变为不可部署",
-     "translated": true
+     "text": "3 low-ground tiles on the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-10_2b",
      "level": 2,
-     "text": "Ally units' ATK decreased",
-     "original": "我方单位攻击力下降",
-     "translated": true
+     "text": "Allies have reduced ATK"
     }
    ]
   },
   "16-12_six_star": {
    "stageId": "main_16-11#s",
    "condition": {
-    "text": "狂躁异质裂兽 HP greatly increased",
-    "original": "狂躁异质裂兽的生命值大幅提升",
-    "translated": true
+    "text": "Rampaging Abnormal Manglerbeast has greatly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-11_1a",
      "level": 1,
-     "text": "狂躁异质裂兽 ATK increased",
-     "original": "狂躁异质裂兽攻击力提升",
-     "translated": true
+     "text": "Rampaging Abnormal Manglerbeast ATK increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-11_1b",
      "level": 1,
-     "text": "狂躁异质裂兽 keeps a larger share of its HP when it first flees",
-     "original": "狂躁异质裂兽首次逃跑时会强制保留更多比例生命值",
-     "translated": true
+     "text": "Rampaging Abnormal Manglerbeast retains more HP when it runs away for the first time"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-11_2a",
      "level": 2,
-     "text": "Sniper and Caster Operators cannot be deployed",
-     "original": "禁止使用狙击和术师干员",
-     "translated": true
+     "text": "Sniper and Caster Operators cannot be deployed"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-11_2b",
      "level": 2,
-     "text": "Defender and Medic Operators cannot be deployed",
-     "original": "禁止使用重装和医疗干员",
-     "translated": true
+     "text": "Defender and Medic Operators cannot be deployed"
     }
    ]
   },
   "16-13_six_star": {
    "stageId": "main_16-12#s",
    "condition": {
-    "text": "Heavily Polluted Facility HP greatly increased",
-    "original": "严重污染设施的生命值大幅提升",
-    "translated": true
+    "text": "Heavily Polluted Facility has greatly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-12_1a",
      "level": 1,
-     "text": "Additional 集团军盾卫 appear",
-     "original": "出现额外集团军盾卫",
-     "translated": true
+     "text": "More Army Shieldguards appear"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-12_1b",
      "level": 1,
-     "text": "Deployment limit -2",
-     "original": "可同时部署单位数-2",
-     "translated": true
+     "text": "Deployment Limit -2"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-12_2a",
      "level": 2,
-     "text": "Additional Heavily Polluted Facilities appear",
-     "original": "出现额外严重污染设施",
-     "translated": true
+     "text": "More Heavily Polluted Facilities appear"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-12_2b",
      "level": 2,
-     "text": "“惘核” ATK greatly increased",
-     "original": "“惘核”攻击力大幅提升",
-     "translated": true
+     "text": "'Core of Stupor' ATK greatly increased"
     }
    ]
   },
   "16-14_six_star": {
    "stageId": "main_16-13#s",
    "condition": {
-    "text": "Additional 集团军中坚盾卫 appear",
-    "original": "出现额外集团军中坚盾卫",
-    "translated": true
+    "text": "More Army Veteran Shieldguards appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-13_1a",
      "level": 1,
-     "text": "集团军幽灵兵 HP increased",
-     "original": "集团军幽灵兵生命值提升",
-     "translated": true
+     "text": "Army Phantom HP increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-13_1b",
      "level": 1,
-     "text": "集团军中坚盾卫 HP increased",
-     "original": "集团军中坚盾卫生命值提升",
-     "translated": true
+     "text": "Army Veteran Shieldguard HP increased"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-13_2a",
      "level": 2,
-     "text": "2 high ground tiles on the right side of the map are no longer available for deployment",
-     "original": "战场右侧2个高台位置变为不可部署",
-     "translated": true
+     "text": "2 high-ground tiles on the right side of the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-13_2b",
      "level": 2,
-     "text": "异质裂兽·α ATK increased",
-     "original": "异质裂兽·α攻击力提升",
-     "translated": true
+     "text": "Abnormal Manglerbeast α ATK increased"
     }
    ]
   },
   "16-15_six_star": {
    "stageId": "main_16-14#s",
    "condition": {
-    "text": "Additional 集团军重型火炮 appear",
-    "original": "出现额外集团军重型火炮",
-    "translated": true
+    "text": "More Army Heavy Artillery appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-14_1a",
      "level": 1,
-     "text": "DP regeneration rate decreased",
-     "original": "费用自然回复速率降低",
-     "translated": true
+     "text": "Natural DP regeneration rate reduced"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-14_1b",
      "level": 1,
-     "text": "3 tiles on the map are no longer available for deployment",
-     "original": "战场中3个位置变为不可部署",
-     "translated": true
+     "text": "3 tiles on the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-14_2a",
      "level": 2,
-     "text": "集团军重型火炮 ASPD increased",
-     "original": "集团军重型火炮攻击速度提升",
-     "translated": true
+     "text": "Army Heavy Artillery ASPD increased"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-14_2b",
      "level": 2,
-     "text": "异质裂兽·α ATK increased",
-     "original": "异质裂兽·α攻击力提升",
-     "translated": true
+     "text": "Abnormal Manglerbeast α ATK increased"
     }
    ]
   },
   "16-16_six_star": {
    "stageId": "main_16-15#s",
    "condition": {
-    "text": "“惘核” gains Camouflage",
-    "original": "“惘核”获得隐匿",
-    "translated": true
+    "text": "'Cores of Stupor' are invisible"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-15_1a",
      "level": 1,
-     "text": "Sniper and Supporter Operators' DP cost increased to 3x",
-     "original": "狙击、辅助干员部署费用提升至3倍",
-     "translated": true
+     "text": "Sniper and Supporter Operator DP cost tripled"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-15_1b",
      "level": 1,
-     "text": "Specialist and Caster Operators' DP cost increased to 3x",
-     "original": "特种、术师干员部署费用提升至3倍",
-     "translated": true
+     "text": "Specialist and Caster Operator DP cost tripled"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-15_2a",
      "level": 2,
-     "text": "圣愚 HP and ASPD increased",
-     "original": "圣愚生命值提升和攻击速度提升",
-     "translated": true
+     "text": "Yurodstvo HP and ASPD increased"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-15_2b",
      "level": 2,
-     "text": "Additional 破城者·Ⅱ型 appear",
-     "original": "出现额外破城者·Ⅱ型",
-     "translated": true
+     "text": "More Fortbreaker Mk.IIs appear"
     }
    ]
   },
   "16-17_six_star": {
    "stageId": "main_16-16#s",
    "condition": {
-    "text": "DP no longer regenerates naturally, but initial DP is increased",
-    "original": "费用不再自然回复，但初始费用提升",
-    "translated": true
+    "text": "DP no longer regenerates naturally, but starting DP is increased"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-16_1a",
      "level": 1,
-     "text": "Blocking Rock Wall HP greatly increased",
-     "original": "阻道岩壁生命值大幅提升",
-     "translated": true
+     "text": "Rock Wall HP greatly increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-16_1b",
      "level": 1,
-     "text": "8 ground tiles on the map are no longer available for deployment",
-     "original": "战场中8个地面位置变为不可部署",
-     "translated": true
+     "text": "8 low-ground tiles on the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-16_2a",
      "level": 2,
-     "text": "All enemies' HP increased",
-     "original": "所有敌人生命值提升",
-     "translated": true
+     "text": "All enemies have increased HP"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-16_2b",
      "level": 2,
-     "text": "Imperial Artillery Core Targeteer waiting time reduced",
-     "original": "帝国炮火中枢先兆者等待时间减少",
-     "translated": true
+     "text": "Imperial Artillery Core Targeteer wait time reduced"
     }
    ]
   },
   "16-2_six_star": {
    "stageId": "main_16-01#s",
    "condition": {
-    "text": "矿工游击队 HP decreased",
-    "original": "矿工游击队的生命值下降",
-    "translated": true
+    "text": "Miner Guerrillas have less HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-01_1a",
      "level": 1,
-     "text": "Infected Patrol Captain and Elite Infected Patrol Captain HP increased",
-     "original": "感染者纠察官和感染者高级纠察官生命值提升",
-     "translated": true
+     "text": "Infected Patrol Captain and Elite Infected Patrol Captain have increased HP"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-01_1b",
      "level": 1,
-     "text": "Infected Patrol Captain and Elite Infected Patrol Captain ATK increased",
-     "original": "感染者纠察官和感染者高级纠察官攻击力提升",
-     "translated": true
+     "text": "Infected Patrol Captain and Elite Infected Patrol Captain have increased ATK"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-01_2a",
      "level": 2,
-     "text": "Deployment limit -2",
-     "original": "可同时部署单位数-2",
-     "translated": true
+     "text": "Deployment Limit -2"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-01_2b",
      "level": 2,
-     "text": "All ally units' Block -1",
-     "original": "所有我方单位阻挡数-1",
-     "translated": true
+     "text": "Allies have -1 Block"
     }
    ]
   },
   "16-3_six_star": {
    "stageId": "main_16-02#s",
    "condition": {
-    "text": "Ally units' redeployment time greatly increased",
-    "original": "我方单位再部署时间大幅提升",
-    "translated": true
+    "text": "Allied units have greatly increased Redeployment Time"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-02_1a",
      "level": 1,
-     "text": "Ursus Assault Crossbowman ATK increased",
-     "original": "乌萨斯突袭弩手攻击力提升",
-     "translated": true
+     "text": "Ursus Assault Crossbowman ATK increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-02_1b",
      "level": 1,
-     "text": "集团军潜行兵 HP increased",
-     "original": "集团军潜行兵生命值提升",
-     "translated": true
+     "text": "Army Infiltrator HP increased"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-02_2a",
      "level": 2,
-     "text": "Ursus Assault Crossbowman attack range increased",
-     "original": "乌萨斯突袭弩手攻击范围提升",
-     "translated": true
+     "text": "Ursus Assault Crossbowman Attack Range increased"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-02_2b",
      "level": 2,
-     "text": "Additional 集团军潜行兵 appear",
-     "original": "出现额外集团军潜行兵",
-     "translated": true
+     "text": "More Army Infiltrators appear"
     }
    ]
   },
   "16-4_six_star": {
    "stageId": "main_16-03#s",
    "condition": {
-    "text": "Ranged Operators' DP cost increased",
-    "original": "远程干员部署费用提升",
-    "translated": true
+    "text": "Ranged Operators have increased DP Cost"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-03_1a",
      "level": 1,
-     "text": "集团军机动弩手 ASPD increased",
-     "original": "集团军机动弩手攻击速度提升",
-     "translated": true
+     "text": "Army Mobile Crossbowman ASPD increased"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-03_1b",
      "level": 1,
-     "text": "集团军机动弩手 ATK increased",
-     "original": "集团军机动弩手攻击力提升",
-     "translated": true
+     "text": "Army Mobile Crossbowman ATK increased"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-03_2a",
      "level": 2,
-     "text": "Ally units' ASPD decreased",
-     "original": "我方单位攻击速度下降",
-     "translated": true
+     "text": "Allies have reduced ASPD"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-03_2b",
      "level": 2,
-     "text": "Ally units' ATK decreased",
-     "original": "我方单位攻击力下降",
-     "translated": true
+     "text": "Allies have reduced ATK"
     }
    ]
   },
   "16-5_six_star": {
    "stageId": "main_16-04#s",
    "condition": {
-    "text": "Ally units' Max HP decreased",
-    "original": "我方单位最大生命值降低",
-    "translated": true
+    "text": "Allied units have reduced max HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-04_1a",
      "level": 1,
-     "text": "All ally units' DP cost +3",
-     "original": "所有我方单位部署费用+3",
-     "translated": true
+     "text": "Ally DP cost +3"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-04_1b",
      "level": 1,
-     "text": "Ally units' redeployment time greatly increased",
-     "original": "我方单位再部署时间大幅增加",
-     "translated": true
+     "text": "Allies have greatly increased Redeployment Time"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-04_2a",
      "level": 2,
-     "text": "集团军轻型火炮 ASPD increased",
-     "original": "集团军轻型火炮攻击速度提升",
-     "translated": true
+     "text": "Army Light Artillery ASPD increased"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-04_2b",
      "level": 2,
-     "text": "集团军轻型火炮 HP greatly increased",
-     "original": "集团军轻型火炮生命值大幅提升",
-     "translated": true
+     "text": "Army Light Artillery HP greatly increased"
     }
    ]
   },
   "16-6_six_star": {
    "stageId": "main_16-05#s",
    "condition": {
-    "text": "Ally Operators' DEF decreased",
-    "original": "我方干员的防御力降低",
-    "translated": true
+    "text": "Allied Operators have reduced DEF"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-05_1a",
      "level": 1,
-     "text": "DP regeneration rate decreased",
-     "original": "费用自然回复速度下降",
-     "translated": true
+     "text": "DP regeneration reduced"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-05_1b",
      "level": 1,
-     "text": "Additional 破城者 appear",
-     "original": "出现额外破城者",
-     "translated": true
+     "text": "More Fortbreakers appear"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-05_2a",
      "level": 2,
-     "text": "Defender Operators' DP cost becomes 3x",
-     "original": "重装干员的部署费用变为3倍",
-     "translated": true
+     "text": "Defender Operator DP tripled"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-05_2b",
      "level": 2,
-     "text": "破城者 use their skill more often",
-     "original": "破城者会更频繁施放技能",
-     "translated": true
+     "text": "Fortbreakers use their skill more often"
     }
    ]
   },
   "16-7_six_star": {
    "stageId": "main_16-06#s",
    "condition": {
-    "text": "集团军前线指挥员 HP greatly increased",
-    "original": "集团军前线指挥员的生命值大幅提升",
-    "translated": true
+    "text": "Army Frontline Commander has greatly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-06_1a",
      "level": 1,
-     "text": "Additional 集团军潜行兵 appear",
-     "original": "出现额外集团军潜行兵",
-     "translated": true
+     "text": "More Army Infiltrators appear"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-06_1b",
      "level": 1,
-     "text": "Additional 集团军轻型火炮 appear",
-     "original": "出现额外集团军轻型火炮",
-     "translated": true
+     "text": "More Army Light Artillery appear"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-06_2a",
      "level": 2,
-     "text": "4 ground tiles on the left side of the map are no longer available for deployment",
-     "original": "战场左侧4个地面位置变为不可部署",
-     "translated": true
+     "text": "4 low-ground tiles on the left side of the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-06_2b",
      "level": 2,
-     "text": "4 ground tiles in the middle of the map are no longer available for deployment",
-     "original": "战场中央4个地面位置变为不可部署",
-     "translated": true
+     "text": "4 low-ground tiles in the center of the map are no longer available for deployment"
     }
    ]
   },
   "16-8_six_star": {
    "stageId": "main_16-07#s",
    "condition": {
-    "text": "异质源石虫 barrier greatly increased",
-    "original": "异质源石虫的屏障量大幅提升",
-    "translated": true
+    "text": "Abnormal Originium Slugs have greatly increased barriers"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_16-07_1a",
      "level": 1,
-     "text": "异质源石虫 present on the map at the start act sooner",
-     "original": "初始在场地中的异质源石虫会更早行动",
-     "translated": true
+     "text": "Starting Abnormal Originium Slugs move sooner"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_16-07_1b",
      "level": 1,
-     "text": "异质源石虫 HP greatly increased",
-     "original": "异质源石虫生命值大幅提升",
-     "translated": true
+     "text": "Abnormal Originium Slug HP greatly increased"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_16-07_2a",
      "level": 2,
-     "text": "Ally units' Max HP decreased",
-     "original": "我方单位最大生命值下降",
-     "translated": true
+     "text": "Allies have reduced max HP"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_16-07_2b",
      "level": 2,
-     "text": "2 ground tiles on the map are no longer available for deployment",
-     "original": "战场中2个地面位置变为不可部署",
-     "translated": true
+     "text": "2 low-ground tiles on the map are no longer available for deployment"
     }
    ]
   },
   "17-10_six_star": {
    "stageId": "main_17-09#s",
    "condition": {
-    "text": "An additional “鲁塞尔卡” appears",
-    "original": "出现额外“鲁塞尔卡”",
-    "translated": true
+    "text": "More 'Rusalka' will appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-09_1a",
      "level": 1,
-     "text": "“鲁塞尔卡” movement speed increased",
-     "original": "“鲁塞尔卡”移动速度提升",
-     "translated": true
+     "text": "'Rusalka' gain increased Movement Speed"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-09_1b",
      "level": 1,
-     "text": "“里霍” HP increased",
-     "original": "“里霍”生命值提升",
-     "translated": true
+     "text": "'Likho' gain increased HP"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-09_2a",
      "level": 2,
-     "text": "DP regeneration rate decreased",
-     "original": "费用自然回复速率降低",
-     "translated": true
+     "text": "Natural DP regeneration rate is reduced"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-09_2b",
      "level": 2,
-     "text": "“鲁塞尔卡” ATK increased",
-     "original": "“鲁塞尔卡”攻击力提升",
-     "translated": true
+     "text": "'Rusalka' gain increased ATK"
     }
    ]
   },
   "17-11_six_star": {
    "stageId": "main_17-10#s",
    "condition": {
-    "text": "Ally units' Max HP decreased",
-    "original": "我方单位最大生命值降低",
-    "translated": true
+    "text": "Allied units have reduced max HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-10_1a",
      "level": 1,
-     "text": "Ally units' DP cost +3",
-     "original": "我方单位部署费用+3",
-     "translated": true
+     "text": "All allies have +3 DP Cost"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-10_1b",
      "level": 1,
-     "text": "Ally units' redeployment time increased",
-     "original": "我方单位再部署时间提升",
-     "translated": true
+     "text": "Allies have increased Redeployment Time"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-10_2a",
      "level": 2,
-     "text": "泄漏源 ATK increased",
-     "original": "泄漏源攻击力提升",
-     "translated": true
+     "text": "Leak Sources gain increased ATK"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-10_2b",
      "level": 2,
-     "text": "Operators take longer to clear 泄漏源",
-     "original": "干员需要花费更长时间消除泄漏源",
-     "translated": true
+     "text": "Allies take more time to eliminate Leak Sources"
     }
    ]
   },
   "17-12_six_star": {
    "stageId": "main_17-11#s",
    "condition": {
-    "text": "“里霍” HP greatly increased",
-    "original": "“里霍”生命值大幅提升",
-    "translated": true
+    "text": "'Likho' have greatly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-11_1a",
      "level": 1,
-     "text": "实验样本A-000 HP increased",
-     "original": "实验样本A-000生命值提升",
-     "translated": true
+     "text": "Experimental Subjects A-000 gain increased HP"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-11_1b",
      "level": 1,
-     "text": "实验样本A-000 ATK increased",
-     "original": "实验样本A-000攻击力提升",
-     "translated": true
+     "text": "Experimental Subjects A-000 gain increased ATK"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-11_2a",
      "level": 2,
-     "text": "“鲁塞尔卡” movement speed increased",
-     "original": "“鲁塞尔卡”移动速度提升",
-     "translated": true
+     "text": "'Rusalka' gain increased Movement Speed"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-11_2b",
      "level": 2,
-     "text": "“鲁塞尔卡” ATK increased",
-     "original": "“鲁塞尔卡”攻击力提升",
-     "translated": true
+     "text": "'Rusalka' gain increased ATK"
     }
    ]
   },
   "17-13_six_star": {
    "stageId": "main_17-12#s",
    "condition": {
-    "text": "Ally units' ATK decreased",
-    "original": "我方单位攻击力降低",
-    "translated": true
+    "text": "Allied units have decreased ATK"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-12_1a",
      "level": 1,
-     "text": "All enemies' weight increased by 1 level",
-     "original": "所有敌人重量增加1个等级",
-     "translated": true
+     "text": "Weight of all enemies is increased by 1 level"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-12_1b",
      "level": 1,
-     "text": "All enemies' HP increased",
-     "original": "所有敌人生命值提升",
-     "translated": true
+     "text": "All enemies gain increased HP"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-12_2a",
      "level": 2,
-     "text": "Squad size reduced to 7 Operators",
-     "original": "可携带干员数降低至7",
-     "translated": true
+     "text": "Squad Size Limit is reduced to 7"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-12_2b",
      "level": 2,
-     "text": "Deployment limit -3",
-     "original": "可同时部署单位数-3",
-     "translated": true
+     "text": "Deployment Limit -3"
     }
    ]
   },
   "17-15_six_star": {
    "stageId": "main_17-14#s",
    "condition": {
-    "text": "乌萨斯战争术师 HP greatly increased",
-    "original": "乌萨斯战争术师生命值大幅提升",
-    "translated": true
+    "text": "Ursus War Casters have greatly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-14_1a",
      "level": 1,
-     "text": "ATK stolen by 乌萨斯战争术师 increased",
-     "original": "乌萨斯战争术师偷取的攻击力提升",
-     "translated": true
+     "text": "Ursus War Casters steal more ATK"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-14_1b",
      "level": 1,
-     "text": "乌萨斯战争术师 DEF and RES increased while shielded",
-     "original": "乌萨斯战争术师携带护盾时的防御力与法术抗性提升",
-     "translated": true
+     "text": "Ursus War Casters with shields have increased DEF and RES"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-14_2a",
      "level": 2,
-     "text": "乌萨斯战争术师 waiting time reduced",
-     "original": "乌萨斯战争术师的等待时间减少",
-     "translated": true
+     "text": "Ursus War Casters will wait for a shorter period"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-14_2b",
      "level": 2,
-     "text": "Additional 乌萨斯战争术师 appear",
-     "original": "出现额外乌萨斯战争术师",
-     "translated": true
+     "text": "More Ursus War Casters will appear"
     }
    ]
   },
   "17-17_six_star": {
    "stageId": "main_17-16#s",
    "condition": {
-    "text": "The enemies present at the start are different",
-    "original": "初始出现的敌人有所不同",
-    "translated": true
+    "text": "Different enemies will appear at the start of the map"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-16_1a",
      "level": 1,
-     "text": "Medic and Caster Operators' DP cost becomes 3x",
-     "original": "医疗和术师干员的部署费用变为3倍",
-     "translated": true
+     "text": "The DP Cost of Medic and Caster Operators is tripled"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-16_1b",
      "level": 1,
-     "text": "Sniper and Specialist Operators' DP cost becomes 3x",
-     "original": "狙击和特种干员的部署费用变为3倍",
-     "translated": true
+     "text": "The DP Cost of Sniper and Specialist Operators is tripled"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-16_2a",
      "level": 2,
-     "text": "2 high ground tiles on the left side of the map are no longer available for deployment",
-     "original": "战场左边2个高台位置变为不可部署",
-     "translated": true
+     "text": "2 high-ground tiles on the left side of the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-16_2b",
      "level": 2,
-     "text": "3 high ground tiles on the right side of the map are no longer available for deployment",
-     "original": "战场右边3个高台位置变为不可部署",
-     "translated": true
+     "text": "3 high-ground tiles on the right side of the map are no longer available for deployment"
     }
    ]
   },
   "17-2_six_star": {
    "stageId": "main_17-01#s",
    "condition": {
-    "text": "Ally units' DEF decreased",
-    "original": "我方单位防御力降低",
-    "translated": true
+    "text": "Allied units have decreased DEF"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-01_1a",
      "level": 1,
-     "text": "实验样本F-009 HP increased",
-     "original": "实验样本F-009生命值提升",
-     "translated": true
+     "text": "Experimental Subjects F-009 gain increased HP"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-01_1b",
      "level": 1,
-     "text": "实验样本F-009 ATK increased",
-     "original": "实验样本F-009攻击力提升",
-     "translated": true
+     "text": "Experimental Subjects F-009 gain increased ATK"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-01_2a",
      "level": 2,
-     "text": "实验样本R-044 HP increased",
-     "original": "实验样本R-044生命值提升",
-     "translated": true
+     "text": "Experimental Subjects R-044 gain increased HP"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-01_2b",
      "level": 2,
-     "text": "实验样本R-044 attack range increased",
-     "original": "实验样本R-044攻击范围提升",
-     "translated": true
+     "text": "Experimental Subjects R-044 gain increased Attack Range"
     }
    ]
   },
   "17-3_six_star": {
    "stageId": "main_17-02#s",
    "condition": {
-    "text": "Ally units' Max HP decreased",
-    "original": "我方单位最大生命值降低",
-    "translated": true
+    "text": "Allied units have reduced max HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-02_1a",
      "level": 1,
-     "text": "异种菌 HP increased",
-     "original": "异种菌生命值提升",
-     "translated": true
+     "text": "Heterogeneous Fungi gain increased HP"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-02_1b",
      "level": 1,
-     "text": "异种菌 charging efficiency increased",
-     "original": "异种菌充能效率提升",
-     "translated": true
+     "text": "Heterogeneous Fungi charge faster"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-02_2a",
      "level": 2,
-     "text": "异种菌 ATK increased",
-     "original": "异种菌攻击力提升",
-     "translated": true
+     "text": "Heterogeneous Fungi gain increased ATK"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-02_2b",
      "level": 2,
-     "text": "泄漏源 ATK increased",
-     "original": "泄漏源攻击力提升",
-     "translated": true
+     "text": "Leak Sources gain increased ATK"
     }
    ]
   },
   "17-4_six_star": {
    "stageId": "main_17-03#s",
    "condition": {
-    "text": "Ally units' ATK decreased",
-    "original": "我方单位攻击力降低",
-    "translated": true
+    "text": "Allied units have decreased ATK"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-03_1a",
      "level": 1,
-     "text": "破石草 HP increased",
-     "original": "破石草生命值提升",
-     "translated": true
+     "text": "Rockbreakers gain increased HP"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-03_1b",
      "level": 1,
-     "text": "破石草 DEF increased",
-     "original": "破石草防御力提升",
-     "translated": true
+     "text": "Rockbreakers gain increased DEF"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-03_2a",
      "level": 2,
-     "text": "Additional 破石草 appear",
-     "original": "出现额外的破石草",
-     "translated": true
+     "text": "More Rockbreakers will appear"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-03_2b",
      "level": 2,
-     "text": "破石草 weight increased by 3 levels",
-     "original": "破石草的重量增加3个等级",
-     "translated": true
+     "text": "Rockbreakers' Weight is increased by 3 levels"
     }
    ]
   },
   "17-5_six_star": {
    "stageId": "main_17-04#s",
    "condition": {
-    "text": "Additional enemies appear",
-    "original": "出现额外敌人",
-    "translated": true
+    "text": "More enemies will appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-04_1a",
      "level": 1,
-     "text": "Additional 泄漏源 present at the start",
-     "original": "初始出现额外的泄漏源",
-     "translated": true
+     "text": "More Leak Sources will appear"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-04_1b",
      "level": 1,
-     "text": "泄漏源 ATK increased",
-     "original": "泄漏源攻击力提升",
-     "translated": true
+     "text": "Leak Sources gain increased ATK"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-04_2a",
      "level": 2,
-     "text": "实验样本A-000 HP increased",
-     "original": "实验样本A-000生命值提升",
-     "translated": true
+     "text": "Experimental Subjects A-000 gain increased HP"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-04_2b",
      "level": 2,
-     "text": "Sniper and Caster Operators' DP cost becomes 3x",
-     "original": "狙击和术师干员的部署费用变为3倍",
-     "translated": true
+     "text": "The DP Cost of Sniper and Caster Operators is tripled"
     }
    ]
   },
   "17-6_six_star": {
    "stageId": "main_17-05#s",
    "condition": {
-    "text": "Additional 泄漏源 appear",
-    "original": "出现额外泄漏源",
-    "translated": true
+    "text": "More Leak Sources will appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-05_1a",
      "level": 1,
-     "text": "实验样本A-000 movement speed increased",
-     "original": "实验样本A-000移动速度提升",
-     "translated": true
+     "text": "Experimental Subjects A-000 gain increased Movement Speed"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-05_1b",
      "level": 1,
-     "text": "破石草 HP increased",
-     "original": "破石草生命值提升",
-     "translated": true
+     "text": "Rockbreakers gain increased HP"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-05_2a",
      "level": 2,
-     "text": "实验样本A-000 ATK increased",
-     "original": "实验样本A-000攻击力提升",
-     "translated": true
+     "text": "Experimental Subjects A-000 gain increased ATK"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-05_2b",
      "level": 2,
-     "text": "Ally units' Block -1",
-     "original": "我方单位阻挡数-1",
-     "translated": true
+     "text": "Allies have -1 Block"
     }
    ]
   },
   "17-7_six_star": {
    "stageId": "main_17-06#s",
    "condition": {
-    "text": "三生花 HP greatly increased",
-    "original": "三生花生命值大幅提升",
-    "translated": true
+    "text": "Trimortalis have significantly increased HP"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-06_1a",
      "level": 1,
-     "text": "Additional 三生花 present at the start",
-     "original": "初始出现额外三生花",
-     "translated": true
+     "text": "Extra Trimortalis will appear at the start of battle"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-06_1b",
      "level": 1,
-     "text": "More 三生花 appear later on",
-     "original": "后续出现额外三生花，且数量更多",
-     "translated": true
+     "text": "Extra Trimortalis will appear later in battle"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-06_2a",
      "level": 2,
-     "text": "After being affected by a 泄漏源, 三生花 deal more damage when attacked",
-     "original": "三生花受到泄漏源影响后，受到攻击时造成的伤害提升",
-     "translated": true
+     "text": "After being affected by a <Leak Source>, Trimortalis deal increased damage to attacker"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-06_2b",
      "level": 2,
-     "text": "After being affected by a 泄漏源, the splash radius of the damage 三生花 deal when attacked increases",
-     "original": "三生花受到泄漏源影响后，受到攻击时造成的伤害溅射范围提升",
-     "translated": true
+     "text": "After being affected by a <Leak Source>, Trimortalis deal damage to attacker and have increased splash area"
     }
    ]
   },
   "17-8_six_star": {
    "stageId": "main_17-07#s",
    "condition": {
-    "text": "Defender Operators cannot be deployed",
-    "original": "禁止部署重装干员",
-    "translated": true
+    "text": "Defender Operators cannot be deployed"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-07_1a",
      "level": 1,
-     "text": "Far fewer roadblocks are provided",
-     "original": "提供的障碍物数量大幅减少",
-     "translated": true
+     "text": "Number of available Roadblocks is greatly reduced"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-07_1b",
      "level": 1,
-     "text": "“希希加” ATK increased",
-     "original": "“希希加”攻击力提升",
-     "translated": true
+     "text": "'Shishiga' gain increased ATK"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-07_2a",
      "level": 2,
-     "text": "An additional “希希加” appears",
-     "original": "出现额外“希希加”",
-     "translated": true
+     "text": "More 'Shishiga' will appear"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-07_2b",
      "level": 2,
-     "text": "“希希加” HP increased",
-     "original": "“希希加”生命值提升",
-     "translated": true
+     "text": "'Shishiga' gain increased HP"
     }
    ]
   },
   "17-9_six_star": {
    "stageId": "main_17-08#s",
    "condition": {
-    "text": "An additional “里霍” appears",
-    "original": "出现额外的“里霍”",
-    "translated": true
+    "text": "More 'Likho' will appear"
    },
    "options": [
     {
      "key": "rune_level1_1",
      "runeId": "main_17-08_1a",
      "level": 1,
-     "text": "Additional 三生花 appear",
-     "original": "出现额外三生花",
-     "translated": true
+     "text": "More Trimortalis will appear"
     },
     {
      "key": "rune_level1_2",
      "runeId": "main_17-08_1b",
      "level": 1,
-     "text": "An additional “希希加” appears",
-     "original": "出现额外“希希加”",
-     "translated": true
+     "text": "More 'Shishiga' will appear"
     },
     {
      "key": "rune_level2_1",
      "runeId": "main_17-08_2a",
      "level": 2,
-     "text": "3 high ground tiles at the bottom of the map are no longer available for deployment",
-     "original": "战场下方3个高台位置变为不可部署",
-     "translated": true
+     "text": "3 high-ground tiles on the bottom of the map are no longer available for deployment"
     },
     {
      "key": "rune_level2_2",
      "runeId": "main_17-08_2b",
      "level": 2,
-     "text": "2 high ground tiles in the middle of the map are no longer available for deployment",
-     "original": "战场中间2个高台位置变为不可部署",
-     "translated": true
+     "text": "2 high-ground tiles on the middle of the map are no longer available for deployment"
     }
    ]
   }
