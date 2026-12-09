@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Public delivery loader: immutable metadata and original bytes, no art fallback.
 import review from '../../data/arkpedia-tragodia-runtime-review.json' with {type:'json'};
-import {assetBase} from '../../shared/arkpedia/asset-delivery.js';
+import {assetBase,deliveredUrl} from '../../shared/arkpedia/asset-delivery.js';
 import {createNativeEffectLibrary,compileNativeEffectPrograms} from './native-effect-player.js';
 import {createTragodiaStageEffects} from './tragodia-stage-effects.js';
 const PACK='e39769c56a91f5d483632808082a05a3dbe0b71d5a5c99b3ade9ebdee68fd0ff';
@@ -12,7 +12,7 @@ export async function readPinnedEffectBytes(base,entry,fetcher=fetch){
     ||entry.path.split('/').some(p=>!p||p==='.'||p==='..')
     ||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||entry.bytes>64*1024*1024
     ||!/^[a-f0-9]{64}$/.test(entry.sha256??''))throw Error('Invalid native effect file reference');
-  const response=await fetcher(base+entry.path);
+  const response=await fetcher(deliveredUrl(base+entry.path));
   if(!response.ok)throw Error('Original cage asset unavailable: '+entry.path);
   const bytes=await response.arrayBuffer();
   if(bytes.byteLength!==entry.bytes||await hash(bytes)!==entry.sha256)throw Error('Changed original cage asset: '+entry.path);

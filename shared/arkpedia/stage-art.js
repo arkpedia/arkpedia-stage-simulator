@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { assetBase } from './asset-delivery.js';
+import { assetBase, deliveredUrl } from './asset-delivery.js';
 // Never dress one gameplay map with another scene, even if the dimensions match.
 export function validateStageArt(scene, stage) {
   const g = stage.geometry;
@@ -37,7 +37,7 @@ export async function fetchArtFile(base, entry, fetcher=fetch) {
   if (!entry?.path || entry.path.startsWith('/') || entry.path.split('/').some(p=>p==='..'||p==='.') ||
       !/^[\w./-]+$/.test(entry.path) || !/^[a-f0-9]{64}$/.test(entry.sha256) || !Number.isSafeInteger(entry.bytes))
     throw Error('Invalid stage artwork file');
-  const response=await fetcher(base+entry.path,{signal:AbortSignal.timeout(15000)});
+  const response=await fetcher(deliveredUrl(base+entry.path),{signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error(`Stage artwork unavailable (${response.status})`);
   const buffer=await response.arrayBuffer();
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');

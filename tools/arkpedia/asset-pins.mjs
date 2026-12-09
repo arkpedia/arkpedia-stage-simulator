@@ -35,7 +35,7 @@ function collect(value, add) {
   }
 }
 
-async function* files(dir, test) {
+export async function* files(dir, test) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) { if (!/^(?:vendor|node_modules)$/.test(entry.name)) yield* files(path, test); }
