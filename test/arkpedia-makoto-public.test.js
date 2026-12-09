@@ -2,6 +2,7 @@
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';import{execFileSync}from'node:child_process';
 import normal from'../data/arkpedia-mvp.json'with{type:'json'};import review from'../data/arkpedia-makoto-runtime-review.json'with{type:'json'};
 import{StandardBattle}from'../server/sim/arkpedia.js';import{defaultBuild,recordFor}from'../shared/arkpedia/loadout.js';import{selectedMakotoBuild}from'../server/sim/content/arkpedia-makoto-source.js';import{skillHud}from'../shared/arkpedia/skill-hud.js';import{interfaceAssetUrl}from'../shared/arkpedia/interface-assets.js';import{near,advance}from'./helpers/mon3tr-fixture.js';import{regularModelKey}from'../shared/arkpedia/facing.js';
+import{pinnedAssetAddress}from'./helpers/pinned-asset.js';
 const ID='char_4217_makoto',G='char_122_beagle',Y='char_4219_yukari',candidate=process.env.ARKPEDIA_REVIEW_MAKOTO==='1',check=candidate||review.enabledOperators.includes(ID)?test:test.skip;
 const data=candidate?JSON.parse(await readFile(new URL('../.cache/arkpedia/arkpedia-makoto-candidate.json',import.meta.url))):normal,fixtures=[];
 test.afterEach(()=>{for(const f of fixtures.splice(0)){assert.deepEqual(f.b.errors,[]);f.c.stop();}});
@@ -22,7 +23,7 @@ check('Public candidate binds all five source-ID interface files and exact origi
  assert.deepEqual(data.operators[ID].skills.map(s=>s.assetIcon),['skill-icons/Makoto Yuki - Harp of Orpheus.webp','skill-icons/Makoto Yuki - Chains of Thanatos.webp','skill-icons/Makoto Yuki - Dawn-Piercing Blade.webp']);
  for(const[path,key]of[['native-operators/'+ID,'sourceFoundationSha256'],['makoto-art','ownerArtworkSha256'],['makoto-clocks','sourceClocksSha256'],['makoto-status-source','sourceStatusSha256'],['makoto-visibility','sourceVisibilitySha256']])assert.equal(createHash('sha256').update(await readFile(new URL('../data/arkpedia-'+path+'.json',import.meta.url))).digest('hex'),review[key]);
  for(const[k,v]of Object.entries(review.originalArtwork))assert.deepEqual(data.sd.models[k],v);
- for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.ok(interfaceAssetUrl(data,a.repository,a.path).includes('/'+a.commit+'/'));}
+ for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.equal(interfaceAssetUrl(data,a.repository,a.path),pinnedAssetAddress(a.repository,a.commit,a.path));}
  assert.equal(review.interfaceAssets.length,5);const front=data.sd.models[`operator/${ID}/default/front`],back=data.sd.models[`operator/${ID}/default/back`];assert.equal(front.premultipliedAlpha,true);assert.equal(back.premultipliedAlpha,true);assert.equal(front.animationRoles.skill,null);assert.deepEqual(front.animationRoles.skills,{});assert.ok(front.animations.Doll_Skill_3_P2_Loop);assert.equal(back.animations.Doll_Skill_3_P2_Loop,undefined);assert.equal(back.animations.Skill_AllOutAttack_Loop,undefined);
  for(const a of Object.values(normal.operators))assert.deepEqual(data.operators[a.id],a);for(const[k,v]of Object.entries(normal.sd.models))assert.deepEqual(data.sd.models[k],v);
 });
