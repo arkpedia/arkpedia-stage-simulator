@@ -20,7 +20,7 @@ The rules not fixed by the data come from PRTS (`曼弗雷德`, and the H10-1/H1
 
 His charge abilities cast `modify_sp[start]` on the one unit tagged `gunctrl`, which is the Londinium Secondary Defense Artillery. The stage battle gains `chargeStageArtillery(amount)`. It adds SP to the first artillery in stage order, capped at the device's 120. The device fires on its next tick, as before. Every original stage he appears in places exactly one artillery.
 
-The Artificer and the drone keep their existing inert charge. Their charge is not wired into the device, and no published artillery stage changed its bundle.
+The Artificer and the drone charged nothing when this was written; they now charge the same artillery (docs/ENEMY-ARTILLERY-CHARGE-REVIEW.md).
 
 ## First form (the floating cannon)
 

@@ -135,3 +135,28 @@ test('compiled 10-12: the HUD state and the marked target; the full gun shoots t
   assert.deepEqual([hud.shots, hud.sp < 1, hud.markId], [1, true, op.id]);
   assert.deepEqual(b.errors, []);
 });
+
+// sktok_gunctrl: `_allowNoTarget` 1, `_checkHasTargetBeforeDoCast` 0, `_recoverSpIfNoTarget` 0. A full gun fires with no
+// operator on the field and spends its charge; it does not wait at full for the first deployment.
+test('compiled 10-12: a full gun with no target fires anyway and spends its charge', async () => {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = JSON.parse(JSON.stringify(await loader.load(manifest.stages.find(s => s.id === '10-12'))));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }] }, { seed: 1 });
+  b.life = 999; b.after(1e6, () => {}, { holdsBattle: true });
+  const hits = [];
+  b.on('damaged', c => { if (c.dmg?.tags?.includes('artillery')) hits.push(c); });
+  b.step();
+  const gun = b.mvpStageDevices.find(d => d.artillery);
+  gun.sp = gun.artillery.spCost - .5;
+  while (b.time < 2) b.step();
+  const [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.markId, hud.shots, hud.sp < 2], [null, 1, true]);
+  assert.deepEqual(hits, [], 'a shot without a target hits nobody [inferred landing]');
+  assert.deepEqual(b.errors, []);
+});

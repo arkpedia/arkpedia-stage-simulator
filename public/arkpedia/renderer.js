@@ -21,6 +21,7 @@ import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
+import { artilleryTiles } from '/shared/arkpedia/stage-device-geometry.js';
 const P = globalThis.PIXI;
 const tileRangeStripes = rangeStripes();
 // What a blast is, by the colour of its ring.
@@ -568,7 +569,7 @@ export class StageRenderer {
       label.textContent = gun.name ?? 'Secondary Defense Artillery';
       fill.className = 'artillery-hud-fill';
       fill.style.width = `${Math.max(0, Math.min(100, 100 * gun.sp / gun.spCost))}%`;
-      note.textContent = `${Math.floor(gun.sp)} / ${gun.spCost} SP · ${gun.markId == null ? 'no target' : left < .05 ? 'firing' : `fires in ${Math.ceil(left)} s`}`;
+      note.textContent = `${Math.floor(gun.sp)} / ${gun.spCost} SP · ${left < .05 ? 'firing' : `fires in ${Math.ceil(left)} s`}${gun.markId == null ? ' · no target' : ''}`;
       const bar = document.createElement('div'); bar.className = 'artillery-hud-bar'; bar.append(fill);
       row.append(label, bar, note);
       return row;
@@ -894,6 +895,31 @@ export class StageRenderer {
         return this.projection.project(z.x + Math.cos(angle) * z.r, z.y + Math.sin(angle) * z.r, h);
       });
       this.fx.lineStyle(2, z.color, .7 * fade).beginFill(z.color, .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+    }
+    // Londinium artillery: the 21 tiles (range x-2, a 5x5 without its corners) the next shot hits, centred on the tile of
+    // the operator its mark holds. The shot takes the target's tile when it fires, so the area follows the target.
+    // Fills in as the gun charges and pulses in the last 10%.
+    const field = this.data.stage.geometry;
+    for (const gun of battle?.stageArtilleryHud?.() ?? []) {
+      const unit = gun.markId != null ? battle.units.find(u => u.id === gun.markId && u.alive) : null;
+      if (!unit) continue;
+      const row = Math.round(unit.y), col = Math.round(unit.x), charge = Math.max(0, Math.min(1, gun.sp / gun.spCost));
+      const pulse = charge >= .9 ? .65 + .35 * Math.abs(Math.sin(battle.time * 8)) : 1;
+      const tiles = artilleryTiles(row, col).filter(([r, c]) => r >= 0 && c >= 0 && r < field.rows && c < field.cols);
+      for (const [r, c] of tiles) {
+        const h = this.heightAt(r, c) + .018, corner = (x, y) => this.projection.project(c + x, r + y, h);
+        const pts = [corner(-.5, -.5), corner(.5, -.5), corner(.5, .5), corner(-.5, .5)];
+        const centre = r === row && c === col;
+        this.fx.lineStyle(1, 0xff6b5e, .35 * pulse).beginFill(0xff3b30, ((centre ? .2 : .1) + .25 * charge) * pulse)
+          .drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill();
+      }
+      this.fx.lineStyle(3, 0xff3b30, (.55 + .45 * charge) * pulse);
+      for (const edge of regionEdges(tiles.map(([r, c]) => r * 21 + c), field.rows, field.cols)) {
+        const h = this.heightAt(edge.row, edge.col) + .02;
+        const a = this.projection.project(...edge.a, h), b = this.projection.project(...edge.b, h);
+        this.fx.moveTo(a.x, a.y).lineTo(b.x, b.y);
+      }
+      this.fx.lineStyle(0);
     }
     // Tiles an effect has closed to deployment for now (Steam Knight seals, Frost Nova's and Winter's Scar's ice,
     // the Mandragora's Gaze): a grey-blue cross, unless a device body stands there.

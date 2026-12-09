@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the board shows for a stage device that is bound to its tile and is no
-// unit: the Originium Altar, the Ice Crystals, the Londinium artillery. The
+// unit: the Originium Altar, the Ice Crystals. The
 // battle (arkpedia.js, _tickMvpStageDevices) owns their state; this only reads it.
 import { stageDeviceSpec, pulseTiles } from './stage-devices.js';
 import { stageDeviceSkillCost } from './stage-card-rules.js';
@@ -8,8 +8,9 @@ import { stageDeviceSkillCost } from './stage-card-rules.js';
 /** Marker colours by what the device does when its charge fills. */
 export const DEVICE_MARKER_TONES = Object.freeze({ pulse: 0xf08a3c, cold: 0x7fd0ff, artillery: 0xe5574a, device: 0xd1c58c });
 
-/** A device with no body of its own: its effect is drawn on the tiles it rules. */
-const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.vgctrl || spec.unit?.tide || spec.unit?.platformDevice);
+/** A device with no body of its own: its effect is drawn on the tiles it rules. The Londinium artillery, like the Blood
+ * Debt controller, is a BossHudTrap: the game shows it only as the boss-style bar at the top (renderer drawArtillery). */
+const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.vgctrl || spec.artillery || spec.unit?.tide || spec.unit?.platformDevice);
 
 /** Whether a placed device is a thing on the board at all, rather than a rule of the stage. */
 export function stageDeviceHasBody(device) {

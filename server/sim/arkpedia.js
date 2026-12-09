@@ -1077,8 +1077,13 @@ export class StandardBattle extends Battle {
         // one operator marked all the time; that is the warning reticle the game draws over the next target.
         const target = this._artilleryTarget();
         d.markId = target?.id ?? null;
-        if (d.sp < spec.spCost || !target) continue;
+        if (d.sp < spec.spCost) continue;
         d.sp = 0; d.shots = (d.shots ?? 0) + 1; d.lastShotAt = this.time;
+        // sktok_gunctrl's CastSkill and RangedAttack both have `_allowNoTarget` 1, with `_checkHasTargetBeforeDoCast` 0 and
+        // `_recoverSpIfNoTarget` 0: the AUTO skill fires the moment it is full, target or not, and the charge is spent. A
+        // shot with no target is emitted to the cast's input position (`_emitToInputPosWhenTargetIsInvalid` 1). Where that
+        // lands was not decoded; it is read as hitting nobody [inferred] (docs/STAGE-ARTILLERY-REVIEW.md).
+        if (!target) continue;
         const tiles = artilleryTiles(Math.round(target.y), Math.round(target.x));
         const set = new Set(tiles.map(([r, c]) => `${r},${c}`));
         for (const u of this.units) {

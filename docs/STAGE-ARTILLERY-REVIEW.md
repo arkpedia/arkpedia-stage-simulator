@@ -33,6 +33,18 @@ Read from the EN prefab dump (`pkgrps/btl_pfb_tokens_0.ab`) and GameAssembly.dll
 - **Mark.** Talent `1` is a `GloballUniqueBuffAbility` with a global range. It keeps `gunctrl_mark` (template `gunctrl_alert`) on the current target at all times, which is the warning effect over the next victim. The simulator keeps `markId` on every tick.
 - **Shot.** `sktok_gunctrl` fires `projectile_gunctrl` with `_immediatelyReach` 1 (no flight), on range `x-2` (both sides, ignoring target-free). A test on the compiled 10-12 checks the mark, the 3000 True hit on the marked operator, the hits on enemies in the cross, and the shot count.
 
+## Board view and firing without a target (2026-12-09)
+
+- **No board body.** Like the Blood Debt controller, the gun is a BossHudTrap. The board no longer draws its device marker (the charge ring in the corner); its state is the bar at the top (`stage-device-markers.js` treats it as a controller).
+- **Blast area.** The ground layer draws the 21 tiles the next shot hits (range `x-2`: a 5×5 without its corners, `artilleryTiles`), centred on the marked operator's tile, with the reticle on that operator. It fills in as the gun charges and pulses in the last 10%.
+- **Firing without a target.** `sktok_gunctrl`'s CastSkill and RangedAttack both have `_allowNoTarget` 1, with `_checkHasTargetBeforeDoCast` 0 and `_recoverSpIfNoTarget` 0. The AUTO skill fires the moment the gun is full, with or without a target, and the charge is spent. Until now the simulator held a full gun until an operator could be marked.
+  - A shot with no target is emitted to the cast's input position (`_emitToInputPosWhenTargetIsInvalid` 1). Where that lands was not decoded; the simulator lets it hit nobody (*inferred*).
+- **Chargers in battle.** On the compiled stages, with operators deployed:
+  - 10-12: Artificer links add 1 SP a second, 20 per link, and three Artificers link at once.
+  - 10-14: drones add 1 SP per attack.
+  - 13-5: both kinds charge.
+  - The gun fires on the tick a charge fills it.
+
 ## Verification
 
 `test/arkpedia-artillery-levels.test.js`:
