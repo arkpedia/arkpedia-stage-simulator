@@ -115,7 +115,7 @@ Both levels keep four branches, `route1`–`route4`, each a single Corrupted See
 - it compiles each branch as a no-op (`{ spawns: [] }`, as for the unreferenced activation branches);
 - it drops the viewer's unused seed configuration.
 
-Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. Among the cached original levels only these two match, and the rebuild published only them (1,086 available).
+Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. The later rule that binds unreachable spawn branches as idle (H13-3) runs only after this narrower case. It once ran first and caught 11-20's seed branches, which left the unused seed configuration in place (fixed 2026-12-09). Among the cached original levels only these two match, and the rebuild published only them (1,086 available).
 
 **Headless runs.**
 - **11-20:** three Boosts. The first ends in the 5 s self-stun. The second ends during the HeroBomb, where he is immune. HeroBomb at 50%; no errors.

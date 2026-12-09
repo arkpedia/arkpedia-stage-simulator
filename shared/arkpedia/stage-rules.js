@@ -89,7 +89,7 @@ export function compileStageRules(source, receipt) {
   const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false, inkPrint = null;
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
-  const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
+  const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyTalentAddGlobal = {}, enemyElementalDamage = {};
   const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [], sideRules = {}, enemyRules = {}, rangeExtendable = [], selectorRunes = {};
   let deployCostDelta = null;
   const reedTileParameters = {}, reedIgnitions = [];
@@ -413,7 +413,11 @@ export function compileStageRules(source, receipt) {
       && (['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask)
         || Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask)))
       || (rune.key === 'global_forbid_location' && rune.difficultyMask === 'SIX_STAR'
-        && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask));
+        && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask))
+      // IS-S-4 Challenge names its hidden group with a Defender|Medic mask. A hidden-group rule acts on the level's
+      // waves, not on any character, so the mask filters nothing [inferred, as for the enemy runes above].
+      || (['level_hidden_group_enable', 'level_hidden_group_disable'].includes(rune.key)
+        && Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask));
     // A players'-side contract buff carries its own class mask; its branch below checks it.
     const sideBuff = rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(SIDE_RULES, x.valueStr));
     if (!unusedCharacterMask && !sideBuff && (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask)))
@@ -612,12 +616,13 @@ export function compileStageRules(source, receipt) {
       hiddenGroups[entry.valueStr] = (hiddenGroups[entry.valueStr] ?? false) || active;
       continue;
     }
-    // The opposite rule (six-star 17-17 switches off the group its normal difficulty switches on): an active one
-    // keeps the group out whatever switches it on. Only that six-star form is reviewed; the challenge-mode and other
-    // levels that name the rule keep their refusal.
+    // The opposite rule (six-star 17-17, and the Challenge of IS-EX-1 to IS-EX-8, switch off the group their normal
+    // difficulty switches on): an active one keeps the group out. An enable active in the same variant would make the
+    // outcome depend on the rules' order, which is not reviewed: that is refused below.
     if (rune.key === 'level_hidden_group_disable') {
       const [entry] = rune.blackboard ?? [];
-      if (rune.difficultyMask !== 'SIX_STAR' || !sixStar) throw Error('Invalid rune parameter: level_hidden_group_disable.key');
+      if (!(rune.difficultyMask === 'SIX_STAR' && sixStar || ['FOUR_STAR', 2].includes(rune.difficultyMask) && challenge))
+        throw Error('Invalid rune parameter: level_hidden_group_disable.key');
       if (rune.blackboard?.length !== 1 || entry.key !== 'key' || entry.value !== 0
         || typeof entry.valueStr !== 'string' || !/^[a-z0-9_-]+$/i.test(entry.valueStr))
         throw Error('Invalid hidden-group rune');
@@ -711,6 +716,8 @@ export function compileStageRules(source, receipt) {
       for (const set of sets) for (const [key, value] of Object.entries(bb)) {
         set[key] = (set[key] ?? 1) * value;
       }
+    } else if (rune.key === 'enemy_talent_blackb_add' && !targets && Object.keys(bb).length) {
+      for (const [key, value] of Object.entries(bb)) enemyTalentAddGlobal[key] = (enemyTalentAddGlobal[key] ?? 0) + value;
     } else if (rune.key === 'enemy_talent_blackb_add' && targets && Object.keys(bb).length) {
       for (const id of targets) for (const [key, value] of Object.entries(bb)) {
         const set = enemyTalentAddScoped[id] ??= {};
@@ -797,7 +804,10 @@ export function compileStageRules(source, receipt) {
   if (mainline17Boss && !mainline17) throw Error('Unsupported chapter 17 boss rule');
   // The two areas and the view's move between them come together (17-18).
   if (!!mainline17Areas !== mainline17Room) throw Error('Unsupported chapter 17 boss rule');
-  for (const name of hiddenGroupsOff) hiddenGroups[name] = false;
+  for (const name of hiddenGroupsOff) {
+    if (hiddenGroups[name] === true) throw Error('Unreviewed hidden group switched on and off');
+    hiddenGroups[name] = false;
+  }
   if (Object.keys(inkAssign).length && !inkAssigned || inkTileAssign.length && !inkPrint) throw Error('Unsupported rune assignment');
   // The extra cost and the buff that takes it come together; the printing's three need the printing.
   if ((deployCostDelta != null) !== (sideRules.deployCostApply === true)) throw Error('Unsupported deployment cost rune');
@@ -862,6 +872,7 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(environmentOverrides).length ? { environmentOverrides } : {}),
     ...(deploymentDamage.length ? { deploymentDamage } : {}),
     ...(Object.keys(enemyTalentGlobal).length ? { enemyTalentGlobal } : {}),
+    ...(Object.keys(enemyTalentAddGlobal).length ? { enemyTalentAddGlobal } : {}),
     ...(characterAttributes.length ? { characterAttributes } : {}),
     ...(Object.keys(enemySkillScoped).length ? { enemySkillScoped } : {}),
     ...(Object.keys(enemySkillRadiusScoped).length ? { enemySkillRadiusScoped } : {}),

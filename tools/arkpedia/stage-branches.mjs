@@ -12,6 +12,7 @@ import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-fea
 import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
 import { yurodstvoBranchBindings } from '../../shared/arkpedia/enemy-folchr-features.js';
 import { mainline17BranchBindings } from '../../shared/arkpedia/stage-mainline17.js';
+import { VGCTRL, VGCTRL_BRANCH } from '../../shared/arkpedia/stage-vgctrl.js';
 import { readFileSync } from 'node:fs';
 const UNREACHABLE_SOURCES = ['../../data/arkpedia-device-source.json', '../../data/arkpedia-enemy-records.json']
   .map(f => readFileSync(new URL(f, import.meta.url), 'utf8'));
@@ -146,11 +147,15 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     // 16-16, H16-4: Yurodstvo's route into the second arena, and the Cores it summons phase by phase.
     .concat(yurodstvoBranchBindings(level).route, yurodstvoBranchBindings(level).sequence)
     // 17-18: the last boss and its two escorts come on when the view moves to the second area.
-    .concat(mainline17BranchBindings(level, compiledRules));
+    .concat(mainline17BranchBindings(level, compiledRules))
+    // Il Siracusano: each Vengeance of the Blood Debt controller runs the next phase of `vgctrl_bro`, looping.
+    .concat(devices.some(d => d.key === VGCTRL) && level.branches?.[VGCTRL_BRANCH] ? [VGCTRL_BRANCH] : []);
   // A spawn branch whose key appears nowhere else in the level, nor in any device or enemy table (H13-3's
   // bonore_dfello2: its Altar names bonore_dfello4 instead), can never be run by any node: it compiles, idle.
+  // The inert Twigs payload and the Ink-Stained Archive's contract branch (below) are narrower readings of a level's
+  // unreferenced branches (11-20's seeds, CCB#5's cai_fish); they go first.
   const levelText = JSON.stringify(level);
-  for (const key of Object.keys(level.branches ?? {})) {
+  if (!bindings.length && (inertTwigsPayload(level) || inkContractBranch(level))) {} else for (const key of Object.keys(level.branches ?? {})) {
     if (bindings.includes(key) || levelText.split(`"${key}"`).length !== 2 || UNREACHABLE_SOURCES.some(t => t.includes(`"${key}"`))) continue;
     if (level.branches[key].phases?.length === 1 && level.branches[key].phases[0].actions?.every(a => ['SPAWN', 0].includes(a.actionType))) bindings.push(key);
   }
@@ -186,6 +191,7 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     if (randomKeys.has(key) || !(n >= 1 && n <= cores.length)) throw Error('Unsupported Core Amplifier branch phases');
   }
   for (const key of yurodstvoBranchBindings(level).sequence) sequenceKeys.add(key);
+  if (devices.some(d => d.key === VGCTRL) && level.branches?.[VGCTRL_BRANCH]) sequenceKeys.add(VGCTRL_BRANCH);
   const compiled=compileStageBranches(level, geometry, conditional, [...new Set(bindings)], randomKeys, sequenceKeys);
   for(const d of [...devices.filter(d=>POWER_ARMOR_DEVICE_KEYS.includes(d.key)), ...inactiveDevices]){
     const key=`${d.key}:${d.row}:${d.col}`,instance=instances[key]??inactiveInstances[key],branch=compiled.branches[instance.branchId];

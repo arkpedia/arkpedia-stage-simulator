@@ -69,7 +69,9 @@ const animation=(r,clip)=>({clip,duration:clocks.enemies[r.prefabKey].durations[
 const ammoHit=r=>({cost:1,buffKey:debuff,mods:{defFlat:r.talents.bb['Passive.attack@def']}});
 export const FATHER_AGENIR_FEATURES={
  // Two mode-general visual passives are claimed with the mode attacks they belong to.
- [`ability:${FATHER_AGENIR_RANGE_DESCRIPTION}`]:{matchesRecord:isFatherAgenir,covers:fatherAgenirNative,nativeClaim:()=>({active:2}),explains:text=>text===FATHER_AGENIR_AMMO_DESCRIPTION,
+ [`ability:${FATHER_AGENIR_RANGE_DESCRIPTION}`]:{matchesRecord:isFatherAgenir,covers:fatherAgenirNative,
+  // IS-S-2 doubles the flat DEF each paid hit removes (-300 -> -600); the arrival buff reads the talent value.
+  stageMultipliers:{'Passive.attack@def':v=>Number.isFinite(v)&&v<=0},nativeClaim:()=>({active:2}),explains:text=>text===FATHER_AGENIR_AMMO_DESCRIPTION,
   ability:{kind:'programmedProjectileModes',params:r=>({program:nativeBuffProgram(check),initialMode:0,buffKey:parent,disabledBy:[],triggerInterval:.5,groundOnly:false,ammo:{max:r.sp.maxSp,initial:r.sp.initSp},
    modes:[{type:'phys',speed:10,lifetime:5,noAir:false,interruptOnDetach:false,globalRange:false,markerKey:'enemy_sgprst_eff1',ammoHit:ammoHit(r),animation:animation(r,'Attack')},
     {type:'phys',speed:10,lifetime:5,noAir:false,interruptOnDetach:false,globalRange:true,markerKey:'enemy_sgprst_eff2',ammoHit:ammoHit(r),animation:animation(r,'Skill')}]})}},

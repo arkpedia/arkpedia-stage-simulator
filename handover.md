@@ -250,7 +250,7 @@ Still missing: how PRTS chooses what to drag, where it drops it and when (compil
 
 **Straight Shot, remaining.** The crossbowmen and Mateo's first two guards are done. Captain Mateo (`enemy_1551_bolicp`, 2 levels) and his ammo guard `enemy_1409_bdguad_3` block only about 3 stages each, and Mateo is a large boss batch (inspected 2026-11-16, nothing extracted): two forms with `Reborn` at another location; `CrossAttack` of 10 bolts whose last one lowers DEF (`def` −100/−150) after a Begin/Loop/End channel; `SmokeBomb` smoke fields that make enemies invisible for 30 s (one use); `Shotgun` stuns for 6 s using ammo (SP 6, no recovery); `CallBdguad` gathers the guards and holds them for 30 s; `DmgResist` and `Attack` talents. Reuse `straightShotTargets`, `fireStraightBolt` and explicit `releases`. Expose (`enemy_1402_tgshd*`, `enemy_1407_hummbd*`) applies `enemy_tgshd_exposed_mark`, which the selection already honours.
 
-Father Agenir (`enemy_1284_sgprst`) is done. The remaining Blood Debt actors are gated on material work described below: the Siracusan Civilian needs allied route actors, and the native controller belongs to the stages phase. Continue with other enemy families until one of those is taken up. `data/arkpedia-enemy-support.json` lists every unadmitted record with its missing reasons; 126 records have a single missing reason.
+Father Agenir (`enemy_1284_sgprst`) is done, and so are the Blood Debt controller and the Siracusan Civilian (below). `data/arkpedia-enemy-support.json` lists every unadmitted record with its missing reasons; 126 records have a single missing reason.
 
 ### April Fools (FunLive) target collectors, inspected but not started
 
@@ -271,22 +271,9 @@ The 'Smarty' pair is admitted; its source facts and boundaries are in `docs/ENEM
 
 The private inspections named in earlier versions of this file lived in the old container's ignored cache and are gone. Re-extract with `tools/arkpedia/inspect-native-enemies.py` when needed; they were inspection aids, **not admission**.
 
-### Siracusan Civilian findings and blocker
+### Blood Debt (done 2026-12-09)
 
-- `enemy_3004_speople`: applyWay NONE, no damage, lpr 0, HP 3,000. `Passive.speople_modify_vg.sp = -1`, `Passive.speople_dead_vg.sp = 40`.
-- Native `speople_t` has one-second periodic selected SP changes and a killed gift. It strips blackboard prefixes by child buff key.
-- **Native root side is 2 (neutral, as Talulah, the Fighter; see `docs/ENEMY-TALULAH-FIGHTER-REVIEW.md`: the neutral route actor now exists)**. Do not admit it as an ordinary hostile enemy just to increase coverage. Allied route actors need correct movement, targeting, exit and death/passive lifecycle handling first.
-- Current `leak` requires enemy side, and ally removal clears nonpersistent buffs before the death event. Those are material boundaries for an allied route actor. Existing legacy `friendlyUnit` only marks an enemy profile friendly; it does not by itself establish native allied NPC behavior.
-- Signed SP adjustments are not yet supported by the portable program/provider contract.
-
-### Native Blood Debt controller, stages phase
-
-- `trap_092_vgctrl` / `sktok_vgctrl` are privately inspected but **not admitted** or present in committed device source.
-- Root native side 2, TRAP category, tag `vgctrl`, invincible/unhealable, no withdrawal, hidden HP bar.
-- Skill: AUTO, duration 35, SP cost 500, initial SP 0/300/400 by skill level, time increment 3.
-- Same-side DEFAULT global aura `vgctrl_s[aura]`: HP +0%, ATK +20%, DEF +15%, removed on detach.
-- Immediate `vgctrl_call_bro` invokes `MoveNextLevelBranch` with loop true and blackboard branch ID `vgctrl_bro`. Existing `StageBranchScheduler` has start/summon operations but no next/loop branch cursor. Implement that generic operation once; do not hand-code individual Il Siracusano stages.
-- Source generation entry points are `tools/arkpedia/stage-device-source.mjs` and `extract-device-native-source.py`.
+The Vengeful Mafioso controller (`trap_092_vgctrl`) and the Siracusan Civilian (`enemy_3004_speople`) are implemented and admitted. See `docs/STAGE-VGCTRL-REVIEW.md`: what was decoded, what was inferred, and the remaining refusals (scheduled IG-2/IG-12 controllers, multiple controllers). 32 Il Siracusano stages became available.
 
 Other previously inspected, still gated families include racing actors, Carnevale conditional targetability, Blighted-area pollution actors, dream tile/link actors, and special scenario dummies. Empty handbook text is not evidence that their native controllers are inert.
 

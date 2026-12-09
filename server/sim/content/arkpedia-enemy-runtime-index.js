@@ -79,6 +79,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-sp-channel',load:()=>import('./arkpedia-enemy-sp-channel.js'),exports:{channelledSpEmitter:'channelledSpEmitter'}},
   {key:'arkpedia-enemy-death-aura',load:()=>import('./arkpedia-enemy-death-aura.js'),exports:{selectedAuraDeathSp:'selectedAuraDeathSp'}},
   {key:'arkpedia-enemy-death-sp',load:()=>import('./arkpedia-enemy-death-sp.js'),exports:{selectedDeathSp:'selectedDeathSp'}},
+  {key:'arkpedia-enemy-siracusan-civilian',load:()=>import('./arkpedia-enemy-siracusan-civilian.js'),exports:{siracusanCivilian:'siracusanCivilian'}},
   {key:'arkpedia-enemy-energy-emitter',load:()=>import('./arkpedia-enemy-energy-emitter.js'),exports:{energyRangedEmitter:'energyRangedEmitter'}},
   {key:'arkpedia-enemy-death-energy',load:()=>import('./arkpedia-enemy-death-energy.js'),exports:{deathEnergyPulse:'deathEnergyPulse'}},
   {key:'arkpedia-enemy-circle-aura',load:()=>import('./arkpedia-enemy-circle-aura.js'),exports:{nativeCircleStatAura:'nativeCircleStatAura'}},

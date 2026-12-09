@@ -9,7 +9,7 @@ import { stageDeviceSkillCost } from './stage-card-rules.js';
 export const DEVICE_MARKER_TONES = Object.freeze({ pulse: 0xf08a3c, cold: 0x7fd0ff, artillery: 0xe5574a, device: 0xd1c58c });
 
 /** A device with no body of its own: its effect is drawn on the tiles it rules. */
-const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.unit?.tide || spec.unit?.platformDevice);
+const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.vgctrl || spec.unit?.tide || spec.unit?.platformDevice);
 
 /** Whether a placed device is a thing on the board at all, rather than a rule of the stage. */
 export function stageDeviceHasBody(device) {

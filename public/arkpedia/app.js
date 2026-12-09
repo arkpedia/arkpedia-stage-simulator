@@ -192,6 +192,9 @@ function battleReadouts() {
       <span class="battle-reading" id="enemy-reading" title="Enemies resolved"><img src="${statIcon("enemies")}" alt=""><span class="sr-only">Enemies resolved </span><strong id="enemy-count" style="min-width:${digits}ch"></strong></span>
       <span class="battle-reading life-reading" title="Life points"><img src="${statIcon("life")}" alt=""><span class="sr-only">Life points </span><strong id="life-count" style="min-width:${String(battle.life).length}ch"></strong></span>
     </div>
+    <div class="blood-debt" id="blood-debt" role="meter" aria-label="Blood Debt" aria-valuemin="0" hidden>
+      <span class="blood-debt-label" id="blood-debt-label"></span><span class="blood-debt-bar"><span></span></span>
+    </div>
     <div class="battle-resources">
       <div class="dp-panel"><div class="dp-reading"><img src="${statIcon("cost")}" alt=""><span class="sr-only">DP </span><strong id="dp-count" style="min-width:${String(battle.flags.dpMax).length}ch"></strong></div>
         <div class="dp-recovery" id="dp-recovery" role="meter" aria-label="DP recovery toward next point" aria-valuemin="0" aria-valuemax="100"><span></span></div>
@@ -1009,6 +1012,21 @@ function drawHud() {
     "deployment-limit": `Unit Limit: ${reading.slots}`,
   })) workspace.querySelector("#" + id).textContent = value;
   workspace.querySelector("#enemy-reading").title = `Enemies resolved: ${reading.enemies} · ${battle.killed} defeated, ${battle.leakedCount} escaped`;
+  // Il Siracusano's Blood Debt (arkpedia-stage-vgctrl.js): the controller's gauge, and Vengeance's countdown while it lasts.
+  const debt = battle.stageVgctrl?.unit ? battle.stageVgctrl.status : null, debtPanel = workspace.querySelector("#blood-debt");
+  debtPanel.hidden = !debt;
+  if (debt) {
+    const ratio = debt.active ? debt.remaining / battle.stageVgctrl.c.duration : debt.sp / debt.max;
+    debtPanel.classList.toggle("active", debt.active);
+    debtPanel.classList.toggle("warning", !debt.active && ratio >= 0.8);
+    workspace.querySelector("#blood-debt-label").textContent = debt.active ? `Vengeance · ${Math.ceil(debt.remaining)}s` : `Blood Debt ${debt.sp}/${debt.max}`;
+    debtPanel.querySelector(".blood-debt-bar span").style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+    debtPanel.setAttribute("aria-valuemax", String(debt.max));
+    debtPanel.setAttribute("aria-valuenow", String(debt.sp));
+    debtPanel.setAttribute("aria-valuetext", debt.active ? `Vengeance, ${Math.ceil(debt.remaining)} seconds left: enemies ATK +20%, DEF +15%` : `${debt.sp} of ${debt.max}`);
+    debtPanel.title = debt.active ? "Vengeance: every enemy has ATK +20% and DEF +15%; Blood Debt cannot rise"
+      : "Blood Debt: rises 3 a second and when Famiglia fall; at full, Vengeance strengthens every enemy and calls reinforcements. Siracusan Civilians lower it while they live, and raise it by 40 if killed.";
+  }
   // Ave Mujica Fever: shown only once a member has created the battle's gauge.
   const fever = battle._aveMujicaFever, feverReading = workspace.querySelector("#fever-reading");
   feverReading.hidden = !fever;

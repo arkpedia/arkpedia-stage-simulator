@@ -32,6 +32,8 @@ export function famigliaCapoNative(r,n){
   &&clock.durations.Attack===Math.fround(40/30)&&same(clock.events.Attack,[{time:Math.fround(.4),name:'OnAttack',int:0,float:0,string:''}]);
 }
 export const FAMIGLIA_CAPO_FEATURES={
- 'talent:AuraVG':{matchesRecord:isFamigliaCapo,covers:famigliaCapoNative,nativeClaim:()=>({active:1}),explains:text=>text===FAMIGLIA_CAPO_DESCRIPTION,ability:{kind:'selectedAuraDeathSp',params:()=>({key,radius:Math.fround(1.8),includeSelf:true,markerKeys:['enemy_sgelder_eff1','enemy_sgelder_eff2'],selector:{tag:'vgctrl',side:'both',maxTargets:1},blackboard:{sp:40},program:nativeBuffProgram('modify_sp[start]')})}},
+ 'talent:AuraVG':{matchesRecord:isFamigliaCapo,covers:famigliaCapoNative,
+  // The gift is a ModifySp integer (bb.GetIntOrDefault): IS-S-2 Challenge doubles it, CG-6 Challenge adds 80.
+  stageMultipliers:{'AuraVG.sp':v=>Number.isSafeInteger(v)&&v>=0},stageAdditions:{'AuraVG.sp':v=>Number.isSafeInteger(v)&&v>=0},nativeClaim:()=>({active:1}),explains:text=>text===FAMIGLIA_CAPO_DESCRIPTION,ability:{kind:'selectedAuraDeathSp',params:r=>({key,radius:Math.fround(1.8),includeSelf:true,markerKeys:['enemy_sgelder_eff1','enemy_sgelder_eff2'],selector:{tag:'vgctrl',side:'both',maxTargets:1},blackboard:{sp:r.talents.bb['AuraVG.sp']},program:nativeBuffProgram('modify_sp[start]')})}},
  'native:famigliaCapoMelee':{matchesRecord:isFamigliaCapo,covers:famigliaCapoNative,ability:{kind:'animatedMeleeAttack',params:r=>({type:'arts',animation:{clip:'Attack',duration:clocks.enemies[r.prefabKey].durations.Attack,releases:clocks.enemies[r.prefabKey].events.Attack.map(v=>v.time),maxScale:1}})}},
 };

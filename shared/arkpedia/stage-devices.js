@@ -2,6 +2,7 @@
 import { alladyNativeReviewed } from './stage-allerdale.js';
 import { carapaceNativeReviewed } from './stage-carapaces.js';
 import { netherseaNativeReviewed } from './stage-nethersea.js';
+import { vgctrlNativeReviewed } from './stage-vgctrl.js';
 import { twigsNativeReviewed } from './stage-twigs.js';
 import { powerArmorDeviceNativeReviewed } from './stage-power-armor.js';
 import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativeReviewed } from './stage-magic-circuit.js';
@@ -41,6 +42,8 @@ export const STAGE_DEVICES = Object.freeze({
   // The Brand controllers sit off the battlefield (0,0) and are no units; the stage's `nethersea` program owns the
   // tiles, the controllers' skill and their two talents (stage-nethersea.js). Hidden controllers never spawn.
   'Nethersea Brand': Object.freeze({ keys: Object.freeze(['trap_061_creep']), netherseaBrand: true }),
+  // Il Siracusano's Blood Debt controller: an invisible tagged device the stage's `vgctrl` program spawns (stage-vgctrl.js).
+  'Vengeful Mafioso': Object.freeze({ keys: Object.freeze(['trap_092_vgctrl']), vgctrl: true }),
   'Excrescent Carapace': Object.freeze({ keys: Object.freeze(['trap_156_dsshell']), carapace: true, staticLevelReview: true, maxLevel: 30 }),
   "'Twigs That Crave'": Object.freeze({keys:Object.freeze(['trap_086_larva']),twigs:true,scheduled:true,staticLevelReview:true,maxLevel:30}),
   'R-31 Heavy Power Armor': Object.freeze({keys:Object.freeze(['trap_075_bgarmn']),powerArmor:true,staticLevelReview:true,maxLevel:30}),
@@ -285,6 +288,7 @@ export function stageDeviceSpec(device) {
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
     || spec.carapace && !carapaceNativeReviewed()
     || spec.netherseaBrand && !netherseaNativeReviewed()
+    || spec.vgctrl && !vgctrlNativeReviewed()
     || spec.twigs && !twigsNativeReviewed()
     || spec.powerArmor && !powerArmorDeviceNativeReviewed(device.key)
     || spec.reward && !rewardDeviceNativeReviewed(device.key)
