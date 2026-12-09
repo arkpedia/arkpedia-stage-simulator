@@ -62,32 +62,41 @@ export async function buildStageLibrary(context, { ids, plan = (context, id) => 
       }
     } else {
       if (!row.stage) throw Error(`Missing compiled stage: ${id}`);
-      let stage = row.stage;
-      // Legacy entries supply presentation only, never admission or rules.
-      const old = context.index.stages.find(e => e.id === id);
-      if (old) {
-        const prior = old.data ? JSON.parse(await readFile(join(context.root, 'data', old.data), 'utf8')) : context.mvp.stage;
-        stage = { ...stage, art: prior.art ?? null, gates: prior.gates ?? null,
-          mapTags: prior.mapTags ?? stage.mapTags, mapTagSource: prior.mapTagSource ?? stage.mapTagSource };
-        if (JSON.stringify(prior.geometry) === JSON.stringify(stage.geometry) && prior.pathing?.geometryHash === stage.pathing.geometryHash) {
-          // Viewer paths are presentation evidence. Old generated paths are
-          // rebuildable code output and must receive current wait/tunnel fixes.
-          const generated = new Set(prior.pathing.syntheticRoutes ?? []);
-          const retained = Object.fromEntries(Object.entries(prior.pathing.paths ?? {}).filter(([i]) => !generated.has(Number(i))));
-          stage.pathing = { ...stage.pathing, paths: { ...stage.pathing.paths, ...retained },
-            syntheticRoutes: stage.pathing.syntheticRoutes.filter(i => !Object.hasOwn(retained, i)) };
+      // Presentation added to a compiled stage (and to each of its Strategic Simulation sets alike).
+      const dress = async stage => {
+        // Legacy entries supply presentation only, never admission or rules.
+        const old = context.index.stages.find(e => e.id === id);
+        if (old) {
+          const prior = old.data ? JSON.parse(await readFile(join(context.root, 'data', old.data), 'utf8')) : context.mvp.stage;
+          stage = { ...stage, art: prior.art ?? null, gates: prior.gates ?? null,
+            mapTags: prior.mapTags ?? stage.mapTags, mapTagSource: prior.mapTagSource ?? stage.mapTagSource };
+          if (JSON.stringify(prior.geometry) === JSON.stringify(stage.geometry) && prior.pathing?.geometryHash === stage.pathing.geometryHash) {
+            // Viewer paths are presentation evidence. Old generated paths are
+            // rebuildable code output and must receive current wait/tunnel fixes.
+            const generated = new Set(prior.pathing.syntheticRoutes ?? []);
+            const retained = Object.fromEntries(Object.entries(prior.pathing.paths ?? {}).filter(([i]) => !generated.has(Number(i))));
+            stage.pathing = { ...stage.pathing, paths: { ...stage.pathing.paths, ...retained },
+              syntheticRoutes: stage.pathing.syntheticRoutes.filter(i => !Object.hasOwn(retained, i)) };
+          }
         }
-      }
-      // An exported original scene (data/arkpedia-stage-art.json) dresses the stage it was checked against; the scene
-      // carries the geometry hash, so the renderer refuses it if the map has changed since.
-      const scene = context.stageArt?.stages?.[id];
-      if (scene) {
-        if (scene.code !== stage.code) throw Error(`Stage artwork is filed under another code: ${id}`);
-        const pin = { repository: context.stageArt.repository, commit: context.stageArt.commit };
-        stage = { ...stage, art: { ...pin, scene: scene.scene }, gates: stage.gates ?? { ...pin, pack: context.stageArt.gates } };
-      }
+        // An exported original scene (data/arkpedia-stage-art.json) dresses the stage it was checked against; the scene
+        // carries the geometry hash, so the renderer refuses it if the map has changed since.
+        const scene = context.stageArt?.stages?.[id];
+        if (scene) {
+          if (scene.code !== stage.code) throw Error(`Stage artwork is filed under another code: ${id}`);
+          const pin = { repository: context.stageArt.repository, commit: context.stageArt.commit };
+          stage = { ...stage, art: { ...pin, scene: scene.scene }, gates: stage.gates ?? { ...pin, pack: context.stageArt.gates } };
+        }
+        return stage;
+      };
+      const { strategic, ...compiled } = row.stage;
+      const stage = await dress(compiled);
       inlineBytes += Buffer.byteLength(encode(stage));
       entry.availability = 'available'; entry.bundle = packStage(id, stage, put);
+      // Strategic Simulation: each allowed set of optional conditions is its own compiled stage (strategic-simulation.js).
+      if (strategic) entry.strategic = { condition: strategic.condition, options: strategic.options,
+        sets: Object.fromEntries(await Promise.all(Object.entries(strategic.sets).map(async ([key, set]) =>
+          [key, set.stage ? { bundle: packStage(id, await dress(set.stage), put) } : { reason: set.reason }]))) };
     }
     stages.push(entry);
     if ((i + 1) % 100 === 0) onProgress({ processed: i + 1, total: ids.length, available: stages.filter(e => e.bundle).length });

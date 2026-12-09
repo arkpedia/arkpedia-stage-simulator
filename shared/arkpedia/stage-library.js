@@ -2,12 +2,25 @@
 // Static component graphs: the source compiler runs at build time, never in a
 // user's browser. Artwork continues to use the separate shared-model manifest.
 import { createComponentStore } from './component-store.js';
+import { STRATEGIC_KEYS, strategicSets, strategicSetKey } from './strategic-simulation.js';
 export const STAGE_LIBRARY_URL = '/data/arkpedia-library.json';
 export const STAGE_OBJECT_BASE = '/data/arkpedia-stage-library/objects/';
 const hashPattern = /^[a-f0-9]{64}$/;
 export function stageObjectUrl(hash) {
   if (!hashPattern.test(hash ?? '')) throw Error('Invalid stage component reference');
   return `${STAGE_OBJECT_BASE}${hash}.json`;
+}
+/** A Strategic Simulation stage's conditions: their text, and for each allowed set its compiled stage or why not. */
+function validateStrategic(s) {
+  const keys = strategicSets().map(strategicSetKey);
+  if (typeof s?.condition?.text !== 'string' || !Array.isArray(s.options) || s.options.map(o => o.key).join() !== STRATEGIC_KEYS.join()
+    || s.options.some(o => typeof o.text !== 'string' || !o.text || ![1, 2].includes(o.level))
+    || !s.sets || Object.keys(s.sets).sort().join() !== [...keys].sort().join())
+    throw Error('Invalid Strategic Simulation conditions');
+  for (const set of Object.values(s.sets)) {
+    if (set.bundle != null) stageObjectUrl(set.bundle);
+    else if (typeof set.reason !== 'string' || !set.reason) throw Error('Invalid Strategic Simulation set');
+  }
 }
 export function validateStageLibrary(index) {
   if (index?.schemaVersion !== 2 || !Array.isArray(index.stages) || !index.stages.length)
@@ -22,6 +35,7 @@ export function validateStageLibrary(index) {
     if (entry.availability === 'available') {
       stageObjectUrl(entry.bundle);
       if (entry.missing?.length) throw Error('Available stage has unresolved capabilities');
+      if (entry.strategic != null) validateStrategic(entry.strategic);
     } else if (entry.availability !== 'blocked' || entry.bundle != null || !Array.isArray(entry.missing) || !entry.missing.length
       || entry.missing.some(i => !Number.isSafeInteger(i) || !index.capabilities[i]))
       throw Error('Invalid stage availability');

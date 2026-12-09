@@ -13,6 +13,8 @@ import { compileStageContracts, contractHiddenGroups } from '../../shared/arkped
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
+import { readOriginalLevel } from './original-level.mjs';
+import { strategicSets, strategicSetKey, strategicRunes, strategicOptions } from '../../shared/arkpedia/strategic-simulation.js';
 import { prepareStageDeploymentTiles } from './stage-deployment-tiles.mjs';
 import { prepareStageSupplyCards } from './stage-supply-cards.mjs';
 import { prepareStageDeviceInstances } from './stage-device-instances.mjs';
@@ -63,7 +65,7 @@ export async function loadContentContext({ root = ROOT, source = resolve(root, '
  * blockers are retained so one early failure cannot hide a dependency. */
 /** `extraRunes`: level runes added to the stage's own before anything is compiled (a Contingency Contract level's
  * hidden groups switched on, for the contracts that send them). */
-export async function planStage(context, id, { compile = true, waves = false, extraRunes = null, contracts = true } = {}) {
+export async function planStage(context, id, { compile = true, waves = false, extraRunes = null, contracts = true, strategic = true } = {}) {
   if (!/^[a-z0-9_-]+$/i.test(id)) throw Error(`Invalid stage id: ${id}`);
   const { source: sourceRoot, index } = context;
   let { support, records } = context;
@@ -308,6 +310,20 @@ export async function planStage(context, id, { compile = true, waves = false, ex
       localSources.push({ path, sha256: digest(bytes) });
     } catch (error) { blockers.push({ kind: 'contracts', id, message: error.message }); }
   }
+  // Strategic Simulation (strategic-simulation.js): the whole stage compiled again for every allowed set of its
+  // optional conditions. A set that does not compile is kept with its reason; it never blocks the stage itself.
+  if (stage && strategic && source.variant?.kind === 'six_star') try {
+    const path = 'data/arkpedia-strategic-simulation.json', bytes = await readFile(join(context.root, path)), all = JSON.parse(bytes);
+    const { level } = await readOriginalLevel(context.root, rules), text = all.stages?.[id];
+    if (!text) throw Error('Missing Strategic Simulation text');
+    const options = strategicOptions(text, level), sets = {};
+    for (const set of strategicSets()) {
+      const v = await planStage(context, id, { compile, waves, extraRunes: strategicRunes(level, set), contracts: false, strategic: false });
+      sets[strategicSetKey(set)] = v.blockers.length || !v.stage ? { reason: v.blockers.map(b => b.message ?? b.kind).join('; ') || 'Not compiled' } : { stage: v.stage };
+    }
+    stage.strategic = { condition: text.condition, options, sets };
+    localSources.push({ path, sha256: digest(bytes) });
+  } catch (error) { blockers.push({ kind: 'strategic', id, message: error.message }); }
   const uniqueLocalSources = new Map();
   for (const source of localSources) {
     const previous = uniqueLocalSources.get(source.path);

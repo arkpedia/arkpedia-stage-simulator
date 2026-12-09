@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { STAGE_LIBRARY_URL, validateStageLibrary, createStageLibraryLoader } from './stage-library.js';
+import { strategicSet, strategicSetKey } from './strategic-simulation.js';
 // The capability-generated library is the primary catalogue. Legacy standalone
 // stage files remain readable for fixtures and older static deployments.
 // Both formats install the same data.stage contract. The library discovers
@@ -73,8 +74,17 @@ const baseData = new WeakMap(), libraryLoaders = new WeakMap();
  * public contract used by StandardBattle and StageRenderer). Returns the entry
  * and the installed stage. An embedded entry must already be the global stage.
  */
-export async function applyStage(data, index, requested = null, fetchImpl = fetch, { experimental = false, embeddedDefault = false } = {}) {
-  const entry = resolveStage(index, requested, { experimental });
+export async function applyStage(data, index, requested = null, fetchImpl = fetch, { experimental = false, embeddedDefault = false, strategic = [] } = {}) {
+  const listed = resolveStage(index, requested, { experimental });
+  let entry = listed;
+  // Strategic Simulation: the chosen optional conditions are another compiled stage of the same entry.
+  if (strategic.length) {
+    const set = entry.strategic?.sets?.[strategicSetKey(strategic)];
+    if (!set) throw Object.assign(Error('This stage has no such Strategic Simulation conditions'), { code: 'STRATEGIC_INVALID' });
+    if (!set.bundle) throw Object.assign(Error(`These conditions are not built yet: ${set.reason}`), { code: 'STRATEGIC_INVALID' });
+    entry = { ...entry, bundle: set.bundle, strategicChosen: strategicSet(strategic) };
+    embeddedDefault = false;
+  }
   if (!baseData.has(data)) baseData.set(data, { stage: data.stage, operators: { ...data.operators }, enemies: { ...data.enemies } });
   const base = baseData.get(data);
   let stage;
@@ -97,8 +107,10 @@ export async function applyStage(data, index, requested = null, fetchImpl = fetc
   }
   // Commit only after the complete graph resolves. Prior stage overrides never
   // become the base of the next stage, including fixed-squad support operators.
-  data.stage = { ...stage, code: entry.code, name: entry.name, description: entry.description ?? stage.description ?? '' };
+  data.stage = { ...stage, code: entry.code, name: entry.name, description: entry.description ?? stage.description ?? '',
+    ...(entry.strategicChosen ? { strategicChosen: entry.strategicChosen } : {}) };
   data.operators = { ...base.operators, ...stage.operators };
   data.enemies = { ...base.enemies, ...stage.enemies };
-  return { entry, stage: data.stage };
+  // The catalogue's own entry: the page compares entries by identity.
+  return { entry: listed, stage: data.stage };
 }

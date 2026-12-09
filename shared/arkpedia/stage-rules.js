@@ -56,6 +56,34 @@ function withoutSixStarAlias(rune) {
   return { ...rune, blackboard: rune.blackboard.filter(x => x.key !== 'rune_alias'), sixStarAlias: tags[0].valueStr };
 }
 
+/** Strategic Simulation conditions (strategic-simulation.js) arrive as the level's own SIX_STAR runes, each tagged
+ * `six_star_rune_alias` with its condition. The tag only names the condition; it is dropped. A condition's
+ * `add_other_rune_blackb` adds its numbers to the stage's runes named by its `rune_alias` (the basic condition, e.g.
+ * `sixstar_basic_attribute`: every condition chosen adds ATK +0.1, DEF +0.1, HP +0.2 to its multipliers).
+ * Decoded from GameAssembly (ROtherRuneBlackboardAdd::PreprocessRuneData 0x180a43d20, Blackboard::AddBlackboardStrictly
+ * 0x1821649d0), run when the level loads, before any rune takes effect:
+ * - every active rune whose `rune_alias` is that name is changed, whatever its kind (17-3: the operators' HP x0.8
+ *   becomes x1.0 with one condition chosen, as the enemies' x1.2 becomes x1.4);
+ * - the target's own numeric keys are walked: each one the addition also has gets target + addition; a key the
+ *   target lacks is ignored, and its selectors (`enemy`, `enemy_exclude`) are never read. */
+function withStrategicConditions(runes, sixStar) {
+  const tagged = r => (r.blackboard ?? []).some(x => x.key === 'six_star_rune_alias');
+  if (!runes?.some(tagged)) return runes;
+  if (!sixStar) throw Error('Strategic Simulation conditions on a stage that is not Strategic Simulation');
+  const PREPROCESS = ['add_other_rune_blackb', 'assign_other_rune_blackb'];
+  const isAdd = r => tagged(r) && r.key === 'add_other_rune_blackb';
+  const out = runes.filter(r => !isAdd(r)).map(r => ({ ...r, blackboard: (r.blackboard ?? []).filter(x => x.key !== 'six_star_rune_alias').map(x => ({ ...x })) }));
+  const active = r => ['ALL', 3, 'SIX_STAR'].includes(r.difficultyMask) && !PREPROCESS.includes(r.key);
+  for (const add of runes.filter(isAdd)) {
+    const alias = add.blackboard.filter(x => x.key === 'rune_alias');
+    if (add.difficultyMask !== 'SIX_STAR' || alias.length !== 1 || !alias[0].valueStr) throw Error('Unsupported Strategic Simulation addition');
+    const numbers = new Map(add.blackboard.filter(x => !x.valueStr && Number.isFinite(x.value)).map(x => [x.key, x.value]));
+    for (const target of out.filter(r => active(r) && r.blackboard.some(x => x.key === 'rune_alias' && x.valueStr === alias[0].valueStr)))
+      for (const x of target.blackboard) if (!x.valueStr && numbers.has(x.key)) x.value = Math.round((x.value + numbers.get(x.key)) * 1e9) / 1e9;
+  }
+  return out;
+}
+
 export function compileStageRules(source, receipt) {
   if (!source.variant && !receipt) return null;
   if (!source.variant && receipt?.parentStageId) throw Error('Variant rules attached to a normal stage');
@@ -83,6 +111,7 @@ export function compileStageRules(source, receipt) {
     || !(Array.isArray(receipt.runes) || (!challenge && receipt.runes === null))
     || ((challenge || sixStar) && !receipt.runes?.length))
     throw Error('Invalid or incompatible variant rule receipt');
+  if (receipt.runes) receipt = { ...receipt, runes: withStrategicConditions(receipt.runes, sixStar) };
   const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, deviceSkillMul = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
   let swordBearer = null;

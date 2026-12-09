@@ -56,9 +56,10 @@ async function dropRefusedModules(session) {
 }
 
 /** Prepare one stage for a squad; returns a battle factory. applyStage mutates the shared library data. */
-export async function prepareStage(session, stageId, operators) {
+export async function prepareStage(session, stageId, operators, { strategic = [] } = {}) {
   const { library, catalogue } = session;
-  const { entry } = await applyStage(library.data, catalogue, stageId, localAsset);
+  // `strategic`: a Strategic Simulation stage's chosen optional conditions (strategic-simulation.js keys).
+  const { entry } = await applyStage(library.data, catalogue, stageId, localAsset, { strategic });
   const data = library.data;
   const fixed = stageUsesFixedSquad(data.stage);
   const selection = { operators: fixed ? [] : operators };
@@ -75,9 +76,9 @@ export async function prepareStage(session, stageId, operators) {
 }
 
 /** Stage facts without a squad (fixed-squad stages still need theirs). */
-export async function stageInfo(session, stageId) {
+export async function stageInfo(session, stageId, { strategic = [] } = {}) {
   const { library, catalogue } = session;
-  await applyStage(library.data, catalogue, stageId, localAsset);
+  await applyStage(library.data, catalogue, stageId, localAsset, { strategic });
   const stage = library.data.stage;
   return { stage, fixed: stageUsesFixedSquad(stage), limit: stageSquadLimit(stage),
     excluded: excludedStageOperators(stage, library.data.operators), unitLimit: stage.battle.unit_limit };

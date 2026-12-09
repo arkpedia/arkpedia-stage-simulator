@@ -30,6 +30,7 @@ import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/s
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
+import { parseStrategicParam, strategicParam, strategicSetKey } from '/shared/arkpedia/strategic-simulation.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const app = document.querySelector("#app");
@@ -86,8 +87,12 @@ const experimental = query.get("experimental") === "1";
 const requested = query.get("stage");
 const stageHref = stage => `/arkpedia/?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
 let activeStage;
+// Strategic Simulation: `ss=` lists the chosen optional conditions, `1a,2b` (at most one per level).
+let chosenStrategic = [];
 try {
-  ({ entry: activeStage } = await applyStage(data, stageIndex, requested, fetch, { experimental, embeddedDefault: !requested }));
+  try { chosenStrategic = parseStrategicParam(query.get('ss')); }
+  catch (error) { throw Object.assign(error, { code: 'STRATEGIC_INVALID' }); }
+  ({ entry: activeStage } = await applyStage(data, stageIndex, requested, fetch, { experimental, embeddedDefault: !requested, strategic: chosenStrategic }));
   document.title = `${data.stage.code} ${data.stage.name} · Arkpedia stage simulator`;
   // A Contingency Contract level: `contracts=` lists the chosen contracts by their rune ids, comma-separated.
   const chosenContracts = (query.get('contracts') ?? '').split(',').map(id => id.trim()).filter(Boolean);
@@ -98,6 +103,11 @@ try {
   }
 } catch (error) {
   if (error.contracts) throw error;
+  if (error.code === 'STRATEGIC_INVALID') {
+    const plain = `/arkpedia/?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
+    app.innerHTML = `<div class="frame"><h1>These Strategic Simulation conditions cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${escape(plain)}">Open the stage without optional conditions</a></p></div>`;
+    throw error;
+  }
   if (!['STAGE_NOT_FOUND', 'STAGE_TEST_ONLY', 'STAGE_UNSUPPORTED'].includes(error.code)) {
     app.innerHTML = '<div class="frame"><h1>Could not load this stage</h1><p class="notice">Check your connection and retry.</p><button id="reload-stage">Retry</button></div>';
     document.querySelector('#reload-stage').onclick = () => location.reload();
@@ -310,6 +320,27 @@ function modeSwitch() {
       ? `<span class="stage-mode unavailable" title="Not available in the simulator yet">${escape(label)}</span>`
       : `<a class="stage-mode" href="${escape(stageHref(stage))}">${escape(label)}</a>`).join('')}</nav>`;
 }
+/** The stage's page with a set of Strategic Simulation conditions. */
+const strategicHref = keys => stageHref(activeStage) + (keys.length ? `&ss=${strategicParam(keys)}` : '');
+/** Strategic Simulation: the stage's condition, and its four optional conditions, at most one per level, as on the
+ * game's stage page. Each is a link to the stage with that choice; a set the simulator has not built is shown greyed
+ * out with the reason. A translated condition keeps the CN original as its title. */
+function strategicPicker() {
+  const s = activeStage.strategic;
+  if (!s) return '';
+  const chosen = data.stage.strategicChosen ?? [];
+  const row = level => s.options.filter(o => o.level === level).map(o => {
+    const on = chosen.includes(o.key), next = on ? chosen.filter(k => k !== o.key) : [...chosen.filter(k => Number(k[10]) !== level), o.key];
+    const set = next.length ? s.sets[strategicSetKey(next)] : { bundle: true };
+    const title = o.translated ? ` title="${escape(o.original)}"` : '';
+    if (!on && !set.bundle) return `<span class="strategic-option unavailable" title="${escape('Not available in the simulator yet: ' + set.reason)}">${escape(o.text)}</span>`;
+    return `<a class="strategic-option" href="${escape(strategicHref(next))}"${on ? ' aria-current="true"' : ''}${title}>${escape(o.text)}</a>`;
+  }).join('');
+  const cond = s.condition;
+  return `<section class="strategic" aria-label="Strategic Simulation conditions"><p class="strategic-condition"><b>Condition</b> <span${cond.translated ? ` title="${escape(cond.original)}"` : ''}>${escape(cond.text)}</span></p>
+  ${[1, 2].map(level => `<div class="strategic-level" role="group" aria-label="Optional condition, level ${level}"><span class="strategic-level-name">Lv. ${level}</span>${row(level)}</div>`).join('')}
+  <p class="help">Optional conditions: at most one per level.${s.options.some(o => o.translated) || cond.translated ? ' Translated from the CN client; hover for the original.' : ''}</p></section>`;
+}
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
   const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
@@ -319,7 +350,7 @@ function prep() {
   <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
   <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
   <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
-  <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
+  ${strategicPicker()}<div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
   <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section>
@@ -1013,7 +1044,8 @@ function drawHud() {
   objectiveClock.setAttribute('aria-label', reading.deadline == null ? '' : `Defeat all enemies: ${reading.deadline} remaining`);
   // The ink event's printing: how long until the stamps drop.
   const chosen = data.stage.contractsChosen, contractNote = chosen ? `${chosen.ids.length} contract${chosen.ids.length === 1 ? '' : 's'}, risk ${chosen.score}` : null;
-  const stageNote = workspace.querySelector('#stage-note'), note = [contractNote, battle.stageInk?.status ?? null].filter(Boolean).join(' · ') || null;
+  const strategicNote = data.stage.strategicChosen?.length ? `Optional conditions ${strategicParam(data.stage.strategicChosen).toUpperCase().replace(',', ', ')}` : null;
+  const stageNote = workspace.querySelector('#stage-note'), note = [contractNote, strategicNote, battle.stageInk?.status ?? null].filter(Boolean).join(' · ') || null;
   stageNote.hidden = note == null;
   stageNote.textContent = note == null ? '' : ` · ${note}`;
   for (const [id, value] of Object.entries({

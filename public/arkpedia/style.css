@@ -634,6 +634,18 @@ footer {
 a.stage-mode:hover, a.stage-mode:focus-visible { color: var(--ink); border-color: var(--accent); }
 .stage-mode[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .stage-mode.unavailable { opacity: .45; cursor: not-allowed; }
+/* Strategic Simulation: the stage's condition and its optional conditions, at most one per level. */
+.strategic { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--control); }
+.strategic-condition { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+.strategic-condition b { color: var(--ink); margin-right: 6px; }
+.strategic-level { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 6px 0; }
+.strategic-level-name { flex: 0 0 38px; align-self: center; font: 600 12px/1 ui-monospace, monospace; color: var(--muted); }
+.strategic-option { flex: 1 1 220px; font-size: 12px; line-height: 1.35; padding: 7px 10px; border: 1px solid var(--hairline); border-radius: 4px;
+  color: var(--text); background: var(--bg); text-decoration: none; }
+a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); border-color: var(--accent); }
+.strategic-option[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.strategic-option.unavailable { opacity: .45; cursor: not-allowed; }
+.strategic .help { margin: 6px 0 0; }
 #start { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; }
 .mission-description { font-size: 13px; line-height: 1.55; color: var(--text); margin: 12px 0; }
 .operation-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; color: var(--muted); font-size: 12px; }
