@@ -3,12 +3,48 @@ import { PROFESSION_BITS, BUILDABLE_BITS } from '../../../shared/arkpedia/stage-
 import { stageCharacterMultipliers, stageCharacterAdditions } from '../../../shared/arkpedia/stage-character-attributes.js';
 
 /** Shared native stage modifiers. The compiler accepts only reviewed prefab IDs. */
+/** Strategic Simulation's enemy-side buffs (stage-rules.js enemyVerifyBuffs, reviewed in stage-native-rules.js).
+ * Who holds one is LGlobalBuffNewWithUnitVerify's check: an enemy by the rune's `enemy`/`enemy_exclude` lists, an
+ * enemy-side trap (a PRTS static form, whose unit here is the grabbed enemy: e.mem.prtsStatic) by `char`; a missing
+ * list lets everyone through. The check runs at each trigger, as a static form takes its trap's identity after it
+ * spawns [inference: the game makes a new trap unit, whose buff starts its own clock].
+ *  isolationAtk: every `interval`, ATK x (1 + atk) while no other Enemy is within `radius` (CheckHasEnemyInRange: a
+ *    static form is a trap, so it is not counted), and not otherwise.
+ *  periodicHeal: every `interval`, heals `ratio` of its max HP (a heal ban stops it).
+ *  lowHpDamage: damage it deals to a target below `ratio` HP is scaled by `scale`. */
+function installVerifyBuffs(b, rules) {
+  const passes = (rule, e) => {
+    if (!e || e.side !== 'enemy') return false;
+    const trap = e.mem?.prtsStatic ?? (e.kind === 'device' ? e.defId : null);
+    if (trap) return !rule.chars || rule.chars.includes(trap);
+    return (!rule.enemies || rule.enemies.includes(e.defId)) && !rule.exclude?.includes(e.defId);
+  };
+  const timed = rules.enemyVerifyBuffs.map((rule, i) => ({ rule, i })).filter(({ rule }) => rule.kind !== 'lowHpDamage');
+  if (timed.length) b.on('enemySpawn', ({ enemy: e }) => {
+    if (e.side !== 'enemy') return;
+    for (const { rule, i } of timed) b.addBuff(e, { key: `stage:verifyBuff:${i}`, persist: true, interval: rule.interval, onTick: ({ unit }) => {
+      if (!unit.alive) return;
+      if (rule.kind === 'periodicHeal') { if (passes(rule, unit)) b.heal(unit, unit, unit.s.maxHp * rule.ratio, { tags: ['stage:periodicHeal'] }); return; }
+      const near = passes(rule, unit) && b.enemies.some(o => o !== unit && o.alive && o.deployed && !o.hidden && !o.removed && !o.mem?.prtsStatic
+        && Math.hypot(o.x - unit.x, o.y - unit.y) <= rule.radius);
+      const key = `stage:isolationAtk:${i}`, held = unit.findBuff(key);
+      if (!passes(rule, unit) || near) { if (held) b.removeBuff(unit, held); }
+      else if (!held) b.addBuff(unit, { key, persist: true, visible: true, mods: { atkPct: rule.atk } });
+    } });
+  });
+  const low = rules.enemyVerifyBuffs.filter(rule => rule.kind === 'lowHpDamage');
+  if (low.length) (b._dealtMultipliers ??= new Map()).set('stage:lowHpDamage', (source, target) => low.reduce((m, rule) =>
+    passes(rule, source) && target?.alive && target.s.maxHp > 0 && target.hp / target.s.maxHp < rule.ratio ? m * rule.scale : m, 1));
+}
+
 export function installNativeStageRules(b, rules) {
+  if (rules?.enemyVerifyBuffs?.length) installVerifyBuffs(b, rules);
   if (rules?.characterAttributes?.length) b.on('deploy', ({ unit: u }) => {
     if (u.side !== 'ally' || u.kind === 'device' || !u.alive || !u.deployed) return;
     const values = stageCharacterMultipliers(rules, { id: u.defId, profession: u.def.profession, position: u.def.position });
     const additions = stageCharacterAdditions(rules, { id: u.defId, profession: u.def.profession, position: u.def.position });
     const mods = { ...(values.atk != null ? { atkMul: values.atk } : {}), ...(values.def != null ? { defMul: values.def } : {}), ...(values.maxHp != null ? { hpMul: values.maxHp } : {}),
+      ...(values.aspd != null ? { aspdMul: values.aspd } : {}), ...(additions.aspd != null ? { aspd: additions.aspd } : {}),
       ...(additions.blockCnt != null ? { blockCnt: additions.blockCnt } : {}) };
     if (Object.keys(mods).length) b.addBuff(u, { key: 'stage:characterAttributes', mods });
   }, { priority: 200 });

@@ -136,12 +136,14 @@ test('Il Siracusano Challenge rules: Blood Debt gifts, Father Agenir DEF loss an
   assert.ok(!s1120.geometry.enemyConfigurations?.some(c => c.enemy_id === 'enemy_1266_nhapos'));
 });
 
-test('a hidden group switched on and off in one variant is refused', async () => {
+test('a hidden group switched on and off in one variant stays off', async () => {
   const { compileStageRules } = await import('../shared/arkpedia/stage-rules.js');
   const source = { id: 'x_challenge', variant: { kind: 'challenge_mode', of_stage_id: 'x' } };
   const rune = (key, difficultyMask) => ({ key, difficultyMask, professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: 'raid' }] });
   const receipt = runes => ({ schemaVersion: 1, stageId: 'x_challenge', parentStageId: 'x', source: { commit: 'a'.repeat(40), sha256: 'b'.repeat(64) }, runes });
   assert.deepEqual(compileStageRules(source, receipt([rune('level_hidden_group_enable', 'NORMAL'), rune('level_hidden_group_disable', 'FOUR_STAR')])).hiddenGroups, { raid: false });
-  assert.throws(() => compileStageRules(source, receipt([rune('level_hidden_group_enable', 'ALL'), rune('level_hidden_group_disable', 'FOUR_STAR')])), /switched on and off/);
+  // Scheduler.Init adds the enabled groups, then takes out the disabled ones: the disable wins in either order.
+  assert.deepEqual(compileStageRules(source, receipt([rune('level_hidden_group_enable', 'ALL'), rune('level_hidden_group_disable', 'FOUR_STAR')])).hiddenGroups, { raid: false });
+  assert.deepEqual(compileStageRules(source, receipt([rune('level_hidden_group_disable', 'FOUR_STAR'), rune('level_hidden_group_enable', 'ALL')])).hiddenGroups, { raid: false });
   assert.throws(() => compileStageRules({ id: 'x' }, { ...receipt([rune('level_hidden_group_disable', 'NORMAL')]), stageId: 'x', parentStageId: undefined }), /level_hidden_group_disable/);
 });

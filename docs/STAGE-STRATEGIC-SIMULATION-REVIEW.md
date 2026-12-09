@@ -36,12 +36,19 @@ The compiler drops the tag and applies the additions in `withStrategicConditions
 
 ## State
 
-144 of the 180 single conditions build, and 258 of the 360 sets. The conditions that do not build are shown greyed out with the compiler's reason. They need mechanics not built yet:
+All 180 single conditions build, and all 360 sets. Every set runs 600 s in battle with no engine error (`sssmoke.mjs`).
 
-- **Environment buffs:** `env_gbuff_new_with_verify` (e.g. `enemy_attr_up_no_enemy_in_range`).
-- **Hidden groups:** groups switched on and off together.
-- **Operator rules:** character `attack_speed` rules; additive enemy `max_hp`; token cost additions; `cbuff_excluded`; a cost-recovery rule with class targeting.
-- **Enemy skills and tiles:** skill multipliers for some enemies; `map_tile_blackb_mul`.
+Mechanics added for them, each checked against the client:
+- **Hidden groups:** `Scheduler.Init` (0x1806d8ed0) adds the enabled groups, then removes the disabled ones, so a group both switched on and off stays off.
+- **DP cost additions:** `CCostAdd.DoPreprocessChar` (0x180a36f90) adds to the unit's cost before battle, clamped at 0; redeploy increases apply on top. Tokens too.
+- **Operator rules:** `attack_speed` multipliers and additions (deploy buffs and PRTS static forms); `cbuff_excluded` class bans; class-targeted cost recovery.
+- **Enemy rules:** additive `move_speed`; skill blackboard additions (`enemy_skill_blackb_add`); all-skill cooldowns; talent and skill values declared per feature.
+- **Tiles:** `map_tile_blackb_mul` on infection tiles.
+- **Static-form range:** `char_talent_blackb_assign` on a PRTS static trap's attack range (15-12 1b).
+- **Enemy-side buffs** (`env_gbuff_new_with_verify`, `LGlobalBuffNewWithUnitVerify`). The prefabs and templates are pinned in `data/arkpedia-native-stage-rules.json`. The rune's `enemy` / `enemy_exclude` / `char` lists pick the units:
+  - `enemy_attr_up_no_enemy_in_range`: every 0.3 s, ATK up while no other Enemy is within range.
+  - `enemy_period_hp_recover`: heals a share of max HP every interval.
+  - `enemy_damage_scale_filter_hp_ratio[out]`: damage dealt to targets below the HP ratio is scaled.
 
 ## Tests
 
@@ -49,3 +56,5 @@ The compiler drops the tag and applies the additions in `withStrategicConditions
 - **Set rules:** sets, the URL form and refusals.
 - **The decoded addition:** every rule of the alias changes, only shared keys, and selectors are ignored.
 - **15-10 condition 1a:** Guards excluded, basic multipliers raised, and the library entry.
+- **Enemy-side buffs:** the native review, and the compiled lists and values for 15-10, 15-14, 15-12 and 15-7; the 15-12 static-form range.
+- **Coverage:** every condition and pair builds.

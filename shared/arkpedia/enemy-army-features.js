@@ -306,6 +306,9 @@ export function interferedShotParams(r) {
 const engagerNative = (r, n) => isArmyInfiltrator(r) ? armyInfiltratorNative(r, n) : isArmyShieldguard(r) ? armyShieldguardNative(r, n)
   : isArmyCommander(r) ? armyCommanderNative(r, n) : isFortbreaker(r) ? fortbreakerNative(r, n) : abnormalNative(r, n, engageNative);
 const engageText = r => { const n = r.talents.bb['BlockMcreep.block_mcreep_cnt']; return isArmyShieldguard(r) ? SHIELD_TEXT(n) : isFortbreaker(r) ? FORT_TEXT(n) : ENGAGE_TEXT(n); };
+// The handbook line names the record's own count; a stage may change the count (stageMultipliers below) and not the
+// line, so the line is matched as its template with any count.
+const engageLine = (text, r) => { const m = /\d+/.exec(text); return !!m && text === engageText({ ...r, talents: { ...r.talents, bb: { ...r.talents.bb, 'BlockMcreep.block_mcreep_cnt': Number(m[0]) } } }); };
 export const ARMY_FEATURES = Object.freeze({
   // The Infiltrator's unblockable handbook line is the shared key 'ability:无法被阻挡' (enemy-reactive-features.js).
   'talent:BlockMcreep': { matchesRecord: r => isEngager(r) || isStuporCore(r), covers: (r, n) => isStuporCore(r) ? stuporCoreNative(r, n) : engagerNative(r, n),
@@ -313,7 +316,10 @@ export const ARMY_FEATURES = Object.freeze({
     // The army soldiers' engagement rides on a general ability of theirs; the Abnormal creatures' does not.
     // Nor does the 'Core of Stupor', where the talent is dormant.
     nativeClaim: p => ({ active: /^enemy_1012[678]_/.test(p?.rootName ?? '') ? 0 : 1 }),
-    explains: (text, r) => !isAbnormal(r) && text === engageText(r),
+    explains: (text, r) => !isAbnormal(r) && engageLine(text, r),
+    // Strategic Simulation 16-10 2b ("Army Phantoms can block 2 Miner Guerrillas": block_mcreep_cnt x2); engageOf
+    // reads the count from the record.
+    stageMultipliers: { 'BlockMcreep.block_mcreep_cnt': v => Number.isSafeInteger(v) && v >= 1 },
     ability: r => isStuporCore(r) ? null : { kind: 'minerEngage', params: () => minerEngageParams(r) } },
   'talent:ExtraPower': { matchesRecord: isArmyShieldguard, covers: armyShieldguardNative,
     note: 'Army Shieldguards: Physical and Arts damage taken is reduced while they hold the commander\'s order',

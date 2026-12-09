@@ -26,7 +26,7 @@ import { prepareStageWater } from './stage-water.mjs';
 import { prepareStageNethersea } from './stage-nethersea.mjs';
 import { prepareStageVgctrl } from './stage-vgctrl.mjs';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
-import { stageCardMultiplier } from '../../shared/arkpedia/stage-card-rules.js';
+import { stageCardMultiplier, stageCardAddition } from '../../shared/arkpedia/stage-card-rules.js';
 import { stageDeviceAttributes } from '../../shared/arkpedia/stage-character-attributes.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -34,7 +34,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { stageAdapter } from '../../server/sim/arkpedia.js';
-import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemySkillInitPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
+import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillAdditions, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemySkillInitPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
 import { STAGE_TOKEN_UNITS, STAGE_DEVICES } from '../../shared/arkpedia/stage-devices.js';
 import { stageDeviceSpec } from '../../shared/arkpedia/stage-devices.js';
 import { manualDeviceDefinition } from '../../shared/arkpedia/stage-manual-devices.js';
@@ -218,7 +218,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         description: 'A Self-Driving Cart that passes over it turns the way it faces and is faster for a moment.' }) : {};
     // A hidden supply card (validated as revealed by one wave action) starts empty and holds its stock until then.
     return { unitId: t.unit_id, name: token.name, count: t.hidden === true ? 0 : t.count, ...(t.hidden === true ? { hiddenCount: t.count } : {}), ...behavior,
-      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)),
+      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)
+        + stageCardAddition(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')),
       ...stageDeviceAttributes(compiledRules, t.unit_id, { hp: behavior.hp ?? stats.maxHp, def: stats.def ?? 0, block: stats.block,
         ...(behavior.atk != null ? { atk: behavior.atk } : {}) }, token.position),
       position: token.position, behavior: spec.behavior, obstacle: spec.obstacle,
@@ -248,7 +249,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     mapTags: [],
     mapTagSource: null,
     geometry,
-    terrain: compileStageTerrain(geometry),
+    terrain: compileStageTerrain(geometry, { rules: compiledRules }),
     conditionalHandled: false,
     devices: devices.map(d => {
       const spec = stageDeviceSpec(d);
@@ -419,6 +420,10 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     if (!records.enemies[id] || !support.enemies[id]?.policy) throw Error(`Unsupported enemy skill target: ${id}`);
     applyStageEnemySkillMultipliers(stage.enemies[id] ?? records.enemies[id].levels[0], skills);
   }
+  for (const [id, skills] of Object.entries(compiledRules?.enemySkillAddScoped ?? {})) {
+    if (!records.enemies[id] || !support.enemies[id]?.policy) throw Error(`Unsupported enemy skill target: ${id}`);
+    applyStageEnemySkillAdditions(stage.enemies[id] ?? records.enemies[id].levels[0], skills);
+  }
   if (compiledRules) for (const [id, original] of Object.entries(stage.enemies)) {
     const multipliers = { ...compiledRules.enemyTalentScoped?.[id] }, additions = { ...compiledRules.enemyTalentAddScoped?.[id] };
     for (const [key, scale] of Object.entries(compiledRules.enemyTalentGlobal ?? {}))
@@ -429,7 +434,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     // A global skill-radius rune touches only enemies with skills (it runs per skill); a scoped one is checked as before.
     const radiusGlobal = original.skills?.length ? compiledRules.enemySkillRadiusGlobal ?? 1 : 1, radiusScoped = compiledRules.enemySkillRadiusScoped?.[id];
     const radius = radiusScoped == null && radiusGlobal === 1 ? undefined : (radiusScoped ?? 1) * radiusGlobal;
-    let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, additions), compiledRules.enemySkillScoped?.[id]),
+    let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillAdditions(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, additions), compiledRules.enemySkillScoped?.[id]), compiledRules.enemySkillAddScoped?.[id]),
       radius), compiledRules.enemySkillCooldownScale);
     if (compiledRules.enemySkillPeriodScoped?.[id]) record = applyStageEnemySkillPeriod(record, compiledRules.enemySkillPeriodScoped[id]);
     if (compiledRules.enemySkillInitPeriodScoped?.[id]) record = applyStageEnemySkillInitPeriod(record, compiledRules.enemySkillInitPeriodScoped[id]);

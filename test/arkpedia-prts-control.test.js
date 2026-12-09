@@ -222,7 +222,7 @@ import { PRTS_STATIC_FORMS, prtsStaticFormReviewed, prtsStaticForm } from '../sh
 
 test('the six static forms are reviewed against their enemy records; a different device number is refused', () => {
   for (const key of Object.keys(PRTS_STATIC_FORMS)) assert.equal(prtsStaticFormReviewed(key), true, key);
-  assert.deepEqual(prtsStaticForm('enemy_10076_mpgrou_2'), { trap: 'trap_232_mpgroub', hp: 9000, atk: 450, def: 1250, res: 60, taunt: -1, mass: 0 });
+  assert.deepEqual(prtsStaticForm('enemy_10076_mpgrou_2'), { trap: 'trap_232_mpgroub', hp: 9000, atk: 450, def: 1250, res: 60, aspd: 100, taunt: -1, mass: 0 });
   const t = clone(deviceTables); t.devices.trap_229_mpcata.phases[0].attributesKeyFrames[0].data.atk = 400;
   assert.equal(prtsStaticFormReviewed('enemy_10074_mpcata', deviceNative, t, enemyRecords), false);
   const t2 = clone(deviceTables); t2.devices.trap_229_mpcata.phases[0].attributesKeyFrames[0].data.tauntLevel = 0;

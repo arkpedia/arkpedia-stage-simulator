@@ -2,13 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { compileStageRules } from '../shared/arkpedia/stage-rules.js';
 import { parseStrategicParam, strategicParam, strategicSets, strategicSetKey, strategicRunes } from '../shared/arkpedia/strategic-simulation.js';
 import { loadStageRuleReceipt } from '../tools/arkpedia/stage-rule-storage.mjs';
 import { readOriginalLevel } from '../tools/arkpedia/original-level.mjs';
 import { validateStageLibrary } from '../shared/arkpedia/stage-library.js';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const library = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url), 'utf8'));
 const text = JSON.parse(await readFile(new URL('../data/arkpedia-strategic-simulation.json', import.meta.url), 'utf8'));
 const six = { slug: 'x_six_star', id: 'main_x#s', variant: { kind: 'six_star', of_stage_id: 'main_x', shares_parent_level_file: true } };
@@ -50,4 +51,28 @@ test('15-10: condition 1a bans Guards and raises the basic multipliers; the libr
   validateStageLibrary(library);
   assert.equal(entry.strategic.condition.text, text.stages['15-10_six_star'].condition.text);
   assert.ok(entry.strategic.sets.rune_level1_1.bundle && entry.strategic.sets.rune_level1_2.bundle);
+});
+
+test('the enemy-side Strategic Simulation buffs: reviewed, compiled with their lists', async () => {
+  const { nativeStageRuleReviewed } = await import('../shared/arkpedia/stage-native-rules.js');
+  for (const key of ['enemy_attr_up_no_enemy_in_range', 'enemy_period_hp_recover', 'enemy_damage_scale_filter_hp_ratio[out]']) assert.ok(nativeStageRuleReviewed(key), key);
+  const compiled = async (slug, key) => {
+    const { receipt } = await loadStageRuleReceipt(root, slug), { level } = await readOriginalLevel(root, receipt);
+    const src = { slug, id: receipt.stageId, variant: { kind: 'six_star', of_stage_id: receipt.parentStageId, shares_parent_level_file: true } };
+    return compileStageRules(src, { ...receipt, runes: [...receipt.runes, ...strategicRunes(level, [key])] });
+  };
+  assert.deepEqual((await compiled('15-10_six_star', 'rune_level2_1')).enemyVerifyBuffs,
+    [{ kind: 'isolationAtk', enemies: ['enemy_10079_mpmage'], atk: 0.5, radius: 1.5, interval: 0.3 }]);
+  const iso = (await compiled('15-14_six_star', 'rune_level2_2')).enemyVerifyBuffs[0];
+  assert.deepEqual([iso.exclude, iso.chars.length], [['enemy_10072_mpprhd', 'enemy_1564_mpprts'], 6]);
+  assert.deepEqual((await compiled('15-12_six_star', 'rune_level2_2')).enemyVerifyBuffs,
+    [{ kind: 'periodicHeal', enemies: ['enemy_10076_mpgrou', 'enemy_10076_mpgrou_2'], chars: ['trap_231_mpgrou', 'trap_232_mpgroub'], ratio: 0.1, interval: 5 }]);
+  assert.deepEqual((await compiled('15-7_six_star', 'rune_level2_1')).enemyVerifyBuffs, [{ kind: 'lowHpDamage', ratio: 0.5, scale: 1.3 }]);
+  assert.deepEqual((await compiled('15-12_six_star', 'rune_level1_2')).prtsStaticRange, { trap_231_mpgrou: 3, trap_232_mpgroub: 3 });
+  assert.equal((await compiled('15-12_six_star', 'rune_level1_1')).enemyVerifyBuffs, undefined);
+});
+
+test('every Strategic Simulation condition and pair builds', () => {
+  const unbuilt = library.stages.flatMap(s => Object.entries(s.strategic?.sets ?? {}).filter(([, v]) => !v.bundle).map(([k, v]) => `${s.id} ${k}: ${v.reason}`));
+  assert.deepEqual(unbuilt, []);
 });

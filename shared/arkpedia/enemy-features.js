@@ -986,7 +986,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     ability: { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Summon.enemy_key'], cnt: r.talents.bb['Summon.cnt'] }) },
     note: 'leaves the reviewed child on death', dependsOn: r => [r.talents.bbStr['Summon.enemy_key']].filter(Boolean),
     explains: /^Leaves behind <Blood Amber> when defeated\.$/ },
-  'talent:Passive': { matchesRecord: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isAssaultPowerArmor(r)||isBombCart(r)||isSiracusanCivilian(r)
+  // Strategic Simulation 15-15 1a adds 1 to each hit count; kitTranslator (enemies.js) reads them from the talent.
+  'talent:Passive': { stageAdditions: { 'Passive.phy_max_count': v => Number.isSafeInteger(v) && v > 0, 'Passive.magic_max_count': v => Number.isSafeInteger(v) && v > 0 },
+    matchesRecord: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isAssaultPowerArmor(r)||isBombCart(r)||isSiracusanCivilian(r)
       || sig(r, 'Passive', ['damage_resistance', 'hp_ratio']) || sig(r, 'Passive', ['magic_max_count', 'phy_max_count']),
     // The Siracusan Civilian's passive is its ability feature (enemy-siracusan-civilian-features.js).
     covers: (r, n) => isSiracusanCivilian(r) ? siracusanCivilianNative(r) : isBombCart(r) ? bombCartNative(r, n) : fatherAgenirNative(r,n)||famigliaSilencerNative(r,n)||assaultPowerArmorNative(r, n) || (sig(r, 'Passive', ['damage_resistance', 'hp_ratio'])
@@ -1155,6 +1157,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // DP-lock caster: halts DP regeneration for a reviewed duration.
   'skill:StopCost': { covers: r => r.skills.some(s => s.prefabKey === 'StopCost'),
     ability: { kind: 'stopCost', params: r => ({ delay: r.skills[0].initCooldown, duration: r.skills[0].bb.projectile_life_time }) },
+    // Strategic Simulation 15-10 2b: the halt lasts longer (projectile_life_time x1.5).
+    stageSkillMultipliers: { StopCost: { projectile_life_time: v => Number.isFinite(v) && v > 0 } },
     nativeClaim: () => ({ wrappers: 1 }), note: 'halts DP regeneration after a delay',
     explains: /^Temporarily halts your DP regeneration shortly after it enters the battlefield$/ },
   'talent:Mode_Fuchou_Anger': { covers: r => sig(r, 'Mode_Fuchou_Anger', ['atk']), note: 'Decode Basis anger ATK value' },

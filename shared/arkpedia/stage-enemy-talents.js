@@ -20,6 +20,8 @@ export function applyStageEnemySkillCooldown(record, scale) {
  * Reviewed for the Prototype Auto Meal Distributor's Spawn and Faust's CriticalHit only. */
 const SKILL_PERIOD_TARGETS = Object.freeze({
   enemy_10077_mpbarr: Object.freeze({ Spawn: 5 }),
+  // Strategic Simulation 16-6 2b names no skill: every skill of the Fortbreaker, which has one (missileBarrageParams).
+  enemy_10123_uareap: Object.freeze({ SkyProjectile: 10 }),
   enemy_1508_faust: Object.freeze({ CriticalHit: 17 }),
 });
 const SKILL_INIT_PERIOD_TARGETS = Object.freeze({
@@ -28,12 +30,12 @@ const SKILL_INIT_PERIOD_TARGETS = Object.freeze({
 function scaleScopedSkillTiming(record, scoped, targets, field) {
   if (!scoped) return record;
   const skills = record.skills.map(skill => {
-    const scale = scoped[skill.prefabKey];
+    const scale = scoped[skill.prefabKey] ?? scoped['*'];
     if (scale == null) return skill;
     if (targets[record.key]?.[skill.prefabKey] !== skill[field]) throw Error(`Unsupported enemy skill cooldown rule: ${record.key}.${skill.prefabKey}`);
     return { ...skill, [field]: skill[field] * scale };
   });
-  if (Object.keys(scoped).some(key => !record.skills.some(s => s.prefabKey === key))) throw Error(`Unknown enemy skill: ${record.key}`);
+  if (Object.keys(scoped).some(key => key === '*' ? !record.skills.length : !record.skills.some(s => s.prefabKey === key))) throw Error(`Unknown enemy skill: ${record.key}`);
   return { ...record, skills };
 }
 export function applyStageEnemySkillPeriod(record, scoped) {
@@ -95,6 +97,26 @@ export function applyStageEnemySkillMultipliers(record, skills = {}) {
           || !validators.every(check => check(value))) throw Error(`Unsupported enemy skill multiplier: ${record.key}.${skill.prefabKey}.${key}`);
         skill.bb[key] = value;
       }
+    }
+  }
+  return result;
+}
+
+/** Skill blackboard additions (`enemy_skill_blackb_add`): opt-in per implemented skill and parameter, as the
+ * multipliers (stageSkillAdditions). */
+export function applyStageEnemySkillAdditions(record, skills = {}) {
+  const result = structuredClone(record);
+  const features = recordFeatureIds(record).map(id => enemyFeature(id)).filter(Boolean);
+  for (const [name, values] of Object.entries(skills)) {
+    const matches = result.skills.filter(s => s.prefabKey === name);
+    if (matches.length !== 1) throw Error(`Missing or ambiguous enemy skill: ${record.key}.${name}`);
+    const [skill] = matches;
+    for (const [key, amount] of Object.entries(values)) {
+      const validators = features.map(f => f.stageSkillAdditions?.[skill.prefabKey]?.[key]).filter(Boolean);
+      const before = skill.bb[key], value = before + amount;
+      if (!validators.length || !Number.isFinite(before) || !Number.isFinite(amount)
+        || !validators.every(check => check(value))) throw Error(`Unsupported enemy skill addition: ${record.key}.${skill.prefabKey}.${key}`);
+      skill.bb[key] = value;
     }
   }
   return result;

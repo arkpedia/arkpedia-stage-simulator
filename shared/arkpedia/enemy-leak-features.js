@@ -502,8 +502,12 @@ const seekerPart = note => ({ matchesRecord: isSeeker, covers: seekerNative, not
 
 export const LEAK_FEATURES = Object.freeze({
   'talent:Shiled': { ...sorcererPart('Ursus War Sorcerer: the War Shield, its splash attack, the lock that steals ATK (kind warSorcerer)'),
+    stageAdditions: { 'Shiled.def': Number.isFinite, 'Shiled.magic_resistance': Number.isFinite },
     nativeClaim: p => ({ wrappers: p?.rootName === WAR_SORCERER_LEAVING ? 3 : 2 }), explains: text => SORCERER_TEXTS.includes(text), ability: r => ({ kind: 'warSorcerer', params: () => warSorcererParams(r) }) },
-  'talent:StealAtk': sorcererPart('Ursus War Sorcerer: the ATK it steals'),
+  // Strategic Simulation 17-15: 1a doubles what it steals (and the cap), 1b adds to the shield's DEF and RES;
+  // warSorcererParams reads them from the record.
+  'talent:StealAtk': { ...sorcererPart('Ursus War Sorcerer: the ATK it steals'),
+    stageMultipliers: { 'StealAtk.steal_atk': v => Number.isFinite(v) && v > 0, 'StealAtk.steal_atk_max': v => Number.isFinite(v) && v > 0 } },
   'skill:GetShield': sorcererPart('Ursus War Sorcerer: the War Shield renewed'),
   'skill:LockDamage': sorcererPart('Ursus War Sorcerer: the lock'),
   'skill:Leave': { matchesRecord: r => isWarSorcerer(r) && leaves(r), covers: warSorcererNative, note: 'Ursus War Sorcerer (17-16): leaves, defeated, once its first cooldown is ready' },
@@ -530,15 +534,23 @@ export const LEAK_FEATURES = Object.freeze({
     note: 'Experimental Sample F-009: heals when a Leak Source affects it (kind leakHeal) / Three-Lives Flower: strikes back, in an area while strengthened (kind leakThorns)',
     explains: (text, r) => isThorn(r) ? THORN_TEXTS.includes(text) : text === HEAL_TEXT,
     ability: r => isThorn(r) ? { kind: 'leakThorns', params: () => thornParams(r) } : { kind: 'leakHeal', params: () => ({ ratio: r.talents.bb['MuradPollut.hp_ratio'] }) } },
-  'talent:ReverseDamage': { matchesRecord: isThorn, covers: thornNative, note: 'Three-Lives Flower: what it deals back' },
+  // Strategic Simulation 17-7 2a/2b add to the strengthened strike-back and its circle; thornParams reads both.
+  'talent:ReverseDamage': { matchesRecord: isThorn, covers: thornNative, note: 'Three-Lives Flower: what it deals back',
+    stageAdditions: { 'ReverseDamage.high_atk_value': v => Number.isFinite(v) && v > 0, 'ReverseDamage.range_radius': v => Number.isFinite(v) && v > 0 } },
   [`ability:${SHOT_TEXT}`]: { matchesRecord: isLeakShooter, covers: leakShooterNative, note: 'Experimental Sample R-044: its next attack is Arts after a Leak Source affects it (kind leakArtsShot)',
     nativeClaim: () => ({ active: 1 }), explains: text => text === SHOT_TEXT, ability: () => ({ kind: 'leakArtsShot', params: () => ({}) }) },
   'talent:CheckAppear': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: its rays, its reveal and the counter on the tiles around it (kind leakSource)',
-    nativeClaim: () => ({ wrappers: 3 }), explains: text => SOURCE_TEXTS.includes(text), ability: r => ({ kind: 'leakSource', params: () => leakSourceParams(r) }) },
+    nativeClaim: () => ({ wrappers: 3 }), explains: text => SOURCE_TEXTS.includes(text), ability: r => ({ kind: 'leakSource', params: () => leakSourceParams(r) }),
+    // Strategic Simulation 17-11 2b adds 4 s to both: the counter fires after `interval` (leakSourceParams' hold),
+    // which stays within `duration`.
+    stageAdditions: { 'CheckAppear.enemy_murad_check_appear.interval': v => Number.isFinite(v) && v > 0,
+      'CheckAppear.enemy_murad_check_appear.duration': v => Number.isFinite(v) && v > 0 } },
   'skill:HideRoundLaser': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: the unseen rays' },
   'skill:RoundLaser': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: the rays once shown' },
   'skill:LevelUp': { matchesRecord: isLeakSource, covers: leakSourceNative, note: 'Leak Source: it shows itself for good, then leaves' },
+  // Strategic Simulation 17-3 1b: SP a second +1, the link 3 s shorter (duration and hit_duration together).
   'skill:ChargeRift': { matchesRecord: isXenofungus, covers: xenofungusNative, note: 'Xenofungus: charges a Leak Marker in range (kind chargeRift)',
+    stageSkillAdditions: { ChargeRift: { sp: v => Number.isFinite(v) && v > 0, duration: v => Number.isFinite(v) && v > 0, hit_duration: v => Number.isFinite(v) && v > 0 } },
     nativeClaim: () => ({ wrappers: 1 }), explains: text => text === CHARGE_TEXT,
     ability: r => ({ kind: 'chargeRift', params: () => ({ cooldown: r.skills[0].cooldown, init: r.skills[0].initCooldown, duration: r.skills[0].bb.duration,
       sp: r.skills[0].bb.sp, every: 1, def: r.skills[0].bb.def, range: r.stats.rangeRadius }) }) },
