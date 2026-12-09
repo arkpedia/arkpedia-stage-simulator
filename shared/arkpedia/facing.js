@@ -22,8 +22,12 @@ export function spriteFacing(unit, previous = {}) {
 export function enemyModelKey(id, record) {
   return `enemy/${record?.assetPrefabKey ?? record?.prefabKey ?? id}/default/default`;
 }
-export const deviceModelKey = id => `device/${id}/default/default`;
-export const stageDeviceModelKeys = stage => (stage?.devices ?? []).map(d => deviceModelKey(d.key));
+// Devices deployed from a stage card are spawned as `token:<trap id>`; they share the placed device's body.
+export const deviceModelKey = id => `device/${String(id).replace(/^token:/, '')}/default/default`;
+export const stageDeviceModelKeys = stage => [
+  ...(stage?.devices ?? []).map(d => d.key),
+  ...(stage?.tokens ?? []).map(t => t.unitId).filter(id => /^trap_/.test(id ?? '')),
+].map(deviceModelKey);
 export function regularModelKey(unit) {
   const facing = unit.mem?.regularModelFacing;
   if (['front', 'back', 'down'].includes(facing)) return `operator/${unit.defId}/default/${facing}`;
