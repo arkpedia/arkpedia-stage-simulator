@@ -1,4 +1,4 @@
 {
   "template": "https://raw.githubusercontent.com/{repository}/{commit}/{path}",
-  "note": "Where the browser loads commit-pinned art (shared/arkpedia/asset-delivery.js). {repository} is owner/name. The R2 mirror has the same layout at https://assets.arkpedia.net/{repository}/{commit}/{path} once it serves media; the static build can set it with --assets."
+  "note": "Where the browser loads commit-pinned art (shared/arkpedia/asset-delivery.js). {repository} is owner/name. arkpedia-data's Content release copies every revision in data/arkpedia-asset-pins.json to R2 (https://assets.arkpedia.net/{repository}/{commit}/{path}). With media reuse, unchanged files stay under an earlier revision, named in https://assets.arkpedia.net/__ready/<repository name>/<commit>; read that map before pointing the template there (the static build can set it with --assets)."
 }
