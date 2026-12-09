@@ -37,8 +37,9 @@ Read from the EN prefab dump (`pkgrps/btl_pfb_tokens_0.ab`) and GameAssembly.dll
 
 - **No board body.** Like the Blood Debt controller, the gun is a BossHudTrap. The board no longer draws its device marker (the charge ring in the corner); its state is the bar at the top (`stage-device-markers.js` treats it as a controller).
 - **Blast area.** The ground layer draws the 21 tiles the next shot hits (range `x-2`: a 5×5 without its corners, `artilleryTiles`), centred on the marked operator's tile, with the reticle on that operator. It fills in as the gun charges and pulses in the last 10%.
-- **Firing without a target.** `sktok_gunctrl`'s CastSkill and RangedAttack both have `_allowNoTarget` 1, with `_checkHasTargetBeforeDoCast` 0 and `_recoverSpIfNoTarget` 0. The AUTO skill fires the moment the gun is full, with or without a target, and the charge is spent. Until now the simulator held a full gun until an operator could be marked.
-  - A shot with no target is emitted to the cast's input position (`_emitToInputPosWhenTargetIsInvalid` 1). Where that lands was not decoded; the simulator lets it hit nobody (*inferred*).
+- **Firing without a target.** It doesn't. In game a full gun with no operator deployed holds at full and fires the moment one is deployed (observed in play). The prefab's `_allowNoTarget` 1 is not read as firing into nothing. The bar reads "ready · waiting for a target".
+- **Target order.** The block count stat with every bonus, then taunt, then the most recently deployed, then the earlier unit. This matches the game: the operator blocking the most, and the newest on a tie.
+- **Reborn Creations raise it.** Touch and Gift of the Sanguinarch (`dzoms`, `dzomg`) give their blocker one stack of the shared `enemy_bloodsucker_block_cnt` (+1 Block) while blocked, and take it off when unblocked or dead. All creations share the key, so `max_valid_stack_cnt` 6 caps them together on one operator; past the cap a stack counts for nothing until an earlier one ends. The simulator used to cap each creation alone (seven creations gave +7); it now caps them together (`blockerBlockUp`).
 - **Chargers in battle.** On the compiled stages, with operators deployed:
   - 10-12: Artificer links add 1 SP a second, 20 per link, and three Artificers link at once.
   - 10-14: drones add 1 SP per attack.

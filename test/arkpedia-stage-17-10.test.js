@@ -124,11 +124,12 @@ test('the hidden groups of 17-10 and 17-17 follow their difficulty: one more \'R
   const rules = async id => (await load(id)).rules.hiddenGroups;
   assert.deepEqual([await rules('17-10'), await rules('17-10_six_star')], [{ hidden1: false, hidden2: true }, { hidden1: true, hidden2: false }]);
   assert.deepEqual([await rules('17-17'), await rules('17-17_six_star')], [{ group1: true, group2: false }, { group1: false, group2: true }]);
-  // The switch-off rule is taken only in the six-star form reviewed here: a challenge mode that names it stays refused.
+  // The switch-off rule is taken for a six-star rune in a six-star variant, or a four-star rune in a challenge variant
+  // (Blood Debt, IS-EX): one for every difficulty (ALL) stays refused.
   const receipt = await read('../data/stage-rules/5-4_challenge_mode.json');
   const source = { code: '5-4', id: 'main_05-04#f#', stage_type: 'main', battle: {}, variant: { kind: 'challenge_mode', of_stage_id: 'main_05-04', shares_parent_level_file: true } };
   const changed = clone(receipt);
-  changed.runes = [{ key: 'level_hidden_group_disable', difficultyMask: 'FOUR_STAR', professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: 'group1' }] }];
+  changed.runes = [{ key: 'level_hidden_group_disable', difficultyMask: 'ALL', professionMask: 1023, buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: 'group1' }] }];
   assert.throws(() => compileStageRules(source, changed), /Invalid rune parameter: level_hidden_group_disable\.key/);
 });
 

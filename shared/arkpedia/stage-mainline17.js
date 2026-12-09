@@ -93,7 +93,10 @@ export function mainline17Supported(level, compiledRules = null) {
   const sent = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['SPAWN', 0].includes(a.actionType)).map(a => a.key)));
   const ids = new Set([...(level.enemyDbRefs ?? []).map(r => r.id), ...sent]);
   const activations = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => (f.actions ?? []).filter(a => ['ACTIVATE_PREDEFINED', 6].includes(a.actionType))));
-  const hiddenCards = [level.predefines, level.hardPredefines].flatMap(x => x?.characterCards ?? []).filter(c => c.hidden === true && typeof c.alias === 'string');
+  // A reveal switches on one hidden operator card or one hidden pre-placed operator (TR-28's tutorial squad); the stage
+  // build handles both (stage-predefined-operators.mjs). Nothing else may be activated.
+  const hiddenCards = [level.predefines, level.hardPredefines].flatMap(x => [...(x?.characterCards ?? []), ...(x?.characterInsts ?? [])])
+    .filter(c => c.hidden === true && typeof c.alias === 'string');
   const revealsOnly = activations.every(a => a.count === 1 && hiddenCards.filter(c => c.alias === a.key).length === 1)
     && new Set(activations.map(a => a.key)).size === activations.length;
   const scripted = activations.length > 0 && !revealsOnly;

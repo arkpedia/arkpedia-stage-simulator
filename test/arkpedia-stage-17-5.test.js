@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Chapter 17, fourth piece: Experimental Sample A-000, which flies to Leak Sources, grows twice and bursts when killed
 // (shared/arkpedia/enemy-leak-features.js); a Leak Marker's starting SP and Leak Sources sent by a wave; 17-5, 17-6,
-// and their six-star variants. TR-28 is skipped by the owner's decision.
+// and their six-star variants. TR-28 is playable: its lesson squad is switched on by the waves.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -200,11 +200,31 @@ test('two Samples on one route each keep their own way: one seeking does not mov
   assert.deepEqual(b.errors ?? [], []);
 });
 
-test('TR-28, the scripted lesson whose waves place its own operators, is skipped by the owner\'s decision', () => {
-  assert.equal(manifest.stages.find(s => s.id === 'tr-28').availability, 'blocked');
-  const level = { enemyDbRefs: [{ id: SEEKERS[0], level: 0 }], waves: [{ fragments: [{ actions: [{ actionType: 'SPAWN', key: SEEKERS[0] }, { actionType: 'ACTIVATE_PREDEFINED', key: 'fang' }] }] }],
+test('TR-28: a wave may switch on a hidden pre-placed operator once; anything else it activates is refused', () => {
+  assert.equal(manifest.stages.find(s => s.id === 'tr-28').availability, 'available');
+  const level = { enemyDbRefs: [{ id: SEEKERS[0], level: 0 }], waves: [{ fragments: [{ actions: [{ actionType: 'SPAWN', key: SEEKERS[0] }, { actionType: 'ACTIVATE_PREDEFINED', key: 'fang', count: 1 }] }] }],
     predefines: { tokenInsts: [], tokenCards: [] }, mapData: { tiles: [{ tileKey: 'tile_road' }] } };
-  assert.equal(mainline17Supported(level), false);
-  level.waves[0].fragments[0].actions.pop();
-  assert.equal(mainline17Supported(level), true);
+  assert.equal(mainline17Supported(level), false, 'nothing hidden is called fang');
+  level.predefines.characterInsts = [{ hidden: true, alias: 'fang', inst: { characterKey: 'char_123_fang' } }];
+  assert.equal(mainline17Supported(level), true, 'the hidden pre-placed Fang');
+  level.waves[0].fragments[0].actions.push({ actionType: 'ACTIVATE_PREDEFINED', key: 'fang', count: 1 });
+  assert.equal(mainline17Supported(level), false, 'switched on twice');
+  level.waves[0].fragments[0].actions.pop(); level.predefines.characterInsts[0].hidden = false;
+  assert.equal(mainline17Supported(level), false, 'an operator already on the field');
+});
+
+test('compiled TR-28: the lesson squad arrives on schedule and clears the stage on its own', async () => {
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = JSON.parse(JSON.stringify(await loader.load(manifest.stages.find(s => s.id === 'tr-28'))));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: [] }, { seed: 1 });
+  const arrived = {};
+  while (b.time < 240 && !b.finished) {
+    b.step();
+    for (const u of b.units) if (u.side === 'ally' && u.alive && u.deployed && !(u.defId in arrived)) arrived[u.defId] = Math.round(b.time * 10) / 10;
+  }
+  assert.deepEqual(Object.keys(arrived).sort(), ['char_123_fang', 'char_124_kroos', 'char_212_ansel', 'char_4195_radian']);
+  assert.deepEqual([arrived.char_123_fang, arrived.char_124_kroos], [5, 5]);
+  assert.ok(b.units.some(u => u.defId === 'enemy_10211_murad'), 'a Leak Source appeared');
+  assert.equal(b.result().reason, 'cleared');
+  assert.deepEqual(b.errors, []);
 });

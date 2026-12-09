@@ -90,19 +90,20 @@ test('Leave: 120 s after it appears the War Sorcerer is gone as a defeated enemy
   assert.equal(e.alive, true);
 });
 
-test('chapter 17: waves may reveal hidden operator cards, not place operators; Army enemies only where no Leak Source can appear', () => {
+test('chapter 17: waves may reveal hidden operator cards and hidden pre-placed operators once; Army enemies only where no Leak Source can appear', () => {
   const level = (actions, extra = {}) => ({ predefines: { characterCards: [{ hidden: true, alias: 'x#1', inst: { characterKey: 'char_x' } }],
     characterInsts: [{ hidden: true, alias: 'y#1', inst: { characterKey: 'char_y' } }], ...extra },
     waves: [{ fragments: [{ actions: [{ actionType: 'SPAWN', key: 'enemy_10120_uaghst' }, ...actions] }] }], enemyDbRefs: [], mapData: { tiles: [{ tileKey: 'tile_road' }] } });
   const reveal = { actionType: 'ACTIVATE_PREDEFINED', key: 'x#1', count: 1 };
   assert.equal(mainline17Supported(level([reveal])), true);
   assert.equal(mainline17Supported(level([])), true);
-  assert.equal(mainline17Supported(level([{ ...reveal, key: 'y#1' }])), false, 'an operator placed by the script');
+  assert.equal(mainline17Supported(level([{ ...reveal, key: 'y#1' }])), true, 'a hidden pre-placed operator switched on (TR-28)');
+  assert.equal(mainline17Supported(level([{ ...reveal, key: 'z#1' }])), false, 'nothing hidden by that name');
   assert.equal(mainline17Supported(level([reveal, reveal])), false, 'the same card twice');
   assert.equal(mainline17Supported(level([{ ...reveal, count: 2 }])), false);
   assert.equal(mainline17Supported(level([reveal], { tokenInsts: [{ inst: { characterKey: 'trap_329_rift' } }] })), false, 'Army enemies beside a Leak Marker');
   assert.equal(mainline17Supported(level([reveal, { actionType: 'SPAWN', key: 'enemy_10211_murad' }])), false, 'Army enemies beside a Leak Source');
-  assert.equal(manifest.stages.find(s => s.id === 'tr-28').availability, 'blocked');
+  assert.equal(manifest.stages.find(s => s.id === 'tr-28').availability, 'available');
 });
 
 test('the four 17-16 modules are reviewed; a changed number, part or template is refused', () => {

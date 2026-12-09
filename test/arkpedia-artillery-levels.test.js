@@ -136,9 +136,8 @@ test('compiled 10-12: the HUD state and the marked target; the full gun shoots t
   assert.deepEqual(b.errors, []);
 });
 
-// sktok_gunctrl: `_allowNoTarget` 1, `_checkHasTargetBeforeDoCast` 0, `_recoverSpIfNoTarget` 0. A full gun fires with no
-// operator on the field and spends its charge; it does not wait at full for the first deployment.
-test('compiled 10-12: a full gun with no target fires anyway and spends its charge', async () => {
+// In game a full gun with no operator deployed holds at full and fires the moment one is deployed.
+test('compiled 10-12: a full gun with no target holds its charge and fires at the first deployment', async () => {
   const { StandardBattle } = await import('../server/sim/arkpedia.js');
   const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
   const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
@@ -151,12 +150,20 @@ test('compiled 10-12: a full gun with no target fires anyway and spends its char
   b.life = 999; b.after(1e6, () => {}, { holdsBattle: true });
   const hits = [];
   b.on('damaged', c => { if (c.dmg?.tags?.includes('artillery')) hits.push(c); });
-  b.step();
+  b.step(); b.getPlayer('arkpedia').dp = 99; b.setViewport?.('fullscreen-workspace');
   const gun = b.mvpStageDevices.find(d => d.artillery);
   gun.sp = gun.artillery.spCost - .5;
-  while (b.time < 2) b.step();
-  const [hud] = b.stageArtilleryHud();
-  assert.deepEqual([hud.markId, hud.shots, hud.sp < 2], [null, 1, true]);
-  assert.deepEqual(hits, [], 'a shot without a target hits nobody [inferred landing]');
+  while (b.time < 3) b.step();
+  let [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.markId, hud.shots, hud.sp], [null, 0, hud.spCost], 'held at full with no target');
+  let op = null;
+  for (let r = 0; r < b.regularMapSize.rows && !op; r++) for (let c = 0; c < b.regularMapSize.cols && !op; c++)
+    try { op = b.deployOperator('char_151_myrtle', r, c, 'UP'); } catch { /* next tile */ }
+  assert.ok(op);
+  op.base.maxHp = 1e5; op.markDirty(); op.hp = op.s.maxHp;
+  b.step();
+  [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.shots, hud.markId], [1, op.id], 'fires at the first deployment');
+  assert.ok(hits.some(c => c.target === op && c.amount === 3000));
   assert.deepEqual(b.errors, []);
 });

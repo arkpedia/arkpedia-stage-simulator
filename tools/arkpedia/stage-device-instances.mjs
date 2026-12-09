@@ -195,7 +195,7 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       continue;
     }
     // A training level with Waste Heat Vents (CV-TR-1) is a scripted lesson: its waves place its own operators and it
-    // allows one deployment. Left closed, as the owner decided for TR-28 (2026-11-30).
+    // allows one deployment. Left closed by the owner's decision (TR-28, which had the same, is now built).
     if (spec.heatVent && level.options?.isTrainingLevel) throw Error('Scripted Waste Heat Vent lesson is not built');
     // The same for the Self-Driving Carts' lesson (IC-TR-1).
     if ((spec.cartLaunchpoint || spec.cartRoad) && level.options?.isTrainingLevel) throw Error('Scripted Self-Driving Cart lesson is not built');

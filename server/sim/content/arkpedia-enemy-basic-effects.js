@@ -130,16 +130,31 @@ export const basicEnemyAbilities=Object.freeze({
       b.addBuff(e, { key: 'ab:bloodsuckerMark', persist: true });
     },
   }),
-  // Reborn Creation: its current blocker gains +n Block while this creation blocks it; each source owns its buff.
-  blockerBlockUp: ({ n, max }) => ({
-    spawn(b, e, a) { a.target = null; },
-    tick(b, e, a) {
-      const target = e.blockedBy ?? null;
-      if (target === a.target) return;
-      if (a.target) b.removeBuff(a.target, `ab:blockUp:${e.id}`);
-      a.target = target;
-      if (target && n > 0) b.addBuff(target, { key: `ab:blockUp:${e.id}`, persist: true, visible: true, mods: { blockCnt: Math.min(n, max) } });
-    },
-    death(c, b, e, a) { if (a.target) b.removeBuff(a.target, `ab:blockUp:${e.id}`); },
-  }),
+  // Reborn Creation (buff_to_blocker): while this creation is blocked, its blocker holds one stack of the shared
+  // `enemy_bloodsucker_block_cnt` (+n Block, STACK). Unblocked or dead, the creation's [control] buff ends and takes its
+  // stack off (`_decCntIfStack`). Every creation feeds the same key, so `max_valid_stack_cnt` caps all of them together
+  // on one operator: past the cap a stack counts for nothing until an earlier one ends.
+  blockerBlockUp: ({ n, max }) => {
+    const PREFIX = 'ab:blockUp:';
+    const recount = unit => {
+      let i = 0;
+      for (const buff of unit.buffs) if (typeof buff.key === 'string' && buff.key.startsWith(PREFIX))
+        buff.mods = { ...buff.mods, blockCnt: i++ < max ? n : 0 };
+      unit.markDirty();
+    };
+    const release = (b, a, id) => { if (!a.target) return; b.removeBuff(a.target, PREFIX + id); recount(a.target); a.target = null; };
+    return {
+      spawn(b, e, a) { a.target = null; },
+      tick(b, e, a) {
+        const target = e.alive ? e.blockedBy ?? null : null;
+        if (target === a.target) return;
+        release(b, a, e.id);
+        if (!target || !(n > 0)) return;
+        a.target = target;
+        b.addBuff(target, { key: PREFIX + e.id, persist: true, visible: true, mods: { blockCnt: n } });
+        recount(target);
+      },
+      death(c, b, e, a) { release(b, a, e.id); },
+    };
+  },
 });

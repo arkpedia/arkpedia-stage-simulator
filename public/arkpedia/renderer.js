@@ -569,7 +569,7 @@ export class StageRenderer {
       label.textContent = gun.name ?? 'Secondary Defense Artillery';
       fill.className = 'artillery-hud-fill';
       fill.style.width = `${Math.max(0, Math.min(100, 100 * gun.sp / gun.spCost))}%`;
-      note.textContent = `${Math.floor(gun.sp)} / ${gun.spCost} SP · ${left < .05 ? 'firing' : `fires in ${Math.ceil(left)} s`}${gun.markId == null ? ' · no target' : ''}`;
+      note.textContent = `${Math.floor(gun.sp)} / ${gun.spCost} SP · ${left < .05 ? (gun.markId == null ? 'ready · waiting for a target' : 'firing') : `fires in ${Math.ceil(left)} s`}`;
       const bar = document.createElement('div'); bar.className = 'artillery-hud-bar'; bar.append(fill);
       row.append(label, bar, note);
       return row;

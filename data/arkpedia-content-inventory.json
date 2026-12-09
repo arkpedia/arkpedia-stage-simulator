@@ -735,11 +735,11 @@
     "stages": {
       "total": 3936,
       "public": 564,
-      "loadable": 1552,
-      "capabilityBlocked": 2384,
+      "loadable": 1553,
+      "capabilityBlocked": 2383,
       "testOnly": 341,
-      "ready": 684,
-      "blocked": 2347,
+      "ready": 685,
+      "blocked": 2346,
       "nonCombat": 318,
       "catalogue": 905,
       "embedded": 1
@@ -749,10 +749,10 @@
         "total": 564,
         "public": 318,
         "testOnly": 41,
-        "ready": 204,
-        "blocked": 1,
-        "loadable": 563,
-        "capabilityBlocked": 1
+        "ready": 205,
+        "blocked": 0,
+        "loadable": 564,
+        "capabilityBlocked": 0
       },
       "sub": {
         "total": 86,
@@ -274455,14 +274455,8 @@
       "name": "No Right to Question",
       "mode": "main",
       "combat": true,
-      "status": "blocked",
-      "blockers": [
-        {
-          "kind": "environment",
-          "id": "tr-28",
-          "message": "Unsupported chapter 17 Leak Sources"
-        }
-      ],
+      "status": "ready",
+      "blockers": [],
       "dependencies": {
         "enemies": [
           "enemy_10201_muinf",
@@ -329684,17 +329678,6 @@
       ],
       "soleReportedBlockerStages": [],
       "id": "Unsupported predefined operator override: char_158_milu"
-    },
-    {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ],
-      "id": "Unsupported chapter 17 Leak Sources"
     },
     {
       "kind": "wave-program",

@@ -28,7 +28,7 @@ The device family of "Ideal City: Endless Carnival" (IC): the launchpoint `trap_
 Twenty-seven stages open: IC-3 to IC-8, IC-EX-1 to IC-EX-7 with the Challenge variants of EX-1 to EX-6, IC-MO-1, IC-P-1, IC-P-2, IC-S-1, IC-S-2, IC-S-3 and the Challenge variants of S-2 and S-3. 1,338 stages available.
 
 - **IC-P-1 and IC-P-2** allow no operator at all: carts are all there is. They play and end.
-- **IC-TR-1 stays closed.** It is a scripted training level (its waves place a card and it allows one deployment), left closed like TR-28 and CV-TR-1 by the owner's decisions; the stage build refuses a training level with these devices.
+- **IC-TR-1 stays closed.** It is a scripted training level (its waves place a card and it allows one deployment), left closed like CV-TR-1 (and TR-28 until 2026-12-09) by the owner's decisions; the stage build refuses a training level with these devices.
 - **Still blocked by something else:** IC-9, IC-EX-8, IC-S-4 and their variants (the boss `enemy_1532_minima`); IC-EX-7 and IC-S-1 Challenge (a rune on an enemy talent's duration).
 
 ## In the browser
