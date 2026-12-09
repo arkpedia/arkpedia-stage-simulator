@@ -26,3 +26,19 @@ test('full search preserves alternate modes, challenges, and unsupported entries
   assert.ok(directory.list('all', '').some(s => s.availability === 'blocked'));
   assert.deepEqual(directory.list('0', 'qqqqqqqq'), []);
 });
+
+test('a stage lists its modes Normal, Challenge, Adverse, 6-star; a mode belongs to its stage\'s episode', () => {
+  const byId = id => stages.find(s => s.id === id);
+  assert.deepEqual(directory.modes(byId('10-12_adverse_environment')).map(m => [m.stage.id, m.label]),
+    [['10-12', 'Normal'], ['10-12_adverse_environment', 'Adverse']]);
+  assert.deepEqual(directory.modes(byId('0-1')).map(m => m.label), ['Normal', 'Challenge']);
+  assert.equal(directory.group(byId('10-12_adverse_environment')), '10');
+  assert.equal(directory.group(byId('0-1_challenge_mode')), '0');
+});
+
+test('"All stages" is in numerical order, each stage followed by its modes', () => {
+  const ids = directory.list('all', '').map(s => s.id);
+  assert.ok(ids.indexOf('0-2') < ids.indexOf('0-10'));
+  assert.equal(ids[ids.indexOf('0-1') + 1], '0-1_challenge_mode');
+  assert.ok(ids.indexOf('1-12') > 0 && ids.indexOf('1-12') < ids.indexOf('10-12'));
+});

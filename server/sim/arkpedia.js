@@ -343,6 +343,13 @@ export class StandardBattle extends Battle {
       if (String(legend?.key ?? '').includes('toxic') && legend.blackboard?.dynamic === 1) pollution.push([r, c]);
     }));
     this.mvpStagePollution = new Set(pollution.map(([r, c]) => `${r},${c}`));
+    // Tile blackboards (Tile.GetBBFloatOrDefault / Tile.AssignBlackboard): a mutable copy per tile, so a stage mechanic
+    // can read and assign them (Theresa's `lrccon_flag`).
+    this.tileBlackboards = new Map();
+    data.stage.geometry.tileGrid.forEach((row, r) => row.forEach((type, c) => {
+      const bb = data.stage.geometry.tileLegend[type]?.blackboard;
+      if (bb && typeof bb === 'object') this.tileBlackboards.set(`${r},${c}`, { ...bb });
+    }));
     for (const d of this.mvpStageDevices) {
       const spec = stageDeviceSpec(d)?.environment;
       if (spec) registerOriginiumPollution(this, { id: d, kind: 'tile', damage: spec.damage,

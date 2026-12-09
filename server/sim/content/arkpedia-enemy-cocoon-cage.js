@@ -16,11 +16,19 @@ export function cocoonCount(b) {
   return n;
 }
 export function hasCocoon(b, row, col) { return !!cocoonCages(b).get(keyOf(row, col))?.alive; }
-/** SummonEnemyWithRuntimeRoute + the lrccon_flag check: at most one cage per tile. */
+/** The tile's `lrccon_flag` (Tile.GetBBFloatOrDefault, default 0). The level presets it (14-21: the start and end tiles,
+ * the first cages' tiles, two high tiles); a cage placed on a tile sets it to 1, and only a cage's transport clears it.
+ * A cage that dies any other way leaves its tile flagged. */
+export function lrcconFlag(b, row, col) { return Number(b.tileBlackboards?.get(keyOf(row, col))?.lrccon_flag ?? 0) || 0; }
+export function setLrcconFlag(b, row, col, value) {
+  const boards = (b.tileBlackboards ??= new Map()), k = keyOf(row, col);
+  boards.set(k, { ...(boards.get(k) ?? {}), lrccon_flag: value });
+}
+/** SummonEnemyWithRuntimeRoute behind the `lrccon_flag` check (LE 0), then AssignBlackboard(lrccon_flag, 1). */
 export function summonCocoon(b, row, col) {
-  if (!b.grid.inRect(row, col) || hasCocoon(b, row, col)) return null;
+  if (!b.grid.inRect(row, col) || lrcconFlag(b, row, col) > 0 || hasCocoon(b, row, col)) return null;
   const cage = b.spawnEnemy(COCOON_CAGE, { pos: [row, col], countInTotal: false });
-  if (cage) cocoonCages(b).set(keyOf(row, col), cage);
+  if (cage) { cocoonCages(b).set(keyOf(row, col), cage); setLrcconFlag(b, row, col, 1); }
   return cage;
 }
 
@@ -64,7 +72,9 @@ export function cocoonCage(p) {
       const here = keyOf(...a.tile);
       if (cocoonCages(b).get(here) === e) cocoonCages(b).delete(here);
       if (c.reason !== 'killed') return;
-      // enemy_lrccon[transport]: to the defeating unit's tile if it is free; without a source, back on its own tile.
+      // enemy_lrccon[transport]: its own tile's flag is cleared, then a cage goes to the defeating unit's tile if that
+      // tile's flag allows it; without a source, back on its own tile.
+      setLrcconFlag(b, ...a.tile, 0);
       // PRTS: a source that can no longer be found (gone from the field) also leaves the cage on its own tile.
       const killer = c.killer;
       if (killer?.alive && killer.deployed && !killer.hidden) summonCocoon(b, ...tileOf(killer));

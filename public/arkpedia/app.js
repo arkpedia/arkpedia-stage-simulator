@@ -299,6 +299,17 @@ function setEditor(open, focus) {
     (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 }
+/** Links between a stage and its harder modes (Normal, Challenge, Adverse, 6-star), like the toggle on the game's stage
+ * page. Nothing when the stage has no other mode. */
+function modeSwitch() {
+  const modes = missions.modes(activeStage);
+  if (modes.length < 2) return '';
+  return `<nav class="stage-modes" aria-label="Difficulty">${modes.map(({ stage, label }) => stage === activeStage
+    ? `<span class="stage-mode" aria-current="page">${escape(label)}</span>`
+    : stage.availability === 'blocked'
+      ? `<span class="stage-mode unavailable" title="Not available in the simulator yet">${escape(label)}</span>`
+      : `<a class="stage-mode" href="${escape(stageHref(stage))}">${escape(label)}</a>`).join('')}</nav>`;
+}
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
   const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
@@ -306,7 +317,7 @@ function prep() {
   <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
   <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
   <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
-  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1></div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
+  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
   <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
   <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
@@ -666,6 +677,8 @@ async function start() {
     handle.onpointercancel = handle.onlostpointercapture = cancelAim;
     // Click placement remains available outside the picker; it never confirms facing.
     board.onpointerup = (e) => {
+      // A tap on the field closes the settings menu first, without also picking a tile.
+      if (!e.target.closest(".battle-settings, #settings") && closeBattleSettings()) return;
       if (pending || e.target.closest("button, .command, .battle-settings, .deployment-wrap, .damage-panel")) return;
       const tile = renderer.pickAt(e.clientX, e.clientY);
       if (tile) pick(tile.row, tile.col);
@@ -1714,10 +1727,20 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
+    if (closeBattleSettings({ focus: true })) return;
     cancelPlacement();
     drawHud();
   }
 });
+/** Closes the battle settings menu; true when it was open. */
+function closeBattleSettings({ focus = false } = {}) {
+  const menu = workspace?.querySelector("#battle-settings"), toggle = workspace?.querySelector("#settings");
+  if (!menu || menu.hidden) return false;
+  menu.hidden = true;
+  toggle?.setAttribute("aria-expanded", "false");
+  if (focus) toggle?.focus();
+  return true;
+}
 function isFocusActive() {
   return isBattleFocused({
     battle,

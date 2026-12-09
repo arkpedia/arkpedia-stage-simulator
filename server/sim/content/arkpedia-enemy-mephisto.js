@@ -3,7 +3,7 @@
 // the reviewed contract (shared/arkpedia/enemy-mephisto-features.js). He runs
 // through three native modes: Active, Dormant (Shield) and Rage.
 import { rebornAbility } from './arkpedia-enemy-forms.js';
-import { blinkToNextCheckpoint } from './arkpedia-enemy-awaken.js';
+import { blinkToNextCheckpoint, standsOnRouteEnd } from './arkpedia-enemy-awaken.js';
 import { auraSelectable } from '../targeting.js';
 
 export const TOXICITY = 'smephi_poison_trigger';
@@ -146,7 +146,13 @@ export function mephisto(p) {
       a.blinkLeft -= dt; a.healLeft -= dt;
       // Blink: hidden and protected, then he reappears at the next route checkpoint.
       if (a.hideUntil != null) {
-        if (b.time + 1e-9 >= a.hideUntil) { a.hideUntil = null; blinkToNextCheckpoint(e); b.removeBuff(e, HIDE_BUFF); e.profile.noAttack = false; }
+        if (b.time + 1e-9 >= a.hideUntil) {
+          a.hideUntil = null; blinkToNextCheckpoint(e); b.removeBuff(e, HIDE_BUFF); e.profile.noAttack = false;
+          // H8-3 and M8-8 put his last checkpoint on the Protection Objective: that blink takes him into it (2 Life
+          // Points on H8-3; on M8-8 letting him in is the clear without defeating him). He never walks, so the
+          // route's final leg is never walked: he enters here.
+          if (standsOnRouteEnd(e)) b.leak(e);
+        }
         return;
       }
       if (a.cast) { tickCast(b, e, a, dt); return; }

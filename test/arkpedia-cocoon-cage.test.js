@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {makeBattle,chessRec} from './helpers/battleHarness.js';
 import {ENEMY_RECORDS} from './helpers/enemyHarness.js';
 import {installEnemyFeatures} from '../server/sim/content/arkpedia-enemy-features.js';
-import {summonCocoon,cocoonCount,hasCocoon} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
+import {summonCocoon,cocoonCount,hasCocoon,lrcconFlag} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
 import {enemySupport,nativeComponents} from '../shared/arkpedia/enemy-support.js';
 import {cocoonCageNative} from '../shared/arkpedia/enemy-cocoon-cage-features.js';
 import native from '../data/arkpedia-enemy-native-abilities.json' with {type:'json'};
@@ -64,5 +64,9 @@ test('a defeated cage moves to the defeating unit\'s tile, or stays when its sou
  const second=summonCocoon(b,12,3);h.run(.4);assert.ok(locked(other));
  const third=summonCocoon(b,9,4);b.kill(third,other);
  assert.equal(cocoonCount(b),2,'the defeater already sits in a cage');assert.ok(second.alive);
+ // lrccon_flag: the transport clears the defeated cage's tile; a cage that leaves any other way keeps its tile flagged.
+ assert.equal(lrcconFlag(b,10,5),0,'cleared by the transport');assert.equal(lrcconFlag(b,9,4),0);
+ const fourth=summonCocoon(b,9,5);assert.ok(fourth);b._remove(fourth,'removed');assert.equal(fourth.alive,false);
+ assert.equal(lrcconFlag(b,9,5),1,'still flagged');assert.equal(summonCocoon(b,9,5),null,'no new cage on a flagged tile');
  assert.deepEqual(b.errors,[]);
 });

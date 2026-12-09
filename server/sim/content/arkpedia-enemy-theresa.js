@@ -2,7 +2,7 @@
 // Theresa (enemy_1554_lrtsia). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-theresa-features.js). Native modes: Default (form one), s1 (form
 // two), s2 (form three) and Reborn (the first revive). She never attacks or moves.
-import { summonCocoon, hasCocoon, cocoonCages, cocoonCount } from './arkpedia-enemy-cocoon-cage.js';
+import { summonCocoon, cocoonCages, cocoonCount, lrcconFlag } from './arkpedia-enemy-cocoon-cage.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
 const SOUL = 'enemy_1428_lrsoul', REVIVE = 'ab:lrtsiaRevive', FORM2 = 'enemy_lrtsia[p2_buff]', FORM3 = 'enemy_lrtsia[p3_invincable]';
@@ -13,11 +13,15 @@ const operator = u => live(u) && u.kind !== 'token' && u.kind !== 'device';
 const tileOf = u => [Math.round(u.y), Math.round(u.x)];
 const wrap = v => ((v % TAU) + TAU) % TAU;
 
-/** EnemyLrtsiaSummonEnemyOnSurroundTiles eligibility (PRTS): not a pit, special tile, undeployable high ground, a cage or an obstacle. */
+/** EnemyLrtsiaSummonEnemyOnSurroundTiles::Execute (decoded): Map.CheckTileValid (in bounds, not `tile_empty`), not a
+ * HoleTile, not high ground that cannot be built on, `lrccon_flag` <= 0, and no Roadblock (`trap_001_crate`, the node's
+ * `_forbiddenIds`) on the tile. Nothing else: start and end tiles are kept out by the level's preset flags, and other
+ * devices, operators and enemies on the tile do not stop it. */
 export function cocoonSpreadTile(b, row, col) {
-  if (!b.grid.inRect(row, col) || hasCocoon(b, row, col) || b.grid.isObstacle(row, col)) return false;
+  if (!b.grid.inRect(row, col) || lrcconFlag(b, row, col) > 0) return false;
   const t = b.grid.tile(row, col);
-  return t.key !== 'tile_hole' && !t.special && !(t.height === 'HIGH' && t.build === 'NONE');
+  if (t.key === 'tile_empty' || t.key === 'tile_hole' || (t.height === 'HIGH' && t.build === 'NONE')) return false;
+  return !b.units.some(u => u.alive && u.defId === 'trap_001_crate' && Math.round(u.y) === row && Math.round(u.x) === col);
 }
 /** Weave Cocoon: every cage spreads to its four neighbouring tiles. */
 export function spreadCocoons(b) {

@@ -18,6 +18,9 @@ function variant(stage) {
   if (stage.id.endsWith('_six_star')) return '6-star';
   return '';
 }
+const VARIANT_RANK = { '': 0, Challenge: 1, Adverse: 2, '6-star': 3 };
+/** The id of the stage a challenge, adverse or six-star variant is a mode of. */
+const baseId = stage => stage.id.replace(/_(?:challenge_mode|adverse_environment|six_star)$/, '');
 
 export function missionDirectory(stages, experimental) {
   const published = stages.filter(stage => experimental || !stage.testOnly);
@@ -27,12 +30,26 @@ export function missionDirectory(stages, experimental) {
   const chapters = [...new Set(story.map(episode))];
   const training = published.filter(stage => available(stage) && /^TR-\d+$/i.test(stage.code) && !variant(stage))
     .sort((a, b) => order.compare(a.code, b.code));
-  return {
+  // "All stages": story episodes first, in numerical order, each stage followed by its harder modes; the rest after.
+  const rank = stage => episode(stage) ?? Infinity;
+  const everything = [...published].sort((a, b) => (rank(a) - rank(b) || 0) || order.compare(a.code, b.code)
+    || order.compare(baseId(a), baseId(b)) || VARIANT_RANK[variant(a)] - VARIANT_RANK[variant(b)]);
+  const byBase = new Map();
+  for (const stage of published) byBase.set(baseId(stage), [...(byBase.get(baseId(stage)) ?? []), stage]);
+  const directory = {
     story, chapters, training, published,
     group(stage) {
       if (story.includes(stage)) return String(episode(stage));
       if (training.includes(stage)) return 'training';
+      // A harder mode belongs to the episode of the stage it is a mode of.
+      const base = published.find(s => s.id === baseId(stage));
+      if (base && base !== stage) { const g = directory.group(base); if (g !== 'all') return g; }
       return 'all';
+    },
+    /** The stage and its modes, in the order Normal, Challenge, Adverse, 6-star; each with its label. */
+    modes(stage) {
+      return (byBase.get(baseId(stage)) ?? [stage]).slice().sort((a, b) => VARIANT_RANK[variant(a)] - VARIANT_RANK[variant(b)])
+        .map(s => ({ stage: s, label: variant(s) || 'Normal' }));
     },
     list(group, search) {
       const query = search.trim().toLowerCase();
@@ -43,7 +60,7 @@ export function missionDirectory(stages, experimental) {
           return words.every(word => label.includes(word));
         });
       }
-      if (group === 'all') return published;
+      if (group === 'all') return everything;
       return group === 'training' ? training : story.filter(stage => episode(stage) === Number(group));
     },
     next(stage) {
@@ -51,6 +68,7 @@ export function missionDirectory(stages, experimental) {
       return index < 0 ? null : story[index + 1] ?? null;
     },
   };
+  return directory;
 }
 
 export function missionPicker(host, directory, active, href) {
@@ -64,10 +82,12 @@ export function missionPicker(host, directory, active, href) {
   const render = () => {
     const matches = directory.list(group, search.value);
     const items = matches.slice(0, limit);
-    if (!search.value && !items.includes(active) && matches.includes(active)) items.unshift(active);
+    // A harder mode is shown by its stage's row (the mode switch on the brief picks the mode).
+    const current = matches.includes(active) ? active : matches.find(s => s.id === baseId(active)) ?? active;
+    if (!search.value && !items.includes(current) && matches.includes(current)) items.unshift(current);
     list.innerHTML = items.map(s => {
       const detail = [s.name, variant(s), s.testOnly ? 'Test only' : '', s.availability === 'blocked' ? 'Unavailable' : ''].filter(Boolean).join(' · ');
-      return '<a class="mission-row" href="' + escapeHtml(href(s)) + '"' + (s.id === active.id ? ' aria-current="page"' : '') + '><b>' +
+      return '<a class="mission-row" href="' + escapeHtml(href(s)) + '"' + (s === current ? ' aria-current="page"' : '') + '><b>' +
         escapeHtml(s.code) + '</b><span>' + escapeHtml(detail) + '</span></a>';
     }).join('');
     if (!items.length) list.innerHTML = '<p class="mission-empty">No matching stages.</p>';

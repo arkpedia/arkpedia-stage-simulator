@@ -11,6 +11,19 @@ const DIRS = { L: [-1, 0], R: [1, 0], U: [0, 1], D: [0, -1] };
 const groundAllies = (b, e) => b.allies(null, { includeTargetableDevices: true }).filter(u => areaSelectable(e, u) && !u.isFlying);
 
 /** Move to the next MOVE checkpoint of her route (BlinkNode `_toNextCheckpoint`); false when none remains. */
+/** True when only the route's final leg is left and the unit already stands on its tile: a blink has put it on its exit. */
+export function standsOnRouteEnd(e) {
+  const R = e.route;
+  if (!R || !Array.isArray(R.legs)) return false;
+  const at = L => Math.round(e.x) === L.c && Math.round(e.y) === L.r;
+  for (let i = Math.max(0, R.legIdx); i < R.legs.length; i++) {
+    const L = R.legs[i];
+    if (L.t !== 'move') continue;
+    return L.final === true && at(L);
+  }
+  return false;
+}
+
 export function blinkToNextCheckpoint(e) {
   const R = e.route;
   if (!R || !Array.isArray(R.legs)) return false;
