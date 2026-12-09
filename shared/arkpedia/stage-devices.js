@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { alladyNativeReviewed } from './stage-allerdale.js';
 import { carapaceNativeReviewed } from './stage-carapaces.js';
+import { netherseaNativeReviewed } from './stage-nethersea.js';
 import { twigsNativeReviewed } from './stage-twigs.js';
 import { powerArmorDeviceNativeReviewed } from './stage-power-armor.js';
 import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativeReviewed } from './stage-magic-circuit.js';
@@ -37,6 +38,9 @@ import { swordBearerNativeReviewed } from './stage-sword-bearer.js';
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
 export const STAGE_DEVICES = Object.freeze({
+  // The Brand controllers sit off the battlefield (0,0) and are no units; the stage's `nethersea` program owns the
+  // tiles, the controllers' skill and their two talents (stage-nethersea.js). Hidden controllers never spawn.
+  'Nethersea Brand': Object.freeze({ keys: Object.freeze(['trap_061_creep']), netherseaBrand: true }),
   'Excrescent Carapace': Object.freeze({ keys: Object.freeze(['trap_156_dsshell']), carapace: true, staticLevelReview: true, maxLevel: 30 }),
   "'Twigs That Crave'": Object.freeze({keys:Object.freeze(['trap_086_larva']),twigs:true,scheduled:true,staticLevelReview:true,maxLevel:30}),
   'R-31 Heavy Power Armor': Object.freeze({keys:Object.freeze(['trap_075_bgarmn']),powerArmor:true,staticLevelReview:true,maxLevel:30}),
@@ -280,6 +284,7 @@ export function stageDeviceSpec(device) {
       // A Loading Point a Bloodcalling Altar's ActiveOutset reveals on the Altar's tile.
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
     || spec.carapace && !carapaceNativeReviewed()
+    || spec.netherseaBrand && !netherseaNativeReviewed()
     || spec.twigs && !twigsNativeReviewed()
     || spec.powerArmor && !powerArmorDeviceNativeReviewed(device.key)
     || spec.reward && !rewardDeviceNativeReviewed(device.key)

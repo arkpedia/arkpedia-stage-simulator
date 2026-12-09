@@ -810,7 +810,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     ability: r=>isFamigliaLimo(r)?FAMIGLIA_LIMO_DEATH:isFamigliaBasic(r)?FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].ability:({ kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['DeathRattle.enemy_key'], cnt: 1 }) }),
     dependsOn: r => isFamigliaLimo(r)?[famigliaLimoChild(r)]:[r.talents.bbStr['DeathRattle.enemy_key']].filter(Boolean),
     nativeClaim:(p,n)=>n.enemy_1281_sgcar||n.enemy_1281_sgcar_2?{active:1}:FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].nativeClaim(p,n),note: 'source-gated death SP or named crew spawn', explains:(value,r)=>isFamigliaLimo(r)?famigliaLimoExplains(value,r):isFamigliaBasic(r)?FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].explains(value,r):/will continue battle after the vehicle is destroyed$/.test(value) },
-  'talent:Drown': { covers: r => sig(r, 'Drown', ['damage']) && r.abilities.some(a => /^Quickly loses HP while under the effects of 'Erosion'$/.test(a.text)),
+  'talent:Drown': { stageMultipliers: { 'Drown.damage': v => Number.isFinite(v) && v >= 0 }, covers: r => sig(r, 'Drown', ['damage']) && r.abilities.some(a => /^Quickly loses HP while under the effects of 'Erosion'$/.test(a.text)),
     ability: { kind: 'drown', params: r => ({ damage: r.talents.bb['Drown.damage'] }) },
     note: 'takes Drown.damage True damage per second while Erosion is active', explains: /^Quickly loses HP while under the effects of 'Erosion'$/ },
   'skill:stuncombat': { covers: (r, nat) => crusherPrefab(r) ? isDefenseCrusher(r, nat)
@@ -979,7 +979,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   'ability:Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby.': {
     covers: r => r.abilities.some(a => a.text === 'Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby.'),
     note: 'the bomb stop is talent:BmbcarBuff (enemy-bomb-features.js)', explains: /^Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby\.$/ },
-  'talent:Summon': { covers: r => (sig(r, 'Summon', ['cnt', 'enemy_key']) || sig(r, 'Summon', ['attack_speed', 'cnt', 'duration', 'enemy_key']))
+  'talent:Summon': { stageAdditions: { 'Summon.cnt': v => Number.isSafeInteger(v) && v > 0 && v <= 20 }, covers: r => (sig(r, 'Summon', ['cnt', 'enemy_key']) || sig(r, 'Summon', ['attack_speed', 'cnt', 'duration', 'enemy_key']))
       && r.abilities.some(a => a.text === 'Leaves behind <Blood Amber> when defeated.' || a.text === 'Leaves behind 2 <Blood Amber> when defeated.'),
     ability: { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Summon.enemy_key'], cnt: r.talents.bb['Summon.cnt'] }) },
     note: 'leaves the reviewed child on death', dependsOn: r => [r.talents.bbStr['Summon.enemy_key']].filter(Boolean),
@@ -1421,7 +1421,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   ...FIRELIGHT_SPECOPS_FEATURES,
   'talent:Aura': EBLANA_AURA_FEATURE,
   'talent:aura': {
-    stageMultipliers: { 'aura.enemy_dsuply_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0 },
+    stageMultipliers: { 'aura.enemy_dsuply_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0, 'aura.enemy_dsuply_2_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0,
+      'aura.ep_damage_ratio': v => Number.isFinite(v) && v >= 0 },
     covers: (r, n) => isManfred(r) ? manfredNative(r, n) : isFlamechaser(r) ? flamechaserNative(r, n) : isSwampRover(r) ? swampRoverNative(r, n) : r.abilities.some(a => a.text === ASV_TEXT) ? !!asvAura(r)
       : sig(r, 'aura', ['atk', 'max_valid_stack_cnt']) && r.abilities.some(a => a.text === HATEDRINKER_TEXT),
     ability: r => isManfred(r) ? null : isFlamechaser(r) ? FLAMECHASER_AURA : isSwampRover(r) ? SWAMP_ROVER_AURA : { kind: 'aura', params: r => r.abilities.some(a => a.text === ASV_TEXT)

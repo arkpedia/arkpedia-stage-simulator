@@ -52,6 +52,15 @@ export function selectStaticDeviceInstances(devices, level, rules = {}) {
       if (!free.length || free.some(p => !p.alias)) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
       candidates.splice(0, candidates.length, free[0]);
     }
+    // RI-EX-4 places two identical Giant Mushrooms on one tile (the device export lists both). Interchangeable
+    // instances that no action or toggle names are paired in original order.
+    const plain = ({ alias, ...rest }) => JSON.stringify(rest);
+    if (candidates.length > 1 && candidates.every(p => p.alias && plain(p) === plain(candidates[0])
+      && !Object.hasOwn(toggles, p.alias) && !actions.some(a => a.key === p.alias))) {
+      const free = candidates.filter(p => !matched.has(p));
+      if (!free.length) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
+      candidates.splice(0, candidates.length, free[0]);
+    }
     if (candidates.length !== 1 || matched.has(candidates[0])) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = candidates[0]; matched.add(p);
     const base = stageDeviceSpec({ ...d, hidden: false }), scheduled = base?.scheduled;
@@ -171,6 +180,9 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
   for (const d of reviewed) {
     const matching = all.filter(p => p.inst?.characterKey === d.key && p.position?.row === d.row && p.position?.col === d.col
       && (!stageDeviceSpec(d)?.guard || p.alias === d.alias));
+    // Interchangeable duplicates on one tile (RI-EX-4's two Giant Mushrooms) validate as one instance.
+    const plain = ({ alias, ...rest }) => JSON.stringify(rest);
+    if (matching.length > 1 && matching.every(p => p.alias && plain(p) === plain(matching[0]))) matching.splice(1);
     if (matching.length !== 1) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = matching[0];
     const spec = stageDeviceSpec(d), instanced = spec.demolitionBlast || spec.placedAltar || spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;

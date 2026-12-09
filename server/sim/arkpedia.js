@@ -52,6 +52,7 @@ import { installHuiMingTiles } from './content/arkpedia-hui-ming-tiles.js';
 import { validateHuiMingProgram } from '../../shared/arkpedia/stage-hui-ming.js';
 import { StageMire } from './content/arkpedia-stage-mire.js';
 import { StageWater } from './content/arkpedia-stage-water.js';
+import { StageNethersea } from './content/arkpedia-stage-nethersea.js';
 import { configureStageObstacle } from './content/arkpedia-stage-obstacles.js';
 import { sceneryDefinition, alladyDefinition } from '../../shared/arkpedia/device-runtime.js';
 import { installAllerdaleGuard } from './content/arkpedia-stage-allerdale.js';
@@ -393,6 +394,7 @@ export class StandardBattle extends Battle {
     if (data.stage.huiMing) { const p = validateHuiMingProgram(data.stage.huiMing); installHuiMingTiles(this, { marks: p.marks, switches: p.switches, interval: p.scanInterval }); }
     this.stageMire = data.stage.mire ? new StageMire(this, data.stage.mire) : null;
     this.stageWater = data.stage.water ? new StageWater(this, data.stage.water) : null;
+    this.stageNethersea = data.stage.nethersea ? new StageNethersea(this, data.stage.nethersea) : null;
     this.unitLimit = config.unit_limit;
     this.regularMapSize = Object.freeze({ rows: data.stage.geometry.rows, cols: data.stage.geometry.cols });
     this.mapTags = Object.freeze([...(data.stage.mapTags ?? [])]);

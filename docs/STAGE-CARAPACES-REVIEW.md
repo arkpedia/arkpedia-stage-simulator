@@ -28,9 +28,8 @@ other deployment locks or permanent squad removal. Overlap events appear in
 stage outcomes as dsshell_overlapped.
 
 The original .5-second Nethersea Brand removal action is retained and wired to
-the future Nethersea controller's clearTile interface. Brand propagation and
-its controller remain separate unimplemented stage capabilities; this adapter
-does not manufacture their state or grant admission to those stages. Exact
+the Nethersea controller's clearTile interface (docs/STAGE-NETHERSEA-REVIEW.md), which owns Brand
+propagation and its controller; this adapter does not manufacture their state. Exact
 compiled ordering, additive card-attribute buckets, host geometry and original
 client-frame parity are not certified.
 

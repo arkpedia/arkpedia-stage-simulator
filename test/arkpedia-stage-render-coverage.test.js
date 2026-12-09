@@ -31,6 +31,9 @@ const UNDESCRIBED_TILES = {
   tile_wooden_wall: 'plain high ground with a wooden skin in the game',
   tile_pollution_roadf: 'the chapter 16 pollution overlay covers it (renderer, stageMainline16)',
   tile_deepwater: 'drawn in the water colour',
+  // The game's tileInfo has no entry for the Brand tiles.
+  tile_creep: 'the Nethersea Brand overlay marks Brand and dormant tiles (renderer, stageNethersea)',
+  tile_creepf: 'the Nethersea Brand overlay marks Brand and dormant tiles (renderer, stageNethersea)',
 };
 
 test('a tile is coloured by whether it takes an operator, not by its name', () => {

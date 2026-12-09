@@ -23,6 +23,7 @@ import { hasHuiMingTiles } from '../../shared/arkpedia/stage-hui-ming.js';
 import { REED_TILE_KEYS } from '../../shared/arkpedia/stage-reeds.js';
 import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
+import { prepareStageNethersea } from './stage-nethersea.mjs';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
 import { stageCardMultiplier } from '../../shared/arkpedia/stage-card-rules.js';
 import { stageDeviceAttributes } from '../../shared/arkpedia/stage-character-attributes.js';
@@ -110,7 +111,7 @@ export function variationStageSource(source, parent) {
 /** Compile one stage without mutating inputs or writing files. Unsupported content
  * fails before an addition can reach the catalogue. */
 export function compileStage({ source, geometry: inputGeometry, playback = {}, mvp, records, support,
-  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
+  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, nethersea = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
   for (const key of ['code', 'name']) if (typeof source[key] !== 'string' || !source[key].trim())
     throw Error(`Missing stage ${key}`);
   const compiledRules = compileStageRules(source, rules);
@@ -122,6 +123,15 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   if (hasHuiMingTiles(inputGeometry) !== !!huiMing) throw Error(huiMing ? 'Hui-Ming tile program has no matching terrain' : 'Missing reviewed Hui-Ming tile program');
   if ((devices.some(d => d.key === 'trap_098_mire') || inputGeometry.tileLegend.some(t => t.key === 'tile_mire')) && !mire) throw Error('Missing original Mire controller program');
   if (devices.some(d => d.key === 'trap_042_tidectrl') && !water) throw Error('Missing original water controller program');
+  if ((devices.some(d => d.key === 'trap_061_creep') || inputGeometry.tileLegend.some(t => ['tile_creep', 'tile_creepf'].includes(t.key))) && !nethersea)
+    throw Error('Missing original Nethersea Brand program');
+  for (const [key, mul] of Object.entries(compiledRules?.deviceSkillMul ?? {})) {
+    if (key !== 'trap_042_tidectrl' || !water) throw Error(`Unsupported device skill-parameter target: ${key}`);
+    // Rune ApplyChangesToBlackboardMul scales the skill's final blackboard; aspd is stored ×100, moveMul as the ratio.
+    water = { ...water, damage: water.damage * (mul['sea_drown[enemy].damage'] ?? 1),
+      aspd: water.aspd * (mul['sea_drown[enemy].attack_speed'] ?? 1), moveMul: water.moveMul * (mul['sea_drown[enemy].move_speed'] ?? 1) };
+    if (!(water.moveMul > 0)) throw Error('Invalid permanent water values');
+  }
   if (devices.some(d => stageDeviceSpec(d)?.scheduled) && !waveProgram) throw Error('Scheduled devices require the original wave program');
   environment = [...new Map([...environment, ...Object.values(compiledRules?.environmentOverrides ?? {})].map(e => [e.kind, e])).values()];
   if (devices.some(d => stageDeviceSpec(d)?.gasController) && !environment.some(e => e.kind === 'legion_mode_enemy_boost'))
@@ -225,6 +235,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     rules: compiledRules ?? undefined,
     ...(mode ? { mode } : {}),
     ...(water ? { water } : {}),
+    ...(nethersea ? { nethersea } : {}),
     ...(mire ? { mire } : {}),
     ...(reeds ? { reeds } : {}),
     ...(huiMing ? { huiMing } : {}),
@@ -469,7 +480,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { huiMing } = await prepareStageHuiMing({ root, geometry });
   const { mire } = await prepareStageMire({ root, rules, geometry, devices });
   const { water } = await prepareStageWater({ root, rules, geometry, devices });
-  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
+  const { nethersea } = await prepareStageNethersea({ root, rules, geometry, devices });
+  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, nethersea, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
   await writeFile(args.out, JSON.stringify(stage, null, 1) + '\n');
   console.log(`Built ${stage.code}: ${stage.geometry.rows}x${stage.geometry.cols}, ${stage.geometry.waves.length} waves, ${Object.keys(stage.enemies).length} enemies -> ${args.out}`);
 }

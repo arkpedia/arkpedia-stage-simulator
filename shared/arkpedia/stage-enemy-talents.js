@@ -82,14 +82,19 @@ export function applyStageEnemySkillMultipliers(record, skills = {}) {
   const result = structuredClone(record);
   const features = recordFeatureIds(record).map(id => enemyFeature(id)).filter(Boolean);
   for (const [name, values] of Object.entries(skills)) {
-    const matches = result.skills.filter(s => s.prefabKey === name);
-    if (matches.length !== 1) throw Error(`Missing or ambiguous enemy skill: ${record.key}.${name}`);
+    // '*': a rune key without a skill name applies to every skill blackboard that carries the key (at least one).
+    const matches = name === '*' ? null : result.skills.filter(s => s.prefabKey === name);
+    if (matches && matches.length !== 1) throw Error(`Missing or ambiguous enemy skill: ${record.key}.${name}`);
     for (const [key, scale] of Object.entries(values)) {
-      const validators = features.map(f => f.stageSkillMultipliers?.[name]?.[key]).filter(Boolean);
-      const before = matches[0].bb[key], value = before * scale;
-      if (!validators.length || !Number.isFinite(before) || !Number.isFinite(scale) || scale <= 0
-        || !validators.every(check => check(value))) throw Error(`Unsupported enemy skill multiplier: ${record.key}.${name}.${key}`);
-      matches[0].bb[key] = value;
+      const owners = matches ?? result.skills.filter(s => Object.hasOwn(s.bb, key));
+      if (!owners.length) throw Error(`Missing enemy skill parameter: ${record.key}.${key}`);
+      for (const skill of owners) {
+        const validators = features.map(f => f.stageSkillMultipliers?.[skill.prefabKey]?.[key]).filter(Boolean);
+        const before = skill.bb[key], value = before * scale;
+        if (!validators.length || !Number.isFinite(before) || !Number.isFinite(scale) || scale <= 0
+          || !validators.every(check => check(value))) throw Error(`Unsupported enemy skill multiplier: ${record.key}.${skill.prefabKey}.${key}`);
+        skill.bb[key] = value;
+      }
     }
   }
   return result;

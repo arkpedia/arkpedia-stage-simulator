@@ -22,7 +22,7 @@ The runtime is `server/sim/content/arkpedia-enemy-nethersea.js`, with the kinds 
 - `talent:Attack` covers the Spewer;
 - `talent:Evade` covers the Predator.
 
-**Nethersea Brand.** The data marks it with `buff_creep[tile]`. Here it means standing on a `tile_creep` or `tile_creepf` tile, the Brand tiles the carapace stages already read.
+**Nethersea Brand.** The data marks it with `buff_creep[tile]`. Here it means standing on a Brand-mode `tile_creep` or `tile_creepf` tile (docs/STAGE-NETHERSEA-REVIEW.md; on a stage without a Brand program, any such tile), the Brand tiles the carapace stages already read.
 
 ## Nervous Impairment (both)
 

@@ -35,6 +35,7 @@ import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
 import { INK_SYSTEM, INK_CHARACTERS, INK_THIEVES, INK_CONTRACT_BRANCH, compileInkRule } from './stage-ink.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
+const TIDE_SKILL_KEYS = Object.freeze(['sea_drown[enemy].damage', 'sea_drown[enemy].attack_speed', 'sea_drown[enemy].move_speed']);
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
 /** A replacement applies once to the original wave identity, never recursively. */
@@ -82,7 +83,7 @@ export function compileStageRules(source, receipt) {
     || !(Array.isArray(receipt.runes) || (!challenge && receipt.runes === null))
     || ((challenge || sixStar) && !receipt.runes?.length))
     throw Error('Invalid or incompatible variant rule receipt');
-  const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, enemyReplacements = {};
+  const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, deviceSkillMul = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
   let swordBearer = null;
   const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false, inkPrint = null;
@@ -376,6 +377,17 @@ export function compileStageRules(source, receipt) {
       if (active) { const add = deviceSkillAdd[target.valueStr] ??= {}; add.damage = (add.damage ?? 0) + amount.value; }
       continue;
     }
+    // DC-3 Challenge: the Tide Controller's deep-water buff values × value (sea_drown[enemy].damage × 0). The rune's
+    // char filter names the device; the multiplied keys are the ones its skill blackboard carries (stage-water.mjs).
+    if (rune.key === 'char_skill_blackb_mul' && rune.professionMask === 1023 && ['ALL', 3].includes(rune.buildableMask)) {
+      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), values = entries.filter(x => x !== target);
+      if (target?.value !== 0 || target.valueStr !== 'trap_042_tidectrl' || !values.length
+        || new Set(values.map(x => x.key)).size !== values.length
+        || values.some(x => !TIDE_SKILL_KEYS.includes(x.key) || !Number.isFinite(x.value) || x.value < 0 || x.valueStr))
+        throw Error('Unsupported device skill-parameter rule');
+      if (active) { const mul = deviceSkillMul[target.valueStr] ??= {}; for (const x of values) mul[x.key] = (mul[x.key] ?? 1) * x.value; }
+      continue;
+    }
     if (rune.key === 'char_skill_cd_mul') {
       const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), scale = entries.find(x => x.key === 'scale');
       const validScale = scale && Number.isFinite(scale.value) && scale.value > 0 && !scale.valueStr;
@@ -395,8 +407,11 @@ export function compileStageRules(source, receipt) {
     // character selector. Their enemy IDs remain the explicit target selector.
     // Six-star 15-9 writes its four blocked tiles with a Caster selector. The stage's own text (stage_table: "4
     // positions on the field cannot hold ally units") and PRTS give no class, so the selector is read as unused.
+    // An enemy rune's profession/buildable masks are character filters: Rune.Verify(enemy, enemyData) reads only the
+    // enemy filters (DV-S-1 carries 895, every class but tokens, on its enemy_attribute_mul).
     const unusedCharacterMask = (rune.key === 'enemy_attribute_mul'
-      && ['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask))
+      && (['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask)
+        || Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask)))
       || (rune.key === 'global_forbid_location' && rune.difficultyMask === 'SIX_STAR'
         && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask));
     // A players'-side contract buff carries its own class mask; its branch below checks it.
@@ -614,8 +629,10 @@ export function compileStageRules(source, receipt) {
       const values = {}, selectors = {};
       for (const entry of rune.blackboard ?? []) {
         if (['enemy', 'skill'].includes(entry.key)) {
-          const pattern = entry.key === 'enemy' ? /^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/ : /^[a-zA-Z][a-zA-Z0-9_]*$/;
-          if (Object.hasOwn(selectors, entry.key) || entry.value !== 0 || !pattern.test(entry.valueStr ?? ''))
+          // A `skill` list ("Blink|Blink2") filters by prefab key; an empty one (BP-EX-8) is no filter (RuneData.InitIfNot).
+          const pattern = entry.key === 'enemy' ? /^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/ : /^[a-zA-Z][a-zA-Z0-9_]*(?:\|[a-zA-Z][a-zA-Z0-9_]*)*$/;
+          if (Object.hasOwn(selectors, entry.key) || entry.value !== 0
+            || !(entry.key === 'skill' && entry.valueStr == null || pattern.test(entry.valueStr ?? '')))
             throw Error('Invalid enemy skill selector');
           selectors[entry.key] = entry.valueStr;
         } else {
@@ -625,12 +642,16 @@ export function compileStageRules(source, receipt) {
         }
       }
       if (!selectors.enemy || !Object.keys(values).length) throw Error('Incomplete enemy skill multiplier');
-      // Without a `skill` selector each key names its skill itself ("PetrifiedRay.atk_scale", 9-19 Challenge).
-      const scoped = selectors.skill ? Object.entries(values).map(([key, value]) => [selectors.skill, key, value])
+      // A bare key ("sp", TB-8 Challenge) is every skill blackboard of the enemy that carries it ('*',
+      // stage-enemy-talents.js; BasicEnemySkillRune.DoPreprocessEnemy decoded). Without a `skill` selector a dotted key
+      // is read as Skill.key ("PetrifiedRay.atk_scale", 9-19 Challenge, whose condition text promises stronger skills).
+      // The decoded rune would look the whole string up as a literal key and find none; a hotfix is assumed to cover it
+      // (docs/STAGE-RULES-BATCH8-REVIEW.md).
+      const scoped = selectors.skill ? selectors.skill.split('|').flatMap(skill => Object.entries(values).map(([key, value]) => [skill, key, value]))
         : Object.entries(values).map(([key, value]) => {
           const m = /^([a-zA-Z][a-zA-Z0-9_]*)\.(.+)$/.exec(key);
-          if (!m) throw Error('Incomplete enemy skill multiplier');
-          return [m[1], m[2], value];
+          if (!m && !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)) throw Error('Incomplete enemy skill multiplier');
+          return m ? [m[1], m[2], value] : ['*', key, value];
         });
       const ids = selectors.enemy.split('|');
       if (new Set(ids).size !== ids.length) throw Error('Duplicate enemy skill target');
@@ -833,6 +854,7 @@ export function compileStageRules(source, receipt) {
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),
     ...(Object.keys(deviceSkillAdd).length ? { deviceSkillAdd } : {}),
+    ...(Object.keys(deviceSkillMul).length ? { deviceSkillMul } : {}),
     ...(Object.keys(enemyReplacements).length ? { enemyReplacements } : {}),
     ...(Object.keys(enemyDynamicAbilities).length ? { enemyDynamicAbilities } : {}),
     ...(Object.keys(enemyScopedAdd).length ? { enemyScopedAdd } : {}),

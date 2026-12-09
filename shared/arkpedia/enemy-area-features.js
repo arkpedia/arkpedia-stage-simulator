@@ -28,6 +28,7 @@ function demolitionist(r, nat) {
 }
 export const AREA_ENEMY_FEATURES = Object.freeze({
   'talent:aoe': {
+    stageMultipliers: { 'aoe.attack@bsthmr_range.atk_scale': v => Number.isFinite(v) && v >= 0 },
     covers: (r, n) => demolitionist(r, n) || r.prefabKey === 'enemy_1513_dekght' && knightNative(r, n),
     ability: r => r.prefabKey === 'enemy_1513_dekght' ? null : ({ kind: 'secondaryAreaAttack', params: r => ({ scale: r.talents.bb['aoe.attack@bsthmr_range.atk_scale'],
       shape: 'plus', radius: 1, type: 'phys', tag: 'demolitionSplash' }) }),

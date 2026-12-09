@@ -380,6 +380,13 @@ export class StageRenderer {
       // The Writing Knife (white) or a character card (black) while it is on its tile.
       for (const mark of ink.marks) polygon(mark.row, mark.col, mark.kind === 'knife' ? 0xffffff : 0x20242a, .6, 2, .28);
     }
+    // Nethersea Brand (arkpedia-stage-nethersea.js): deep teal on Brand tiles, brighter edge while a tile is still protected
+    // from spreading; dormant Brand tiles get a faint wash.
+    const brand = this.currentBattle?.stageNethersea;
+    for (const tile of brand?.tiles.values() ?? []) {
+      if (tile.mode === 1) polygon(tile.row, tile.col, 0x1f8a8a, .42, brand.protectedNow(tile) ? 2 : 1, .05);
+      else polygon(tile.row, tile.col, 0x3c6b73, .1, 0, .05);
+    }
     for (const tile of this.currentBattle?.stageReeds?.tiles.values() ?? []) {
       polygon(tile.row, tile.col, tile.mode === 1 ? 0xef6d38 : tile.mode === 2 ? 0x69b1c1 : 0x7b9a53,
         tile.mode === 1 ? .34 : .15, tile.mode === 1 ? 2 : 1, .06);

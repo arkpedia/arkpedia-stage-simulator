@@ -22,9 +22,12 @@ export class StageScenery {
         if (!spawnStageObstacle(b, d.row, d.col, spec)) throw Error(`Occupied ${spec.name} tile`);
         continue;
       }
+      const id = `stage-device:${d.key}:${d.row}:${d.col}`;
+      // RI-EX-4 lists two identical Giant Mushrooms on one tile. The prefab leaves no room for another character
+      // (_occupiedRemainingCharacterCnt 0), so the second is read as not placed (inferred, not traced natively).
+      if (this.entries.has(id)) continue;
       const unit = b.spawnDevice(d.key, d.row, d.col, { hp: spec.hp, def: spec.def, res: spec.res, blockCnt: spec.block, name: spec.name });
       if (!unit) throw Error('Occupied Mushroom tile');
-      const id = `stage-device:${d.key}:${d.row}:${d.col}`;
       unit.deploymentSlotCost = 0; unit.tags.add('tree'); unit.mem.stageDeviceId = id;
       this.stumps.set(`${d.row},${d.col}`, { row: d.row, col: d.col });
       unit.base.tauntLevel = spec.taunt; unit.markDirty();
