@@ -724,7 +724,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   ...SARKAZ_ALARM_FEATURES,
   ...CHARGE_ENEMY_FEATURES,
   // Handbook lines restating what the record's stats already model.
-  'ability:Flying unit.': { covers: r => r.stats.motion === 'FLY', note: 'motion FLY' },
+  'ability:Flying unit.': { covers: (r,n) => isBlocker(r)?blockerNative(r,n):r.abilities.some(a => a.text === 'Flying unit.'), ability: r=>isBlocker(r)?null:({ kind: 'hover', params: () => ({}) }), note: 'flying unit', explains: /^Flying unit\.$/ },
   'ability:Regenerates HP over time.': { covers: r => r.stats.hpRecoveryPerSec > 0, note: 'hpRecoveryPerSec' },
   // The engine's normal leak already removes `lpr` Life Points; this line only restates the record's stat.
   'ability:Drains 1 Life Point when entering the Objective Point': { covers: r => r.stats.lpr === 1, note: 'the engine drains lpr Life Points on a leak' },
@@ -856,12 +856,29 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
       && r.abilities.some(a => a.text === 'Deals area damage to Operators on the four cardinal tiles next to the primary target.'),
     ability: { kind: 'cardinalSplash', params: () => ({}) }, note: 'normal attack splashes the four cardinal neighbours of its target' },
   // The level's route places these enemies on the field; the record needs nothing more.
-  'ability:Able to land directly onto the battlefield.': { covers: () => true, note: 'the stage route starts at its landing tile' },
+  'ability:Able to land directly onto the battlefield.': {
+    covers: r => r.abilities.some(a => a.text === 'Able to land directly onto the battlefield.'),
+    note: 'Landing is the stage spawn placement', explains: /^Able to land directly onto the battlefield\.$/ },
   'ability:Can appear in the battlefield': { covers: () => true, note: 'the stage route starts on the field' },
-  // "Has a chance to dodge Physical attacks when not blocked": Physical dodge `prob` while unblocked.
-  'talent:Evade': { covers: r => sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked'),
-    ability: { kind: 'dodgeUnblocked', params: r => ({ prob: r.talents.bb['Evade.prob'] }) }, note: 'Physical dodge prob while unblocked',
-    explains: /^Has a chance to dodge Physical attacks when not blocked$/ },
+  // The Nethersea Predators' Evade is covered by their contract (enemy-nethersea-features.js).
+  'talent:Evade': { covers: (r, n) => {
+      if (isPredator(r)) return netherseaNative(r, n);
+      if (sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked')) return true;
+      if (sig(r, 'Evade', ['duration', 'prob']) && r.abilities.some(a => a.text === 'Initially has 100% Physical Dodge for a period of time')) return true;
+      return sig(r, 'Evade', ['duration', 'hp_ratio', 'prob'])
+        && r.abilities.some(a => a.text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time');
+    },
+    ability: r => isPredator(r) ? null : ({ kind: 'evade', params: r => {
+      const bb = r.talents.bb;
+      if (sig(r, 'Evade', ['prob'])) return { mode: 'unblocked', prob: bb['Evade.prob'] };
+      if (sig(r, 'Evade', ['duration', 'prob'])) return { mode: 'timed', prob: bb['Evade.prob'], duration: bb['Evade.duration'], silent: true };
+      return { mode: 'low', prob: bb['Evade.prob'], duration: bb['Evade.duration'], ratio: bb['Evade.hp_ratio'], silent: true };
+    } }),
+    stageMultipliers: { 'Evade.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
+    note: 'physical dodge: unblocked, initial timed, or first low-HP', explains: (text, r) => (isPredator(r) && NETHERSEA_EXPLAINS(text, r))
+      || text === 'Has a chance to dodge Physical attacks when not blocked'
+      || text === 'Initially has 100% Physical Dodge for a period of time'
+      || text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time' },
   // 持续损失生命: `damage` HP lost every second (PRTS "自身每秒损失生命值").
   'talent:periodic_damage': { covers: r => sig(r, 'periodic_damage', ['damage']), ability: { kind: 'periodicLoss', params: r => ({ amount: r.talents.bb['periodic_damage.damage'] }) },
     stageMultipliers: { 'periodic_damage.damage': value => Number.isFinite(value) && value >= 0 },
@@ -1079,7 +1096,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     ability: r => isRadioactiveSlug(r)?RADIOACTIVE_FEATURES['talent:Boom'].ability:isExhaustedFlame(r) ? EXHAUSTED_FLAME_ABILITY : isFlamecaller(r) ? FLAMECALLER_ABILITY : null,
     stageAdditions: RADIOACTIVE_FEATURES['talent:Boom'].stageAdditions,
     nativeClaim: (_p,n) => n.enemy_1294_duchns ? {active:2} : {},
-    note: 'death blast is attached by the handbook-line feature',
     note: 'death blast, pollution and a storm boost when consumed',
     explains: text => RADIOACTIVE_FEATURES['talent:Boom'].explains(text)||FLAMECALLER_TEXT.includes(text) || text === 'Upon death, deals Physical damage in an area and causes Originium pollution.'
       || text === 'Increases the strength of an Active Originium Storm when consumed by it.' },
@@ -1132,7 +1148,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     note: 'one non-silenceable 3x3 Arts projectile, applying the source Cold duration; no post-cast movement bonus',
     explains: text => text === 'Can launch a warhead to deal AoE Arts damage and apply the <$ba.cold>Cold</> effect to targets' },
   // Flying text shared by several records.
-  'ability:Flying unit.': { covers: (r,n) => isBlocker(r)?blockerNative(r,n):r.abilities.some(a => a.text === 'Flying unit.'), ability: r=>isBlocker(r)?null:({ kind: 'hover', params: () => ({}) }), note: 'flying unit', explains: /^Flying unit\.$/ },
   // Recon drone: invisible, self-draining, and its attacks charge the artillery (charge state is inert without the device).
   'ability:<$ba.invisible>Invisible</>, gradually loses HP over time': {
     covers: r => r.abilities.some(a => a.text === '<$ba.invisible>Invisible</>, gradually loses HP over time'),
@@ -1308,9 +1323,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
       || text === 'When Inspired, gains Movement Speed.'
       || text === 'When Inspired, gains greatly increased ATK.' || text === 'When Inspired, gains massively increased ATK.'
       || text === 'When Inspired, gains greatly increased ASPD.' },
-  'ability:Able to land directly onto the battlefield.': {
-    covers: r => r.abilities.some(a => a.text === 'Able to land directly onto the battlefield.'),
-    note: 'Landing is the stage spawn placement', explains: /^Able to land directly onto the battlefield\.$/ },
   // Active Originium Storm: a growing storm aura that damages and slows SP recovery.
   'talent:StormAura': { stageSpInitialization: (r, sp) => r.key === 'enemy_1420_lrmm' && r.skills.length === 0
       && sp.spType === 'INCREASE_WITH_TIME' && sp.maxSp === 0 && sp.initSp === 0 && sp.increment === 1,
@@ -1366,25 +1378,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     note: 'ATK +atk per attack, capped, cleared by negative statuses',
     explains: /^Gains increased ATK with each attack \(up to a limit\); when affected by certain <\$ba\.debuff>Negative Statuses<\/>, these stacks will be lost$/ },
   // Evade: dodge while unblocked, an initial timed dodge, or a one-time low-HP dodge.
-  // The Nethersea Predators' Evade is covered by their contract (enemy-nethersea-features.js).
-  'talent:Evade': { covers: (r, n) => {
-      if (isPredator(r)) return netherseaNative(r, n);
-      if (sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked')) return true;
-      if (sig(r, 'Evade', ['duration', 'prob']) && r.abilities.some(a => a.text === 'Initially has 100% Physical Dodge for a period of time')) return true;
-      return sig(r, 'Evade', ['duration', 'hp_ratio', 'prob'])
-        && r.abilities.some(a => a.text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time');
-    },
-    ability: r => isPredator(r) ? null : ({ kind: 'evade', params: r => {
-      const bb = r.talents.bb;
-      if (sig(r, 'Evade', ['prob'])) return { mode: 'unblocked', prob: bb['Evade.prob'] };
-      if (sig(r, 'Evade', ['duration', 'prob'])) return { mode: 'timed', prob: bb['Evade.prob'], duration: bb['Evade.duration'], silent: true };
-      return { mode: 'low', prob: bb['Evade.prob'], duration: bb['Evade.duration'], ratio: bb['Evade.hp_ratio'], silent: true };
-    } }),
-    stageMultipliers: { 'Evade.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
-    note: 'physical dodge: unblocked, initial timed, or first low-HP', explains: (text, r) => (isPredator(r) && NETHERSEA_EXPLAINS(text, r))
-      || text === 'Has a chance to dodge Physical attacks when not blocked'
-      || text === 'Initially has 100% Physical Dodge for a period of time'
-      || text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time' },
   // Rhine Defense: a one-hit Physical/Arts shield.
   'talent:Shield': { covers: (r, n) => isAbnormalSlug(r) ? SLUG_BARRIER.covers(r, n) : isManfred(r) ? manfredNative(r, n) : sig(r, 'Shield', ['block_damage_cnt', 'max_block_damage_cnt'])
       && r.abilities.some(a => a.text === 'Blocks 1 instance of Physical or Arts damage'),
@@ -1542,30 +1535,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   'talent:enhance': { covers: (r, nat) => isJesselton(r) ? jesseltonNative(r,nat) : sig(r, 'enhance', ['atk', 'attack_speed', 'max_stack_cnt']) && isAllyDeathEnhance(r, nat),
     ability: r => isJesselton(r) ? JESSELTON_ABILITY : { kind: 'allyDeathStacks', params: r => ({ atk: r.talents.bb['enhance.atk'], aspd: r.talents.bb['enhance.attack_speed'], max: r.talents.bb['enhance.max_stack_cnt'] }) },
     note: 'reviewed form enhancement or stacks ATK/ASPD per enemy-side death', explains: (text,r) => isJesselton(r) ? jesseltonExplains(text) : /^Each time an enemy is defeated, gains ATK and ASPD, stacking up to 10 times\.$/.test(text) },
-  'ability:First Form': { covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan' && (sig(r, 'Reborn', ['duration', 'location', 'reborn_invincible.duration']) || sig(r, 'Reborn', ['location'])) && r.skills.some(x => x.prefabKey === 'SummonBmbmot'),
-    // A form boss's forms belong to its own contract, which also claims its skill wrappers.
-    ability: r => formBoss(r) ? null : { kind: 'pancho', params: () => ({}) }, nativeClaim: (_p, n) => FORM_BOSS_ROOTS.some(k => n[k]) ? {} : { wrappers: 5 },
-    note: 'Pancho: two forms, summons, water cannon, burst shot, whirlwind and form-two stats' },
-  'ability:Summons <Kites> and <Pancho\'s Explosive Boats> in battle': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'summoned by the pancho ability' },
-  'ability:Attacks the unit with the highest Max HP with its water cannon, continuously dealing Arts and <$ba.dt.erosion>Corrosion damage</>': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'water cannon in the pancho ability' },
-  "ability:The first time HP drops to 0, jumps to a fixed spot and enters Second Form": { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'form transition in the pancho ability' },
-  'ability:Second Form': { covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'form-two state in the pancho ability' },
-  'ability:Gains increased ASPD and periodically attacks all surrounding allied units': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'whirlwind in the pancho ability' },
-  'ability:Attacks the unit with the highest DEF with its small arms, and reduces the target\'s DEF': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'burst shot in the pancho ability' },
-  'ability:When Pancho defeats a unit or is defeated, increases the ASPD and Movement Speed of all enemy units': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'encourage in the pancho ability' },
-  'talent:AttackSpeedUp': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho form-two ASPD' },
-  'talent:Encourage': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho kill buff' },
-  'talent:DeathEncourage': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho death buff' },
-  'skill:SummonFcanon': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:SummonBmbmot': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:WaterCannon': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:Whirlwind': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:BurstShoot': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'ability:Immune to Erosion. While in water, gains increased ATK and <$ba.invisible>Invisibility</>': {
-    covers: r => sig(r, 'Swim', ['atk']) && r.talents.bb['Swim.atk'] >= 0,
-    ability: { kind: 'swim', params: r => ({ atk: r.talents.bb['Swim.atk'] ?? 0 }) },
-    note: 'immune to Erosion; while flooded, ATK +Swim.atk and Invisible', explains: /^Immune to Erosion\. While in water/ },
-  'talent:Swim': { covers: r => sig(r, 'Swim', ['atk']), note: 'swim behaviour is attached by the handbook-line feature' },
   'ability:First Form': { covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan' && (sig(r, 'Reborn', ['duration', 'location', 'reborn_invincible.duration']) || sig(r, 'Reborn', ['location'])) && r.skills.some(x => x.prefabKey === 'SummonBmbmot'),
     // A form boss's forms belong to its own contract, which also claims its skill wrappers.
     ability: r => formBoss(r) ? null : { kind: 'pancho', params: () => ({}) }, nativeClaim: (_p, n) => FORM_BOSS_ROOTS.some(k => n[k]) ? {} : { wrappers: 5 },

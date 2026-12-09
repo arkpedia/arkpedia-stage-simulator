@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Public delivery loader: immutable metadata and original bytes, no art fallback.
 import review from '../../data/arkpedia-tragodia-runtime-review.json' with {type:'json'};
+import {assetBase} from '../../shared/arkpedia/asset-delivery.js';
 import {createNativeEffectLibrary,compileNativeEffectPrograms} from './native-effect-player.js';
 import {createTragodiaStageEffects} from './tragodia-stage-effects.js';
 const PACK='e39769c56a91f5d483632808082a05a3dbe0b71d5a5c99b3ade9ebdee68fd0ff';
@@ -20,7 +21,7 @@ export async function readPinnedEffectBytes(base,entry,fetcher=fetch){
 export async function loadTragodiaStageEffects({three:T,renderer,descriptor,heightAt}){
   if(descriptor?.repository!=='arkpedia/arkpedia-sd-assets'||!/^[a-f0-9]{40}$/.test(descriptor.commit??'')
     ||JSON.stringify(descriptor.manifest)!==JSON.stringify(review.nativeEffectManifest))throw Error('Unreviewed cage asset delivery');
-  const remote=`https://raw.githubusercontent.com/${descriptor.repository}/${descriptor.commit}/`;
+  const remote=assetBase(descriptor.repository,descriptor.commit);
   const local=`/arkpedia-assets/${descriptor.commit}/`;
   if(descriptor.localBase!==undefined&&descriptor.localBase!==local)throw Error('Invalid local cage asset base');
   const base=descriptor.localBase??remote;

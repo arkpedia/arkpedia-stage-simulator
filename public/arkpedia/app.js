@@ -18,6 +18,7 @@ import { swipeFacing } from "/shared/arkpedia/placement.js";
 import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-hud.js";
 import { battleHud } from "/shared/arkpedia/battle-hud.js";
 import { interfaceAssetUrl } from "/shared/arkpedia/interface-assets.js";
+import { assetUrl, pinnedAssetUrl } from "/shared/arkpedia/asset-delivery.js";
 import { requiresLandscape } from "/shared/arkpedia/viewport.js";
 import { flowingShapeDeck, FlowingShapeCopyInteraction } from './muelsyse-copy.js';
 import { summonUnitId } from "/shared/arkpedia/summons.js";
@@ -142,8 +143,8 @@ const artwork = (op) => op.supportOnly ? supportPortrait(op) :
 const summonIcon = id => {
   const avatar = data.tokens?.[id]?.avatar;
   if (typeof avatar === 'string' && (avatar.startsWith('https://') ||
-    data.sd.localBase && avatar.startsWith(data.sd.localBase))) return avatar;
-  if (avatar?.path) return `https://raw.githubusercontent.com/${data.sd.repository}/${data.sd.commit}/${avatar.path}`;
+    data.sd.localBase && avatar.startsWith(data.sd.localBase))) return pinnedAssetUrl(avatar);
+  if (avatar?.path) return assetUrl(data.sd.repository, data.sd.commit, avatar.path);
   throw Error('Missing original summon avatar: ' + id);
 };
 function selectedEntry(id = selected) {
@@ -170,7 +171,7 @@ function placementError(id, row, col) {
     : battle.placementError(id, row, col);
 }
 const statIcon = (name) =>
-  `https://raw.githubusercontent.com/arkpedia/arkpedia-image-assets/${data.sources["arkpedia/arkpedia-image-assets"]}/stat-icons/${name}.webp`;
+  assetUrl("arkpedia/arkpedia-image-assets", data.sources["arkpedia/arkpedia-image-assets"], `stat-icons/${name}.webp`);
 const imageAsset = path => interfaceAssetUrl(data,"arkpedia/arkpedia-image-assets",path);
 const classIcon = record => classNames[record.profession] ? imageAsset(`class-icons/${classNames[record.profession]}.webp`) : null;
 const classImage = (record, css = '') => classIcon(record) ? `<img class="${css}" src="${classIcon(record)}" alt="">` : '';

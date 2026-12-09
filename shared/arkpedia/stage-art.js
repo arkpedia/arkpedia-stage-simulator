@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { assetBase } from './asset-delivery.js';
 // Never dress one gameplay map with another scene, even if the dimensions match.
 export function validateStageArt(scene, stage) {
   const g = stage.geometry;
@@ -30,7 +31,7 @@ export function artBase(art) {
       throw Error('Invalid pinned local asset base');
     return art.localBase;
   }
-  return `https://raw.githubusercontent.com/${art.repository}/${art.commit}/`;
+  return assetBase(art.repository, art.commit);
 }
 export async function fetchArtFile(base, entry, fetcher=fetch) {
   if (!entry?.path || entry.path.startsWith('/') || entry.path.split('/').some(p=>p==='..'||p==='.') ||
