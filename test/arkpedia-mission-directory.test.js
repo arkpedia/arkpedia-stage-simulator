@@ -27,11 +27,13 @@ test('full search preserves alternate modes, challenges, and unsupported entries
   assert.deepEqual(directory.list('0', 'qqqqqqqq'), []);
 });
 
-test('a stage lists its modes Normal, Challenge, Adverse, 6-star; a mode belongs to its stage\'s episode', () => {
+test('a stage lists its modes Normal, Challenge, Adverse, Strategic Simulation; a mode belongs to its stage\'s episode', () => {
   const byId = id => stages.find(s => s.id === id);
   assert.deepEqual(directory.modes(byId('10-12_adverse_environment')).map(m => [m.stage.id, m.label]),
     [['10-12', 'Normal'], ['10-12_adverse_environment', 'Adverse']]);
   assert.deepEqual(directory.modes(byId('0-1')).map(m => m.label), ['Normal', 'Challenge']);
+  // The six_star variant carries the game's own name for that mode.
+  assert.deepEqual(directory.modes(byId('15-20')).map(m => [m.stage.id, m.label]).at(-1), ['15-20_six_star', 'Strategic Simulation']);
   assert.equal(directory.group(byId('10-12_adverse_environment')), '10');
   assert.equal(directory.group(byId('0-1_challenge_mode')), '0');
 });

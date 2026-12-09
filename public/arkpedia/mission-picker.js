@@ -15,11 +15,11 @@ function episode(stage) {
 function variant(stage) {
   if (stage.id.endsWith('_challenge_mode')) return 'Challenge';
   if (stage.id.endsWith('_adverse_environment')) return 'Adverse';
-  if (stage.id.endsWith('_six_star')) return '6-star';
+  if (stage.id.endsWith('_six_star')) return 'Strategic Simulation';
   return '';
 }
-const VARIANT_RANK = { '': 0, Challenge: 1, Adverse: 2, '6-star': 3 };
-/** The id of the stage a challenge, adverse or six-star variant is a mode of. */
+const VARIANT_RANK = { '': 0, Challenge: 1, Adverse: 2, 'Strategic Simulation': 3 };
+/** The id of the stage a Challenge, Adverse or Strategic Simulation (six_star) variant is a mode of. */
 const baseId = stage => stage.id.replace(/_(?:challenge_mode|adverse_environment|six_star)$/, '');
 
 export function missionDirectory(stages, experimental) {
@@ -46,7 +46,7 @@ export function missionDirectory(stages, experimental) {
       if (base && base !== stage) { const g = directory.group(base); if (g !== 'all') return g; }
       return 'all';
     },
-    /** The stage and its modes, in the order Normal, Challenge, Adverse, 6-star; each with its label. */
+    /** The stage and its modes, in the order Normal, Challenge, Adverse, Strategic Simulation; each with its label. */
     modes(stage) {
       return (byBase.get(baseId(stage)) ?? [stage]).slice().sort((a, b) => VARIANT_RANK[variant(a)] - VARIANT_RANK[variant(b)])
         .map(s => ({ stage: s, label: variant(s) || 'Normal' }));

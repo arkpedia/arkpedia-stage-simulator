@@ -299,7 +299,7 @@ function setEditor(open, focus) {
     (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 }
-/** Links between a stage and its harder modes (Normal, Challenge, Adverse, 6-star), like the toggle on the game's stage
+/** Links between a stage and its harder modes (Normal, Challenge, Adverse, Strategic Simulation), like the toggle on the game's stage
  * page. Nothing when the stage has no other mode. */
 function modeSwitch() {
   const modes = missions.modes(activeStage);
