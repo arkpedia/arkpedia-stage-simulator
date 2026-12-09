@@ -18,6 +18,7 @@ test('every main stage is catalogued or classified by its first blocker', { skip
   assert.equal(Object.values(report.byReason).reduce((sum, n) => sum + n, 0), report.total - report.built);
   assert.equal(report.byChapter.reduce((sum, [, counts]) => sum + counts.total, 0), report.total);
   assert.equal(report.byChapter.reduce((sum, [, counts]) => sum + counts.built, 0), report.built);
-  assert.ok(report.blockers.length, 'unsupported enemies are ranked');
-  assert.ok(report.blockers.length, 'unsupported enemy blockers are ranked');
+  // Unsupported enemies are ranked whenever any main stage is still blocked by one (none may be left).
+  const enemyBlocked = (report.byReason.enemy ?? 0) + (report.byReason['enemy-data'] ?? 0);
+  if (enemyBlocked) assert.ok(report.blockers.length, 'unsupported enemies are ranked');
 });

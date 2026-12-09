@@ -34,7 +34,10 @@ export function theLeader(p) {
   const chainTargets = (b, e) => sortAllyTargets(e, b.alliesInRadius(e.x, e.y, p.chain.radius + ALLY_COLLIDER_RADIUS)
     .filter(u => areaSelectable(e, u) && u.kind !== 'device' && !boundByExhaustedFlame(u)));
   const soldiers = (b, key) => b.enemies.filter(u => u.alive && u.deployed !== false && u.defId === key && u.form !== 'husk')
-    .sort((x, y) => (x.spawnSeq ?? 0) - (y.spawnSeq ?? 0));
+    // `_postFilter` 46 is HATRED_ASC (FilterUtil._Filter_HatredAsc): the lowest taunt, then the farthest from its exit,
+    // then the earliest created.
+    .sort((x, y) => (x.s.taunt || 0) - (y.s.taunt || 0) || b.remainingDistance(y) - b.remainingDistance(x)
+      || (x.spawnSeq ?? 0) - (y.spawnSeq ?? 0));
   const releaseChain = (b, e, cast) => {
     for (const { row, col } of cast.picks) {
       b.addProjectile({ from: e, to: { x: col, y: row }, speed: p.chain.speed, visual: 'enemy', source: e, onHit: () => {

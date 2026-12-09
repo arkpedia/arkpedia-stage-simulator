@@ -115,7 +115,7 @@ Both levels keep four branches, `route1`–`route4`, each a single Corrupted See
 - it compiles each branch as a no-op (`{ spawns: [] }`, as for the unreferenced activation branches);
 - it drops the viewer's unused seed configuration.
 
-Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. Among the cached original levels only these two match, and the rebuild published only them (1,086 available).
+Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. The later rule that binds unreachable spawn branches as idle (H13-3) runs only after this narrower case. It once ran first and caught 11-20's seed branches, which left the unused seed configuration in place (fixed 2026-12-09). Among the cached original levels only these two match, and the rebuild published only them (1,086 available).
 
 **Headless runs.**
 - **11-20:** three Boosts. The first ends in the 5 s self-stun. The second ends during the HeroBomb, where he is immune. HeroBomb at 50%; no errors.
@@ -126,8 +126,8 @@ Any other unbound branch still fails; AK-4 and IG-7 keep their branch blockers. 
 - **Assumptions:**
   - A HeroBomb restarts the Boost cooldown from its initial value, read from the FSM restart as for the Black Snake.
   - The bombardment area is `x-4` (3×3); the projectile's selector has no range of its own.
-  - Ties in max HP and HP ratio go to the earlier-deployed unit.
-- **Presentation.** Sealed tiles have no tile marker yet, only the deployment refusal. The mark, the range effect and the shadow toggles are not drawn.
+- **Tie order (native).** The HeroBomb's `_postFilter` 19 is MAX_HP_DES (`_Filter_MaxHpDes` 0x180772560) and the bombardment's 45 is HP_RATIO_DES (`_Filter_HpRatioDes` 0x180771060), both decoded from `FilterUtil.Filter`'s jump table. Ties go to hatred: the highest taunt, then the latest deployed, then the lower instanceUid. The earlier reading (the earlier-deployed unit) was wrong.
+- **Presentation.** Sealed tiles are drawn as a grey-blue tile with a cross. The mark, the range effect and the shadow toggles are not drawn.
 
 ## Steam Knight S (11-19)
 

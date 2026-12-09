@@ -6,6 +6,7 @@
 // `affectedByLeakSource(b, unit)` is the one entry for "affected by a Leak Source": a ray calls it for the
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
+import { sourceAbilityDelta } from './arkpedia-slow-down.js';
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
 import { evadesGround, airBlockMode, sortAllyTargets } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
@@ -390,26 +391,40 @@ export function leakThorns(p) {
 
 // ----- 'Xixiga' -----
 // enemy_mubrut_t / enemy_mubrut_switch_back: its next attack is the three-hit one; when it ends it is itself again and
-// the attack's cooldown starts over.
+// the attack's cooldown starts over. The three hits are its Combat "Skill" clip (_timeMode 0, _affectedBySlowDown 1):
+// a native slow_down stretches the clip, so the later hits and its end run on the slowed clock.
 export function leakTripleHit(p) {
   if (!(p?.gaps?.length === 2 && p.gaps[0] > 0 && p.gaps[1] > p.gaps[0] && p.rest >= p.gaps[1])) throw Error("Invalid 'Xixiga' parameters");
+  const stand = (b, e, seq) => { e.atkStandUntil = Math.max(e.atkStandUntil ?? 0, b.time + (p.rest - seq.t) / Math.max(.001, e.s.slowDownRate)); };
   return {
-    spawn(b, e, a) { a.leaks = 0; a.triple = false; a.triples = 0; a.extraHits = 0; },
+    spawn(b, e, a) { a.leaks = 0; a.triple = false; a.triples = 0; a.extraHits = 0; a.seq = null; },
     leak(b, e, a) { a.leaks += 1; a.triple = true; },
     attack(c, b, e, a) {
       if (!a.triple) return;
       a.triple = false; a.triples += 1;
-      const targets = [...(c.targets ?? [])], attackId = b._attackSeq;
-      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `leakTripleHit:${e.id}:${a.triples}` };
-      // When the attack ends it is itself again and its interval starts over in full (PRTS). The engine sets the
-      // interval right after this hook, so the restart is done at the end of the clip.
-      b.after(p.rest, () => { if (!e.alive) return; if (e.mem.regularFormVisual?.clip === 'Skill') e.mem.regularFormVisual = null; e.atkCd = e.s.interval; }, { owner: e });
+      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: e.s.slowDownRate, playId: `leakTripleHit:${e.id}:${a.triples}` };
       // The two later hits land on what the first was aimed at, if it can still act and they are still there.
-      for (const gap of p.gaps) b.after(gap, () => {
-        if (!e.alive || !e.canAct) return;
-        for (const t of targets) if (live(t)) { a.extraHits += 1; b.dealDamage(e, t, { amount: e.s.atk * (e.profile?.atkScale ?? 1), type: 'phys', isAttack: true, attackId, applyWay: 'melee' }); }
-      }, { owner: e });
-      e.atkStandUntil = Math.max(e.atkStandUntil ?? 0, b.time + p.rest); // it stands for the rest of the clip
+      a.seq = { t: 0, hits: 0, targets: [...(c.targets ?? [])], attackId: b._attackSeq, visual: e.mem.regularFormVisual };
+      stand(b, e, a.seq); // it stands for the rest of the clip
+    },
+    tick(b, e, a, dt) {
+      const q = a.seq;
+      if (!q || !e.alive) return;
+      q.t += sourceAbilityDelta(e, dt, true);
+      if (e.mem.regularFormVisual === q.visual) q.visual.speed = e.s.slowDownRate;
+      while (q.hits < p.gaps.length && q.t + 1e-9 >= p.gaps[q.hits]) {
+        q.hits += 1;
+        if (!e.canAct) continue;
+        for (const t of q.targets) if (live(t)) { a.extraHits += 1; b.dealDamage(e, t, { amount: e.s.atk * (e.profile?.atkScale ?? 1), type: 'phys', isAttack: true, attackId: q.attackId, applyWay: 'melee' }); }
+      }
+      if (q.t + 1e-9 >= p.rest) {
+        // When the attack ends it is itself again and its interval starts over in full (PRTS).
+        a.seq = null;
+        if (e.mem.regularFormVisual === q.visual) e.mem.regularFormVisual = null;
+        e.atkCd = e.s.interval;
+        return;
+      }
+      stand(b, e, q);
     },
   };
 }
@@ -509,7 +524,8 @@ export function leakDrinker(p) {
 const WAR_SHIELD = 'warSorcerer:shield', RENEWING = 'warSorcerer:cast', STOLEN = 'warSorcerer:stolen', TAKEN = 'warSorcerer:taken';
 export function warSorcerer(p) {
   if (!(p?.attack?.speed > 0 && p.attack.radius > 0 && p.shield?.threshold > 0 && p.renew?.windup > 0 && p.renew.duration > p.renew.windup
-    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal))
+    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal
+    && (p.leave == null || p.leave.at > 0 && p.leave.clip > 0)))
     throw Error('Invalid Ursus War Sorcerer parameters');
   const shieldOn = (b, e, a) => { a.shield = true; b.addBuff(e, { key: WAR_SHIELD, persist: true, visible: true, mods: { defPct: p.shield.def, resFlat: p.shield.res } }); };
   const shieldOff = (b, e, a) => { a.shield = false; a.broken += 1; b.removeBuff(e, WAR_SHIELD); };
@@ -548,6 +564,7 @@ export function warSorcerer(p) {
     spawn(b, e, a) {
       casts.spawn(b, e, a);
       a.broken = 0; a.cancelled = 0; a.renew = null; a.renews = 0; a.stolen = 0; a.locks = 0; a.leaks = 0; a.from = new Map(); a.splashes = 0;
+      a.leaveIn = p.leave ? p.leave.at : null; a.left = false;
       shieldOn(b, e, a);
       e.profile.deferHit = true; e.profile.shot = 'enemy';
       // enemy_muwiz_t[shield] ON_TAKE_DAMAGE, on the damage as it would land: below the threshold it is cancelled; at or
@@ -580,6 +597,18 @@ export function warSorcerer(p) {
     },
     tick(b, e, a, dt) {
       for (const [t, had] of a.from) if (!live(t) || t.deploySeq !== had.life) a.from.delete(t);
+      // Leave (enemy_10210_muwiz_2): its cooldown runs on world time from its spawn; once ready, the first moment it can
+      // cast (not Stunned, no other skill of its own running; Silence does not hold it) it is gone, defeated.
+      if (a.leaveIn != null) {
+        a.leaveIn -= dt;
+        if (a.leaveIn <= 1e-9 && e.canAct && !a.renew && !a.cast) {
+          a.left = true; a.leaveIn = null;
+          e.mem.regularDeathVisual = { clip: 'Leave', die: 'Leave', duration: p.leave.clip };
+          b.emit('warSorcererLeft', { enemy: e });
+          b.kill(e, null);
+          return;
+        }
+      }
       if (a.renew) {
         if (!e.canAct) { endRenew(b, e, a); return; }
         a.renew.t += dt;

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {mergeDeviceArtwork} from '../tools/arkpedia/device-artwork.mjs';
 import {buildOperatorLibrary} from '../tools/arkpedia/operator-library.mjs';
 import {createOperatorLibrary} from '../shared/arkpedia/operator-library.js';
-import {regularModelKey} from '../shared/arkpedia/facing.js';
+import {regularModelKey,stageDeviceModelKeys} from '../shared/arkpedia/facing.js';
 const key='device/trap_example/default/default';
 const model={kind:'device',id:'trap_example',variant:'default',facing:'default',assetsCommit:'1'.repeat(40),
   spineVersion:'3.8.84',premultipliedAlpha:true,animations:{Default:1,Start:2},animationRoles:{idle:'Default'}};
@@ -29,4 +29,10 @@ test('stage device models load on demand, once per body, without loading the res
  assert.equal(requests.length,1);assert.deepEqual(loader.data.sd.models,{[key]:model});
  loader.data.stage={devices:[{key:'trap_other'}]};await loader.ensureModels([]);
  assert.equal(requests.length,2);assert.deepEqual(loader.data.sd.models[otherKey],other);
+});
+
+test('devices deployed from stage cards use the placed device body', () => {
+  assert.equal(regularModelKey({kind:'device',defId:'token:trap_087_allady',side:'ally'}),'device/trap_087_allady/default/default');
+  assert.deepEqual(stageDeviceModelKeys({devices:[{key:'trap_001_crate'}],tokens:[{unitId:'trap_087_allady'},{unitId:'char_1'}]}),
+    ['device/trap_001_crate/default/default','device/trap_087_allady/default/default']);
 });

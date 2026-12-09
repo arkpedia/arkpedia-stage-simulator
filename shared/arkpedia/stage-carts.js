@@ -30,7 +30,8 @@
 // - Only high ground and the edge of the board end its drive: it crosses a hole (IC-P-1) and another launchpoint.
 import native from '../../data/arkpedia-device-native-source.json' with { type: 'json' };
 import tables from '../../data/arkpedia-device-source.json' with { type: 'json' };
-import enemyNative from '../../data/arkpedia-enemy-native-abilities.json' with { type: 'json' };
+// The cart's prefab and the templates, from the browser's subset of the pinned evidence (tools/arkpedia/enemy-native-runtime.mjs).
+import enemyNative from '../../data/arkpedia-enemy-native-runtime.json' with { type: 'json' };
 import records from '../../data/arkpedia-enemy-records.json' with { type: 'json' };
 import { CART_STOPPER_PREFABS } from './enemy-cart-interactions.js';
 

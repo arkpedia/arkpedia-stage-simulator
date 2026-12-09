@@ -15,7 +15,7 @@ This batch publishes 14-20, its adverse variant and H14-4's adverse variant, whi
 - **Who gets it:** with `filter_id` above 0, only nine listed enemies (Patriot, the four `wdslm` forms, both forms of Duq'arael, `demonk` and `sotisd`). Otherwise every enemy.
 - **Effect:** a marker drawn over the unit. No template reads the buff key, and the buff changes nothing.
 
-It compiles to `{ kind, presentationOnly: true, enemies }` and installs nothing in the battle. The marker is not drawn.
+It compiles to `{ kind, presentationOnly: true, enemies }`. In the battle it only flags the listed enemies (`mem.enemySign`), and the renderer draws a red marker over them. It changes nothing else.
 
 ## Duq'arael's Sanctuary
 
@@ -36,5 +36,5 @@ It compiles to `{ kind, presentationOnly: true, enemies }` and installs nothing 
 ## Not checked
 
 - In game.
-- **The marker is not drawn** over the listed enemies.
+- **The marker's art.** It is drawn as a red triangle, not the game's `enemy_common_sign_01` effect.
 - **H14-4 adverse** was blocked only by this environment. It was not reviewed beyond its headless run.

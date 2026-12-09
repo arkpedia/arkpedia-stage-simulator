@@ -58,6 +58,7 @@ export const heatVentDefinition = single('heatVentDefinition');
 export const cartLaunchpointDefinition = single('cartLaunchpointDefinition');
 export const cartRoadDefinition = single('cartRoadDefinition');
 export const ridgeDefinition = single('ridgeDefinition');
+export const swordBearerDefinition = keyed('swordBearerDefinition');
 export const charlesLynchDefinition = single('charlesLynchDefinition');
 export const revenantGunDefinition = single('revenantGunDefinition');
 export const pollutedFacilityDefinition = single('pollutedFacilityDefinition');
@@ -81,7 +82,7 @@ export function stageDeviceSpec(device) {
   return !spec || spec.keys && !spec.keys.includes(device.key)
     || spec.staticLevelReview && !spec.scheduled && device.hidden !== false
       // A hidden Turret or Ice Crystal is accepted only when an activation branch switches it on (as in stage-devices.js).
-      && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard) && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
+      && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard || spec.swordBearer && device.key === 'trap_761_skzthx') && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
       || spec.activatable && device.hidden === true && device.scheduledActivation === true && typeof device.alias === 'string'
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string') ? null : spec;
 }

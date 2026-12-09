@@ -11,7 +11,7 @@
 //   [inference] and the hand plays Angry.
 import { MOVE_SCALE } from '../constants.js';
 import { PRTS_NODE_ENEMY } from '../../../shared/arkpedia/stage-prts-control.js';
-import { stageCharacterMultipliers } from '../../../shared/arkpedia/stage-character-attributes.js';
+import { stageCharacterMultipliers, stageCharacterAdditions } from '../../../shared/arkpedia/stage-character-attributes.js';
 
 const HELD = 'stage:prtsCarried';
 
@@ -176,9 +176,13 @@ export class StagePrtsControl {
 
 /** The static form: the same unit, fixed on its tile with the device's numbers; it never has to be defeated. */
 export function applyPrtsStaticForm(b, e, form, [row, col]) {
-  const scale = stageCharacterMultipliers(b.stageCardRules, { id: form.trap, profession: 'TRAP', position: 'NONE', side: 'ENEMY' });
+  const who = { id: form.trap, profession: 'TRAP', position: 'NONE', side: 'ENEMY' };
+  const scale = stageCharacterMultipliers(b.stageCardRules, who), add = stageCharacterAdditions(b.stageCardRules, who);
   Object.assign(e.base, { maxHp: form.hp * (scale.maxHp ?? 1), atk: form.atk * (scale.atk ?? 1), def: form.def * (scale.def ?? 1), res: form.res,
-    tauntLevel: form.taunt, massLevel: form.mass });
+    ...(form.aspd != null ? { aspd: (form.aspd + (add.aspd ?? 0)) * (scale.aspd ?? 1) } : {}), tauntLevel: form.taunt, massLevel: form.mass,
+    // A stage may set the trap talent's attack range (Strategic Simulation 15-12 1b); otherwise the form keeps the
+    // enemy's, which the review found equal to the trap's.
+    ...(b.stageCardRules?.prtsStaticRange?.[form.trap] != null ? { rangeRadius: b.stageCardRules.prtsStaticRange[form.trap] } : {}) });
   e.route.legs = []; e.route.legIdx = 0; e.x = col; e.y = row; e.lpr = 0; e.mem.noLeak = true; e.mem.prtsStatic = form.trap;
   e.profile.holdsBattle = false;
   b.addBuff(e, { key: 'stage:prtsStatic', persist: true, flags: { noMove: true, noDisplace: true, unblockable: true } });

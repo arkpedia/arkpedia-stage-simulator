@@ -1,0 +1,1 @@
+{"schemaVersion":1,"entry":"modify_sp[trigger_with_no_ui]","templates":{"modify_sp[trigger_with_no_ui]":{"events":{"ON_BUFF_TRIGGER":[{"op":"spAdd","who":"target","key":"sp"}]}}}}

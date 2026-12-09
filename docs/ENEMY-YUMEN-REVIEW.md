@@ -16,9 +16,9 @@ The runtime is `server/sim/content/arkpedia-enemy-yumen.js`, with the kinds `wal
 
 At the Attack clip's event (2.13 s, release at 0.57 s) it fires the arcing speed-6 `projectile_enemy_ymcnon` (lifetime 10, one hit) for ATK Physical.
 
-Its Trigger selector has `_postFilter` 48, which the handbook line describes as preferring friendly units on Yumen Catastrophe Defenses. Those defenses are stage devices, and the filter value is not decoded. So:
-- the runtime **refuses any stage that has devices**;
-- otherwise it keeps the ordinary target order.
+Its Trigger selector has `_postFilter` 48. That is TILE_HEIGHT_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_TileHeightDes` (0x180772fa0): the unit on the highest tile (`Tile.get_height`) first, then hatred (highest taunt, then the latest deployed). The handbook's "prefers units on Yumen Catastrophe Defenses" follows from the defenses' tiles. So:
+- the runtime **refuses any stage that has devices**, because the defenses' tile height is not known;
+- otherwise an operator on high ground comes before one on low ground, then the ordinary order (its blocker first, then hatred).
 
 TG-8 has no devices.
 

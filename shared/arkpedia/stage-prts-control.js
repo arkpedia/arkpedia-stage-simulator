@@ -47,6 +47,8 @@ export function prtsDragTile(level) {
 /** Enemies the Intrusive Call places as a device instead: the Weakening Node anywhere, the others on a highland tile. */
 export const PRTS_NODE_ENEMY = 'enemy_10082_mpweak';
 export const PRTS_STATIC_ENEMIES = Object.freeze(PAIRS.map(p => p[0]).filter(k => k !== PRTS_NODE_ENEMY));
+/** The traps whose numbers the static forms take (stage-prts-static-forms.js). */
+export const PRTS_STATIC_TRAPS = Object.freeze([...new Set(PAIRS.filter(p => p[0] !== PRTS_NODE_ENEMY).map(p => p[1]))]);
 /** Where a grabbed enemy is deployed: the start of its own route. `node`: the Weakening Node device is deployed
  * instead; `static`: the enemy is deployed as its static form (stage-prts-static-forms.js). */
 export function prtsGrabTarget(level, action) {

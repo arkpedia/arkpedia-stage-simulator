@@ -247,15 +247,22 @@ export function compileStageWaves(level, geometry, rules = {}, predefined = null
         if (type === 'ACTIVATE_PREDEFINED') {
           if (random && action.count !== 1) throw Error('Unsupported random activation count');
           const empty = random && action.key === '';
-          if (!empty && !predefined?.entries.some(e => e.key === action.key) && !deviceAliases.includes(action.key))
+          // A hidden supply card named by its alias (TR-19's `trap_045_dublst#2`) is revealed by its unit id.
+          const card = (level.predefines?.tokenCards ?? []).filter(c => c.hidden === true && c.alias === action.key);
+          const key = card.length === 1 && STAGE_TOKEN_UNITS[card[0].inst?.characterKey]?.supplyCard ? card[0].inst.characterKey : action.key;
+          if (!empty && key === action.key && !predefined?.entries.some(e => e.key === action.key) && !deviceAliases.includes(action.key))
             throw Error(`Unsupported scheduled predefined target: ${action.key}`);
-          (empty ? emptyChoices : activations).push({ key: action.key, offset, interval, count: action.count, order,
+          (empty ? emptyChoices : activations).push({ key, offset, interval, count: action.count, order,
             ...(random ? { random: { group: random, weight: action.weight } } : {}) });
         } else if (type === 'WITHDRAW_PREDEFINED') {
           // 14-10: a preset operator is retreated by the script (no refund; the successor that follows redeploys it).
           if (random || action.count !== 1 || !predefined?.entries.some(e => e.key === action.key && e.kind === 'actor'))
             throw Error(`Unsupported scheduled withdrawal: ${action.key}`);
           activations.push({ key: action.key, offset, interval, count: 1, order, withdraw: true });
+        } else if (type === 'BATTLE_EVENTS') {
+          // 15-19: `battle_event_prts_error` reaches Mainline15PrtsManager's PrtsErrorMetaController, which only types
+          // PRTS error text and redraws the shown life count (AVGTypeWriterText, UILifePoint.UpdateData): no battle state.
+          if (action.key !== 'battle_event_prts_error' || random || action.count !== 1) throw Error(`Unsupported battle event: ${action.key}`);
         } else if (type !== 'SPAWN' && !presentation.has(type)) throw Error(`Unsupported scheduled action: ${type}`);
         actionCount += action.count;
         duration = Math.max(duration, span);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { BLOOD_ALTAR_BRANCH_USERS, BLOOD_ALTAR_UNMODELLED } from '../../shared/arkpedia/stage-blood-altar.js';
+import { BLOOD_ALTAR_PILOT, BLOOD_ALTAR_UNMODELLED } from '../../shared/arkpedia/stage-blood-altar.js';
 import { readFile, readdir, access } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -13,6 +13,8 @@ import { compileStageContracts, contractHiddenGroups } from '../../shared/arkped
 import { compileStageRules, stageEnemyKey } from '../../shared/arkpedia/stage-rules.js';
 import { levelRelocation, relocateGeometry, relocateDevices } from '../../shared/arkpedia/stage-relocation.js';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
+import { readOriginalLevel } from './original-level.mjs';
+import { strategicSets, strategicSetKey, strategicRunes, strategicOptions } from '../../shared/arkpedia/strategic-simulation.js';
 import { prepareStageDeploymentTiles } from './stage-deployment-tiles.mjs';
 import { prepareStageSupplyCards } from './stage-supply-cards.mjs';
 import { prepareStageDeviceInstances } from './stage-device-instances.mjs';
@@ -28,6 +30,8 @@ import { prepareStageReeds } from './stage-reeds.mjs';
 import { prepareStageHuiMing } from './stage-hui-ming.mjs';
 import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
+import { prepareStageNethersea } from './stage-nethersea.mjs';
+import { prepareStageVgctrl } from './stage-vgctrl.mjs';
 import { validateStageLibrary } from '../../shared/arkpedia/stage-library.js';
 import { groupStageBlockers } from './content-priorities.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
@@ -61,7 +65,7 @@ export async function loadContentContext({ root = ROOT, source = resolve(root, '
  * blockers are retained so one early failure cannot hide a dependency. */
 /** `extraRunes`: level runes added to the stage's own before anything is compiled (a Contingency Contract level's
  * hidden groups switched on, for the contracts that send them). */
-export async function planStage(context, id, { compile = true, waves = false, extraRunes = null, contracts = true } = {}) {
+export async function planStage(context, id, { compile = true, waves = false, extraRunes = null, contracts = true, strategic = true } = {}) {
   if (!/^[a-z0-9_-]+$/i.test(id)) throw Error(`Invalid stage id: ${id}`);
   const { source: sourceRoot, index } = context;
   let { support, records } = context;
@@ -152,6 +156,16 @@ export async function planStage(context, id, { compile = true, waves = false, ex
     const prepared = await prepareStageWater({ root: context.root, rules, geometry, devices });
     water = prepared.water; localSources.push(...prepared.sources);
   } catch (error) { blockers.push({ kind: 'stage-data', id: 'water controller', message: error.message }); }
+  let nethersea;
+  try {
+    const prepared = await prepareStageNethersea({ root: context.root, rules, geometry, devices });
+    nethersea = prepared.nethersea; localSources.push(...prepared.sources);
+  } catch (error) { blockers.push({ kind: 'stage-data', id: 'Nethersea Brand', message: error.message }); }
+  let vgctrl;
+  try {
+    const prepared = await prepareStageVgctrl({ root: context.root, rules, devices });
+    vgctrl = prepared.vgctrl; localSources.push(...prepared.sources);
+  } catch (error) { blockers.push({ kind: 'stage-data', id: 'Blood Debt', message: error.message }); }
   let stage, waveProgram, mode, enemyBlackboards = {}, enemyAttributes = null, environment = [];
   if (source.battle && rules) try {
     const prepared = await prepareStageMode({ root: context.root, rules, source });
@@ -234,7 +248,8 @@ export async function planStage(context, id, { compile = true, waves = false, ex
   if (unbuiltAltar.length) blockers.push({ kind: 'device', id: 'Bloodcalling Altar', message: `Pulse reactions not built: ${unbuiltAltar.sort().join(', ')}` });
   // An Altar whose branch the level lacks (13-19) is admitted only where no pulse can ever need that branch.
   const branchless = Object.entries(deviceInstances).some(([key, i]) => key.startsWith('trap_125_bonore:') && i.branchMissing);
-  const branchUsers = branchless ? [...enemyIds].filter(id => BLOOD_ALTAR_BRANCH_USERS.includes(id)) : [];
+  // Native TryPickRandomBranch skips a missing branch, so only the pilot (SummonSpilot, not reviewed for it) is refused.
+  const branchUsers = branchless ? [...enemyIds].filter(id => id === BLOOD_ALTAR_PILOT) : [];
   if (branchUsers.length) blockers.push({ kind: 'device', id: 'Bloodcalling Altar', message: `Missing Altar branch with Amber users: ${branchUsers.sort().join(', ')}` });
   if ([...enemyIds].some(id => /^enemy_(?:121[78]|1105)_/.test(id))) {
     for (const path of ['data/arkpedia-enemy-records.json', 'data/arkpedia-enemy-support.json', 'data/arkpedia-enemy-native-abilities.json', 'data/arkpedia-snack-animations.json'])
@@ -266,7 +281,7 @@ export async function planStage(context, id, { compile = true, waves = false, ex
     } catch (error) { blockers.push({ kind: 'wave-program', id, message: error.message }); }
   }
   if (compile && blockers.length === 0) {
-    try { stage = compileStage({ ...context, records, support, source, geometry, devices, deviceInstances, conditional, rules, environment, waveProgram, mode, water, mire, reeds, huiMing, enemyBlackboards, enemyAttributes, enemyAliases: localEnemies.aliases }); }
+    try { stage = compileStage({ ...context, records, support, source, geometry, devices, deviceInstances, conditional, rules, environment, waveProgram, mode, water, nethersea, vgctrl, mire, reeds, huiMing, enemyBlackboards, enemyAttributes, enemyAliases: localEnemies.aliases }); }
     catch (error) { blockers.push({ kind: 'compile', id, message: error.message }); }
     // An opened Contingency Contract level carries its contracts (stage-contracts.js): each compiled against the
     // level's own rules now, so the battle only has to merge the chosen ones.
@@ -295,6 +310,20 @@ export async function planStage(context, id, { compile = true, waves = false, ex
       localSources.push({ path, sha256: digest(bytes) });
     } catch (error) { blockers.push({ kind: 'contracts', id, message: error.message }); }
   }
+  // Strategic Simulation (strategic-simulation.js): the whole stage compiled again for every allowed set of its
+  // optional conditions. A set that does not compile is kept with its reason; it never blocks the stage itself.
+  if (stage && strategic && source.variant?.kind === 'six_star') try {
+    const path = 'data/arkpedia-strategic-simulation.json', bytes = await readFile(join(context.root, path)), all = JSON.parse(bytes);
+    const { level } = await readOriginalLevel(context.root, rules), text = all.stages?.[id];
+    if (!text) throw Error('Missing Strategic Simulation text');
+    const options = strategicOptions(text, level), sets = {};
+    for (const set of strategicSets()) {
+      const v = await planStage(context, id, { compile, waves, extraRunes: strategicRunes(level, set), contracts: false, strategic: false });
+      sets[strategicSetKey(set)] = v.blockers.length || !v.stage ? { reason: v.blockers.map(b => b.message ?? b.kind).join('; ') || 'Not compiled' } : { stage: v.stage };
+    }
+    stage.strategic = { condition: text.condition, options, sets };
+    localSources.push({ path, sha256: digest(bytes) });
+  } catch (error) { blockers.push({ kind: 'strategic', id, message: error.message }); }
   const uniqueLocalSources = new Map();
   for (const source of localSources) {
     const previous = uniqueLocalSources.get(source.path);

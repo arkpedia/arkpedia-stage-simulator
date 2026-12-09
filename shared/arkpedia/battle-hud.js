@@ -9,7 +9,8 @@ export function battleHud(battle, paused) {
   const deadline = battle.stageDeadline ? Math.ceil(Math.max(0, battle.stageDeadline.endAt - battle.time - 1e-9)) : null;
   return {
     deadline: deadline == null ? null : `${Math.floor(deadline / 60)}:${String(deadline % 60).padStart(2, '0')}`,
-    enemies: `${battle.killed + battle.leakedCount}/${battle.total}`,
+    // Resolved enemies, as the client's remaining-enemy counter: every counted enemy that left the field.
+    enemies: `${battle.finishedEnemies ?? battle.killed + battle.leakedCount}/${battle.total}`,
     life: battle.life,
     dp: Math.floor(dp),
     recoveryFraction: capped ? 1 : rate > 0 ? dp - Math.floor(dp) : 0,

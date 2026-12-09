@@ -159,7 +159,10 @@ export const RAMPAGING_BEAST_FEATURES = Object.freeze({
   'talent:RunToNearestHole': part('Rampaging Abnormal Manglerbeast: the flight to a hole and the return'),
   'talent:M2LimitCrazyBonus': part('Rampaging Abnormal Manglerbeast: the second rage'),
   'talent:IncreasedDamage': part('Rampaging Abnormal Manglerbeast: units it has damaged take more from it'),
-  'talent:HpRatioCtrl': part('Rampaging Abnormal Manglerbeast: the HP lock of form 1'),
+  // Strategic Simulation 16-12 1b adds 0.2 to the lock ("retains more HP when it runs away for the first time");
+  // rampagingBeastParams reads it from the record.
+  'talent:HpRatioCtrl': { ...part('Rampaging Abnormal Manglerbeast: the HP lock of form 1'),
+    stageAdditions: { 'HpRatioCtrl.min_hp_ratio': v => Number.isFinite(v) && v > 0 && v < 1 } },
   'skill:StartRun': part('Rampaging Abnormal Manglerbeast: the start of its flight'),
   'skill:ThrowStone': part('Rampaging Abnormal Manglerbeast: Rockfall'),
 });

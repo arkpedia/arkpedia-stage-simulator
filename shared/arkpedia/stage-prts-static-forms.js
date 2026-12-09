@@ -38,5 +38,5 @@ export function prtsStaticFormReviewed(enemyKey, e = native, t = tables, r = rec
 export function prtsStaticForm(enemyKey) {
   if (!prtsStaticFormReviewed(enemyKey)) throw Error(`Unsupported static form: ${enemyKey}`);
   const trap = PRTS_STATIC_FORMS[enemyKey], d = tables.devices[trap].phases[0].attributesKeyFrames[0].data;
-  return { trap, hp: d.maxHp, atk: d.atk, def: d.def, res: d.magicResistance, taunt: -1, mass: 0 };
+  return { trap, hp: d.maxHp, atk: d.atk, def: d.def, res: d.magicResistance, aspd: d.attackSpeed, taunt: -1, mass: 0 };
 }

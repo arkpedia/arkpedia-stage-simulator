@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { SIGHT_SYSTEM, sightNativeReviewed } from './stage-sight.js';
 import { REVENANT_SYSTEM, compileRevenantBeamRule } from './stage-kindling-revenant-beams.js';
-import { PRTS_CONTROL_SYSTEM, compilePrtsControlRule } from './stage-prts-control.js';
+import { PRTS_CONTROL_SYSTEM, PRTS_STATIC_TRAPS, compilePrtsControlRule } from './stage-prts-control.js';
 import { PROFESSION_BITS, BUILDABLE_BITS, cardRuleMask } from './stage-card-rules.js';
 import { nativeStageRuleReviewed, STAGE_DYNAMIC_ABILITIES } from './stage-native-rules.js';
 /** One enemy's contract buffs: the enemies each may name, its parameters, and the rule it becomes (by enemy). */
@@ -14,6 +14,15 @@ const ENEMY_RULES = Object.freeze({
   crisisv2_05_cjfrog_switch_mode_multiple_times: { rule: 'wealthCoins', enemies: WEALTH_FROGS, keys: ['coin_count'], valid: b => Number.isSafeInteger(b.coin_count) && b.coin_count >= 2 && b.coin_count <= 99, make: b => b.coin_count },
   // [inference] the rune's `branch_id` is the branch that moves (the template's own node names another, which no level has).
   crisisv2_05_trigger_branch_on_reach_exit: { rule: 'inkExitBranch', ink: true, enemies: ['enemy_3012_tjgcb'], text: ['branch_id'], keys: ['branch_id'], valid: b => b.branch_id === INK_CONTRACT_BRANCH, make: b => b.branch_id },
+});
+/** Strategic Simulation's enemy-side buffs: their blackboard and what the battle needs (arkpedia-stage-native-rules.js). */
+const VERIFY_RULES = Object.freeze({
+  enemy_attr_up_no_enemy_in_range: { kind: 'isolationAtk', keys: 'atk,interval,range_radius', valid: () => true,
+    make: b => ({ atk: b.atk, radius: b.range_radius, interval: b.interval }) },
+  enemy_period_hp_recover: { kind: 'periodicHeal', keys: 'hp_ratio,interval', valid: b => b.hp_ratio <= 1,
+    make: b => ({ ratio: b.hp_ratio, interval: b.interval }) },
+  'enemy_damage_scale_filter_hp_ratio[out]': { kind: 'lowHpDamage', keys: 'damage_scale,hp_ratio', valid: b => b.hp_ratio <= 1,
+    make: b => ({ ratio: b.hp_ratio, scale: b.damage_scale }) },
 });
 /** The players'-side contract buffs: the class mask each comes with, its parameters, and the rule it becomes. */
 const pos = v => Number.isFinite(v) && v > 0;
@@ -29,11 +38,13 @@ const DAMAGE_TAKEN = Object.freeze({ 'enemy_damage_scale[phy][additive]': 'phys'
 import { compileStageEnvironments } from './stage-environments.js';
 import { ORIGINIUM_BURST_SYSTEM, compileOriginiumBurstRule } from './stage-originium-bursts.js';
 import { MAINLINE16_SYSTEM, MAINLINE16_HIDE, compileMainline16Rule } from './stage-mainline16.js';
+import { SWORD_BEARER_RUNE, compileSwordBearerRule } from './stage-sword-bearer-rule.js';
 import { MAINLINE17_BOSS_SYSTEM, compileMainline17BossRule, mainline17BossRoom } from './stage-mainline17-boss.js';
 import { levelRelocation } from './stage-relocation.js';
 import { MAINLINE17_SYSTEM, compileMainline17Rule, compileMainline17Areas } from './stage-mainline17.js';
 import { INK_SYSTEM, INK_CHARACTERS, INK_THIEVES, INK_CONTRACT_BRANCH, compileInkRule } from './stage-ink.js';
 import { compileReedTileRule, compileReedIgnitionRule } from './stage-reeds.js';
+const TIDE_SKILL_KEYS = Object.freeze(['sea_drown[enemy].damage', 'sea_drown[enemy].attack_speed', 'sea_drown[enemy].move_speed']);
 const ATTRIBUTES = Object.freeze({ max_hp: 'maxHp', atk: 'atk', def: 'def', move_speed: 'moveSpeed', attack_speed: 'aspd', magic_resistance: 'res', mass_level: 'massLevel' });
 
 /** A replacement applies once to the original wave identity, never recursively. */
@@ -52,6 +63,34 @@ function withoutSixStarAlias(rune) {
   if (tags.length !== 1 || tags[0].value !== 0 || !SIX_STAR_RUNE_ALIASES.includes(tags[0].valueStr))
     throw Error(`Invalid rune parameter: ${rune.key}.rune_alias`);
   return { ...rune, blackboard: rune.blackboard.filter(x => x.key !== 'rune_alias'), sixStarAlias: tags[0].valueStr };
+}
+
+/** Strategic Simulation conditions (strategic-simulation.js) arrive as the level's own SIX_STAR runes, each tagged
+ * `six_star_rune_alias` with its condition. The tag only names the condition; it is dropped. A condition's
+ * `add_other_rune_blackb` adds its numbers to the stage's runes named by its `rune_alias` (the basic condition, e.g.
+ * `sixstar_basic_attribute`: every condition chosen adds ATK +0.1, DEF +0.1, HP +0.2 to its multipliers).
+ * Decoded from GameAssembly (ROtherRuneBlackboardAdd::PreprocessRuneData 0x180a43d20, Blackboard::AddBlackboardStrictly
+ * 0x1821649d0), run when the level loads, before any rune takes effect:
+ * - every active rune whose `rune_alias` is that name is changed, whatever its kind (17-3: the operators' HP x0.8
+ *   becomes x1.0 with one condition chosen, as the enemies' x1.2 becomes x1.4);
+ * - the target's own numeric keys are walked: each one the addition also has gets target + addition; a key the
+ *   target lacks is ignored, and its selectors (`enemy`, `enemy_exclude`) are never read. */
+function withStrategicConditions(runes, sixStar) {
+  const tagged = r => (r.blackboard ?? []).some(x => x.key === 'six_star_rune_alias');
+  if (!runes?.some(tagged)) return runes;
+  if (!sixStar) throw Error('Strategic Simulation conditions on a stage that is not Strategic Simulation');
+  const PREPROCESS = ['add_other_rune_blackb', 'assign_other_rune_blackb'];
+  const isAdd = r => tagged(r) && r.key === 'add_other_rune_blackb';
+  const out = runes.filter(r => !isAdd(r)).map(r => ({ ...r, blackboard: (r.blackboard ?? []).filter(x => x.key !== 'six_star_rune_alias').map(x => ({ ...x })) }));
+  const active = r => ['ALL', 3, 'SIX_STAR'].includes(r.difficultyMask) && !PREPROCESS.includes(r.key);
+  for (const add of runes.filter(isAdd)) {
+    const alias = add.blackboard.filter(x => x.key === 'rune_alias');
+    if (add.difficultyMask !== 'SIX_STAR' || alias.length !== 1 || !alias[0].valueStr) throw Error('Unsupported Strategic Simulation addition');
+    const numbers = new Map(add.blackboard.filter(x => !x.valueStr && Number.isFinite(x.value)).map(x => [x.key, x.value]));
+    for (const target of out.filter(r => active(r) && r.blackboard.some(x => x.key === 'rune_alias' && x.valueStr === alias[0].valueStr)))
+      for (const x of target.blackboard) if (!x.valueStr && numbers.has(x.key)) x.value = Math.round((x.value + numbers.get(x.key)) * 1e9) / 1e9;
+  }
+  return out;
 }
 
 export function compileStageRules(source, receipt) {
@@ -81,21 +120,25 @@ export function compileStageRules(source, receipt) {
     || !(Array.isArray(receipt.runes) || (!challenge && receipt.runes === null))
     || ((challenge || sixStar) && !receipt.runes?.length))
     throw Error('Invalid or incompatible variant rule receipt');
-  const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, enemyReplacements = {};
+  if (receipt.runes) receipt = { ...receipt, runes: withStrategicConditions(receipt.runes, sixStar) };
+  const allyCards = [], forbiddenLocations = [], deviceSkillCost = {}, deviceSkillAdd = {}, deviceSkillMul = {}, enemyReplacements = {};
   let sightSystem = false, revenantBeams = null, prtsControl = false, originiumBursts = null;
+  let swordBearer = null;
   const mainline16 = { system: false, hide: false }; let mainline17 = false, mainline17Boss = false, mainline17Areas = null, mainline17Room = false, inkPrint = null;
   const enemyDynamicAbilities = {}, environmentBuffs = [], enemyScopedAdd = {};
   const deploymentDamage = [], predefinedDevices = {}, predefinedOperators = {}, environmentOverrides = {};
-  const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyElementalDamage = {};
+  const enemyTalentGlobal = {}, enemyTalentAddScoped = {}, enemyTalentAddGlobal = {}, enemyElementalDamage = {};
+  const enemySkillAddScoped = {}, prtsStaticRange = {}, enemyVerifyBuffs = [];
   const characterAttributes = [], enemySkillScoped = {}, characterAdditiveScale = {}, enemyAdditiveScale = {}, inkTileAssign = [], enemyDamageTaken = {}, enemyUnblockable = [], sideRules = {}, enemyRules = {}, rangeExtendable = [], selectorRunes = {};
   let deployCostDelta = null;
   const reedTileParameters = {}, reedIgnitions = [];
-  let enemySkillCooldownScale = 1;
+  let enemySkillCooldownScale = 1, enemySkillRadiusGlobal = 1;
   const enemySkillPeriodScoped = {}, enemySkillInitPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
-  let excludePredefinedTraps = false, predefinedDeckCards = false;
+  let excludePredefinedTraps = false, predefinedDeckCards = false, inputCardsDeleted = false;
   const enemyExcluding = [];
   const hiddenGroupsOff = new Set();
+  const tileBlackboardMul = {};
   const battle = {}, enemies = {}, enemyAdd = {}, hiddenGroups = {}, enemyScoped = {}, tokenCountAdd = {}, tokenCostAdd = {}, enemyTalentScoped = {}, enemySkillRadiusScoped = {};
   if (receipt.options != null) {
     if (Object.keys(receipt.options).join() !== 'maxPlayTime' || !Number.isFinite(receipt.options.maxPlayTime)
@@ -139,6 +182,20 @@ export function compileStageRules(source, receipt) {
         || rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask)) throw Error('Unsupported stage rune: char_attribute_mulkkk');
       continue;
     }
+    // Strategic Simulation 15-7 1a ("Active Originium increases ATK by twice as much"): the tiles of that key have the
+    // named numbers of their blackboard multiplied before the battle. Only Active Originium is reviewed
+    // (stage-terrain.js reads the numbers).
+    if (rune.key === 'map_tile_blackb_mul') {
+      const entries = rune.blackboard ?? [], tile = entries.filter(x => x.key === 'tile'), values = entries.filter(x => x.key !== 'tile');
+      if (tile.length !== 1 || tile[0].value !== 0 || tile[0].valueStr !== 'tile_infection' || !values.length
+        || values.some(x => !['atk', 'attack_speed', 'damage', 'duration'].includes(x.key) || !Number.isFinite(x.value) || x.value <= 0 || x.valueStr)
+        || new Set(values.map(x => x.key)).size !== values.length) throw Error('Unsupported tile blackboard multiplier');
+      if (active) {
+        const set = tileBlackboardMul[tile[0].valueStr] ??= {};
+        for (const x of values) set[x.key] = (set[x.key] ?? 1) * x.value;
+      }
+      continue;
+    }
     if (rune.key === 'map_tile_blackb_add') {
       const cells = compileReedIgnitionRule(rune);
       if (cells.some(cell => reedIgnitions.some(other => cell.row === other.row && cell.col === other.col)))
@@ -168,6 +225,14 @@ export function compileStageRules(source, receipt) {
       if (rune.blackboard?.length || cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) !== 1023 || !['ALL', 3].includes(rune.buildableMask))
         throw Error('Unsupported deck-card rune targeting');
       predefinedDeckCards = true; continue;
+    }
+    // 15-19: `Torappu.Battle.Runes.Internal.LInputCardDelete.PreprocessBattlePlayerData` (GameAssembly RVA 0xa3ffb0)
+    // rebuilds the player's two card lists (BattlePlayerData +0x18, +0x20) from only the cards whose flag at +0x91 is
+    // set, the stage-supplied ones: the player's own squad is removed and the preset cards remain. No parameters.
+    if (rune.key === 'level_input_card_delete') {
+      if (rune.blackboard?.length || rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask))
+        throw Error('Unsupported input-card rune targeting');
+      inputCardsDeleted = true; continue;
     }
     if (rune.key === 'env_system_new') {
       const keys = (rune.blackboard ?? []).filter(entry => entry.key === 'key');
@@ -230,6 +295,16 @@ export function compileStageRules(source, receipt) {
         ...(scopedCost ? { ids: [target.valueStr] } : {}), scale: scale.value });
       continue;
     }
+    // include_predefined 0 (Strategic Simulation 15-18 2b: "Supporter and Caster Operators cannot be deployed") keeps
+    // preplaced units, so it is the plain deployment ban below.
+    if (rune.key === 'cbuff_excluded' && rune.blackboard?.length === 1 && rune.blackboard[0].key === 'include_predefined'
+      && rune.blackboard[0].value === 0 && !rune.blackboard[0].valueStr) {
+      const mask = cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023);
+      if (!mask || (mask & ~639) !== 0 || !['ALL', 3].includes(rune.buildableMask))
+        throw Error('Unsupported deployment exclusion targeting');
+      deploymentExcludedProfessionMask |= mask;
+      continue;
+    }
     if (rune.key === 'cbuff_excluded' && rune.blackboard?.length === 1
       && rune.blackboard[0].key === 'include_predefined') {
       const entry = rune.blackboard[0];
@@ -280,7 +355,7 @@ export function compileStageRules(source, receipt) {
           ids = entry.valueStr.split('|');
           if (new Set(ids).size !== ids.length) throw Error('Duplicate character attribute selector');
         } else {
-          const field = { atk: 'atk', def: 'def', max_hp: 'maxHp' }[entry.key];
+          const field = { atk: 'atk', def: 'def', max_hp: 'maxHp', attack_speed: 'aspd' }[entry.key];
           if (!field || Object.hasOwn(multipliers, field) || !Number.isFinite(entry.value) || (!additive && entry.value <= 0) || entry.valueStr)
             throw Error(`Unsupported character attribute: ${entry.key}`);
           multipliers[field] = entry.value;
@@ -294,7 +369,11 @@ export function compileStageRules(source, receipt) {
       // order to decide; arkpedia-stage-mainline16.js adds it when the facility is placed.
       const facilityHp = additive && rune.difficultyMask === 'SIX_STAR' && ids?.join() === 'trap_271_fowstn'
         && Object.keys(multipliers).join() === 'maxHp' && Number.isSafeInteger(multipliers.maxHp) && multipliers.maxHp > 0;
-      if (additive && !facilityHp && (!ids?.length || ids.some(id => id !== 'trap_007_ballis')
+      // Attack speed (Strategic Simulation 15-14, 16-4) is a flat ASPD addition, the same layer as an ASPD buff
+      // (units.js: (base + aspd) × aspdMul), so it has no order to decide either: all allies, or named devices.
+      const aspdOnly = additive && Object.keys(multipliers).join() === 'aspd' && buildableMask === 3
+        && [1023, PROFESSION_BITS.TRAP].includes(professionMask) && (!ids || ids.every(id => /^trap_/.test(id)));
+      if (additive && !facilityHp && !aspdOnly && (!ids?.length || ids.some(id => id !== 'trap_007_ballis')
         || ![1023, PROFESSION_BITS.TRAP].includes(professionMask) || buildableMask !== 3
         || Object.keys(multipliers).join() !== 'atk')) throw Error('Unsupported additive character attribute rule');
       if (facilityHp && (![1023, PROFESSION_BITS.TRAP].includes(professionMask) || buildableMask !== 3))
@@ -347,6 +426,18 @@ export function compileStageRules(source, receipt) {
       tokenCountAdd[key] = (tokenCountAdd[key] ?? 0) + amount.value;
       continue;
     }
+    // Strategic Simulation (15-8, 16-5, 17-11): every ally card's DP cost + value. CCostAdd.DoPreprocessChar
+    // (0x180a36f90) adds it to the unit data's cost before the battle, clamped at 0, so redeployment increases are
+    // taken from the raised cost. It covers every card the masks pass: operators, summons and device cards.
+    if (rune.key === 'char_cost_add' && rune.blackboard?.length === 1 && rune.blackboard[0].key === 'value') {
+      const professionMask = cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023);
+      const buildableMask = cardRuleMask(rune.buildableMask, BUILDABLE_BITS, 3);
+      const value = rune.blackboard[0].value;
+      if (professionMask !== 1023 || buildableMask !== 3 || !Number.isSafeInteger(value) || value === 0 || rune.blackboard[0].valueStr)
+        throw Error('Unsupported DP cost addition');
+      allyCards.push({ attribute: 'cost', professionMask, buildableMask, add: value });
+      continue;
+    }
     // Ink-Stained Archive (CC): the Writing Knife's DP cost + value. The rune names the TRAP profession and one card.
     if (rune.key === 'char_cost_add') {
       const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), amount = entries.find(x => x.key === 'value');
@@ -366,6 +457,17 @@ export function compileStageRules(source, receipt) {
       if (active) { const add = deviceSkillAdd[target.valueStr] ??= {}; add.damage = (add.damage ?? 0) + amount.value; }
       continue;
     }
+    // DC-3 Challenge: the Tide Controller's deep-water buff values × value (sea_drown[enemy].damage × 0). The rune's
+    // char filter names the device; the multiplied keys are the ones its skill blackboard carries (stage-water.mjs).
+    if (rune.key === 'char_skill_blackb_mul' && rune.professionMask === 1023 && ['ALL', 3].includes(rune.buildableMask)) {
+      const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), values = entries.filter(x => x !== target);
+      if (target?.value !== 0 || target.valueStr !== 'trap_042_tidectrl' || !values.length
+        || new Set(values.map(x => x.key)).size !== values.length
+        || values.some(x => !TIDE_SKILL_KEYS.includes(x.key) || !Number.isFinite(x.value) || x.value < 0 || x.valueStr))
+        throw Error('Unsupported device skill-parameter rule');
+      if (active) { const mul = deviceSkillMul[target.valueStr] ??= {}; for (const x of values) mul[x.key] = (mul[x.key] ?? 1) * x.value; }
+      continue;
+    }
     if (rune.key === 'char_skill_cd_mul') {
       const entries = rune.blackboard ?? [], target = entries.find(x => x.key === 'char'), scale = entries.find(x => x.key === 'scale');
       const validScale = scale && Number.isFinite(scale.value) && scale.value > 0 && !scale.valueStr;
@@ -376,7 +478,7 @@ export function compileStageRules(source, receipt) {
         continue;
       }
       if (!allMask) throw Error('Unsupported rune targeting: char_skill_cd_mul');
-      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm', 'trap_076_bgarms'].includes(target.valueStr) || !validScale)
+      if (entries.length !== 2 || target?.value !== 0 || !['trap_010_frosts', 'trap_008_farm', 'trap_076_bgarms', 'trap_159_lrcore'].includes(target.valueStr) || !validScale)
         throw Error('Unsupported device skill-cost rule');
       deviceSkillCost[target.valueStr] = (deviceSkillCost[target.valueStr] ?? 1) * scale.value;
       continue;
@@ -385,10 +487,21 @@ export function compileStageRules(source, receipt) {
     // character selector. Their enemy IDs remain the explicit target selector.
     // Six-star 15-9 writes its four blocked tiles with a Caster selector. The stage's own text (stage_table: "4
     // positions on the field cannot hold ally units") and PRTS give no class, so the selector is read as unused.
+    // An enemy rune's profession/buildable masks are character filters: Rune.Verify(enemy, enemyData) reads only the
+    // enemy filters (DV-S-1 carries 895, every class but tokens, on its enemy_attribute_mul).
     const unusedCharacterMask = (rune.key === 'enemy_attribute_mul'
-      && ['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask))
+      && (['NONE', 0].includes(rune.professionMask) && ['NONE', 0].includes(rune.buildableMask)
+        || Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask)))
       || (rune.key === 'global_forbid_location' && rune.difficultyMask === 'SIX_STAR'
-        && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask));
+        && rune.professionMask === 'CASTER' && ['ALL', 3].includes(rune.buildableMask))
+      // IS-S-4 Challenge names its hidden group with a Defender|Medic mask. A hidden-group rule acts on the level's
+      // waves, not on any character, so the mask filters nothing [inferred, as for the enemy runes above].
+      || (['level_hidden_group_enable', 'level_hidden_group_disable'].includes(rune.key)
+        && Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask))
+      // Strategic Simulation 15-18 2a gives the stage's DP recovery rule a mask of 1022. The rule changes the stage's
+      // recovery, not a character, so the mask has nothing to filter, as for the hidden groups above.
+      || (rune.key === 'global_cost_recovery_mul' && rune.difficultyMask === 'SIX_STAR'
+        && Number.isSafeInteger(rune.professionMask) && rune.professionMask > 0 && rune.professionMask <= 1023 && ['ALL', 3].includes(rune.buildableMask));
     // A players'-side contract buff carries its own class mask; its branch below checks it.
     const sideBuff = rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(SIDE_RULES, x.valueStr));
     if (!unusedCharacterMask && !sideBuff && (rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask)))
@@ -453,6 +566,22 @@ export function compileStageRules(source, receipt) {
       deployCostDelta = -bbv.value;
       continue;
     }
+    // Strategic Simulation: enemy-side buffs filtered by the rune's lists (stage-native-rules.js reviews each).
+    if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(VERIFY_RULES, x.valueStr))) {
+      const entries = rune.blackboard, key = entries.find(x => x.key === 'key').valueStr, spec = VERIFY_RULES[key];
+      const list = name => { const rows = entries.filter(x => x.key === name);
+        if (rows.length > 1 || rows[0] && (rows[0].value !== 0 || !/^(?:enemy|trap)_[a-z0-9_]+(?:\|(?:enemy|trap)_[a-z0-9_]+)*$/.test(rows[0].valueStr ?? ''))) throw Error(`Unsupported enemy buff rune: ${key}`);
+        return rows[0] ? rows[0].valueStr.split('|') : null; };
+      const enemies = list('enemy'), exclude = list('enemy_exclude'), chars = list('char');
+      const values = Object.fromEntries(entries.filter(x => !['key', 'enemy', 'enemy_exclude', 'char'].includes(x.key)).map(x => [x.key, x.value]));
+      if (new Set(entries.map(x => x.key)).size !== entries.length || entries.some(x => x.valueStr != null && !['key', 'enemy', 'enemy_exclude', 'char'].includes(x.key))
+        || rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask) || !nativeStageRuleReviewed(key)
+        || enemies?.some(id => !id.startsWith('enemy_')) || exclude?.some(id => !id.startsWith('enemy_')) || chars?.some(id => !id.startsWith('trap_'))
+        || Object.keys(values).sort().join() !== spec.keys || !Object.values(values).every(v => Number.isFinite(v) && v > 0) || !spec.valid(values))
+        throw Error(`Unsupported enemy buff rune: ${key}`);
+      if (active) enemyVerifyBuffs.push({ kind: spec.kind, ...(enemies ? { enemies } : {}), ...(exclude ? { exclude } : {}), ...(chars ? { chars } : {}), ...spec.make(values) });
+      continue;
+    }
     // Contingency Contract, one named enemy's buff (stage-native-rules.js reviews each).
     if (rune.key === 'env_gbuff_new_with_verify' && rune.blackboard?.some(x => x.key === 'key' && Object.hasOwn(ENEMY_RULES, x.valueStr))) {
       const entries = rune.blackboard, key = entries.find(x => x.key === 'key').valueStr, spec = ENEMY_RULES[key], id = entries.find(x => x.key === 'enemy')?.valueStr;
@@ -496,6 +625,8 @@ export function compileStageRules(source, receipt) {
       continue;
     }
     if (rune.key === 'env_gbuff_new') {
+      // common_char_melee_built: a melee-built count; character_not_withdrawable (15-19): no ally may be retreated.
+      const ENVIRONMENT_BUFFS = ['common_char_melee_built', 'character_not_withdrawable'];
       const [entry] = rune.blackboard ?? [];
       if (entry?.key === 'key' && entry.value === 0 && ['periodic_damage', 'kill_to_add_cost', 'sp_recovery_reduction'].includes(entry.valueStr)) {
         if (!['ALL', 1023].includes(rune.professionMask) || !['ALL', 3].includes(rune.buildableMask)
@@ -508,7 +639,7 @@ export function compileStageRules(source, receipt) {
         mainline16.hide = compileMainline16Rule(rune, MAINLINE16_HIDE); continue;
       }
       if (rune.blackboard?.length !== 1 || entry.key !== 'key' || entry.value !== 0
-        || entry.valueStr !== 'common_char_melee_built' || !nativeStageRuleReviewed(entry.valueStr)
+        || !ENVIRONMENT_BUFFS.includes(entry.valueStr) || !nativeStageRuleReviewed(entry.valueStr)
         || environmentBuffs.includes(entry.valueStr)) throw Error('Unsupported environment buff');
       environmentBuffs.push(entry.valueStr);
       continue;
@@ -540,10 +671,13 @@ export function compileStageRules(source, receipt) {
     if (rune.key === 'enemy_skill_cd_mul' || rune.key === 'enemy_skill_init_cd_mul') {
       const bb = rune.blackboard ?? [], enemy = bb.find(x => x.key === 'enemy'), skill = bb.find(x => x.key === 'skill'), scale = bb.find(x => x.key === 'scale');
       const targetMap = rune.key === 'enemy_skill_init_cd_mul' ? enemySkillInitPeriodScoped : enemySkillPeriodScoped;
-      if (bb.length !== 3 || enemy?.value !== 0 || !/^enemy_[a-z0-9_]+$/.test(enemy.valueStr ?? '') || skill?.value !== 0
-        || !/^[A-Za-z][A-Za-z0-9_]*$/.test(skill.valueStr ?? '') || !Number.isFinite(scale?.value) || scale.value <= 0 || scale.valueStr
-        || targetMap[enemy.valueStr]?.[skill.valueStr] != null) throw Error('Unsupported enemy skill cooldown rule');
-      (targetMap[enemy.valueStr] ??= {})[skill.valueStr] = scale.value;
+      // Without `skill` (Strategic Simulation 16-6 2b, the Fortbreaker) the rule takes every skill of the enemy, as the
+      // game's per-skill preprocess does: '*' (stage-enemy-talents.js).
+      const skillName = skill ? skill.valueStr : '*';
+      if (bb.length !== (skill ? 3 : 2) || enemy?.value !== 0 || !/^enemy_[a-z0-9_]+$/.test(enemy.valueStr ?? '') || skill && skill.value !== 0
+        || skill && !/^[A-Za-z][A-Za-z0-9_]*$/.test(skill.valueStr ?? '') || !Number.isFinite(scale?.value) || scale.value <= 0 || scale.valueStr
+        || targetMap[enemy.valueStr]?.[skillName] != null) throw Error('Unsupported enemy skill cooldown rule');
+      (targetMap[enemy.valueStr] ??= {})[skillName] = scale.value;
       continue;
     }
     if (rune.key === 'global_squad_num_limit') {
@@ -585,12 +719,15 @@ export function compileStageRules(source, receipt) {
       hiddenGroups[entry.valueStr] = (hiddenGroups[entry.valueStr] ?? false) || active;
       continue;
     }
-    // The opposite rule (six-star 17-17 switches off the group its normal difficulty switches on): an active one
-    // keeps the group out whatever switches it on. Only that six-star form is reviewed; the challenge-mode and other
-    // levels that name the rule keep their refusal.
+    // The opposite rule (six-star 17-17, and the Challenge of IS-EX-1 to IS-EX-8, switch off the group their normal
+    // difficulty switches on): an active one keeps the group out, whatever enables it. The scheduler keeps one set
+    // (Scheduler.m_enabledHiddenGroups): Scheduler.Init (0x1806d8ed0) clears it, adds the runes' enabled groups and
+    // then takes out the disabled ones, so a disable wins over an enable in any order. Strategic Simulation conditions
+    // swap a group this way (15-13 2b: the base enables group2, the condition disables it and enables group1).
     if (rune.key === 'level_hidden_group_disable') {
       const [entry] = rune.blackboard ?? [];
-      if (rune.difficultyMask !== 'SIX_STAR' || !sixStar) throw Error('Invalid rune parameter: level_hidden_group_disable.key');
+      if (!(rune.difficultyMask === 'SIX_STAR' && sixStar || ['FOUR_STAR', 2].includes(rune.difficultyMask) && challenge))
+        throw Error('Invalid rune parameter: level_hidden_group_disable.key');
       if (rune.blackboard?.length !== 1 || entry.key !== 'key' || entry.value !== 0
         || typeof entry.valueStr !== 'string' || !/^[a-z0-9_-]+$/i.test(entry.valueStr))
         throw Error('Invalid hidden-group rune');
@@ -602,8 +739,10 @@ export function compileStageRules(source, receipt) {
       const values = {}, selectors = {};
       for (const entry of rune.blackboard ?? []) {
         if (['enemy', 'skill'].includes(entry.key)) {
-          const pattern = entry.key === 'enemy' ? /^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/ : /^[a-zA-Z][a-zA-Z0-9_]*$/;
-          if (Object.hasOwn(selectors, entry.key) || entry.value !== 0 || !pattern.test(entry.valueStr ?? ''))
+          // A `skill` list ("Blink|Blink2") filters by prefab key; an empty one (BP-EX-8) is no filter (RuneData.InitIfNot).
+          const pattern = entry.key === 'enemy' ? /^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/ : /^[a-zA-Z][a-zA-Z0-9_]*(?:\|[a-zA-Z][a-zA-Z0-9_]*)*$/;
+          if (Object.hasOwn(selectors, entry.key) || entry.value !== 0
+            || !(entry.key === 'skill' && entry.valueStr == null || pattern.test(entry.valueStr ?? '')))
             throw Error('Invalid enemy skill selector');
           selectors[entry.key] = entry.valueStr;
         } else {
@@ -613,12 +752,16 @@ export function compileStageRules(source, receipt) {
         }
       }
       if (!selectors.enemy || !Object.keys(values).length) throw Error('Incomplete enemy skill multiplier');
-      // Without a `skill` selector each key names its skill itself ("PetrifiedRay.atk_scale", 9-19 Challenge).
-      const scoped = selectors.skill ? Object.entries(values).map(([key, value]) => [selectors.skill, key, value])
+      // A bare key ("sp", TB-8 Challenge) is every skill blackboard of the enemy that carries it ('*',
+      // stage-enemy-talents.js; BasicEnemySkillRune.DoPreprocessEnemy decoded). Without a `skill` selector a dotted key
+      // is read as Skill.key ("PetrifiedRay.atk_scale", 9-19 Challenge, whose condition text promises stronger skills).
+      // The decoded rune would look the whole string up as a literal key and find none; a hotfix is assumed to cover it
+      // (docs/STAGE-RULES-BATCH8-REVIEW.md).
+      const scoped = selectors.skill ? selectors.skill.split('|').flatMap(skill => Object.entries(values).map(([key, value]) => [skill, key, value]))
         : Object.entries(values).map(([key, value]) => {
           const m = /^([a-zA-Z][a-zA-Z0-9_]*)\.(.+)$/.exec(key);
-          if (!m) throw Error('Incomplete enemy skill multiplier');
-          return [m[1], m[2], value];
+          if (!m && !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)) throw Error('Incomplete enemy skill multiplier');
+          return m ? [m[1], m[2], value] : ['*', key, value];
         });
       const ids = selectors.enemy.split('|');
       if (new Set(ids).size !== ids.length) throw Error('Duplicate enemy skill target');
@@ -627,6 +770,41 @@ export function compileStageRules(source, receipt) {
         for (const [skill, key, value] of scoped) { const params = skills[skill] ??= {}; params[key] = (params[key] ?? 1) * value; }
       }
       continue;
+    }
+    // Strategic Simulation 17-3 1b ("Heterogeneous Fungi charge faster"): one skill's blackboard numbers + value, which
+    // may be negative. It names its enemy and its skill; the enemy's implementation declares what it reads
+    // (stageSkillAdditions, stage-enemy-talents.js).
+    if (rune.key === 'enemy_skill_blackb_add') {
+      const entries = rune.blackboard ?? [], enemy = entries.filter(x => x.key === 'enemy'), skill = entries.filter(x => x.key === 'skill');
+      const values = entries.filter(x => x.key !== 'enemy' && x.key !== 'skill');
+      if (enemy.length !== 1 || skill.length !== 1 || enemy[0].value !== 0 || skill[0].value !== 0
+        || !/^enemy_[a-z0-9_]+(?:\|enemy_[a-z0-9_]+)*$/.test(enemy[0].valueStr ?? '') || !/^[A-Za-z][A-Za-z0-9_]*$/.test(skill[0].valueStr ?? '')
+        || !values.length || values.some(x => !/^[a-zA-Z0-9_.@\[\]]+$/.test(x.key) || !Number.isFinite(x.value) || x.valueStr)
+        || new Set(values.map(x => x.key)).size !== values.length) throw Error('Unsupported enemy skill addition');
+      const ids = enemy[0].valueStr.split('|');
+      if (new Set(ids).size !== ids.length) throw Error('Duplicate enemy skill target');
+      if (active) for (const id of ids) {
+        const params = (enemySkillAddScoped[id] ??= {})[skill[0].valueStr] ??= {};
+        for (const x of values) params[x.key] = (params[x.key] ?? 0) + x.value;
+      }
+      continue;
+    }
+    // 15-2: the Shadows of the Lord's talent values (stage-sword-bearer.js).
+    // Strategic Simulation 15-12 1b: the Frozen Monstrosity's Echo's static forms (PRTS_STATIC_FORMS traps) get their
+    // talent's attack range set; the battle gives the static form that range (arkpedia-stage-prts-control.js).
+    if (rune.key === SWORD_BEARER_RUNE && rune.blackboard?.some(x => x.key === 'attack@ability_range_radius')) {
+      const rows = rune.blackboard, char = rows.filter(x => x.key === 'char'), talent = rows.filter(x => x.key === 'talent_key'), range = rows.filter(x => x.key === 'attack@ability_range_radius');
+      const ids = char[0]?.valueStr?.split('|') ?? [];
+      if (rows.length !== 3 || char.length !== 1 || talent.length !== 1 || range.length !== 1 || char[0].value !== 0 || talent[0].valueStr !== '1'
+        || !ids.length || ids.some(id => !PRTS_STATIC_TRAPS.includes(id)) || new Set(ids).size !== ids.length
+        || !Number.isFinite(range[0].value) || range[0].value <= 0 || range[0].valueStr || rune.professionMask !== 1023 || !['ALL', 3].includes(rune.buildableMask))
+        throw Error('Unsupported device talent assignment');
+      if (active) for (const id of ids) prtsStaticRange[id] = range[0].value;
+      continue;
+    }
+    if (rune.key === SWORD_BEARER_RUNE) {
+      if (swordBearer) throw Error('Repeated Shadows of the Lord talent rule');
+      swordBearer = compileSwordBearerRule(rune); continue;
     }
     const bb = {};
     let targets = null, excluded = null;
@@ -662,6 +840,10 @@ export function compileStageRules(source, receipt) {
     }
     if (rune.key === 'ebuff_skill_cd' && Object.keys(bb).join() === 'scale') {
       enemySkillCooldownScale *= bb.scale;
+    } else if (rune.key === 'ebuff_skill_radius' && !targets && Object.keys(bb).join() === 'range_scale') {
+      // 4-10 Challenge. Native ESkillRangeMul.DoPreprocessEnemySkill runs on every skill of every enemy: it multiplies the
+      // skill blackboard's range_radius, or sets it to the scale when the skill has none (build-stage.mjs applies it).
+      enemySkillRadiusGlobal *= bb.range_scale;
     } else if (rune.key === 'enemy_skill_radius_mul' && targets && Object.keys(bb).join() === 'scale') {
       for (const id of targets) enemySkillRadiusScoped[id] = (enemySkillRadiusScoped[id] ?? 1) * bb.scale;
     } else if (['ebuff_talent_blackb_mul', 'enemy_talent_blackb_mul'].includes(rune.key) && Object.keys(bb).length) {
@@ -669,6 +851,8 @@ export function compileStageRules(source, receipt) {
       for (const set of sets) for (const [key, value] of Object.entries(bb)) {
         set[key] = (set[key] ?? 1) * value;
       }
+    } else if (rune.key === 'enemy_talent_blackb_add' && !targets && Object.keys(bb).length) {
+      for (const [key, value] of Object.entries(bb)) enemyTalentAddGlobal[key] = (enemyTalentAddGlobal[key] ?? 0) + value;
     } else if (rune.key === 'enemy_talent_blackb_add' && targets && Object.keys(bb).length) {
       for (const id of targets) for (const [key, value] of Object.entries(bb)) {
         const set = enemyTalentAddScoped[id] ??= {};
@@ -720,7 +904,9 @@ export function compileStageRules(source, receipt) {
         // LE-EX-5 explicitly adds 1.3 ASPD points. Do not reinterpret a
         // fractional addition as a multiplier or a percentage bonus.
         // (A contract adds the two elemental resistances: EP_RESISTANCE, EP_DAMAGE_RESISTANCE.)
-        const field = { atk: 'atk', def: 'def', magic_resistance: 'res', attack_speed: 'aspd', EP_RESISTANCE: 'elementRes', EP_DAMAGE_RESISTANCE: 'elementDmgRes' }[key];
+        // Strategic Simulation 15-9 lists every attribute and adds only movement speed: an addition of 0 changes nothing.
+        if (value === 0 && ATTRIBUTES[key]) continue;
+        const field = { atk: 'atk', def: 'def', magic_resistance: 'res', attack_speed: 'aspd', move_speed: 'moveSpeed', EP_RESISTANCE: 'elementRes', EP_DAMAGE_RESISTANCE: 'elementDmgRes' }[key];
         if (!field) throw Error(`Unsupported additive enemy rune attribute: ${key}`);
         const sets = targets ? targets.map(id => enemyScopedAdd[id] ??= {}) : [enemyAdd];
         for (const set of sets) set[field] = (set[field] ?? 0) + value;
@@ -778,6 +964,7 @@ export function compileStageRules(source, receipt) {
     ...(prtsControl ? { prtsControl } : {}),
     ...(originiumBursts ? { originiumBursts } : {}),
     ...(mainline16.system ? { mainline16: true } : {}),
+    ...(swordBearer ? { swordBearer } : {}),
     ...(mainline17 ? { mainline17: true } : {}),
     ...(mainline17Boss ? { mainline17Boss: true } : {}),
     ...(inkPrint ? { inkPrint } : {}),
@@ -788,7 +975,9 @@ export function compileStageRules(source, receipt) {
     ...(deploymentExcludedProfessionMask ? { deploymentExcludedProfessionMask } : {}),
     ...(excludePredefinedTraps ? { excludePredefinedTraps } : {}),
     ...(predefinedDeckCards ? { predefinedDeckCards } : {}),
+    ...(inputCardsDeleted ? { inputCardsDeleted } : {}),
     ...(enemySkillCooldownScale !== 1 ? { enemySkillCooldownScale } : {}),
+    ...(enemySkillRadiusGlobal !== 1 ? { enemySkillRadiusGlobal } : {}),
     ...(Object.keys(enemySkillPeriodScoped).length ? { enemySkillPeriodScoped } : {}),
     ...(Object.keys(enemySkillInitPeriodScoped).length ? { enemySkillInitPeriodScoped } : {}),
     ...(Object.keys(predefinedDevices).length ? { predefinedDevices } : {}),
@@ -799,6 +988,7 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(enemyTalentScoped).length ? { enemyTalentScoped } : {}),
     ...(Object.keys(tokenCountAdd).length ? { tokenCountAdd } : {}),
     ...(Object.keys(tokenCostAdd).length ? { tokenCostAdd } : {}),
+    ...(Object.keys(tileBlackboardMul).length ? { tileBlackboardMul } : {}),
     ...(Object.keys(enemyAdditiveScale).length ? { enemyAdditiveScale } : {}),
     ...(Object.keys(enemyDamageTaken).length ? { enemyDamageTaken } : {}),
     ...(enemyUnblockable.length ? { enemyUnblockable } : {}),
@@ -809,6 +999,7 @@ export function compileStageRules(source, receipt) {
     ...(forbiddenLocations.length ? { forbiddenLocations } : {}),
     ...(Object.keys(deviceSkillCost).length ? { deviceSkillCost } : {}),
     ...(Object.keys(deviceSkillAdd).length ? { deviceSkillAdd } : {}),
+    ...(Object.keys(deviceSkillMul).length ? { deviceSkillMul } : {}),
     ...(Object.keys(enemyReplacements).length ? { enemyReplacements } : {}),
     ...(Object.keys(enemyDynamicAbilities).length ? { enemyDynamicAbilities } : {}),
     ...(Object.keys(enemyScopedAdd).length ? { enemyScopedAdd } : {}),
@@ -816,8 +1007,12 @@ export function compileStageRules(source, receipt) {
     ...(Object.keys(environmentOverrides).length ? { environmentOverrides } : {}),
     ...(deploymentDamage.length ? { deploymentDamage } : {}),
     ...(Object.keys(enemyTalentGlobal).length ? { enemyTalentGlobal } : {}),
+    ...(Object.keys(enemyTalentAddGlobal).length ? { enemyTalentAddGlobal } : {}),
     ...(characterAttributes.length ? { characterAttributes } : {}),
     ...(Object.keys(enemySkillScoped).length ? { enemySkillScoped } : {}),
+    ...(Object.keys(enemySkillAddScoped).length ? { enemySkillAddScoped } : {}),
+    ...(Object.keys(prtsStaticRange).length ? { prtsStaticRange } : {}),
+    ...(enemyVerifyBuffs.length ? { enemyVerifyBuffs } : {}),
     ...(Object.keys(enemySkillRadiusScoped).length ? { enemySkillRadiusScoped } : {}),
     ...(Object.keys(enemyElementalDamage).length ? { enemyElementalDamage } : {}) };
 }

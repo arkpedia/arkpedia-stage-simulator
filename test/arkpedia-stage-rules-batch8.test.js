@@ -327,7 +327,8 @@ test('VI-5 Challenge scales Faust CriticalHit initCooldown (12.75 s), cooldown (
 });
 
 test('parked stages and unreviewed rune variants remain strictly rejected', async () => {
-  for (const id of ['dv-s-1', 'dh-ex-3_challenge_mode', 'dh-ex-7_challenge_mode', 'se-1', 'se-1_challenge_mode', 'tb-8_challenge_mode']) {
+  // DV-S-1 and TB-8 Challenge are reviewed in test/arkpedia-challenge-talent-runes.test.js.
+  for (const id of ['dh-ex-3_challenge_mode', 'dh-ex-7_challenge_mode', 'se-1', 'se-1_challenge_mode']) {
     const plan = await planStage(context, id, { waves: true });
     assert.ok(plan.blockers.some(b => b.kind === 'stage-rules'), `${id} must stay blocked on stage-rules`);
   }

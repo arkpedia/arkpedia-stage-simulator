@@ -12,12 +12,29 @@ function episode(stage) {
   return match ? Number(match[1]) : null;
 }
 
+/** The kind of harder mode a stage is ('' for the stage itself); the id suffix the data gives it. */
 function variant(stage) {
-  if (stage.id.endsWith('_challenge_mode')) return 'Challenge';
-  if (stage.id.endsWith('_adverse_environment')) return 'Adverse';
-  if (stage.id.endsWith('_six_star')) return '6-star';
+  if (stage.id.endsWith('_challenge_mode')) return 'challenge';
+  if (stage.id.endsWith('_adverse_environment')) return 'adverse';
+  if (stage.id.endsWith('_six_star')) return 'sixStar';
   return '';
 }
+const VARIANT_RANK = { '': 0, challenge: 1, adverse: 2, sixStar: 3 };
+/** The mode's name as the game's stage page shows it. Episodes 10-14 have Story, Standard and Adverse Environment
+ * (Adverse is a separate level, as Challenge Mode is in 0-9). From 15 on the game data has one level per stage plus its
+ * Strategic Simulation (stage_table `main_15-09#s`, the same level file with the SIX_STAR rules on top), and Strategic
+ * Simulation is only offered on Adverse Combat: so the stage itself is Adverse Combat there. */
+function modeLabel(stage) {
+  const kind = variant(stage), ep = episode(stage);
+  if (kind === 'challenge') return 'Challenge Mode';
+  if (kind === 'adverse') return 'Adverse Environment';
+  if (kind === 'sixStar') return 'Strategic Simulation';
+  if (ep >= 10 && ep <= 14) return 'Standard Environment';
+  if (ep >= 15) return 'Adverse Combat';
+  return 'Normal';
+}
+/** The id of the stage a Challenge, Adverse or Strategic Simulation (six_star) variant is a mode of. */
+const baseId = stage => stage.id.replace(/_(?:challenge_mode|adverse_environment|six_star)$/, '');
 
 export function missionDirectory(stages, experimental) {
   const published = stages.filter(stage => experimental || !stage.testOnly);
@@ -27,23 +44,37 @@ export function missionDirectory(stages, experimental) {
   const chapters = [...new Set(story.map(episode))];
   const training = published.filter(stage => available(stage) && /^TR-\d+$/i.test(stage.code) && !variant(stage))
     .sort((a, b) => order.compare(a.code, b.code));
-  return {
+  // "All stages": story episodes first, in numerical order, each stage followed by its harder modes; the rest after.
+  const rank = stage => episode(stage) ?? Infinity;
+  const everything = [...published].sort((a, b) => (rank(a) - rank(b) || 0) || order.compare(a.code, b.code)
+    || order.compare(baseId(a), baseId(b)) || VARIANT_RANK[variant(a)] - VARIANT_RANK[variant(b)]);
+  const byBase = new Map();
+  for (const stage of published) byBase.set(baseId(stage), [...(byBase.get(baseId(stage)) ?? []), stage]);
+  const directory = {
     story, chapters, training, published,
     group(stage) {
       if (story.includes(stage)) return String(episode(stage));
       if (training.includes(stage)) return 'training';
+      // A harder mode belongs to the episode of the stage it is a mode of.
+      const base = published.find(s => s.id === baseId(stage));
+      if (base && base !== stage) { const g = directory.group(base); if (g !== 'all') return g; }
       return 'all';
+    },
+    /** The stage and its modes, easiest first; each with the game's name for it. */
+    modes(stage) {
+      return (byBase.get(baseId(stage)) ?? [stage]).slice().sort((a, b) => VARIANT_RANK[variant(a)] - VARIANT_RANK[variant(b)])
+        .map(s => ({ stage: s, label: modeLabel(s) }));
     },
     list(group, search) {
       const query = search.trim().toLowerCase();
       if (query) {
         const words = query.split(/\s+/);
         return published.filter(stage => {
-          const label = [stage.code, stage.name, variant(stage)].join(' ').toLowerCase();
+          const label = [stage.code, stage.name, variant(stage) && modeLabel(stage)].join(' ').toLowerCase();
           return words.every(word => label.includes(word));
         });
       }
-      if (group === 'all') return published;
+      if (group === 'all') return everything;
       return group === 'training' ? training : story.filter(stage => episode(stage) === Number(group));
     },
     next(stage) {
@@ -51,6 +82,7 @@ export function missionDirectory(stages, experimental) {
       return index < 0 ? null : story[index + 1] ?? null;
     },
   };
+  return directory;
 }
 
 export function missionPicker(host, directory, active, href) {
@@ -64,10 +96,12 @@ export function missionPicker(host, directory, active, href) {
   const render = () => {
     const matches = directory.list(group, search.value);
     const items = matches.slice(0, limit);
-    if (!search.value && !items.includes(active) && matches.includes(active)) items.unshift(active);
+    // A harder mode is shown by its stage's row (the mode switch on the brief picks the mode).
+    const current = matches.includes(active) ? active : matches.find(s => s.id === baseId(active)) ?? active;
+    if (!search.value && !items.includes(current) && matches.includes(current)) items.unshift(current);
     list.innerHTML = items.map(s => {
-      const detail = [s.name, variant(s), s.testOnly ? 'Test only' : '', s.availability === 'blocked' ? 'Unavailable' : ''].filter(Boolean).join(' · ');
-      return '<a class="mission-row" href="' + escapeHtml(href(s)) + '"' + (s.id === active.id ? ' aria-current="page"' : '') + '><b>' +
+      const detail = [s.name, variant(s) && modeLabel(s), s.testOnly ? 'Test only' : '', s.availability === 'blocked' ? 'Unavailable' : ''].filter(Boolean).join(' · ');
+      return '<a class="mission-row" href="' + escapeHtml(href(s)) + '"' + (s === current ? ' aria-current="page"' : '') + '><b>' +
         escapeHtml(s.code) + '</b><span>' + escapeHtml(detail) + '</span></a>';
     }).join('');
     if (!items.length) list.innerHTML = '<p class="mission-empty">No matching stages.</p>';

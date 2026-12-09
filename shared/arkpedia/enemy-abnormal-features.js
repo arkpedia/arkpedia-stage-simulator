@@ -93,6 +93,9 @@ const TEXTS = r => [isAbnormalSlug(r) ? SLUG_TEXT : BEAST_TEXT, BREAK_TEXT];
 export const abnormalBarrierFeature = engageNative => ({ matchesRecord: isAbnormal, covers: (r, n) => abnormalNative(r, n, engageNative),
   note: 'Abnormal Originium Slug and Manglerbeast: a barrier only Miner Guerrillas break; while it holds, taunt +1 and half damage from everything else',
   explains: (text, r) => TEXTS(r).includes(text),
-  // A stage may scale the barrier's size (six-star 16-8 doubles the Slug's); it stays a part of max HP.
-  stageMultipliers: BARRIER_SIZE,
+  // A stage may scale the barrier's size (six-star 16-8 doubles the Slug's); it stays a part of max HP. Strategic
+  // Simulation also scales the Slug's reflected damage (16-10/16-11 1x: Shield.value x1.5) and adds to the barrier's
+  // damage cut (16-11 1b: M0Shield.damage_resistance +0.2); minerBarrierParams reads all three from the record.
+  stageMultipliers: { ...BARRIER_SIZE, 'Shield.value': v => Number.isFinite(v) && v > 0 },
+  stageAdditions: { 'Shield.damage_resistance': part, 'M0Shield.damage_resistance': part },
   ability: r => ({ kind: 'minerBarrier', params: () => minerBarrierParams(r) }) });

@@ -6,7 +6,9 @@ export function stageCardBaseCost(battle, record) {
   if (!record) return Infinity;
   const initial = battle.stageInitialCosts?.get(record.charId ?? record.id)
     ?? record.baseCardStats?.cost ?? record.raw?.baseCardStats?.cost ?? record.stats.cost;
-  return record.stats.cost + initial * (stageCardMultiplier(battle.stageCardRules, record, 'cost') - 1);
+  // An addition (char_cost_add) raises the unit data's cost before the battle, so it is part of the base cost.
+  return Math.max(0, record.stats.cost + initial * (stageCardMultiplier(battle.stageCardRules, record, 'cost') - 1)
+    + stageCardAddition(battle.stageCardRules, record, 'cost'));
 }
 /** Summons have no ordinary operator redeployment penalty. */
 export function stageSummonCost(battle, record) {

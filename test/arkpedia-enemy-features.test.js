@@ -198,6 +198,22 @@ test('Reborn Creation: 90% Physical/Arts reduction and +1 Block for its blocker'
   const hp = e.hp; h.b.dealDamage(null, e, { amount: 1000, type: 'phys', sourceless: true }); h.run(0.05);
   assert.ok(hp - e.hp <= 100, `1000 physical was reduced to ${hp - e.hp}`);
 });
+test('Reborn Creation: the +Block stacks of every creation share one cap of max_valid_stack_cnt on a blocker', async () => {
+  const { basicEnemyAbilities } = await import('../server/sim/content/arkpedia-enemy-basic-effects.js');
+  const key = 'enemy_1220_dzoms', h = spawnAny(key, { seconds: 0.1 });
+  const guard = h.b.units.find(u => u.side === 'ally'), base = guard.s.blockCnt;
+  const bb = ENEMY_RECORDS.enemies[key].levels[0].talents.bb;
+  const n = bb['buff_to_blocker.block_cnt'], max = bb['buff_to_blocker.max_valid_stack_cnt'];
+  assert.deepEqual([n, max], [1, 6]);
+  // eight creations blocked by the same operator: only six stacks count
+  const kits = Array.from({ length: 8 }, (_, i) => ({ kit: basicEnemyAbilities.blockerBlockUp({ n, max }), a: {}, e: { id: 9000 + i, alive: true, blockedBy: guard } }));
+  for (const k of kits) { k.kit.spawn(h.b, k.e, k.a); k.kit.tick(h.b, k.e, k.a); }
+  assert.equal(guard.s.blockCnt, base + 6);
+  for (const k of kits.slice(0, 3)) k.kit.death(null, h.b, k.e, k.a);
+  assert.equal(guard.s.blockCnt, base + 5, 'an invalid stack becomes valid when an earlier one ends');
+  for (const k of kits.slice(3)) { k.e.blockedBy = null; k.kit.tick(h.b, k.e, k.a); }
+  assert.equal(guard.s.blockCnt, base, 'unblocked: the bonus is gone');
+});
 test('Reborn Creation: a first death spawns the reviewed child after the delay', () => {
   const key = 'enemy_1222_dpvt', child = 'enemy_1220_dzoms', h = spawnAny(key, { seconds: 0.1 });
   assert.ok(support.enemies[child].policy, 'the child is supported');

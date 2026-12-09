@@ -37,7 +37,9 @@ for group, keys in [('dynamicabilities', ['silenceimmue', 'invisible', 'stunimmu
                                      'common_apply_deploy_cost_post_delta', 'character_deploy_bleed', 'character_deploy_stun',
                                      'crisisv2_05_sp_recovery_down', 'crisisv2_05_stun_on_hit_by_print', 'crisisv2_05_withdraw_surrounded_character',
                                      'enemy_add_block_volume', 'enemy_status_resistance', 'crisisv2_05_trigger_branch_on_reach_exit',
-                                     'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times'])]:
+                                     'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times',
+                                     'character_not_withdrawable', 'enemy_attr_up_no_enemy_in_range', 'enemy_period_hp_recover',
+                                     'enemy_damage_scale_filter_hp_ratio[out]'])]:
     path = f'battle/prefabs/[uc]{group}.ab'
     raw, row = (CACHE / 'bundles' / path).read_bytes(), members[path]
     assert len(raw) == row['abSize'] and hashlib.md5(raw).hexdigest() == row['md5']
@@ -74,7 +76,8 @@ out = {'schemaVersion': 1, 'source': {k: PIN[k] for k in ['repository', 'commit'
                                                  'common_apply_deploy_cost_post_delta', '[g]character_deploy_bleed', '[g]character_deploy_stun',
                                                  'crisisv2_05_sp_recovery_down', 'crisisv2_05_stun_on_hit_by_print', 'crisisv2_05_withdraw_surrounded_character',
                                                  'enemy_add_block_volume', 'crisisv5_reach_exit_trigger_branch',
-                                                 'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times']}}
+                                                 'crisisv2_05_tjgtsz_check_erase_mode', 'crisisv2_05_cjfrog_switch_mode_multiple_times',
+                                                 'enemy_attr_up_no_enemy_in_range', 'enemy_period_hp_recover', 'enemy_damage_scale_filter_hp_ratio[out]']}}
 target = ROOT / 'data/arkpedia-native-stage-rules.json'
 encoded = json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 if '--check' in sys.argv:

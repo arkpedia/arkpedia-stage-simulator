@@ -72,10 +72,11 @@ Instances compile through `bloodAltarDefinition`, whose device-runtime family bi
   - **PRTS:** a Loading Point may appear in a set place when the Altar is forced out by a bomb.
   - **Runtime:** `destroy()` kills the Altar, then `StageBombLoaders.reveal(alias)` places that Loading Point at 0 SP. The device runtime binds it as `outsetAlias?`, and Loading Points are built before Altars.
 
-**A branch the level lacks** (13-19's `bonore_dfello1` and `bonore_dfello2`) is accepted with no binding, only where no pulse can need it. Two checks refuse it otherwise:
-- **the inventory** refuses it on a stage with any record in `BLOOD_ALTAR_BRANCH_USERS` (Blood Amber, Bloodborn Spawn, Blood Collectors, the pilot);
-- **the runtime** refuses it in the same case, and a pulse that would need the missing branch throws.
-13-19 has only Fluxcasters, whose pulse reaction runs no branch.
+**A branch the level lacks** (13-19's `bonore_dfello1` and `bonore_dfello2`; H13-3 adverse's second Altar, which names `bonore_dfello4`) is accepted with no binding.
+- **Native (GameAssembly):** `PickRandomBranchPhase` goes through `Scheduler.TryPickRandomBranch`, which returns false for a branch the level lacks. Nothing spawns and nothing throws. The pulse's other actions still run, so Blood Amber's mark end still kills it.
+- **Runtime:** `convert()` kills the Amber (or empties a Collector) and runs no phase; `conversions` stays 0.
+- **Inventory:** only Commander Ulšulah (`BLOOD_ALTAR_PILOT`) still needs the branch, since his Charge and return are routed on it; a pilot stage with a missing branch stays refused.
+- **H13-3 adverse** also keeps `bonore_dfello2` in the level with no node naming it. `stage-branches.mjs` compiles a single-phase spawn branch whose key appears nowhere else in the level, nor in any device or enemy table, as idle.
 
 These shapes open 13-8, 13-11, 13-15, 13-16, 13-19, their adverse variants and H13-1 adverse (1,171 available; main story 440 of 564). They are tested in `test/arkpedia-blood-altar-instances.test.js`:
 - the pins refuse a fixed alias and an Altar that survives;

@@ -52,6 +52,15 @@ export function selectStaticDeviceInstances(devices, level, rules = {}) {
       if (!free.length || free.some(p => !p.alias)) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
       candidates.splice(0, candidates.length, free[0]);
     }
+    // RI-EX-4 places two identical Giant Mushrooms on one tile (the device export lists both). Interchangeable
+    // instances that no action or toggle names are paired in original order.
+    const plain = ({ alias, ...rest }) => JSON.stringify(rest);
+    if (candidates.length > 1 && candidates.every(p => p.alias && plain(p) === plain(candidates[0])
+      && !Object.hasOwn(toggles, p.alias) && !actions.some(a => a.key === p.alias))) {
+      const free = candidates.filter(p => !matched.has(p));
+      if (!free.length) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
+      candidates.splice(0, candidates.length, free[0]);
+    }
     if (candidates.length !== 1 || matched.has(candidates[0])) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = candidates[0]; matched.add(p);
     const base = stageDeviceSpec({ ...d, hidden: false }), scheduled = base?.scheduled;
@@ -59,12 +68,15 @@ export function selectStaticDeviceInstances(devices, level, rules = {}) {
     const active = Object.hasOwn(toggles, p.alias) ? toggles[p.alias] : p.hidden === false;
     // An activatable device (the artillery) that starts hidden may be switched on by its own alias; the battle
     // keeps it off until that action runs. Any other activation still needs a device-specific controller.
-    const switchedOn = base?.activatable && !active && !!p.alias && activations.length > 0 && activations.every(a => a.key === p.alias)
-      && original.filter(e => e.alias === p.alias).length === 1;
+    // An instance without an alias is switched on by its key when it is the level's only one of that key (15-2's
+    // Theresis: ACTIVATE_PREDEFINED trap_228_mptxs); it carries the key as its alias from here on.
+    const handle = p.alias || (source.filter(e => e.inst?.characterKey === d.key).length === 1 && !source.some(e => e.alias === d.key) ? d.key : null);
+    const switchedOn = base?.activatable && !active && !!handle && activations.length > 0 && activations.every(a => a.key === handle)
+      && (p.alias ? original.filter(e => e.alias === p.alias).length === 1 : true);
     if (!scheduled && activations.length && !switchedOn)
       throw Error(`Scheduled device activation requires a controller: ${d.key}`);
     if (active || scheduled) { selected.push({ ...d, hidden: !active, alias: p.alias }); retained.push({ ...p, hidden: !active }); }
-    else if (switchedOn) { selected.push({ ...d, hidden: true, alias: p.alias, scheduledActivation: true }); retained.push({ ...p, hidden: true, scheduledActivation: true }); }
+    else if (switchedOn) { selected.push({ ...d, hidden: true, alias: handle, scheduledActivation: true }); retained.push({ ...p, alias: handle, hidden: true, scheduledActivation: true }); }
     else if (base?.bombLoader && p.hidden === true && !activations.length && altarRevealsLoader(p, source)) {
       selected.push({ ...d, hidden: true, alias: p.alias, altarActivated: true }); retained.push(p);
     }
@@ -80,7 +92,8 @@ const strRow = row => row?.value === 0 && typeof row.valueStr === 'string' && ro
  * last one winning [inference], and the shadowed branch is still bound), `SummonSpilot.branch_id` (its pilot branch;
  * then the Amber talent's branch, `talent@branch_id` or the skill's `bonore_dfello`, must be `branch_id`), and
  * `ActiveOutset.alias` (a hidden Loading Point on the Altar's own tile, revealed when a bomb destroys it). A branch the
- * level lacks (13-19) is marked `branchMissing`; the stage checks then refuse any Amber, Collector or pilot. */
+ * level lacks (13-19, H13-3 adverse) is marked `branchMissing`: a pulse then runs no phase (TryPickRandomBranch fails) but
+ * still kills the Amber; only a pilot stage is refused. */
 function compileAltarBlackboard(bb, p, level, all) {
   if (!Array.isArray(bb) || !bb.length || bb.some(row => !['branch_id', 'SummonSpilot.branch_id', 'talent@branch_id', 'ActiveOutset.alias'].includes(row?.key)))
     return null;
@@ -167,9 +180,12 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
   for (const d of reviewed) {
     const matching = all.filter(p => p.inst?.characterKey === d.key && p.position?.row === d.row && p.position?.col === d.col
       && (!stageDeviceSpec(d)?.guard || p.alias === d.alias));
+    // Interchangeable duplicates on one tile (RI-EX-4's two Giant Mushrooms) validate as one instance.
+    const plain = ({ alias, ...rest }) => JSON.stringify(rest);
+    if (matching.length > 1 && matching.every(p => p.alias && plain(p) === plain(matching[0]))) matching.splice(1);
     if (matching.length !== 1) throw Error(`Missing or ambiguous original device instance: ${d.key}`);
     const p = matching[0];
-    const spec = stageDeviceSpec(d), instanced = spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;
+    const spec = stageDeviceSpec(d), instanced = spec.demolitionBlast || spec.placedAltar || spec.heatVent || spec.cartLaunchpoint || spec.cartRoad || spec.carapace || spec.powerArmor || spec.reward || spec.magicCircuit || spec.manual || spec.capturable || spec.electricCoil || spec.turret || spec.flowGenerator || spec.gramophone || spec.demolition || spec.scenery || spec.mine || spec.artillery || spec.flame || spec.guard || spec.shieldguard || spec.burdenbeast || spec.bloodAltar || spec.bombLoader || spec.bloodThrone || spec.lightOfGlory || spec.charlesLynch || spec.revenantGun || spec.revenantCore || spec.weakeningNode || spec.mainline16 || spec.mainline17 || spec.gasController;
     if (spec.twigs) {
       instances[`${d.key}:${d.row}:${d.col}`] = compileTwigsInstance(p, level);
       continue;
@@ -179,7 +195,7 @@ export function validateStaticDeviceInstances(devices, level, instances = {}) {
       continue;
     }
     // A training level with Waste Heat Vents (CV-TR-1) is a scripted lesson: its waves place its own operators and it
-    // allows one deployment. Left closed, as the owner decided for TR-28 (2026-11-30).
+    // allows one deployment. Left closed by the owner's decision (TR-28, which had the same, is now built).
     if (spec.heatVent && level.options?.isTrainingLevel) throw Error('Scripted Waste Heat Vent lesson is not built');
     // The same for the Self-Driving Carts' lesson (IC-TR-1).
     if ((spec.cartLaunchpoint || spec.cartRoad) && level.options?.isTrainingLevel) throw Error('Scripted Self-Driving Cart lesson is not built');

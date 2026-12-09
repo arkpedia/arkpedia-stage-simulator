@@ -52,6 +52,6 @@ The library rebuild published BP-1 together with CW-1 (1,026 available); no othe
 
 ## Boundaries
 
-- **`_postFilter` 52.** It is read from the handbook line (high ground first), not from a decoded enum.
+- **`_postFilter` 52 (native).** It is HATRED_DES_HIGHLAND_FIRST, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredDesHighLandFirst` (0x18076f2d0): units on a HIGHLAND tile first, then hatred. That matches the handbook line and the model.
 - **Nervous Impairment source.** It is applied on each attack hit with the existing enemy `elem` helper, as for the other ep-damage enemies.
 - **Presentation.** The hit effect and the Toxocellular body art are not reproduced.

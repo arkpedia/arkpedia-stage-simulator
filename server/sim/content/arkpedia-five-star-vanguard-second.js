@@ -37,6 +37,8 @@ function form(b, u, begin, loop, end) {
 export function adjustFiveStarVanguardSecondCost(b, id, ordinaryCost) {
   if (!Number.isFinite(ordinaryCost)) return ordinaryCost;
   let value = b._wildManeCardDiscounts?.get(id) ?? 0;
+  // A preset module's first-deployment discount (Rockrock's SOL-Y): until her card is first deployed.
+  if (id === K && (b.bench?.[id]?.deployments ?? 0) === 0) value += b.data.getChess(id)?.raw?.module?.firstDeployCost ?? 0;
   const elysium = b.bench?.[E]?.unit;
   if (elysium?.alive && elysium.deployed && b.data.getChess(id)?.profession === 'SNIPER')
     value += elysium.def.talents[0]?.bb.value ?? 0;

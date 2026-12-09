@@ -47,6 +47,8 @@
     "sync:arkpedia-canonical": "node tools/arkpedia/sync-canonical-enemies.mjs",
     "refresh:arkpedia-enemies": "node tools/arkpedia/canonical-enemy-records.mjs",
     "content": "node tools/arkpedia/content.mjs",
+    "build:static": "node tools/arkpedia/build-static.mjs",
+    "content:enemy-native-runtime": "node tools/arkpedia/enemy-native-runtime.mjs",
     "content:inventory": "node tools/arkpedia/content-inventory.mjs",
     "content:library": "node tools/arkpedia/stage-library.mjs",
     "content:library:check": "node tools/arkpedia/check-stage-library.mjs",
@@ -75,6 +77,7 @@
     "ws": "^8.22.0"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "puppeteer-core": "^25.12.0"
   }
 }

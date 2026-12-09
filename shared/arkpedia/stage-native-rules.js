@@ -22,6 +22,24 @@ const SIDE_BUFFS = Object.freeze({
       return f._anchorType === 'BUFF_OWNER' && f._filterSide === 'ALLY' && who?._profession?.join() === 'WARRIOR,SNIPER,TANK,MEDIC,SUPPORT,CASTER,SPECIAL,PIONEER' && kill?.$type.includes('+InstantKill,') && kill._targetType === 'TARGET'; } },
 });
 const node = n => n?.$type?.split('+')[1]?.split(',')[0];
+const VERIFY_BUFFS = Object.freeze({
+  // Every `interval`: with another Enemy within `range_radius` (itself left out) the derived buff ends; with none it is
+  // made if missing: ATK and DEF MULTIPLIER from the blackboard (`atk`; a missing `def` adds nothing).
+  enemy_attr_up_no_enemy_in_range: { event: 'ON_BUFF_TRIGGER', check: (l, key) => { const [root] = l, c = root?._conditionNode, [, , made] = root?._failNodes ?? [];
+    const m = made?._buff?.attributes?.attributeModifiers ?? [];
+    return l.length === 1 && node(root) === 'IfElse' && node(c) === 'CheckHasEnemyInRange' && c._soureceType === 'BUFF_OWNER' && c._checkRadius === true
+      && c._excludeSource === true && c._useAttackRange === false && c._needCheckCount === false && c._checkId === false
+      && root._succeedNodes?.map(node).join() === 'FinishDerivedBuff' && root._failNodes?.map(node).join() === 'CheckContainsDerviedBuff,IfNot,CreateBuff'
+      && root._failNodes[0]._derviedBuffKey === `${key}[buff]` && made._buff.buffKey === `${key}[buff]` && made._buff.lifeTimeType === 'INFINITY'
+      && JSON.stringify(m.map(x => [x.attributeType, x.formulaItem, x.loadFromBlackboard])) === '[["ATK","MULTIPLIER",true],["DEF","MULTIPLIER",true]]'; } },
+  // Every `interval`: heals `hp_ratio` of its own max HP (not through a heal ban: `_ignoreHealFree` false).
+  enemy_period_hp_recover: { event: 'ON_BUFF_TRIGGER', check: l => l.length === 1 && node(l[0]) === 'HealViaMaxHpRatio' && l[0]._healTarget === 'BUFF_OWNER'
+    && l[0]._getMaxHpFromTarget === false && l[0]._ignoreHealFree === false },
+  // Damage it deals to a target below `hp_ratio` HP is scaled by `damage_scale`, whatever its type.
+  'enemy_damage_scale_filter_hp_ratio[out]': { event: 'ON_OUTPUT_DAMAGE', check: l => l.length === 2 && node(l[0]) === 'FilterByTargetHpRatio'
+    && l[0]._targetType === 'MODIFIER_TARGET' && l[0]._condType === 'LT' && l[0]._useSourceHpRatio === false
+    && node(l[1]) === 'DamageScale' && l[1]._filterDamageType === false && l[1]._filterApplyWay === false && l[1]._isOneMinus === false && l[1]._filterModifierKey === false },
+});
 const ENEMY_BUFFS = Object.freeze({
   enemy_add_block_volume: { side: 2, buff: 'enemy_add_block_volume', template: 'enemy_add_block_volume', events: 'ON_BUFF_START,ON_BUFF_FINISH',
     check: e => [e.ON_BUFF_START, e.ON_BUFF_FINISH].every((l, i) => l.length === 1 && node(l[0]) === 'AddEnemyBlockVolume' && l[0]._targetType === 'BUFF_OWNER' && l[0]._additionVolume === 0 && l[0]._isMinus === (i === 1)) },
@@ -67,6 +85,16 @@ export function nativeStageRuleReviewed(key, source = evidence) {
       && zero(p._selector) && p._buffs.length === 1 && passive(buff)
       && buff.buffKey === buffKey && buff.attributes.abnormalImmunes?.join() === String(code)
       && emptyAttributes(buff.attributes, 'abnormalImmunes');
+  }
+  // Strategic Simulation's enemy-side buffs (env_gbuff_new_with_verify; LGlobalBuffNewWithUnitVerify): each prefab
+  // gives every enemy-side unit one buff of its own template, which the rune's lists filter (UnitVerify: an enemy by
+  // `enemy`/`enemy_exclude`, a character such as an enemy-side trap by `char`; a missing list lets all through).
+  if (Object.hasOwn(VERIFY_BUFFS, key)) {
+    const [p] = rows, [buff] = p?._buffs ?? [], opts = p?._options, events = source.templates[key]?.eventToActions ?? {};
+    return rows.length === 1 && opts?.targetSide === 2 && opts.targetMotion === 3 && opts.targetCategory === 1 && opts.enableAdvancedOptions === 0
+      && opts.professionMask === 0 && p._buffs.length === 1 && buff.buffKey === key && buff.templateKey === key && buff.loadFromDB === 0
+      && buff.lifeTimeType === 2 && buff.blackboard?.length === 0 && emptyAttributes(buff.attributes)
+      && Object.keys(events).join() === VERIFY_BUFFS[key].event && VERIFY_BUFFS[key].check(events[VERIFY_BUFFS[key].event], key);
   }
   // `enemy_block_free`: enemies get the BLOCK_FREE flag (3) for good. The rune names which enemies.
   if (key === 'enemy_block_free') {
@@ -153,6 +181,15 @@ export function nativeStageRuleReviewed(key, source = evidence) {
       && root._succeedNodes.length === 1 && build(melee, 'MELEE') && build(all, 'ALL')
       && melee._succeedNodes.length === 1 && isLog(melee._succeedNodes[0])
       && melee._failNodes.length === 1 && all._succeedNodes.length === 1 && isLog(all._succeedNodes[0]) && all._failNodes === null;
+  }
+  if (key === 'character_not_withdrawable') {
+    // 15-19: every ally-side unit carries NOT_WITHDRAWABLE (Torappu.AbnormalFlag 27) for as long as it stands.
+    const [p] = rows, [buff] = p?._buffs ?? [], opts = p?._options;
+    return rows.length === 1 && opts?.targetSide === 1 && opts.targetMotion === 3 && opts.targetCategory === 7
+      && Object.entries(opts).filter(([k]) => !['targetSide', 'targetMotion', 'targetCategory'].includes(k)).every(([, v]) => v === 0)
+      && p._buffs.length === 1 && passive(buff) && buff.buffKey === 'char_not_withdrawable' && buff.disableOverride === 1
+      && buff.attributes.abnormalFlags?.join() === '27' && emptyAttributes(buff.attributes, 'abnormalFlags')
+      && buff.blackboard.length === 0 && p._deckBuffs?.length === 0;
   }
   if (key === 'deploy_damage') {
     const [p] = rows, [buff] = p?._buffs ?? [], opts = p?._options;

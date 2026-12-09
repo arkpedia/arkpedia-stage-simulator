@@ -11,9 +11,10 @@ import environments from '../../data/arkpedia-environment-native-source.json' wi
 
 export const MAINLINE16_SYSTEM = 'env_v066_mainline16_ctrl', MAINLINE16_HIDE = 'mainline16_enemy_target_free';
 /** Enemies reviewed to shadow no tile: the Patrol Captains, the Ursus beast, the Ursus Armored Caster, the Imperial
- * Artillery Core Targeteer and Elite Imperial Striker of 16-17, and the Miner Guerrilla (which only clears). */
+ * Artillery Core Targeteer and Elite Imperial Striker of 16-17, the Miner Guerrilla (which only clears; 16-9's second id
+ * of it too) and the Emperor's Blade, the Broken (16-9). */
 export const MAINLINE16_PLAIN_ENEMIES = Object.freeze(['enemy_1107_uoffcr', 'enemy_1107_uoffcr_2', 'enemy_1108_uterer', 'enemy_1108_uterer_2', 'enemy_1110_uamord',
-  'enemy_1112_emppnt_2', 'enemy_1113_empace_2', 'enemy_3010_mcreep']);
+  'enemy_1112_emppnt_2', 'enemy_1113_empace_2', 'enemy_3010_mcreep', 'enemy_3010_mcreep_a', 'enemy_3011_dyegrd']);
 
 export function mainline16NativeReviewed(e = environments) {
   const rows = (e.envSystems?.[MAINLINE16_SYSTEM] ?? []).map(r => r.data), hide = (e.prefabs?.[MAINLINE16_HIDE] ?? []).map(r => r.data ?? r);

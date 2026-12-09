@@ -101,9 +101,10 @@ test('in sight: phase 2 after 15.0 s, complete after 10.0 s more; the spy then s
   assert.ok(e.findBuff('enemy_mainline12[civilianMode]'), 'disguised and invincible');
   sight.seen = true;
   run(14.95); assert.equal(a.phase, 1); assert.ok(a.progress >= 296 && a.progress < 300, `progress ${a.progress}`);
-  run(.1); assert.equal(a.phase, 2); assert.ok(a.progress <= 3);
+  assert.equal(e.mem.identityGauge.phase, 1); assert.ok(e.mem.identityGauge.fraction > .98 && e.mem.identityGauge.fraction < 1);
+  run(.1); assert.equal(a.phase, 2); assert.ok(a.progress <= 3); assert.equal(e.mem.identityGauge.phase, 2);
   run(9.85); assert.equal(a.state, 'detecting');
-  run(.1); assert.equal(a.state, 'switching'); assert.equal(e.profile.revealed, true);
+  run(.1); assert.equal(a.state, 'switching'); assert.equal(e.profile.revealed, true); assert.equal(e.mem.identityGauge, null);
   assert.ok(e.findBuff('enemy_mainline12[switchModeAbnormals]'));
   run(.9); assert.equal(a.state, 'switching');
   run(.15); assert.equal(a.state, 'revealed');

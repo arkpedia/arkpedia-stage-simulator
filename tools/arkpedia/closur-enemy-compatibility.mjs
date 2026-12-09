@@ -41,12 +41,38 @@ for (const id of ['enemy_1002_nsabr', 'enemy_1007_slime']) {
     hierarchySha256: p.hierarchySha256, tableLevels: levels.map(r => r.level),
     declaredSkills: 0, enemyAbilityWrappers: 0, activeGeneralOrCommonAbilities: 0 };
 }
-const result = { schemaVersion: 1, scope: 'Current regular-stage enemies have no declared native enemy skill clocks. This does not approve Closure or unadmitted enemy abilities.',
+// Enemies with abilities: each declared native clock is pinned with how the simulation runs it, so Closure's S3
+// slow_down (server/sim/content/arkpedia-slow-down.js) reaches exactly the clocks the original lets it reach.
+// The frozen EN table predates chapter 17, so these are pinned to the admitted enemy records instead.
+const recordsRaw = await readFile(new URL('data/arkpedia-enemy-records.json', root)), records = JSON.parse(recordsRaw);
+const LEAK_CLOCKS = {
+  enemy_10201_muinf_2: 'Attack is the ordinary attack (ASPD and attack clip slowed). Its Leak Source heal is instant: no clock.',
+  enemy_10203_mumag_2: 'Attack is the ordinary attack (slowed). ChargeRift (_timeMode 2, _affectedBySlowDown 0) is the Xenofungus link: timedEnemyCasts without slowDown, on world time.',
+  enemy_10207_mubrut_2: 'Attack is the ordinary attack (slowed). Skill (_timeMode 0, _affectedBySlowDown 1) is the three-hit clip: leakTripleHit advances its hits and end by sourceAbilityDelta(unit, dt, true).',
+  enemy_10208_mucow_2: 'Attack is the ordinary attack (slowed). Its Leak Source on death has no clock.',
+  enemy_10209_mubag_2: 'It never attacks. AtkUp (_timeMode 3 on anim_duration, _affectedBySlowDown 0) and its periodic AoeDamage buff run on world time in leakDrinker; movement takes the slow_down move multiplier.',
+  enemy_10211_murad: 'The Leak Source is untargetable (canTargetEnemy), so slow_down never lands on it; its world-time ray clocks are unaffected either way.',
+};
+const clockFields = c => ({ animKey: c.fields._animKey, timeMode: c.fields._timeMode, cooldown: c.fields._cooldown, cooldownKey: c.fields._cooldownKey, affectedBySlowDown: c.fields._affectedBySlowDown });
+for (const [id, mapping] of Object.entries(LEAK_CLOCKS)) {
+  assert.equal(REGULAR_ENEMIES[id], 'stats-attacks-and-features');
+  const levels = Object.entries(records.enemies[id]?.levels ?? {}), record = levels.map(([, r]) => r); assert.ok(record.length);
+  const skills = (record[0].skills ?? []).map(k => k.prefabKey);
+  assert.ok(record.every(r => JSON.stringify((r.skills ?? []).map(k => k.prefabKey)) === JSON.stringify(skills)));
+  const abilities = record[0].abilities.map(a => a.text);
+  assert.ok(record.every(r => JSON.stringify(r.abilities.map(a => a.text)) === JSON.stringify(abilities)));
+  const key = `dyn/battle/prefabs/enemies/${id}.prefab`, p = index.prefabs[key]; assert.ok(p);
+  const clocks = p.clockComponents.filter(c => '_timeMode' in c.fields).map(clockFields);
+  enemies[id] = { policy: REGULAR_ENEMIES[id], clockReview: 'chapter17-leak-kits-v1', prefab: key, bundle: p.bundle, rootPathId: p.rootPathId,
+    hierarchySha256: p.hierarchySha256, recordLevels: levels.map(([level]) => Number(level)), skills, abilities, clocks, mapping };
+}
+const result = { schemaVersion: 1, scope: 'Regular-stage enemies whose native clocks are reviewed against slow_down: stat-only enemies with no declared skill clocks, and enemies whose ability clocks are pinned with their simulated mapping. This does not approve unadmitted enemy abilities.',
   enabledOperators: [], frameParity: false,
-  policy: 'source-stat-only-enemies-no-skill-clocks-v1',
+  policy: 'source-enemy-slow-down-clock-review-v2',
   source: { globalEnemyTable: { repository: 'Kengxxiao/ArknightsGameData_YoStar', commit, path, gitBlob: blob,
     bytes: raw.length, sha256: createHash('sha256').update(raw).digest('hex') },
-    nativeTimingIndex: { path: 'data/arkpedia-enemy-clock-source.json', sha256: createHash('sha256').update(indexRaw).digest('hex') } }, enemies };
+    nativeTimingIndex: { path: 'data/arkpedia-enemy-clock-source.json', sha256: createHash('sha256').update(indexRaw).digest('hex') },
+    enemyRecords: { path: 'data/arkpedia-enemy-records.json', sha256: createHash('sha256').update(recordsRaw).digest('hex') } }, enemies };
 const output = new URL('data/arkpedia-closur-enemy-compatibility.json', root);
 if (process.argv.includes('--check')) assert.deepEqual(JSON.parse(await readFile(output)), result);
 else await writeJSONAtomic(output, result);

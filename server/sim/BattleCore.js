@@ -161,6 +161,10 @@ export class Battle {
     this.killed = 0;
     this.total = 0;
     this.leakedCount = 0;
+    // Counted enemies removed for any reason: native Scheduler.m_finishedEnemiesCnt, which _OnUnitDestroyed raises
+    // for every destroyed enemy whatever its finish reason (killed, escaped, self-destructed, withdrawn). The
+    // remaining-enemy reading is total minus this (Scheduler.get_remainingEnemiesCnt).
+    this.finishedEnemies = 0;
     this.errors = [];
     this.errorCount = 0;
     this._errKeys = new Set();
@@ -1038,6 +1042,7 @@ export class Battle {
   }
 
   _remove(unit, reason, killer = null, permanent = false) {
+    if (unit.side === 'enemy' && unit.kind === 'enemy' && unit.counted && unit.alive) this.finishedEnemies++;
     unit.alive = false;
     unit.removeReason = reason;
     unit.deployed = false;

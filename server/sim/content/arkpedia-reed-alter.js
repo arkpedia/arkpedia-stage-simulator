@@ -93,7 +93,7 @@ function flight(b,u,p,e,info) {
   if(!canTargetEnemy(u,e,p))return;
   b.addProjectile({from:u,target:e,source:u,speed:10,maxAge:10,visual:'orb',
     data:{arkpediaTrackedVisual:true},onHit:({target})=>{
-      if(canTargetEnemy(u,target,p))b.dealDamage(u,target,{amount:u.s.atk*u.s.atkScaleMul,
+      if(target&&canTargetEnemy(u,target,p))b.dealDamage(u,target,{amount:u.s.atk*u.s.atkScaleMul,
         type:'arts',isAttack:true,isSkill:info.isSkill,isProjectile:true,applyWay:'ranged',attackId:info.attackId});
     }});
 }

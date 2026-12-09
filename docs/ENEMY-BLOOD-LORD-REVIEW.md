@@ -46,7 +46,7 @@ This batch publishes 13-21 and 13-21 adverse (1,173 available; main story 442 of
 - **Operators:**
   - `enemy_blord_fog_damage`: ASPD from `attack_speed` (−40); every 1 s, starting at once, `BleedingDamagePerSec` Arts from `baseDamage` (50) rising to +`addOnDamage` (150) over `addOnDuration` (10 s).
   - `enemy_blord_fog_respawn`: a card buff of ratio `respawn_time` (×2) when the operator leaves the field, until its next deployment.
-  - `enemy_blord2_listener`: below.
+  - `enemy_blord2_listener` (native): `FilterByTargetHpRatio` LT `hp_ratio`, then `InstantKill`. It checks every 0.1 s (the first at once), lives as long as its parent: the mist's buffs, or Blood Affliction (`[timer]` ON_BUFF_FINISH removes it). The records give `hp_ratio` 0, so it never fires outside H13-3 adverse.
 
 **Blood Surge** (`projectile_enemy_blord_s[stun]`)
 - **Area:** range `x-5`, the target's tile and the four next to it.
@@ -190,4 +190,13 @@ This batch publishes 13-21 and 13-21 adverse (1,173 available; main story 442 of
 - **Client:** checked in the browser (13-21: Throne, Loading Points, both forms, mists, no console errors). Both forms draw as
   markers: their models are not imported into arkpedia-sd-assets yet, like the other chapter-13 enemies (pilot,
   Fluxcasters, Collectors, bomb). The mist shows only as a one-shot telegraph, not a lasting area.
-- **Not modelled:** `enemy_blord2_listener` (death below 0% HP) only matters against effects that keep an operator alive below 0 HP.
+- **`enemy_blord2_listener`:** modelled. With the record's `hp_ratio` 0 it can never fire; H13-3 adverse sets it (below).
+
+## H13-3 adverse
+
+Both forms are level 1. Level 1 of the second form lists only `HpAuraCtrl.duration` 10; its stage override is read over level zero's talents, as the game reads the record (`stageSparseTalents`).
+- **First form:** Blood Mist ASPD −50 (`attack_speed`) and `hp_ratio` 0.25: an operator under his mist is killed at once when below 25% HP, checked every 0.1 s while the mist holds.
+- **BloodFountain** gets `cooldown`/`initCooldown` and `stun`/`atk_scale`. All inert: its trigger is `NeverTrigger`, `TriggerEnemySkill` on the HP-zero hook ignores readiness (`_checkSkillReady` false), and Blood Surge reads the Throne's own blackboard.
+- **Second form:** `Attack.attack@hp_ratio` 0.25: Blood Affliction carries the same 25% execute for as long as it lasts.
+- **Mists do not stack:** an operator still under the Throne's mist (5–15 s) is not affected by a Lord's mist landing in that time, so it carries no listener from it.
+- **Tests** (`test/arkpedia-blood-lord.test.js`): the 25% execute under the mist and under Affliction (40% survives), 13-21 has no listener, and a headless H13-3 clear (bombs destroy the Throne, the second form falls).

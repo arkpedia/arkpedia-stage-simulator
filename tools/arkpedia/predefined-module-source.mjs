@@ -3,6 +3,7 @@
 // - Table rows: the Global tables at the commit the operator records use; for an operator Global does not have yet,
 //   the CN tables at the pinned CN commit (`tables: 'cn'`).
 // - Prefabs and buff templates: the pinned CN client (`[uc]equips.ab`, buff_template_data.json).
+// - Attack ranges a module gives (`rangeId`): the CN range table at the pinned CN commit.
 // Player loadouts have no modules; this is not a module catalogue.
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -23,11 +24,16 @@ const CN_TABLES = {
 const BUNDLE = { path: 'battle/prefabs/[uc]equips.ab', bytes: 728179, md5: '6506f489f0f5b7bb7709d9df05d2895c',
   sha256: '52a56a0d2c10eb422aaf8a7a3a296bb45bbd8c825fb4ab136a08dd53d536ac81' };
 const TEMPLATES = { path: 'zh_CN/gamedata/battle/buff_template_data.json', bytes: 27996217, gitBlob: 'a94bbb391fded80e59db38ad7c3ded89e25fd682' };
+const RANGE_TABLE = { path: 'zh_CN/gamedata/excel/range_table.json', gitBlob: '8ade26d87026ee7649ff8a2d1636e7c3426959c8' };
 // module id -> its reviewed stage's prefabs and the buff templates they attach
 const MODULES = {
   uniequip_002_logos: { prefabs: ['uniequip_002_logos', 'logos_equip_1_3_p1', 'logos_equip_1_3_p2'], templates: ['logos_e_002_tr', 'logos_e_002_t_1'] },
   uniequip_002_mantra: { tables: 'cn', prefabs: ['uniequip_002_mantra', 'mantra_equip_1_3_p1'], templates: ['mantra_e_002[tr]'] },
   uniequip_002_closur: { tables: 'cn', prefabs: ['uniequip_002_closur', 'closur_equip_1_1_p1'], templates: ['closur_e_002_tr'] },
+  uniequip_002_buildr: { prefabs: ['uniequip_002_buildr', 'buildr_equip_1_3_p1'], templates: ['buildr_trait[e_002]'] },
+  uniequip_002_rfalcn: { prefabs: ['uniequip_002_rfalcn', 'rfalcn_equip_1_3_p1', 'rfalcn_equip_1_3_p2'], templates: [] },
+  uniequip_002_plosis: { prefabs: ['uniequip_002_plosis', 'plosis_equip_1_1_p1', 'plosis_equip_1_3_p1', 'plosis_equip_1_3_p2'], templates: [], ranges: ['y-3'] },
+  uniequip_002_mberry: { prefabs: ['uniequip_002_mberry', 'mberry_equip_1_3_p1'], templates: ['mberry_e_002_t_10'] },
 };
 const META = ['uniEquipId', 'uniEquipName', 'typeIcon', 'typeName1', 'typeName2', 'charId', 'tmplId', 'type', 'unlockEvolvePhase', 'unlockLevel'];
 const hash = (algorithm, bytes) => createHash(algorithm).update(bytes).digest('hex');
@@ -82,6 +88,11 @@ export async function buildPredefinedModuleSource() {
     BUNDLE.path, String(BUNDLE.bytes), BUNDLE.sha256, ...prefabKeys], { maxBuffer: 64 << 20 }));
   const templateBytes = await readFile(new URL('tables/buff_template_data.json', native));
   if (templateBytes.length !== TEMPLATES.bytes || gitBlob(templateBytes) !== TEMPLATES.gitBlob) throw Error('Buff template table differs from its pin');
+  const rangeCache = new URL(`.cache/arkpedia/range_table_cn-${cnSource.commit}.json`, ROOT);
+  const rangeBytes = await cached(rangeCache, `https://raw.githubusercontent.com/${cnSource.repository}/${cnSource.commit}/${RANGE_TABLE.path}`);
+  if (gitBlob(rangeBytes) !== RANGE_TABLE.gitBlob) throw Error('Range table differs from its pin');
+  await writeFile(rangeCache, rangeBytes);
+  const rangeTable = JSON.parse(rangeBytes), ranges = {};
   const templateTable = JSON.parse(templateBytes), modules = {}, templates = {};
   for (const [id, spec] of Object.entries(MODULES)) {
     const from = spec.tables === 'cn' ? cn.tables : tables;
@@ -91,6 +102,7 @@ export async function buildPredefinedModuleSource() {
     if (spec.tables === 'cn' && (tables.uniequip_table.equipDict?.[id] || tables.battle_equip_table[id])) throw Error(`Module is in the Global tables: ${id}`);
     modules[id] = { equip: Object.fromEntries(META.map(k => [k, meta[k]])), battle, ...(spec.tables === 'cn' ? { tables: 'cn' } : {}) };
     for (const key of spec.templates) { if (!templateTable[key]) throw Error(`Missing module template: ${key}`); templates[key] = templateTable[key]; }
+    for (const key of spec.ranges ?? []) { if (!rangeTable[key]) throw Error(`Missing module range: ${key}`); ranges[key] = rangeTable[key]; }
   }
   return { schemaVersion: 1,
     scope: 'Modules worn by stage preset operators only. Player loadouts have no modules.',
@@ -98,8 +110,9 @@ export async function buildPredefinedModuleSource() {
     cnTableSource: { ...cnSource, files: cn.files },
     nativeSource: { repository: CN_NATIVE_PIN.repository, commit: CN_NATIVE_PIN.commit, clientVersion: CN_NATIVE_PIN.clientVersion,
       resourceVersion: CN_NATIVE_PIN.resourceVersion, bundle: BUNDLE,
-      templates: { ...TEMPLATES, sha256: hash('sha256', templateBytes) } },
-    modules, prefabs, templates };
+      templates: { ...TEMPLATES, sha256: hash('sha256', templateBytes) },
+      ranges: { ...RANGE_TABLE, bytes: rangeBytes.length, sha256: hash('sha256', rangeBytes) } },
+    modules, prefabs, templates, ranges };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = await buildPredefinedModuleSource(), bytes = JSON.stringify(result, null, 1) + '\n';

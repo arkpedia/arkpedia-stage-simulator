@@ -23,8 +23,10 @@ import { hasHuiMingTiles } from '../../shared/arkpedia/stage-hui-ming.js';
 import { REED_TILE_KEYS } from '../../shared/arkpedia/stage-reeds.js';
 import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
+import { prepareStageNethersea } from './stage-nethersea.mjs';
+import { prepareStageVgctrl } from './stage-vgctrl.mjs';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
-import { stageCardMultiplier } from '../../shared/arkpedia/stage-card-rules.js';
+import { stageCardMultiplier, stageCardAddition } from '../../shared/arkpedia/stage-card-rules.js';
 import { stageDeviceAttributes } from '../../shared/arkpedia/stage-character-attributes.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -32,7 +34,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { stageAdapter } from '../../server/sim/arkpedia.js';
-import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemySkillInitPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
+import { stageEnemyTokenDependencies, applyStageEnemyBlackboard, applyStageEnemySkillAdditions, applyStageEnemySkillCooldown, applyStageEnemySkillPeriod, applyStageEnemySkillInitPeriod, applyStageEnemyTalentMultipliers, applyStageEnemySkillRadius, applyStageEnemySkillMultipliers } from '../../shared/arkpedia/stage-enemy-talents.js';
 import { STAGE_TOKEN_UNITS, STAGE_DEVICES } from '../../shared/arkpedia/stage-devices.js';
 import { stageDeviceSpec } from '../../shared/arkpedia/stage-devices.js';
 import { manualDeviceDefinition } from '../../shared/arkpedia/stage-manual-devices.js';
@@ -110,7 +112,7 @@ export function variationStageSource(source, parent) {
 /** Compile one stage without mutating inputs or writing files. Unsupported content
  * fails before an addition can reach the catalogue. */
 export function compileStage({ source, geometry: inputGeometry, playback = {}, mvp, records, support,
-  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
+  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, nethersea = null, vgctrl = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
   for (const key of ['code', 'name']) if (typeof source[key] !== 'string' || !source[key].trim())
     throw Error(`Missing stage ${key}`);
   const compiledRules = compileStageRules(source, rules);
@@ -122,6 +124,16 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   if (hasHuiMingTiles(inputGeometry) !== !!huiMing) throw Error(huiMing ? 'Hui-Ming tile program has no matching terrain' : 'Missing reviewed Hui-Ming tile program');
   if ((devices.some(d => d.key === 'trap_098_mire') || inputGeometry.tileLegend.some(t => t.key === 'tile_mire')) && !mire) throw Error('Missing original Mire controller program');
   if (devices.some(d => d.key === 'trap_042_tidectrl') && !water) throw Error('Missing original water controller program');
+  if ((devices.some(d => d.key === 'trap_061_creep') || inputGeometry.tileLegend.some(t => ['tile_creep', 'tile_creepf'].includes(t.key))) && !nethersea)
+    throw Error('Missing original Nethersea Brand program');
+  if (devices.some(d => d.key === 'trap_092_vgctrl' && d.hidden === false) && !vgctrl) throw Error('Missing original Blood Debt program');
+  for (const [key, mul] of Object.entries(compiledRules?.deviceSkillMul ?? {})) {
+    if (key !== 'trap_042_tidectrl' || !water) throw Error(`Unsupported device skill-parameter target: ${key}`);
+    // Rune ApplyChangesToBlackboardMul scales the skill's final blackboard; aspd is stored ×100, moveMul as the ratio.
+    water = { ...water, damage: water.damage * (mul['sea_drown[enemy].damage'] ?? 1),
+      aspd: water.aspd * (mul['sea_drown[enemy].attack_speed'] ?? 1), moveMul: water.moveMul * (mul['sea_drown[enemy].move_speed'] ?? 1) };
+    if (!(water.moveMul > 0)) throw Error('Invalid permanent water values');
+  }
   if (devices.some(d => stageDeviceSpec(d)?.scheduled) && !waveProgram) throw Error('Scheduled devices require the original wave program');
   environment = [...new Map([...environment, ...Object.values(compiledRules?.environmentOverrides ?? {})].map(e => [e.kind, e])).values()];
   if (devices.some(d => stageDeviceSpec(d)?.gasController) && !environment.some(e => e.kind === 'legion_mode_enemy_boost'))
@@ -206,7 +218,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         description: 'A Self-Driving Cart that passes over it turns the way it faces and is faster for a moment.' }) : {};
     // A hidden supply card (validated as revealed by one wave action) starts empty and holds its stock until then.
     return { unitId: t.unit_id, name: token.name, count: t.hidden === true ? 0 : t.count, ...(t.hidden === true ? { hiddenCount: t.count } : {}), ...behavior,
-      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)),
+      cost: Math.max(0, Math.floor((behavior.cost ?? stats.cost) * stageCardMultiplier(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')) + (compiledRules?.tokenCostAdd?.[t.unit_id] ?? 0)
+        + stageCardAddition(compiledRules, { id: t.unit_id, profession: 'TRAP', position: token.position }, 'cost')),
       ...stageDeviceAttributes(compiledRules, t.unit_id, { hp: behavior.hp ?? stats.maxHp, def: stats.def ?? 0, block: stats.block,
         ...(behavior.atk != null ? { atk: behavior.atk } : {}) }, token.position),
       position: token.position, behavior: spec.behavior, obstacle: spec.obstacle,
@@ -225,6 +238,8 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     rules: compiledRules ?? undefined,
     ...(mode ? { mode } : {}),
     ...(water ? { water } : {}),
+    ...(nethersea ? { nethersea } : {}),
+    ...(vgctrl ? { vgctrl } : {}),
     ...(mire ? { mire } : {}),
     ...(reeds ? { reeds } : {}),
     ...(huiMing ? { huiMing } : {}),
@@ -234,13 +249,27 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     mapTags: [],
     mapTagSource: null,
     geometry,
-    terrain: compileStageTerrain(geometry),
+    terrain: compileStageTerrain(geometry, { rules: compiledRules }),
     conditionalHandled: false,
     devices: devices.map(d => {
       const spec = stageDeviceSpec(d);
       // A level-placed drink machine (15-3, 15-7, 15-11) carries its reviewed device numbers; the battle places the
       // paired enemy as its fixed form when the wave action switches it on.
       if (spec?.prtsStatic) return { ...d, staticForm: prtsStaticForm(spec.prtsStatic) };
+      // TR-25's placed Withered Altar: the card's numbers at its own level.
+      if (spec?.placedAltar) {
+        const instance = deviceInstances[`${d.key}:${d.row}:${d.col}`];
+        if (!instance) throw Error('Missing original Withered Altar instance');
+        return { ...d, altar: { ...witheredAltarDefinition({ level: instance.level, elite: 0, potential: 0, skill_index: 0,
+          skill_level: instance.skillLevel }), unitId: d.key, name: d.name } };
+      }
+      // TR-19's placed Demolition Device: the deployed card's numbers at its own level and facing.
+      if (spec?.demolitionBlast) {
+        const instance = deviceInstances[`${d.key}:${d.row}:${d.col}`];
+        if (!instance?.direction) throw Error('Missing original Demolition Device instance');
+        return { ...d, direction: instance.direction, blast: demolitionDefinition({ level: instance.level, elite: 0, potential: 0,
+          skill_index: 0, skill_level: instance.skillLevel }) };
+      }
       // Excrescent Carapaces carry their original instance too (StageCarapaces reads d.instance).
       if (!spec?.carapace && !spec?.twigs && !spec?.powerArmor && !spec?.reward && !spec?.magicCircuit && !spec?.manual && !spec?.capturable && !spec?.electricCoil && !spec?.turret && !spec?.flowGenerator && !spec?.gramophone && !spec?.scenery && !spec?.demolition && !spec?.mine && !spec?.artillery && !spec?.flame && !spec?.guard && !spec?.shieldguard && !spec?.burdenbeast && !spec?.bloodAltar && !spec?.bombLoader && !spec?.bloodThrone && !spec?.lightOfGlory && !spec?.heatVent && !spec?.cartLaunchpoint && !spec?.cartRoad && !spec?.charlesLynch && !spec?.revenantGun && !spec?.revenantCore && !spec?.weakeningNode && !spec?.mainline16 && !spec?.mainline17 && !spec?.gasController) return d;
       const instance = deviceInstances[spec.guard ? `${d.key}:${d.alias}` : `${d.key}:${d.row}:${d.col}`];
@@ -330,6 +359,13 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
         palsyImmune: 'palsy', attractImmune: 'attract', teleportImmune: 'teleport', groundBoundImmune: 'groundBound' }[key];
       if (typeof value === 'boolean' && (immunity && value === !!stats.immunities[immunity]
         || extraImmunity && value === stats.otherImmunities.includes(extraImmunity))) continue;
+      // A changed immunity is a stat like the others: the status layer reads these same fields.
+      if (typeof value === 'boolean' && immunity) { stats.immunities[immunity] = value; continue; }
+      if (typeof value === 'boolean' && extraImmunity) {
+        stats.otherImmunities = value ? [...stats.otherImmunities, extraImmunity]
+          : stats.otherImmunities.filter(k => k !== extraImmunity);
+        continue;
+      }
       if (key === 'spRecoveryPerSec' && !record.skills.length && record.sp?.maxSp === 0
         && record.sp.initSp === 0 && value === record.sp.increment) { stats.spRecoveryPerSec = value; continue; }
       if (!(key in OVERRIDE) || !Number.isFinite(value))
@@ -384,12 +420,22 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     if (!records.enemies[id] || !support.enemies[id]?.policy) throw Error(`Unsupported enemy skill target: ${id}`);
     applyStageEnemySkillMultipliers(stage.enemies[id] ?? records.enemies[id].levels[0], skills);
   }
+  for (const [id, skills] of Object.entries(compiledRules?.enemySkillAddScoped ?? {})) {
+    if (!records.enemies[id] || !support.enemies[id]?.policy) throw Error(`Unsupported enemy skill target: ${id}`);
+    applyStageEnemySkillAdditions(stage.enemies[id] ?? records.enemies[id].levels[0], skills);
+  }
   if (compiledRules) for (const [id, original] of Object.entries(stage.enemies)) {
-    const multipliers = { ...compiledRules.enemyTalentScoped?.[id] };
+    const multipliers = { ...compiledRules.enemyTalentScoped?.[id] }, additions = { ...compiledRules.enemyTalentAddScoped?.[id] };
     for (const [key, scale] of Object.entries(compiledRules.enemyTalentGlobal ?? {}))
       if (Object.hasOwn(original.talents.bb, key)) multipliers[key] = (multipliers[key] ?? 1) * scale;
-    let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, compiledRules.enemyTalentAddScoped?.[id]), compiledRules.enemySkillScoped?.[id]),
-      compiledRules.enemySkillRadiusScoped?.[id]), compiledRules.enemySkillCooldownScale);
+    // A global talent addition (CG-6 Challenge) touches every enemy whose talent carries the key, as the global multiplier.
+    for (const [key, amount] of Object.entries(compiledRules.enemyTalentAddGlobal ?? {}))
+      if (Object.hasOwn(original.talents.bb, key)) additions[key] = (additions[key] ?? 0) + amount;
+    // A global skill-radius rune touches only enemies with skills (it runs per skill); a scoped one is checked as before.
+    const radiusGlobal = original.skills?.length ? compiledRules.enemySkillRadiusGlobal ?? 1 : 1, radiusScoped = compiledRules.enemySkillRadiusScoped?.[id];
+    const radius = radiusScoped == null && radiusGlobal === 1 ? undefined : (radiusScoped ?? 1) * radiusGlobal;
+    let record = applyStageEnemySkillCooldown(applyStageEnemySkillRadius(applyStageEnemySkillAdditions(applyStageEnemySkillMultipliers(applyStageEnemyTalentMultipliers(original, multipliers, additions), compiledRules.enemySkillScoped?.[id]), compiledRules.enemySkillAddScoped?.[id]),
+      radius), compiledRules.enemySkillCooldownScale);
     if (compiledRules.enemySkillPeriodScoped?.[id]) record = applyStageEnemySkillPeriod(record, compiledRules.enemySkillPeriodScoped[id]);
     if (compiledRules.enemySkillInitPeriodScoped?.[id]) record = applyStageEnemySkillInitPeriod(record, compiledRules.enemySkillInitPeriodScoped[id]);
     for (const [key, multiplier] of Object.entries(compiledRules.enemies)) record.stats[key] *= multiplier;
@@ -445,7 +491,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { huiMing } = await prepareStageHuiMing({ root, geometry });
   const { mire } = await prepareStageMire({ root, rules, geometry, devices });
   const { water } = await prepareStageWater({ root, rules, geometry, devices });
-  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
+  const { nethersea } = await prepareStageNethersea({ root, rules, geometry, devices });
+  const { vgctrl } = await prepareStageVgctrl({ root, rules, devices });
+  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, nethersea, vgctrl, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
   await writeFile(args.out, JSON.stringify(stage, null, 1) + '\n');
   console.log(`Built ${stage.code}: ${stage.geometry.rows}x${stage.geometry.cols}, ${stage.geometry.waves.length} waves, ${Object.keys(stage.enemies).length} enemies -> ${args.out}`);
 }

@@ -1,0 +1,1462 @@
+{
+ "schemaVersion": 1,
+ "scope": "Strategic Simulation: the stage condition and the four optional conditions (one per level may be chosen), as the global client stage page shows them. The CN table pins the stage and condition identities the levels use.",
+ "sources": {
+  "global": {
+   "repository": "ArknightsAssets/ArknightsGamedata",
+   "commit": "162a4a1a56a8a1422efbafff5afc1ef62c84b9fe",
+   "path": "en/gamedata/excel/stage_table.json",
+   "gitBlob": "ce9b199f8e899ffaa18d4e2e342ac8dd2d47081a",
+   "sha256": "0de4d474ca386e3373ee004eeedc781f89ebb827f92d82bd75e45cd3606f8a83"
+  },
+  "cn": {
+   "repository": "Kengxxiao/ArknightsGameData",
+   "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+   "path": "zh_CN/gamedata/excel/stage_table.json",
+   "gitBlob": "02bb142f3c4a8ee547c9dac78e6552e0d9f8d9b0",
+   "sha256": "fb5761231abe236ba1ce9a0a73ddf5bdda9e0540795d9f3c53a0de026cbd2ce5"
+  }
+ },
+ "stages": {
+  "15-10_six_star": {
+   "stageId": "main_15-09#s",
+   "condition": {
+    "text": "Enemies have greatly increased DEF."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-09_1a",
+     "level": 1,
+     "text": "Guard Operators cannot be deployed"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-09_1b",
+     "level": 1,
+     "text": "PRTS deploys additional Weakening Nodes"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-09_2a",
+     "level": 2,
+     "text": "Stable Sarkaz Caster Crystals gain increased ATK when there are no other enemies around"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-09_2b",
+     "level": 2,
+     "text": "Stable Sarkaz Caster Crystal DP seal recovery time increased"
+    }
+   ]
+  },
+  "15-11_six_star": {
+   "stageId": "main_15-10#s",
+   "condition": {
+    "text": "DP regeneration rate is decreased."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-10_1a",
+     "level": 1,
+     "text": "4 tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-10_1b",
+     "level": 1,
+     "text": "New enemies appear"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-10_2a",
+     "level": 2,
+     "text": "The DP Cost of Guard and Defender Operators is doubled"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-10_2b",
+     "level": 2,
+     "text": "The DP Cost of Sniper and Caster Operators is doubled"
+    }
+   ]
+  },
+  "15-12_six_star": {
+   "stageId": "main_15-11#s",
+   "condition": {
+    "text": "Different enemies will appear."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-11_1a",
+     "level": 1,
+     "text": "Sniper Operators cannot be deployed"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-11_1b",
+     "level": 1,
+     "text": "'Frozen Monstrosity's Echo' Attack Range increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-11_2a",
+     "level": 2,
+     "text": "Allied units have -1 Block"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-11_2b",
+     "level": 2,
+     "text": "'Frozen Monstrosity's Echo' regenerates HP slowly"
+    }
+   ]
+  },
+  "15-13_six_star": {
+   "stageId": "main_15-12#s",
+   "condition": {
+    "text": "Allied units have decreased ATK."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-12_1a",
+     "level": 1,
+     "text": "2 low-ground tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-12_1b",
+     "level": 1,
+     "text": "2 high-ground tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-12_2a",
+     "level": 2,
+     "text": "Solidified Originium Colossus HP increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-12_2b",
+     "level": 2,
+     "text": "New enemies appear"
+    }
+   ]
+  },
+  "15-14_six_star": {
+   "stageId": "main_15-13#s",
+   "condition": {
+    "text": "Some tiles have Originium formations that deal AoE damage."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-13_1a",
+     "level": 1,
+     "text": "Originium formations appear at shorter intervals"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-13_1b",
+     "level": 1,
+     "text": "Originium formations deal more damage when they explode"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-13_2a",
+     "level": 2,
+     "text": "'Frozen Monstrosity's Echo' ASPD increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-13_2b",
+     "level": 2,
+     "text": "Enemies gain increased ATK when there are no other enemies around"
+    }
+   ]
+  },
+  "15-15_six_star": {
+   "stageId": "main_15-14#s",
+   "condition": {
+    "text": "Different enemies will appear."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-14_1a",
+     "level": 1,
+     "text": "Number of attacks required for Decode Basis β to transform increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-14_1b",
+     "level": 1,
+     "text": "Decode Basis β ASPD increased after transformation"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-14_2a",
+     "level": 2,
+     "text": "2 low-ground tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-14_2b",
+     "level": 2,
+     "text": "2 high-ground tiles on the map are no longer available for deployment"
+    }
+   ]
+  },
+  "15-17_six_star": {
+   "stageId": "main_15-15#s",
+   "condition": {
+    "text": "Enemies have greatly increased ATK."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-15_1a",
+     "level": 1,
+     "text": "DP regeneration rate is decreased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-15_1b",
+     "level": 1,
+     "text": "Operator deployment limit reduced by 3"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-15_2a",
+     "level": 2,
+     "text": "'Frozen Monstrosity's Echo' deployed by PRTS appears at a different location"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-15_2b",
+     "level": 2,
+     "text": "Decode Basis β deals more damage when attacking targets with less than 50% HP"
+    }
+   ]
+  },
+  "15-18_six_star": {
+   "stageId": "main_15-16#s",
+   "condition": {
+    "text": "Allied units have decreased DEF."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-16_1a",
+     "level": 1,
+     "text": "Decode Basis β Movement Speed increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-16_1b",
+     "level": 1,
+     "text": "Decode Basis β HP increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-16_2a",
+     "level": 2,
+     "text": "DP regeneration rate is decreased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-16_2b",
+     "level": 2,
+     "text": "Supporter and Caster Operators cannot be deployed"
+    }
+   ]
+  },
+  "15-20_six_star": {
+   "stageId": "main_15-18#s",
+   "condition": {
+    "text": "Enemies have increased Movement Speed."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-18_1a",
+     "level": 1,
+     "text": "The DP Cost of Sniper and Guard Operators is doubled"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-18_1b",
+     "level": 1,
+     "text": "The DP Cost of Caster and Specialist Operators is doubled"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-18_2a",
+     "level": 2,
+     "text": "New enemies appear"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-18_2b",
+     "level": 2,
+     "text": "Enemies gain increased ATK when there are no other enemies around"
+    }
+   ]
+  },
+  "15-3_six_star": {
+   "stageId": "main_15-02#s",
+   "condition": {
+    "text": "Enemies have increased Movement Speed."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-02_1a",
+     "level": 1,
+     "text": "Cold Drink Machine ASPD significantly increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-02_1b",
+     "level": 1,
+     "text": "Cold Drink Machine HP significantly increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-02_2a",
+     "level": 2,
+     "text": "New enemies appear"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-02_2b",
+     "level": 2,
+     "text": "4 tiles on the map are no longer available for deployment"
+    }
+   ]
+  },
+  "15-4_six_star": {
+   "stageId": "main_15-03#s",
+   "condition": {
+    "text": "Enemies have increased Movement Speed."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-03_1a",
+     "level": 1,
+     "text": "Worry-Free Cargo Helper HP significantly increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-03_1b",
+     "level": 1,
+     "text": "Worry-Free Cargo Helper ATK significantly increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-03_2a",
+     "level": 2,
+     "text": "Some tiles have Originium formations that deal AoE damage"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-03_2b",
+     "level": 2,
+     "text": "New enemies appear"
+    }
+   ]
+  },
+  "15-5_six_star": {
+   "stageId": "main_15-04#s",
+   "condition": {
+    "text": "Different enemies will appear."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-04_1a",
+     "level": 1,
+     "text": "Sniper and Guard Operators cannot be deployed"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-04_1b",
+     "level": 1,
+     "text": "Caster and Specialist Operators cannot be deployed"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-04_2a",
+     "level": 2,
+     "text": "4 tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-04_2b",
+     "level": 2,
+     "text": "Operator deployment limit reduced by 2"
+    }
+   ]
+  },
+  "15-6_six_star": {
+   "stageId": "main_15-05#s",
+   "condition": {
+    "text": "Mockup Auto Meal Distributor summon skill cooldown reduced."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-05_1a",
+     "level": 1,
+     "text": "Operator deployment limit reduced by 2"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-05_1b",
+     "level": 1,
+     "text": "Allied units have -1 Block"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-05_2a",
+     "level": 2,
+     "text": "Mockup Auto Meal Distributor summon skill cooldown further reduced"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-05_2b",
+     "level": 2,
+     "text": "Mockup Auto Meal Distributor and Confused Maintenance Helper gain <Invisibility>"
+    }
+   ]
+  },
+  "15-7_six_star": {
+   "stageId": "main_15-06#s",
+   "condition": {
+    "text": "Mockup Auto Meal Distributor summon skill cooldown reduced."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-06_1a",
+     "level": 1,
+     "text": "Active Originium increases ATK by twice as much"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-06_1b",
+     "level": 1,
+     "text": "Vanguard, Defender, Guard, and Specialist Operator Redeployment Time significantly increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-06_2a",
+     "level": 2,
+     "text": "Allied units take more damage when HP falls below 50%"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-06_2b",
+     "level": 2,
+     "text": "New enemies appear"
+    }
+   ]
+  },
+  "15-8_six_star": {
+   "stageId": "main_15-07#s",
+   "condition": {
+    "text": "Stable Sarkaz Caster Crystal DEF significantly increased."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-07_1a",
+     "level": 1,
+     "text": "Different enemies will appear"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-07_1b",
+     "level": 1,
+     "text": "Cold Drink Machine Attack Range increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-07_2a",
+     "level": 2,
+     "text": "Allied unit have +3 DP Cost"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-07_2b",
+     "level": 2,
+     "text": "Allied units have significantly increased Redeployment Time"
+    }
+   ]
+  },
+  "15-9_six_star": {
+   "stageId": "main_15-08#s",
+   "condition": {
+    "text": "4 tiles on the battlefield are no longer available for deployment."
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_15-08_1a",
+     "level": 1,
+     "text": "Rampaging Maintenance Helper Movement Speed increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_15-08_1b",
+     "level": 1,
+     "text": "Rampaging Maintenance Helper DEF increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_15-08_2a",
+     "level": 2,
+     "text": "The DP Cost of Sniper Operators is doubled"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_15-08_2b",
+     "level": 2,
+     "text": "The DP Cost of Caster Operators is doubled"
+    }
+   ]
+  },
+  "16-10_six_star": {
+   "stageId": "main_16-09#s",
+   "condition": {
+    "text": "Deployment Limit -2"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-09_1a",
+     "level": 1,
+     "text": "More Miner Guerrilla attacks required to destroy Abnormal Originium Slug shells"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-09_1b",
+     "level": 1,
+     "text": "Abnormal Originium Slug shell reflect effect increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-09_2a",
+     "level": 2,
+     "text": "More Miner Guerrilla attacks required to destroy Abnormal Manglerbeast shells"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-09_2b",
+     "level": 2,
+     "text": "Army Phantoms can block 2 Miner Guerrillas"
+    }
+   ]
+  },
+  "16-11_six_star": {
+   "stageId": "main_16-10#s",
+   "condition": {
+    "text": "More enemies will appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-10_1a",
+     "level": 1,
+     "text": "Abnormal Originium Slug shell reflect effect increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-10_1b",
+     "level": 1,
+     "text": "Abnormal Manglerbeast shells reduce additional Physical and Arts damage"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-10_2a",
+     "level": 2,
+     "text": "3 low-ground tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-10_2b",
+     "level": 2,
+     "text": "Allies have reduced ATK"
+    }
+   ]
+  },
+  "16-12_six_star": {
+   "stageId": "main_16-11#s",
+   "condition": {
+    "text": "Rampaging Abnormal Manglerbeast has greatly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-11_1a",
+     "level": 1,
+     "text": "Rampaging Abnormal Manglerbeast ATK increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-11_1b",
+     "level": 1,
+     "text": "Rampaging Abnormal Manglerbeast retains more HP when it runs away for the first time"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-11_2a",
+     "level": 2,
+     "text": "Sniper and Caster Operators cannot be deployed"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-11_2b",
+     "level": 2,
+     "text": "Defender and Medic Operators cannot be deployed"
+    }
+   ]
+  },
+  "16-13_six_star": {
+   "stageId": "main_16-12#s",
+   "condition": {
+    "text": "Heavily Polluted Facility has greatly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-12_1a",
+     "level": 1,
+     "text": "More Army Shieldguards appear"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-12_1b",
+     "level": 1,
+     "text": "Deployment Limit -2"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-12_2a",
+     "level": 2,
+     "text": "More Heavily Polluted Facilities appear"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-12_2b",
+     "level": 2,
+     "text": "'Core of Stupor' ATK greatly increased"
+    }
+   ]
+  },
+  "16-14_six_star": {
+   "stageId": "main_16-13#s",
+   "condition": {
+    "text": "More Army Veteran Shieldguards appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-13_1a",
+     "level": 1,
+     "text": "Army Phantom HP increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-13_1b",
+     "level": 1,
+     "text": "Army Veteran Shieldguard HP increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-13_2a",
+     "level": 2,
+     "text": "2 high-ground tiles on the right side of the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-13_2b",
+     "level": 2,
+     "text": "Abnormal Manglerbeast α ATK increased"
+    }
+   ]
+  },
+  "16-15_six_star": {
+   "stageId": "main_16-14#s",
+   "condition": {
+    "text": "More Army Heavy Artillery appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-14_1a",
+     "level": 1,
+     "text": "Natural DP regeneration rate reduced"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-14_1b",
+     "level": 1,
+     "text": "3 tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-14_2a",
+     "level": 2,
+     "text": "Army Heavy Artillery ASPD increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-14_2b",
+     "level": 2,
+     "text": "Abnormal Manglerbeast α ATK increased"
+    }
+   ]
+  },
+  "16-16_six_star": {
+   "stageId": "main_16-15#s",
+   "condition": {
+    "text": "'Cores of Stupor' are invisible"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-15_1a",
+     "level": 1,
+     "text": "Sniper and Supporter Operator DP cost tripled"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-15_1b",
+     "level": 1,
+     "text": "Specialist and Caster Operator DP cost tripled"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-15_2a",
+     "level": 2,
+     "text": "Yurodstvo HP and ASPD increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-15_2b",
+     "level": 2,
+     "text": "More Fortbreaker Mk.IIs appear"
+    }
+   ]
+  },
+  "16-17_six_star": {
+   "stageId": "main_16-16#s",
+   "condition": {
+    "text": "DP no longer regenerates naturally, but starting DP is increased"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-16_1a",
+     "level": 1,
+     "text": "Rock Wall HP greatly increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-16_1b",
+     "level": 1,
+     "text": "8 low-ground tiles on the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-16_2a",
+     "level": 2,
+     "text": "All enemies have increased HP"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-16_2b",
+     "level": 2,
+     "text": "Imperial Artillery Core Targeteer wait time reduced"
+    }
+   ]
+  },
+  "16-2_six_star": {
+   "stageId": "main_16-01#s",
+   "condition": {
+    "text": "Miner Guerrillas have less HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-01_1a",
+     "level": 1,
+     "text": "Infected Patrol Captain and Elite Infected Patrol Captain have increased HP"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-01_1b",
+     "level": 1,
+     "text": "Infected Patrol Captain and Elite Infected Patrol Captain have increased ATK"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-01_2a",
+     "level": 2,
+     "text": "Deployment Limit -2"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-01_2b",
+     "level": 2,
+     "text": "Allies have -1 Block"
+    }
+   ]
+  },
+  "16-3_six_star": {
+   "stageId": "main_16-02#s",
+   "condition": {
+    "text": "Allied units have greatly increased Redeployment Time"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-02_1a",
+     "level": 1,
+     "text": "Ursus Assault Crossbowman ATK increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-02_1b",
+     "level": 1,
+     "text": "Army Infiltrator HP increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-02_2a",
+     "level": 2,
+     "text": "Ursus Assault Crossbowman Attack Range increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-02_2b",
+     "level": 2,
+     "text": "More Army Infiltrators appear"
+    }
+   ]
+  },
+  "16-4_six_star": {
+   "stageId": "main_16-03#s",
+   "condition": {
+    "text": "Ranged Operators have increased DP Cost"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-03_1a",
+     "level": 1,
+     "text": "Army Mobile Crossbowman ASPD increased"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-03_1b",
+     "level": 1,
+     "text": "Army Mobile Crossbowman ATK increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-03_2a",
+     "level": 2,
+     "text": "Allies have reduced ASPD"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-03_2b",
+     "level": 2,
+     "text": "Allies have reduced ATK"
+    }
+   ]
+  },
+  "16-5_six_star": {
+   "stageId": "main_16-04#s",
+   "condition": {
+    "text": "Allied units have reduced max HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-04_1a",
+     "level": 1,
+     "text": "Ally DP cost +3"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-04_1b",
+     "level": 1,
+     "text": "Allies have greatly increased Redeployment Time"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-04_2a",
+     "level": 2,
+     "text": "Army Light Artillery ASPD increased"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-04_2b",
+     "level": 2,
+     "text": "Army Light Artillery HP greatly increased"
+    }
+   ]
+  },
+  "16-6_six_star": {
+   "stageId": "main_16-05#s",
+   "condition": {
+    "text": "Allied Operators have reduced DEF"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-05_1a",
+     "level": 1,
+     "text": "DP regeneration reduced"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-05_1b",
+     "level": 1,
+     "text": "More Fortbreakers appear"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-05_2a",
+     "level": 2,
+     "text": "Defender Operator DP tripled"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-05_2b",
+     "level": 2,
+     "text": "Fortbreakers use their skill more often"
+    }
+   ]
+  },
+  "16-7_six_star": {
+   "stageId": "main_16-06#s",
+   "condition": {
+    "text": "Army Frontline Commander has greatly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-06_1a",
+     "level": 1,
+     "text": "More Army Infiltrators appear"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-06_1b",
+     "level": 1,
+     "text": "More Army Light Artillery appear"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-06_2a",
+     "level": 2,
+     "text": "4 low-ground tiles on the left side of the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-06_2b",
+     "level": 2,
+     "text": "4 low-ground tiles in the center of the map are no longer available for deployment"
+    }
+   ]
+  },
+  "16-8_six_star": {
+   "stageId": "main_16-07#s",
+   "condition": {
+    "text": "Abnormal Originium Slugs have greatly increased barriers"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_16-07_1a",
+     "level": 1,
+     "text": "Starting Abnormal Originium Slugs move sooner"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_16-07_1b",
+     "level": 1,
+     "text": "Abnormal Originium Slug HP greatly increased"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_16-07_2a",
+     "level": 2,
+     "text": "Allies have reduced max HP"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_16-07_2b",
+     "level": 2,
+     "text": "2 low-ground tiles on the map are no longer available for deployment"
+    }
+   ]
+  },
+  "17-10_six_star": {
+   "stageId": "main_17-09#s",
+   "condition": {
+    "text": "More 'Rusalka' will appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-09_1a",
+     "level": 1,
+     "text": "'Rusalka' gain increased Movement Speed"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-09_1b",
+     "level": 1,
+     "text": "'Likho' gain increased HP"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-09_2a",
+     "level": 2,
+     "text": "Natural DP regeneration rate is reduced"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-09_2b",
+     "level": 2,
+     "text": "'Rusalka' gain increased ATK"
+    }
+   ]
+  },
+  "17-11_six_star": {
+   "stageId": "main_17-10#s",
+   "condition": {
+    "text": "Allied units have reduced max HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-10_1a",
+     "level": 1,
+     "text": "All allies have +3 DP Cost"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-10_1b",
+     "level": 1,
+     "text": "Allies have increased Redeployment Time"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-10_2a",
+     "level": 2,
+     "text": "Leak Sources gain increased ATK"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-10_2b",
+     "level": 2,
+     "text": "Allies take more time to eliminate Leak Sources"
+    }
+   ]
+  },
+  "17-12_six_star": {
+   "stageId": "main_17-11#s",
+   "condition": {
+    "text": "'Likho' have greatly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-11_1a",
+     "level": 1,
+     "text": "Experimental Subjects A-000 gain increased HP"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-11_1b",
+     "level": 1,
+     "text": "Experimental Subjects A-000 gain increased ATK"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-11_2a",
+     "level": 2,
+     "text": "'Rusalka' gain increased Movement Speed"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-11_2b",
+     "level": 2,
+     "text": "'Rusalka' gain increased ATK"
+    }
+   ]
+  },
+  "17-13_six_star": {
+   "stageId": "main_17-12#s",
+   "condition": {
+    "text": "Allied units have decreased ATK"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-12_1a",
+     "level": 1,
+     "text": "Weight of all enemies is increased by 1 level"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-12_1b",
+     "level": 1,
+     "text": "All enemies gain increased HP"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-12_2a",
+     "level": 2,
+     "text": "Squad Size Limit is reduced to 7"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-12_2b",
+     "level": 2,
+     "text": "Deployment Limit -3"
+    }
+   ]
+  },
+  "17-15_six_star": {
+   "stageId": "main_17-14#s",
+   "condition": {
+    "text": "Ursus War Casters have greatly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-14_1a",
+     "level": 1,
+     "text": "Ursus War Casters steal more ATK"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-14_1b",
+     "level": 1,
+     "text": "Ursus War Casters with shields have increased DEF and RES"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-14_2a",
+     "level": 2,
+     "text": "Ursus War Casters will wait for a shorter period"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-14_2b",
+     "level": 2,
+     "text": "More Ursus War Casters will appear"
+    }
+   ]
+  },
+  "17-17_six_star": {
+   "stageId": "main_17-16#s",
+   "condition": {
+    "text": "Different enemies will appear at the start of the map"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-16_1a",
+     "level": 1,
+     "text": "The DP Cost of Medic and Caster Operators is tripled"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-16_1b",
+     "level": 1,
+     "text": "The DP Cost of Sniper and Specialist Operators is tripled"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-16_2a",
+     "level": 2,
+     "text": "2 high-ground tiles on the left side of the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-16_2b",
+     "level": 2,
+     "text": "3 high-ground tiles on the right side of the map are no longer available for deployment"
+    }
+   ]
+  },
+  "17-2_six_star": {
+   "stageId": "main_17-01#s",
+   "condition": {
+    "text": "Allied units have decreased DEF"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-01_1a",
+     "level": 1,
+     "text": "Experimental Subjects F-009 gain increased HP"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-01_1b",
+     "level": 1,
+     "text": "Experimental Subjects F-009 gain increased ATK"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-01_2a",
+     "level": 2,
+     "text": "Experimental Subjects R-044 gain increased HP"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-01_2b",
+     "level": 2,
+     "text": "Experimental Subjects R-044 gain increased Attack Range"
+    }
+   ]
+  },
+  "17-3_six_star": {
+   "stageId": "main_17-02#s",
+   "condition": {
+    "text": "Allied units have reduced max HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-02_1a",
+     "level": 1,
+     "text": "Heterogeneous Fungi gain increased HP"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-02_1b",
+     "level": 1,
+     "text": "Heterogeneous Fungi charge faster"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-02_2a",
+     "level": 2,
+     "text": "Heterogeneous Fungi gain increased ATK"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-02_2b",
+     "level": 2,
+     "text": "Leak Sources gain increased ATK"
+    }
+   ]
+  },
+  "17-4_six_star": {
+   "stageId": "main_17-03#s",
+   "condition": {
+    "text": "Allied units have decreased ATK"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-03_1a",
+     "level": 1,
+     "text": "Rockbreakers gain increased HP"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-03_1b",
+     "level": 1,
+     "text": "Rockbreakers gain increased DEF"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-03_2a",
+     "level": 2,
+     "text": "More Rockbreakers will appear"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-03_2b",
+     "level": 2,
+     "text": "Rockbreakers' Weight is increased by 3 levels"
+    }
+   ]
+  },
+  "17-5_six_star": {
+   "stageId": "main_17-04#s",
+   "condition": {
+    "text": "More enemies will appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-04_1a",
+     "level": 1,
+     "text": "More Leak Sources will appear"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-04_1b",
+     "level": 1,
+     "text": "Leak Sources gain increased ATK"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-04_2a",
+     "level": 2,
+     "text": "Experimental Subjects A-000 gain increased HP"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-04_2b",
+     "level": 2,
+     "text": "The DP Cost of Sniper and Caster Operators is tripled"
+    }
+   ]
+  },
+  "17-6_six_star": {
+   "stageId": "main_17-05#s",
+   "condition": {
+    "text": "More Leak Sources will appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-05_1a",
+     "level": 1,
+     "text": "Experimental Subjects A-000 gain increased Movement Speed"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-05_1b",
+     "level": 1,
+     "text": "Rockbreakers gain increased HP"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-05_2a",
+     "level": 2,
+     "text": "Experimental Subjects A-000 gain increased ATK"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-05_2b",
+     "level": 2,
+     "text": "Allies have -1 Block"
+    }
+   ]
+  },
+  "17-7_six_star": {
+   "stageId": "main_17-06#s",
+   "condition": {
+    "text": "Trimortalis have significantly increased HP"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-06_1a",
+     "level": 1,
+     "text": "Extra Trimortalis will appear at the start of battle"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-06_1b",
+     "level": 1,
+     "text": "Extra Trimortalis will appear later in battle"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-06_2a",
+     "level": 2,
+     "text": "After being affected by a <Leak Source>, Trimortalis deal increased damage to attacker"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-06_2b",
+     "level": 2,
+     "text": "After being affected by a <Leak Source>, Trimortalis deal damage to attacker and have increased splash area"
+    }
+   ]
+  },
+  "17-8_six_star": {
+   "stageId": "main_17-07#s",
+   "condition": {
+    "text": "Defender Operators cannot be deployed"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-07_1a",
+     "level": 1,
+     "text": "Number of available Roadblocks is greatly reduced"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-07_1b",
+     "level": 1,
+     "text": "'Shishiga' gain increased ATK"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-07_2a",
+     "level": 2,
+     "text": "More 'Shishiga' will appear"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-07_2b",
+     "level": 2,
+     "text": "'Shishiga' gain increased HP"
+    }
+   ]
+  },
+  "17-9_six_star": {
+   "stageId": "main_17-08#s",
+   "condition": {
+    "text": "More 'Likho' will appear"
+   },
+   "options": [
+    {
+     "key": "rune_level1_1",
+     "runeId": "main_17-08_1a",
+     "level": 1,
+     "text": "More Trimortalis will appear"
+    },
+    {
+     "key": "rune_level1_2",
+     "runeId": "main_17-08_1b",
+     "level": 1,
+     "text": "More 'Shishiga' will appear"
+    },
+    {
+     "key": "rune_level2_1",
+     "runeId": "main_17-08_2a",
+     "level": 2,
+     "text": "3 high-ground tiles on the bottom of the map are no longer available for deployment"
+    },
+    {
+     "key": "rune_level2_2",
+     "runeId": "main_17-08_2b",
+     "level": 2,
+     "text": "2 high-ground tiles on the middle of the map are no longer available for deployment"
+    }
+   ]
+  }
+ }
+}

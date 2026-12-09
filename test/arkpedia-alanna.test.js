@@ -60,7 +60,9 @@ test('same owner two opposite facing devices do not stack eitherASPD or fixed DE
  const{b,u,deploy,receipts}=make(),a=deploy(GUARD,5,8),base=a.s.aspd,t=device(b),e=enemy(b,{def:400});phys(b,a,e);const one=received(receipts,a,e).at(-1).amount;near(one,180);near(a.s.aspd,base+23);readyNext(b);const z=device(b,5,9,'LEFT');phys(b,a,e);near(received(receipts,a,e).at(-1).amount,one);near(a.s.aspd,base+23);retreatRegularSummon(b,summonUnitId(t));assert.ok(a.findBuff(key(u)));phys(b,a,e);near(received(receipts,a,e).at(-1).amount,one);retreatRegularSummon(b,summonUnitId(z));assert.equal(a.findBuff(key(u)),null);near(a.s.aspd,base);phys(b,a,e);near(received(receipts,a,e).at(-1).amount,100);
 });
 test('foreign DEF-ignore remains independent and is not erased when the Alanna marker ends',()=>{
- const{b,u,deploy,receipts}=make({skill:1}),a=deploy(GUARD,5,8),t=device(b),e=enemy(b,{def:400});b.addBuff(a,{key:'foreign',mods:{defIgnoreFlat:50,defIgnorePct:.25}});phys(b,a,e);near(received(receipts,a,e).at(-1).amount,330);retreatRegularSummon(b,summonUnitId(t));phys(b,a,e);near(received(receipts,a,e).at(-1).amount,250);assert.ok(a.findBuff('foreign'));
+ const{b,u,deploy,receipts}=make({skill:1}),a=deploy(GUARD,5,8),t=device(b),e=enemy(b,{def:400});b.addBuff(a,{key:'foreign',mods:{defIgnoreFlat:50,defIgnorePct:.25}});
+ // CalculateDamageInternal subtracts flat penetration before the ratio: 500-(400-80-50)*.75, then 500-(400-50)*.75
+ phys(b,a,e);near(received(receipts,a,e).at(-1).amount,297.5);retreatRegularSummon(b,summonUnitId(t));phys(b,a,e);near(received(receipts,a,e).at(-1).amount,237.5);assert.ok(a.findBuff('foreign'));
 });
 test('DEF penetration is scoped recipient output, not enemy DEF reduction or an Arts/True damage boost',()=>{
  const{b,u,deploy,receipts}=make({skill:1}),a=deploy(GUARD,5,8),e=enemy(b,{def:400});device(b);phys(b,a,e);near(received(receipts,a,e).at(-1).amount,180);near(e.s.def,400);const before=e.hp;b.dealDamage(a,e,{type:'arts',amount:500});b.dealDamage(a,e,{type:'true',amount:500});near(before-e.hp,1000);phys(b,u,e);near(received(receipts,u,e).at(-1).amount,100);

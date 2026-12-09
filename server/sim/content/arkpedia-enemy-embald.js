@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Emperor's Blade in R8-11 (enemy_1115_embald). Numbers arrive in `p` from the reviewed contract
 // (shared/arkpedia/enemy-embald-features.js).
+import { enemyHatredCmp } from '../targeting.js';
+
 const CAST = 'ab:embaldCast';
 
 const liveNeutralGround = (u, mark) => u?.alive && u.deployed !== false && !u.hidden
   && !u.isFlying && !u.s.flags.untargetable && !u.s.flags.targetFree && !u.s.flags.sleep
   && !!u.findBuff(mark);
 
-const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-
 export function embald(p) {
   validate(p);
   const targets = (b, e) => (b.neutralUnits ?? [])
     .filter(u => liveNeutralGround(u, p.targetMark))
-    .sort((a, b) => dist2(e, a) - dist2(e, b));
+    .sort(enemyHatredCmp(b)); // `_postFilter` 4: HATRED_DES (taunt, then closest to its exit), not the nearest
 
   const syncInvincible = (b, e) => {
     const silenced = !!e.s.flags.silence;

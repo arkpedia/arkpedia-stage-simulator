@@ -187113,6 +187113,752 @@
         },
         "bounds": null,
         "assetsCommit": "a6c423d804ef0f463537eba4e439de5525a92375"
+      },
+      "device/trap_009_battery/default/default": {
+        "kind": "device",
+        "id": "trap_009_battery",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_009_battery.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "4774788641997860767",
+            "textAssetPathId": "-4519008643112864397",
+            "atlasAssetPathId": "-2763563537952432368",
+            "atlasTextAssetPathId": "7480544562744801724",
+            "materials": [
+              {
+                "materialPathId": "-8689918713104718078",
+                "mainTexturePathId": "-8434420448874446611",
+                "alphaTexturePathId": "-5933905327621053127",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "-5933905327621053127"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "4463957645734250772",
+            "skeletonAnimationPathId": "-7518870285837924076"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_009_battery/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_009_battery.skel",
+          "bytes": 8561,
+          "sha256": "6383f9f35255319f620aca4f1214219781dd39a2ccaa72d04d726b9560ff1428"
+        },
+        "atlas": {
+          "path": "models/device/trap_009_battery/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_009_battery.atlas",
+          "bytes": 1154,
+          "sha256": "ca2bcf53dc03a2cf5733f532e890b18f49eef8df02becf015ace255304298b3a"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_009_battery/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_009_battery.png",
+            "bytes": 23462,
+            "sha256": "64099c9a5327cfd812b1da358f9e1992e59a2a3d027bf0f570efce73ee35f747"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Default": 0,
+          "Die": 1,
+          "Idle": 1,
+          "Start": 1
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": "Die"
+        },
+        "hits": {},
+        "bounds": null,
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_012_mine/default/default": {
+        "kind": "device",
+        "id": "trap_012_mine",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_012_mine.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "1431835039603954631",
+            "textAssetPathId": "752461638182740516",
+            "atlasAssetPathId": "-971291491552991186",
+            "atlasTextAssetPathId": "-2808926383432704026",
+            "materials": [
+              {
+                "materialPathId": "-6220866307908017043",
+                "mainTexturePathId": "-38623869156488401",
+                "alphaTexturePathId": "8417524550268116368",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "8417524550268116368"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "-6626099101327674685",
+            "skeletonAnimationPathId": "-7553066093511822653"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_012_mine/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_012_mine.skel",
+          "bytes": 23373,
+          "sha256": "599dd517db165069fa366a8cc2156d3eec5d4d95a979b295c11f9ba05fc1920e"
+        },
+        "atlas": {
+          "path": "models/device/trap_012_mine/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_012_mine.atlas",
+          "bytes": 1207,
+          "sha256": "79d17d706eb036919f493508a9170154190966f00bf4b9f30acce707f986a928"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_012_mine/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_012_mine.png",
+            "bytes": 22869,
+            "sha256": "0e647d53b6e2266e63a29e6229613a823df0068aec5d667f40f0ee6e7e0dba01"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Change": 1.233,
+          "Default": 0,
+          "Idle": 0.833,
+          "Idle_2": 0,
+          "Start": 1.167
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": null
+        },
+        "hits": {},
+        "bounds": null,
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_016_peon/default/default": {
+        "kind": "device",
+        "id": "trap_016_peon",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_016_peon.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "-8041886428433887315",
+            "textAssetPathId": "4862831530509563802",
+            "atlasAssetPathId": "-556554154105373134",
+            "atlasTextAssetPathId": "-348699563494739584",
+            "materials": [
+              {
+                "materialPathId": "1005490328133295741",
+                "mainTexturePathId": "2456509076979987391",
+                "alphaTexturePathId": "3404251735832664742",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "3404251735832664742"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "3424867852231196669",
+            "skeletonAnimationPathId": "-3117947954080956419"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_016_peon/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_016_peon.skel",
+          "bytes": 41899,
+          "sha256": "5cf60e40991374736aa17231ecf163116987999b01a3ad31cc85cd3547ab6c59"
+        },
+        "atlas": {
+          "path": "models/device/trap_016_peon/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_016_peon.atlas",
+          "bytes": 2910,
+          "sha256": "79c45e3328d64b4c87e2a06bdfd7aa502c3a6c0fe3a5d6d010632f5621e94296"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_016_peon/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_016_peon.png",
+            "bytes": 58192,
+            "sha256": "6bef77d228beb79cf46a22a8cf02a86544403bc65550ae15b0bc10d568ac9992"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Attack": 1.333,
+          "Default": 0,
+          "Die": 1.6,
+          "Idle": 1,
+          "Start": 1
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": "Die"
+        },
+        "hits": {
+          "Attack": [
+            0.567
+          ]
+        },
+        "bounds": {
+          "x": -220.636,
+          "y": -9.529,
+          "width": 448.215,
+          "height": 344.184
+        },
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_018_bomb/default/default": {
+        "kind": "device",
+        "id": "trap_018_bomb",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_018_bomb.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "6240665193090194756",
+            "textAssetPathId": "-8601981071186945775",
+            "atlasAssetPathId": "-7684343620236819420",
+            "atlasTextAssetPathId": "8695917985042498951",
+            "materials": [
+              {
+                "materialPathId": "548166412893593525",
+                "mainTexturePathId": "-9061336875724485958",
+                "alphaTexturePathId": "1238199244193021137",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "1238199244193021137"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "906303857072697618",
+            "skeletonAnimationPathId": "1739874113028256018"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_018_bomb/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_018_bomb.skel",
+          "bytes": 2188,
+          "sha256": "a69a1217823b1f4688fce375f3ca212f08b05246e64c95566799c77192b95bdd"
+        },
+        "atlas": {
+          "path": "models/device/trap_018_bomb/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_018_bomb.atlas",
+          "bytes": 192,
+          "sha256": "e4d6308081506477c8282555fe6de5b8428c22f63b39d720591afa90ddd4a817"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_018_bomb/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_018_bomb.png",
+            "bytes": 6152,
+            "sha256": "491311e59955b02df0f38be688c0f6e419cd3d51eb0df8781930e878cf9dbf33"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Attack": 1.5,
+          "Default": 0,
+          "Die": 0.167,
+          "Idle": 0,
+          "Start": 0.5
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": "Die"
+        },
+        "hits": {
+          "Attack": [
+            1.5
+          ]
+        },
+        "bounds": {
+          "x": -89.81,
+          "y": -2.62,
+          "width": 180,
+          "height": 160.99
+        },
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_024_npcsld/default/default": {
+        "kind": "device",
+        "id": "trap_024_npcsld",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_024_npcsld.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "5831193156163640919",
+            "textAssetPathId": "-1133037667781353381",
+            "atlasAssetPathId": "1378405266031129056",
+            "atlasTextAssetPathId": "-3859638029499661480",
+            "materials": [
+              {
+                "materialPathId": "-329372762379939180",
+                "mainTexturePathId": "-4963653267731946275",
+                "alphaTexturePathId": "5677516257705419475",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "5677516257705419475"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "-7839680441310086632",
+            "skeletonAnimationPathId": "7667745364209531416"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_024_npcsld/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_024_npcsld.skel",
+          "bytes": 25138,
+          "sha256": "d1a6ef4a202a7f9381f1790f5871c19f6b709021a457d10e601321c2a1101471"
+        },
+        "atlas": {
+          "path": "models/device/trap_024_npcsld/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_024_npcsld.atlas",
+          "bytes": 1699,
+          "sha256": "ca4b17bd3921ecd792141b71414f7e9aece5cc8da2681dada90232ad32275647"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_024_npcsld/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_024_npcsld.png",
+            "bytes": 49826,
+            "sha256": "336598c80f5ce72079fea83b2906da52b31f97ba1a900385ad98e70a1768821d"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Attack": 1.7,
+          "Default": 0,
+          "Die": 1,
+          "Idle": 2
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": "Die"
+        },
+        "hits": {
+          "Attack": [
+            0.933
+          ]
+        },
+        "bounds": {
+          "x": -309.221,
+          "y": -2.489,
+          "width": 457.338,
+          "height": 384.923
+        },
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_045_dublst/default/default": {
+        "kind": "device",
+        "id": "trap_045_dublst",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_045_dublst.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "2707459317248270764",
+            "textAssetPathId": "-8552045465587350817",
+            "atlasAssetPathId": "8037895783251478099",
+            "atlasTextAssetPathId": "-6946313345389091104",
+            "materials": [
+              {
+                "materialPathId": "2683373053238693094",
+                "mainTexturePathId": "8547976148528822708",
+                "alphaTexturePathId": "-8755799587377412457",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "-8755799587377412457"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "1702628242140041608",
+            "skeletonAnimationPathId": "651547354844434824"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_045_dublst/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_045_dublst.skel",
+          "bytes": 23131,
+          "sha256": "3f13c0c5c2341fb239fb004ac251cb279ac5ffc6e814bf2a3895988b3d30f9b0"
+        },
+        "atlas": {
+          "path": "models/device/trap_045_dublst/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_045_dublst.atlas",
+          "bytes": 3075,
+          "sha256": "c7272b459b32e953fb2d6f6ddaf792fa1026408e0dc755435f7cb97f4e113f6b"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_045_dublst/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_045_dublst.png",
+            "bytes": 16862,
+            "sha256": "43150abc08e8034cdc66cf8d000f807441c01cc6ebe52e83a458684cce18b56a"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "C_Attack": 1,
+          "C_Default": 0,
+          "C_Die": 1,
+          "C_Idle": 1,
+          "C_Start": 1
+        },
+        "animationRoles": {
+          "idle": "C_Idle",
+          "die": "C_Die"
+        },
+        "hits": {
+          "C_Attack": [
+            0.067
+          ]
+        },
+        "bounds": {
+          "x": -108.73,
+          "y": -2.67,
+          "width": 218,
+          "height": 171.18
+        },
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
+      },
+      "device/trap_087_allady/default/default": {
+        "kind": "device",
+        "id": "trap_087_allady",
+        "variant": "default",
+        "facing": "default",
+        "source": {
+          "key": "cn-client",
+          "kind": "assetbundle",
+          "bundle": {
+            "path": "pkgrps/btl_pfb_tokens_0.ab",
+            "bytes": 5046810,
+            "md5": "1d0326e80b1b7cd15178f64f0346602b",
+            "archive": "pkgrps_btl_pfb_tokens_0.dat",
+            "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/pkgrps_btl_pfb_tokens_0.dat",
+            "sha256": "49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b",
+            "client": "cn",
+            "resourceVersion": "26-09-22-07-47-20_6c71fa",
+            "transforms": [
+              "Original skeleton bytes retained",
+              "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+              "Atlas page dimensions and PMA header normalized; native regions retained"
+            ]
+          },
+          "directory": "pkgrps/btl_pfb_tokens_0.ab",
+          "extractedSkeleton": "trap_087_allady.skel",
+          "originalPathIds": {
+            "skeletonDataAssetPathId": "-8804620385469720838",
+            "textAssetPathId": "4403877082421740490",
+            "atlasAssetPathId": "3276336189338766551",
+            "atlasTextAssetPathId": "-1114264809205984430",
+            "materials": [
+              {
+                "materialPathId": "-2335098488038798852",
+                "mainTexturePathId": "8665791980376376917",
+                "alphaTexturePathId": "8701428444977219346",
+                "assignedAlphaTexture": {
+                  "m_FileID": 0,
+                  "m_PathID": "8701428444977219346"
+                },
+                "shader": {
+                  "m_FileID": 6,
+                  "m_PathID": "-6064382340973850767"
+                },
+                "keywords": [],
+                "floats": {
+                  "_BaselineZ": 0,
+                  "_Cutoff": 0.10000000149011612,
+                  "_DitherIntensity": 0,
+                  "_OutlineMipLevel": 0,
+                  "_OutlineReferenceTexWidth": 1024,
+                  "_OutlineSmoothness": 1,
+                  "_OutlineWidth": 3,
+                  "_StencilComp": 8,
+                  "_StencilRef": 1,
+                  "_StraightAlphaInput": 0,
+                  "_ThresholdEnd": 0.25,
+                  "_Use8Neighbourhood": 1,
+                  "_UseAlphaTex": 1,
+                  "_UseBleed": 0,
+                  "_UseDither": 0,
+                  "_UseFixedFormula": 0,
+                  "_UseTintBlack": 0
+                }
+              }
+            ],
+            "animatorPathId": "9041686314650665964",
+            "skeletonAnimationPathId": "-2142858375500758036"
+          },
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "spineVersion": "3.8.99",
+        "skeleton": {
+          "path": "models/device/trap_087_allady/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_087_allady.skel",
+          "bytes": 100481,
+          "sha256": "7bd5736b8d31e25a76b036fb43110e201054b9dcb0c54d7327153f270faccc6d"
+        },
+        "atlas": {
+          "path": "models/device/trap_087_allady/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_087_allady.atlas",
+          "bytes": 7230,
+          "sha256": "30d31f5edd55cf51e001fc92385850af3acd358e3def04f7cfe58c78d23a2f6c"
+        },
+        "textures": [
+          {
+            "path": "models/device/trap_087_allady/default/default/49543cf7477910e91f94baad43cb4b617cfba7dced51b88399234deca3dcac6b/trap_087_allady.png",
+            "bytes": 59283,
+            "sha256": "bdc8675b64d1429f513c08577a0a9fb186d1548d9fa02decdc31bdafa47cc2da"
+          }
+        ],
+        "premultipliedAlpha": true,
+        "animations": {
+          "Default": 0,
+          "Die": 1,
+          "Die_2": 1,
+          "Idle": 4,
+          "Skill": 2.167,
+          "Start": 1
+        },
+        "animationRoles": {
+          "idle": "Idle",
+          "die": "Die_2"
+        },
+        "hits": {
+          "Skill": [
+            1.2
+          ]
+        },
+        "bounds": {
+          "x": -133.613,
+          "y": -1.81,
+          "width": 237.5,
+          "height": 385.5
+        },
+        "assetsCommit": "fb463aebbf6cdd763f4e8ecccc97a854eaa7dc3e"
       }
     }
   },

@@ -32,9 +32,16 @@ This batch admits only stage-rule mechanics settled unambiguously by pinned game
 
 ## Parked / Rejected Rules
 
-- **`dv-s-1` (`enemy_attribute_mul` with `professionMask: 895`):** `895` (`1023 & ~128`, i.e. `~TOKEN`) is unique among all `enemy_attribute_mul` runes in `data/stage-rules/`. Parked until C# `RuneManager` confirms whether `enemy_attribute_mul` ignores `professionMask`.
 - **`dh-ex-3_challenge_mode` (`global_forbid_location` with `professionMask: "TRAP"`, `char_skill_cd_mul` with `character: "trap_041_fcanon"`):** Uses misspelled `character` key on `char_skill_cd_mul` for the unimplemented device Kite (`trap_041_fcanon`, which also blocks `dh-ex-3`), plus `TRAP`-scoped `global_forbid_location`. Parked.
 - **`dh-ex-7_challenge_mode` (`global_forbid_location` trailing `))`):** Official JSON contains malformed coordinate list `"(5,9)|(5,10)|(6,11)|(1,11)|(2,9)|(2,10))"`. Parked until C# parser handling of the trailing `)` is verified.
 - **`se-1` / `se-1_challenge_mode` (`map_tile_blackb_add` with `dynamic: 1` and trailing `|`):** Uses unreviewed `dynamic: 1` (not `mode: 1`) and malformed `"(2,6)|(3,7)|(3,6)|(2,4)|(4,2)|"`. Parked.
-- **`tb-8_challenge_mode` (`enemy_skill_blackb_mul` on `enemy_1088_ltsmer` with `sp: 1.5`):** Omits both a `skill` selector and `SkillName.` prefix. Parked until C# unqualified blackboard lookup is verified.
 - **`vi-7` / `vi-7_challenge_mode`:** `difficultyMask: 3` unblocks `char_attribute_add` on `trap_007_ballis`, while both stages remain blocked on `enemy_1512_mcmstr` (`Unsupported original enemy skill/SP override`).
+
+## Reviewed after parking (2026-12-09)
+
+- **`dv-s-1` (`enemy_attribute_mul` with `professionMask: 895`).** `enemy_attribute_mul` is the EAttribuesMul rune. Rune.Verify(enemy, enemyData) (0x180a07350) reads only the enemy filters: ids, exclusions, level type, hidden group, filter tags and side. It never reads the profession or buildable mask; Verify(character) does. `stage-rules.js` now treats any profession mask with buildable ALL on `enemy_attribute_mul` as unused.
+- **`tb-8_challenge_mode` (`enemy_skill_blackb_mul`, `sp` × 1.5, no `skill` selector).** BasicEnemySkillRune.DoPreprocessEnemy (0x180a35020) visits every skill of the enemy, filtered by the `skill` list when there is one. ApplyChangesToBlackboard multiplies each key of that skill's blackboard found in the rune, matched exactly and ignoring case. So the Leithanian Whisperer's `charge.sp` goes from -2 to -3. `stage-rules.js` emits a bare key as `'*'`, and `applyStageEnemySkillMultipliers` scales every skill that carries it.
+- **`skill` selector lists and empty selectors.** `Blink|Blink2` (BI-EX-8) names several skills. An empty `skill` (BP-EX-8) is no filter.
+- **Dotted keys without a selector** (`PetrifiedRay.atk_scale` on 9-19 Challenge, `LandSwingTail.atk_scale` on CF-EX-8). The decoded path would look the whole string up as a literal key, and no enemy skill blackboard holds such a key, so the rune would do nothing. The stage's condition text ("The damage of Mandragora's skills is significantly increased") says otherwise. Every method involved has an xLua hotfix hook, which is not available to check. The simulator keeps reading `Skill.key` as the skill's own key.
+- **Device skill values** (`char_skill_blackb_mul` on `trap_042_tidectrl`, DC-3 Challenge). `sea_drown[enemy].damage` × 0 scales the permanent deep water's damage in `build-stage.mjs`. Its slow and ASPD values are unchanged.
+- **Talent multipliers** for KR-4, KR-7, SV-5 and SE-8 Challenge are declared on their features: `Drown.damage`, the Assimilator aura keys, `aoe.attack@bsthmr_range.atk_scale`, and the `Summon.cnt` addition. They are covered by `test/arkpedia-challenge-talent-runes.test.js`.

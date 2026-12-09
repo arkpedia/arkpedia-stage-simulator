@@ -33,7 +33,7 @@ export function emptyActivationBranches(level) {
  * of one of these keys; it is validated like the static device and compiled as a hidden device the stage
  * activates by alias. Branches of any other shape are left to their owners. */
 const ACTIVATED_DEVICES = { trap_007_ballis: 'Turret', trap_010_frosts: 'Originium Ice Crystal', trap_021_flame: 'Energy Aggregate',
-  trap_087_allady: "Allerdale's Guard" };
+  trap_087_allady: "Allerdale's Guard", trap_761_skzthx: 'Shadows of the Lord' };
 export function turretActivationBranches(level, originalDeviceDirection) {
   const insts = level.predefines?.tokenInsts ?? [], branches = {}, devices = [], instances = {}, used = new Set();
   for (const [key, branch] of Object.entries(level.branches ?? {})) {
@@ -67,12 +67,15 @@ export function turretActivationBranches(level, originalDeviceDirection) {
       const p = insts.find(e => e.alias === alias);
       const key = p.inst.characterKey, turret = key === 'trap_007_ballis', flame = key === 'trap_021_flame', guard = key === 'trap_087_allady';
       // A Turret is instanced (level 1-90, direction); a static Ice Crystal is level 1 (as validateStaticDeviceInstances).
-      if ((guard ? ![0, 1].includes(p.skillIndex) : p.skillIndex !== 0) || (flame ? ![1, 2].includes(p.mainSkillLvl) : p.mainSkillLvl !== 1) || ![0, 'PHASE_0'].includes(p.inst.phase)
+      // A Shadow of the Lord (15-2) has no skill: skill index -1.
+      const shadow = key === 'trap_761_skzthx';
+      if ((guard ? ![0, 1].includes(p.skillIndex) : p.skillIndex !== (shadow ? -1 : 0)) || (flame ? ![1, 2].includes(p.mainSkillLvl) : p.mainSkillLvl !== 1) || ![0, 'PHASE_0'].includes(p.inst.phase)
         || (turret ? !Number.isSafeInteger(p.inst.level) || p.inst.level < 1 || p.inst.level > 90 : p.inst.level !== 1)
         || p.overrideSkillBlackboard != null || p.overrideTalents != null || p.uniEquipIds?.length || p.masterInfos?.length
         || !Number.isInteger(p.position?.row) || !Number.isInteger(p.position?.col))
         throw Error(`Unimplemented hidden device instance override: ${alias}`);
-      const device = { key, kind: 'device', name: ACTIVATED_DEVICES[key], row: p.position.row, col: p.position.col, hidden: true, alias, branchActivated: true };
+      const device = { key, kind: 'device', name: ACTIVATED_DEVICES[key], row: p.position.row, col: p.position.col, hidden: true, alias, branchActivated: true,
+        ...(key === 'trap_761_skzthx' ? { direction: originalDeviceDirection(p.direction) } : {}) };
       devices.push(device);
       if (turret) instances[`${device.key}:${device.row}:${device.col}`] = { level: p.inst.level, skillLevel: p.mainSkillLvl,
         direction: originalDeviceDirection(p.direction) };

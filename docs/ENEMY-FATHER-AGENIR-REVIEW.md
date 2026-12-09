@@ -25,7 +25,7 @@ Coverage reaches 769 of 2,163 enemies, 835 database levels and 214 runtime kinds
 
 ## Boundaries
 
-- The fixtures use an explicit SP receiver and an explicit aura marker. The native Blood Debt controller (`trap_092_vgctrl`) is not admitted, so no original Il Siracusano stage is certified.
+- The fixtures use an explicit SP receiver and an explicit aura marker. The native Blood Debt controller (`trap_092_vgctrl`) was admitted later (2026-12-09, `docs/STAGE-VGCTRL-REVIEW.md`).
 - A round is spent, and a stack added, only while the source is still the same live deployment when the projectile arrives. That guard is the simulator's choice; the native result of the source check on a dead source was not established.
 - The DEF stack is applied after the hit's damage, like the existing stacking DEF reduction. The native order between an attack's arrival buff and its damage was not established from method bodies.
 - The round check at arrival reads the retained default of one round; whether the native check can instead read a blackboard `sp` value was not established from method bodies. The handbook text (capacity 10, each paid attack reduces DEF) matches the default.

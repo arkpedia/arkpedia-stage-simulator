@@ -30,6 +30,7 @@ Level one lists two skills: Poison with 80 damage, and a slower blink (initial 9
 - **Blink.** First after `initCooldown` (30 s; 90 s on level 1); after each blink the next cooldown comes from the `cooldown_0`…`cooldown_5` list (75, 65, 60, 45, 30, 30).
   - He hides for `delay` plus Move_begin and Move_end (2.42 s; 1.42 s on level 1, matching PRTS), invulnerable, untargetable and unblockable.
   - He then reappears at the next MOVE checkpoint of his route, using the 'Awaken' blink helper.
+  - If that checkpoint is his route's end, he has entered the objective and leaves the field (`standsOnRouteEnd`). On H8-3 that costs the stage's 2 Life Points. On M8-8, where he is the stage's goal, it is the clear without defeating him. Before this he stood on the end tile for ever and both stages never ended.
   - Not while Dormant.
 
 ## Active and Rage

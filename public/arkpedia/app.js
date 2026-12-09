@@ -18,6 +18,7 @@ import { swipeFacing } from "/shared/arkpedia/placement.js";
 import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-hud.js";
 import { battleHud } from "/shared/arkpedia/battle-hud.js";
 import { interfaceAssetUrl } from "/shared/arkpedia/interface-assets.js";
+import { assetUrl, pinnedAssetUrl } from "/shared/arkpedia/asset-delivery.js";
 import { requiresLandscape } from "/shared/arkpedia/viewport.js";
 import { flowingShapeDeck, FlowingShapeCopyInteraction } from './muelsyse-copy.js';
 import { summonUnitId } from "/shared/arkpedia/summons.js";
@@ -30,6 +31,7 @@ import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/s
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
+import { parseStrategicParam, strategicParam, strategicSetKey } from '/shared/arkpedia/strategic-simulation.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const app = document.querySelector("#app");
@@ -86,8 +88,12 @@ const experimental = query.get("experimental") === "1";
 const requested = query.get("stage");
 const stageHref = stage => `/arkpedia/?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
 let activeStage;
+// Strategic Simulation: `ss=` lists the chosen optional conditions, `1a,2b` (at most one per level).
+let chosenStrategic = [];
 try {
-  ({ entry: activeStage } = await applyStage(data, stageIndex, requested, fetch, { experimental, embeddedDefault: !requested }));
+  try { chosenStrategic = parseStrategicParam(query.get('ss')); }
+  catch (error) { throw Object.assign(error, { code: 'STRATEGIC_INVALID' }); }
+  ({ entry: activeStage } = await applyStage(data, stageIndex, requested, fetch, { experimental, embeddedDefault: !requested, strategic: chosenStrategic }));
   document.title = `${data.stage.code} ${data.stage.name} · Arkpedia stage simulator`;
   // A Contingency Contract level: `contracts=` lists the chosen contracts by their rune ids, comma-separated.
   const chosenContracts = (query.get('contracts') ?? '').split(',').map(id => id.trim()).filter(Boolean);
@@ -98,6 +104,11 @@ try {
   }
 } catch (error) {
   if (error.contracts) throw error;
+  if (error.code === 'STRATEGIC_INVALID') {
+    const plain = `/arkpedia/?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
+    app.innerHTML = `<div class="frame"><h1>These Strategic Simulation conditions cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${escape(plain)}">Open the stage without optional conditions</a></p></div>`;
+    throw error;
+  }
   if (!['STAGE_NOT_FOUND', 'STAGE_TEST_ONLY', 'STAGE_UNSUPPORTED'].includes(error.code)) {
     app.innerHTML = '<div class="frame"><h1>Could not load this stage</h1><p class="notice">Check your connection and retry.</p><button id="reload-stage">Retry</button></div>';
     document.querySelector('#reload-stage').onclick = () => location.reload();
@@ -132,12 +143,12 @@ const artwork = (op) => op.supportOnly ? supportPortrait(op) :
 const summonIcon = id => {
   const avatar = data.tokens?.[id]?.avatar;
   if (typeof avatar === 'string' && (avatar.startsWith('https://') ||
-    data.sd.localBase && avatar.startsWith(data.sd.localBase))) return avatar;
-  if (avatar?.path) return `https://raw.githubusercontent.com/${data.sd.repository}/${data.sd.commit}/${avatar.path}`;
+    data.sd.localBase && avatar.startsWith(data.sd.localBase))) return pinnedAssetUrl(avatar);
+  if (avatar?.path) return assetUrl(data.sd.repository, data.sd.commit, avatar.path);
   throw Error('Missing original summon avatar: ' + id);
 };
 function selectedEntry(id = selected) {
-  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id) ?? battle?.stageMainline17?.entries?.get(id) ?? battle?.stageHeatVents?.entries?.get(id) ?? battle?.stageCarts?.entries?.get(id);
+  const device = battle?.manualStageDevices?.entries.get(id) ?? battle?.stageBombLoaders?.entries.get(id) ?? battle?.capturableStageDevices?.entries.get(id) ?? battle?.electricCoils?.entries.get(id) ?? battle?.stageTurrets?.entries.get(id) ?? battle?.stageMagicCircuit?.entries.get(id) ?? battle?.stageFlowGenerators?.entries.get(id) ?? battle?.stageGramophones?.entries.get(id) ?? battle?.stageScenery?.entries.get(id) ?? battle?.stageRevenant?.entries?.get(id) ?? battle?.stageWeakeningNodes?.entries.get(id) ?? battle?.stageMainline16?.entries?.get(id) ?? battle?.stageMainline17?.entries?.get(id) ?? battle?.stageSwordBearer?.entries?.get(id) ?? battle?.stageHeatVents?.entries?.get(id) ?? battle?.stageCarts?.entries?.get(id);
   if (device && !device.supplied) return { ...device, kind: 'stage-device', record: { rangeGrid: device.spec.range } };
   const supply = typeof id === 'string' && id.startsWith('stage-supply:')
     ? battle?.units.find(u => u.mem.stageSupplyId === id) : null;
@@ -160,7 +171,7 @@ function placementError(id, row, col) {
     : battle.placementError(id, row, col);
 }
 const statIcon = (name) =>
-  `https://raw.githubusercontent.com/arkpedia/arkpedia-image-assets/${data.sources["arkpedia/arkpedia-image-assets"]}/stat-icons/${name}.webp`;
+  assetUrl("arkpedia/arkpedia-image-assets", data.sources["arkpedia/arkpedia-image-assets"], `stat-icons/${name}.webp`);
 const imageAsset = path => interfaceAssetUrl(data,"arkpedia/arkpedia-image-assets",path);
 const classIcon = record => classNames[record.profession] ? imageAsset(`class-icons/${classNames[record.profession]}.webp`) : null;
 const classImage = (record, css = '') => classIcon(record) ? `<img class="${css}" src="${classIcon(record)}" alt="">` : '';
@@ -191,6 +202,9 @@ function battleReadouts() {
     <div class="battle-status-plate">
       <span class="battle-reading" id="enemy-reading" title="Enemies resolved"><img src="${statIcon("enemies")}" alt=""><span class="sr-only">Enemies resolved </span><strong id="enemy-count" style="min-width:${digits}ch"></strong></span>
       <span class="battle-reading life-reading" title="Life points"><img src="${statIcon("life")}" alt=""><span class="sr-only">Life points </span><strong id="life-count" style="min-width:${String(battle.life).length}ch"></strong></span>
+    </div>
+    <div class="blood-debt" id="blood-debt" role="meter" aria-label="Blood Debt" aria-valuemin="0" hidden>
+      <span class="blood-debt-label" id="blood-debt-label"></span><span class="blood-debt-bar"><span></span></span>
     </div>
     <div class="battle-resources">
       <div class="dp-panel"><div class="dp-reading"><img src="${statIcon("cost")}" alt=""><span class="sr-only">DP </span><strong id="dp-count" style="min-width:${String(battle.flags.dpMax).length}ch"></strong></div>
@@ -296,6 +310,37 @@ function setEditor(open, focus) {
     (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 }
+/** Links between a stage and its harder modes (Normal, Challenge, Adverse, Strategic Simulation), like the toggle on the game's stage
+ * page. Nothing when the stage has no other mode. */
+function modeSwitch() {
+  const modes = missions.modes(activeStage);
+  if (modes.length < 2) return '';
+  return `<nav class="stage-modes" aria-label="Difficulty">${modes.map(({ stage, label }) => stage === activeStage
+    ? `<span class="stage-mode" aria-current="page">${escape(label)}</span>`
+    : stage.availability === 'blocked'
+      ? `<span class="stage-mode unavailable" title="Not available in the simulator yet">${escape(label)}</span>`
+      : `<a class="stage-mode" href="${escape(stageHref(stage))}">${escape(label)}</a>`).join('')}</nav>`;
+}
+/** The stage's page with a set of Strategic Simulation conditions. */
+const strategicHref = keys => stageHref(activeStage) + (keys.length ? `&ss=${strategicParam(keys)}` : '');
+/** Strategic Simulation: the stage's condition, and its four optional conditions, at most one per level, as on the
+ * game's stage page. Each is a link to the stage with that choice; a set the simulator has not built is shown greyed
+ * out with the reason. */
+function strategicPicker() {
+  const s = activeStage.strategic;
+  if (!s) return '';
+  const chosen = data.stage.strategicChosen ?? [];
+  const row = level => s.options.filter(o => o.level === level).map(o => {
+    const on = chosen.includes(o.key), next = on ? chosen.filter(k => k !== o.key) : [...chosen.filter(k => Number(k[10]) !== level), o.key];
+    const set = next.length ? s.sets[strategicSetKey(next)] : { bundle: true };
+    if (!on && !set.bundle) return `<span class="strategic-option unavailable" title="${escape('Not available in the simulator yet: ' + set.reason)}">${escape(o.text)}</span>`;
+    return `<a class="strategic-option" href="${escape(strategicHref(next))}"${on ? ' aria-current="true"' : ''}>${escape(o.text)}</a>`;
+  }).join('');
+  const cond = s.condition;
+  return `<section class="strategic" aria-label="Strategic Simulation conditions"><p class="strategic-condition"><b>Condition</b> <span>${escape(cond.text)}</span></p>
+  ${[1, 2].map(level => `<div class="strategic-level" role="group" aria-label="Optional condition, level ${level}"><span class="strategic-level-name">Lv. ${level}</span>${row(level)}</div>`).join('')}
+  <p class="help">Optional conditions: at most one per level.</p></section>`;
+}
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
   const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
@@ -303,9 +348,9 @@ function prep() {
   <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
   <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
   <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
-  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1></div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
+  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
   <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
-  <div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
+  ${strategicPicker()}<div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
   <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section>
@@ -663,6 +708,8 @@ async function start() {
     handle.onpointercancel = handle.onlostpointercapture = cancelAim;
     // Click placement remains available outside the picker; it never confirms facing.
     board.onpointerup = (e) => {
+      // A tap on the field closes the settings menu first, without also picking a tile.
+      if (!e.target.closest(".battle-settings, #settings") && closeBattleSettings()) return;
       if (pending || e.target.closest("button, .command, .battle-settings, .deployment-wrap, .damage-panel")) return;
       const tile = renderer.pickAt(e.clientX, e.clientY);
       if (tile) pick(tile.row, tile.col);
@@ -997,7 +1044,8 @@ function drawHud() {
   objectiveClock.setAttribute('aria-label', reading.deadline == null ? '' : `Defeat all enemies: ${reading.deadline} remaining`);
   // The ink event's printing: how long until the stamps drop.
   const chosen = data.stage.contractsChosen, contractNote = chosen ? `${chosen.ids.length} contract${chosen.ids.length === 1 ? '' : 's'}, risk ${chosen.score}` : null;
-  const stageNote = workspace.querySelector('#stage-note'), note = [contractNote, battle.stageInk?.status ?? null].filter(Boolean).join(' · ') || null;
+  const strategicNote = data.stage.strategicChosen?.length ? `Optional conditions ${strategicParam(data.stage.strategicChosen).toUpperCase().replace(',', ', ')}` : null;
+  const stageNote = workspace.querySelector('#stage-note'), note = [contractNote, strategicNote, battle.stageInk?.status ?? null].filter(Boolean).join(' · ') || null;
   stageNote.hidden = note == null;
   stageNote.textContent = note == null ? '' : ` · ${note}`;
   for (const [id, value] of Object.entries({
@@ -1009,6 +1057,21 @@ function drawHud() {
     "deployment-limit": `Unit Limit: ${reading.slots}`,
   })) workspace.querySelector("#" + id).textContent = value;
   workspace.querySelector("#enemy-reading").title = `Enemies resolved: ${reading.enemies} · ${battle.killed} defeated, ${battle.leakedCount} escaped`;
+  // Il Siracusano's Blood Debt (arkpedia-stage-vgctrl.js): the controller's gauge, and Vengeance's countdown while it lasts.
+  const debt = battle.stageVgctrl?.unit ? battle.stageVgctrl.status : null, debtPanel = workspace.querySelector("#blood-debt");
+  debtPanel.hidden = !debt;
+  if (debt) {
+    const ratio = debt.active ? debt.remaining / battle.stageVgctrl.c.duration : debt.sp / debt.max;
+    debtPanel.classList.toggle("active", debt.active);
+    debtPanel.classList.toggle("warning", !debt.active && ratio >= 0.8);
+    workspace.querySelector("#blood-debt-label").textContent = debt.active ? `Vengeance · ${Math.ceil(debt.remaining)}s` : `Blood Debt ${debt.sp}/${debt.max}`;
+    debtPanel.querySelector(".blood-debt-bar span").style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+    debtPanel.setAttribute("aria-valuemax", String(debt.max));
+    debtPanel.setAttribute("aria-valuenow", String(debt.sp));
+    debtPanel.setAttribute("aria-valuetext", debt.active ? `Vengeance, ${Math.ceil(debt.remaining)} seconds left: enemies ATK +20%, DEF +15%` : `${debt.sp} of ${debt.max}`);
+    debtPanel.title = debt.active ? "Vengeance: every enemy has ATK +20% and DEF +15%; Blood Debt cannot rise"
+      : "Blood Debt: rises 3 a second and when Famiglia fall; at full, Vengeance strengthens every enemy and calls reinforcements. Siracusan Civilians lower it while they live, and raise it by 40 if killed.";
+  }
   // Ave Mujica Fever: shown only once a member has created the battle's gauge.
   const fever = battle._aveMujicaFever, feverReading = workspace.querySelector("#fever-reading");
   feverReading.hidden = !fever;
@@ -1281,6 +1344,7 @@ function drawHud() {
           else if (selectedEntry()?.spec.kind === 'weakening-node') battle.stageWeakeningNodes.activate(selected);
           else if (selectedEntry()?.spec.kind === 'hidden-tunnel') battle.stageMainline16.activate(selected);
           else if (selectedEntry()?.spec.kind === 'firewall') battle.stageMainline17.activate(selected);
+          else if (selectedEntry()?.spec.kind === 'sword-bearer') battle.stageSwordBearer.activate(selected);
           else if (selectedEntry()?.spec.kind === 'cart-launchpoint') battle.stageCarts.activate(selected);
           else battle.manualStageDevices.activate(selected);
           selected = null;
@@ -1306,7 +1370,7 @@ function drawHud() {
       : `${Math.floor(b.sp)} / ${b.spec.spCost} SP`;
     command.querySelector('.device-status').textContent = status;
     const retreat = supply ? b.spec.retreatable !== false : b.spec.retreatable;
-    const button = command.querySelector('#device-activate'), error = retreat ? b.unit.alive ? null : 'Used' : b.spec.passive ? 'Passive device' : b.spec.kind === 'loader' ? battle.stageBombLoaders.error(selected) : b.spec.kind === 'core-amplifier' ? battle.stageRevenant.error(selected) : b.spec.kind === 'weakening-node' ? battle.stageWeakeningNodes.error(selected) : b.spec.kind === 'hidden-tunnel' ? battle.stageMainline16.error(selected) : b.spec.kind === 'firewall' ? battle.stageMainline17.error(selected) : b.spec.kind === 'cart-launchpoint' ? battle.stageCarts.error(selected) : battle.manualStageDevices.error(selected);
+    const button = command.querySelector('#device-activate'), error = retreat ? b.unit.alive ? null : 'Used' : b.spec.passive ? 'Passive device' : b.spec.kind === 'loader' ? battle.stageBombLoaders.error(selected) : b.spec.kind === 'core-amplifier' ? battle.stageRevenant.error(selected) : b.spec.kind === 'weakening-node' ? battle.stageWeakeningNodes.error(selected) : b.spec.kind === 'hidden-tunnel' ? battle.stageMainline16.error(selected) : b.spec.kind === 'firewall' ? battle.stageMainline17.error(selected) : b.spec.kind === 'sword-bearer' ? battle.stageSwordBearer.error(selected) : b.spec.kind === 'cart-launchpoint' ? battle.stageCarts.error(selected) : battle.manualStageDevices.error(selected);
     button.hidden = !retreat && !!b.spec.passive;
     button.disabled = !!error; button.title = error ?? 'Activate device';
     button.textContent = b.state === 'spent' ? 'Used' : retreat ? 'Retreat' : b.spec.dpCost ? `Activate · ${b.spec.dpCost} DP` : b.spec.actionLabel ?? 'Activate';
@@ -1695,10 +1759,20 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
+    if (closeBattleSettings({ focus: true })) return;
     cancelPlacement();
     drawHud();
   }
 });
+/** Closes the battle settings menu; true when it was open. */
+function closeBattleSettings({ focus = false } = {}) {
+  const menu = workspace?.querySelector("#battle-settings"), toggle = workspace?.querySelector("#settings");
+  if (!menu || menu.hidden) return false;
+  menu.hidden = true;
+  toggle?.setAttribute("aria-expanded", "false");
+  if (focus) toggle?.focus();
+  return true;
+}
 function isFocusActive() {
   return isBattleFocused({
     battle,

@@ -12,6 +12,10 @@ import { MINER_GUERRILLA } from '../../shared/arkpedia/enemy-miner-guerrilla-fea
 import { rampagingBeastBranchBindings } from '../../shared/arkpedia/enemy-mirbst-features.js';
 import { yurodstvoBranchBindings } from '../../shared/arkpedia/enemy-folchr-features.js';
 import { mainline17BranchBindings } from '../../shared/arkpedia/stage-mainline17.js';
+import { VGCTRL, VGCTRL_BRANCH } from '../../shared/arkpedia/stage-vgctrl.js';
+import { readFileSync } from 'node:fs';
+const UNREACHABLE_SOURCES = ['../../data/arkpedia-device-source.json', '../../data/arkpedia-enemy-records.json']
+  .map(f => readFileSync(new URL(f, import.meta.url), 'utf8'));
 import { inkContractBranch } from '../../shared/arkpedia/stage-ink.js';
 // The Throne's branch ids are fixed by sktok_bldore, not by the instance.
 const THRONE = bloodThroneDefinition({ level: 1, skillLevel: 1, direction: 'UP', branchId: 'bldore' });
@@ -57,9 +61,11 @@ export function compileStageBranches(level, input, conditional, bindings, random
       // -0.33) is dropped, as originalRoute does for every wave route; a randomized reach offset or a reach distance is
       // still refused.
       const small = p => !p || Math.abs(p.x) < .5 && Math.abs(p.y) < .5;
+      // A reach offset up to half a tile (H14-3's branch Nazgul: y 0.5) is dropped as well, as wave routes drop theirs.
+      const half = p => !p || Math.abs(p.x) <= .5 && Math.abs(p.y) <= .5;
       if (!raw || !small(raw.spawnOffset) || !small(raw.spawnRandomRange)
         || raw.checkpoints?.some(cp => !['MOVE', 0, 'WAIT_FOR_SECONDS', 1, 'DISAPPEAR', 5, 'APPEAR_AT_POS', 6].includes(cp.type)
-          || cp.randomizeReachOffset || !small(cp.reachOffset) || cp.reachDistance) )
+          || cp.randomizeReachOffset || !half(cp.reachOffset) || cp.reachDistance) )
         throw Error('Unsupported branch route');
       let hidden=false;
       for(const cp of raw.checkpoints??[]){
@@ -141,7 +147,18 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     // 16-16, H16-4: Yurodstvo's route into the second arena, and the Cores it summons phase by phase.
     .concat(yurodstvoBranchBindings(level).route, yurodstvoBranchBindings(level).sequence)
     // 17-18: the last boss and its two escorts come on when the view moves to the second area.
-    .concat(mainline17BranchBindings(level, compiledRules));
+    .concat(mainline17BranchBindings(level, compiledRules))
+    // Il Siracusano: each Vengeance of the Blood Debt controller runs the next phase of `vgctrl_bro`, looping.
+    .concat(devices.some(d => d.key === VGCTRL) && level.branches?.[VGCTRL_BRANCH] ? [VGCTRL_BRANCH] : []);
+  // A spawn branch whose key appears nowhere else in the level, nor in any device or enemy table (H13-3's
+  // bonore_dfello2: its Altar names bonore_dfello4 instead), can never be run by any node: it compiles, idle.
+  // The inert Twigs payload and the Ink-Stained Archive's contract branch (below) are narrower readings of a level's
+  // unreferenced branches (11-20's seeds, CCB#5's cai_fish); they go first.
+  const levelText = JSON.stringify(level);
+  if (!bindings.length && (inertTwigsPayload(level) || inkContractBranch(level))) {} else for (const key of Object.keys(level.branches ?? {})) {
+    if (bindings.includes(key) || levelText.split(`"${key}"`).length !== 2 || UNREACHABLE_SOURCES.some(t => t.includes(`"${key}"`))) continue;
+    if (level.branches[key].phases?.length === 1 && level.branches[key].phases[0].actions?.every(a => ['SPAWN', 0].includes(a.actionType))) bindings.push(key);
+  }
   // A level can keep the Twigs payload branches (one Corrupted Seed each) without placing any Twigs (11-20 and its
   // adverse variant): nothing can advance them, and the stage's target count excludes them. Accept exactly that case:
   // validate and consume the viewer's branch entries, then compile each as a no-op (no spawns), like the unreferenced
@@ -165,13 +182,16 @@ export async function prepareStageBranches({ root, rules, compiledRules, geometr
     return i?.branchMissing?[]:[i?.branchId,...(i?.shadowedBranchIds??[])];}).filter(Boolean));
   // The Throne's Blood Amber branch (SummonEnemiesFollowBranchRoute; a random phase where it has several).
   for (const d of devices.filter(d => d.key === BLOOD_THRONE)) randomKeys.add(instances[`${d.key}:${d.row}:${d.col}`]?.branchId);
-  // Core Amplifier branches: one phase for each core that names the branch, in unlock order.
+  // Core Amplifier branches: each broken core runs the branch's next phase (MoveNextLevelBranch, not looping), so a
+  // branch may have fewer phases than cores (H14-3: four cores, three phases; the fourth break runs nothing).
   const sequenceKeys = new Set(devices.filter(d => d.key === REVENANT_CORE).map(d => instances[`${d.key}:${d.row}:${d.col}`]?.branchId).filter(Boolean));
   for (const key of sequenceKeys) {
     const cores = devices.filter(d => d.key === REVENANT_CORE && instances[`${d.key}:${d.row}:${d.col}`]?.branchId === key);
-    if (randomKeys.has(key) || level.branches[key]?.phases?.length !== cores.length) throw Error('Unsupported Core Amplifier branch phases');
+    const n = level.branches[key]?.phases?.length;
+    if (randomKeys.has(key) || !(n >= 1 && n <= cores.length)) throw Error('Unsupported Core Amplifier branch phases');
   }
   for (const key of yurodstvoBranchBindings(level).sequence) sequenceKeys.add(key);
+  if (devices.some(d => d.key === VGCTRL) && level.branches?.[VGCTRL_BRANCH]) sequenceKeys.add(VGCTRL_BRANCH);
   const compiled=compileStageBranches(level, geometry, conditional, [...new Set(bindings)], randomKeys, sequenceKeys);
   for(const d of [...devices.filter(d=>POWER_ARMOR_DEVICE_KEYS.includes(d.key)), ...inactiveDevices]){
     const key=`${d.key}:${d.row}:${d.col}`,instance=instances[key]??inactiveInstances[key],branch=compiled.branches[instance.branchId];

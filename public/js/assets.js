@@ -207,7 +207,8 @@ export function validSpine(sp) {
     // PIXI picks its parser by that extension.
     && (/^\/(?!\/)[^\s?#]*\.skel$/.test(skeleton)
       || /^\/arkpedia-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.json$/.test(skeleton)
-      || /^https:\/\/raw\.githubusercontent\.com\/arkpedia\/arkpedia-sd-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.(?:skel|json)$/.test(skeleton));
+      // GitHub raw, or the R2 copy (shared/arkpedia/asset-delivery.js), which can name the revision that stores the folder.
+      || /^https:\/\/(?:raw\.githubusercontent\.com|assets\.arkpedia\.net)\/arkpedia\/arkpedia-sd-assets\/[a-f0-9]{40}\/models\/[^\s?#]+\.(?:skel|json)$/.test(skeleton));
   return isObj(sp) && allowed && typeof sp.atlas === 'string' && isObj(sp.anims);
 }
 

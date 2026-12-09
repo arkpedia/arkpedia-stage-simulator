@@ -4,6 +4,7 @@
 // from shared/arkpedia/enemy-norport-identity-features.js; sight comes from the level's chapter-12 sight
 // (arkpedia-stage-sight.js). Without that environment only blocking identifies.
 import { ASPD_MIN, ASPD_MAX } from '../constants.js';
+import { enemyHatredCmp } from '../targeting.js';
 
 const DISGUISE = 'enemy_mainline12[civilianMode]', CIVILIAN = 'unit_mainline12[civilianMode]',
   SWITCH = 'enemy_mainline12[switchModeAbnormals]', MOVE = 'enemy_wdnjd[moveSpeed]', SENTRY_MOVE = 'enemy_wdyjd[moveSpeed]', CONFIRMED = 'civilian_mainline12[detectComplete]';
@@ -55,6 +56,9 @@ export function norportIdentity(p, hooks = {}) {
     if (p.move != null) b.addBuff(e, { key: p.invisible ? SENTRY_MOVE : MOVE, persist: true, mods: { moveFlat: p.move } });
     if (p.invisible) b.addBuff(e, { key: p.invisible.key, persist: true, visible: true, flags: { stealth: true }, data: { stealthRestore: p.invisible.restore } });
   };
+  // The identification gauge the game shows over every disguised unit (spy or civilian alike): two phases of progress.
+  const gauge = (e, a) => { e.mem.identityGauge = a.state === 'detecting'
+    ? { phase: a.phase, fraction: Math.min(1, a.progress / p.detect.threshold) } : null; };
   return {
     spawn(b, e, a) {
       a.norportIdentity = true; a.state = 'detecting'; a.phase = 1; a.progress = 0; a.acc = 0; a.bonus = false;
@@ -70,10 +74,11 @@ export function norportIdentity(p, hooks = {}) {
         b.addBuff(e, { key: CIVILIAN, persist: true, flags: { invulnerable: true } });
       }
       e.mem.regularFormVisual = visual(e, a);
+      gauge(e, a);
     },
     tick(b, e, a, dt) {
       if (!e.alive) return;
-      if (a.state === 'switching') { if (b.time + 1e-9 >= a.until) reveal(b, e, a); e.mem.regularFormVisual = visual(e, a); return; }
+      if (a.state === 'switching') { if (b.time + 1e-9 >= a.until) reveal(b, e, a); e.mem.regularFormVisual = visual(e, a); gauge(e, a); return; }
       if (a.state === 'detecting') {
         a.acc += dt;
         while (a.state === 'detecting' && a.acc + 1e-9 >= p.detect.interval) {
@@ -87,6 +92,7 @@ export function norportIdentity(p, hooks = {}) {
         }
       }
       e.mem.regularFormVisual = visual(e, a);
+      gauge(e, a);
     },
     hitOut(c, b, e, a) {
       // enemy_wdnjd[bonus_attack]: one attack at atk_scale, then the flag ends.
@@ -137,8 +143,10 @@ export function eblanaReveal(p) {
             for (const u of disguised(b2, e2)) if (u.mem.norportIdentity.forceReveal()) a2.reveals++;
           } });
         } else if (a.atkLeft <= 1e-9) {
-          const near = disguised(b, e).map(u => [u, Math.hypot(u.x - e.x, u.y - e.y)]).filter(([, d]) => d <= p.range + 1e-9)
-            .sort((x, y) => x[1] - y[1])[0]?.[0];
+          // _postFilter 4 is HATRED_DES; enemy hatred is the highest taunt, then the least path left to the exit
+          // (Enemy.get_hatred), then the earliest created.
+          const near = disguised(b, e).filter(u => Math.hypot(u.x - e.x, u.y - e.y) <= p.range + 1e-9)
+            .sort(enemyHatredCmp(b))[0];
           if (near) {
             // Her database attackSpeed is a defined 0; the generic loader reads it as 100. Use the literal value
             // (plus any ASPD changes on her) under the engine's ASPD floor.

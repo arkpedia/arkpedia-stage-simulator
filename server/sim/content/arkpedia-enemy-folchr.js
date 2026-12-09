@@ -39,6 +39,7 @@ function domains(b, p) {
   let d = DOMAINS.get(b);
   if (d) return d;
   DOMAINS.set(b, d = { tiles: new Set() });
+  b.stageDomainTiles = d.tiles; // drawn by the view
   // folchr_m0_s2[atk_speed]: every ally-side unit on a Domain tile, ground or air, selectable or not.
   b.on('tick', () => {
     if (!d.tiles.size) return;

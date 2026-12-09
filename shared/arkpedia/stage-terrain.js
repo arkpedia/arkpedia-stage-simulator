@@ -21,7 +21,8 @@ export function infectionNativeReviewed(source = native) {
 }
 
 /** Retain the level's terrain parameters instead of substituting mode defaults. */
-export function compileStageTerrain(geometry, { nativeSource = native } = {}) {
+export function compileStageTerrain(geometry, { nativeSource = native, rules = null } = {}) {
+  const scale = rules?.tileBlackboardMul?.tile_infection ?? {};
   const tiles = [];
   for (const [row, cells] of geometry.tileGrid.entries()) for (const [col, type] of cells.entries()) {
     const tile = geometry.tileLegend[type];
@@ -32,7 +33,9 @@ export function compileStageTerrain(geometry, { nativeSource = native } = {}) {
     const withDeadCd = keys === 'atk,attack_speed,cd_max,cd_min,damage,duration' && infectionNativeReviewed(nativeSource);
     if ((!standard && !withDeadCd) || !Object.values(bb).every(Number.isFinite) || bb.damage < 0 || bb.duration <= 0)
       throw Error(`Unsupported Active Originium parameters at ${row},${col}`);
-    tiles.push({ row, col, kind: 'infection', damage: bb.damage, atk: bb.atk, aspd: bb.attack_speed, duration: bb.duration });
+    // A stage rule (map_tile_blackb_mul) multiplies the tile's numbers before the battle.
+    const v = key => bb[key] * (scale[key] ?? 1);
+    tiles.push({ row, col, kind: 'infection', damage: v('damage'), atk: v('atk'), aspd: v('attack_speed'), duration: v('duration') });
   }
   // The shared contact effect has one value set per unit. Refuse mixed tile
   // strengths until replacement/priority semantics have their own source review.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {makeBattle,chessRec} from './helpers/battleHarness.js';
 import {ENEMY_RECORDS} from './helpers/enemyHarness.js';
 import {installEnemyFeatures} from '../server/sim/content/arkpedia-enemy-features.js';
-import {summonCocoon,cocoonCount,hasCocoon,cocoonCages} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
+import {summonCocoon,cocoonCount,hasCocoon,cocoonCages,lrcconFlag,setLrcconFlag} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
 import {cocoonSpreadTile} from '../server/sim/content/arkpedia-enemy-theresa.js';
 import {enemySupport,nativeComponents} from '../shared/arkpedia/enemy-support.js';
 import {theresaNative,theresaParams} from '../shared/arkpedia/enemy-theresa-features.js';
@@ -78,11 +78,14 @@ test('Weave Cocoon: from 400 s in form one every cage spreads to its free neighb
  const h=fixture([]),{b,e,p,ab}=h;
  for(const m of ab.rings[0].motes)m.back=Infinity;
  summonCocoon(b,10,8);
- b.grid.setObstacle(9,8,true);
- assert.equal(cocoonSpreadTile(b,9,8),false,'obstacle');assert.equal(cocoonSpreadTile(b,10,8),false,'caged');
+ // EnemyLrtsiaSummonEnemyOnSurroundTiles (decoded): a tile the level flags (lrccon_flag 1) is skipped; an obstacle is not.
+ setLrcconFlag(b,9,8,1);b.grid.setObstacle(10,9,true);
+ assert.equal(cocoonSpreadTile(b,9,8),false,'flagged');assert.equal(cocoonSpreadTile(b,10,8),false,'caged');
+ assert.equal(cocoonSpreadTile(b,10,9),true,'an obstacle does not stop it');
  h.run(p.weave.p1.init-1);assert.equal(cocoonCount(b),1);
  h.run(1+p.weave.p1.anim.hit+.05);
- assert.ok(hasCocoon(b,11,8)&&hasCocoon(b,10,7)&&hasCocoon(b,10,9));assert.ok(!hasCocoon(b,9,8),'not onto the obstacle');
+ assert.ok(hasCocoon(b,11,8)&&hasCocoon(b,10,7)&&hasCocoon(b,10,9));assert.ok(!hasCocoon(b,9,8),'not onto the flagged tile');
+ assert.equal(lrcconFlag(b,11,8),1,'a placed cage flags its tile');
  h.run(p.weave.p1.anim.dur);assert.equal(ab.cast?.kind,'weave','cooldown 0: cast again at once');
  // Doom: enough cages on the field.
  const fake=cocoonCages(b);for(let i=0;i<p.doom.p1.count;i++)fake.set(`fake${i}`,{alive:true});

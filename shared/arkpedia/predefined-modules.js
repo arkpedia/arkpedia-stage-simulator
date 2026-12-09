@@ -28,6 +28,25 @@
 //   reinforcements as `closur_e_002[friend]`: damage a reinforcement takes from a unit it is blocking is scaled by 0.85,
 //   whatever its type.
 // - Talent part (data only) replaces talent 1's numbers: `cost` -5 and `atk` 0.08, or -6 and 0.08 from Potential 3.
+//
+// 17-16's four cards, all Global table rows (unlocked at Elite 2 level 50):
+// - Buildr, SOL-X `uniequip_002_buildr` stage 3: +260 max HP, +37 DEF. Trait part `buildr_equip_1_3_p1` attaches
+//   `buildr_trait[e_002]` for life: while she blocks an enemy (ON_OWNER_BLOCKEE_CHANGED, CheckBlocked), ATK and DEF x(1 +
+//   0.08); the derived buff ends when she blocks none. Talent 0 (data only): Max HP +20% (+23% from Potential 5) after
+//   30 s deployed.
+// - Rockrock, SOL-Y `uniequip_002_rfalcn` stage 3: +180 max HP, +30 ATK, +20 DEF. Part `rfalcn_equip_1_3_p1` (hidden
+//   talent `20_root`, own card only): her first Deployment Cost -4 (`runtime_cost`). Part `rfalcn_equip_1_3_p2`
+//   changes talent 1, which acts only under the `sandbox_1` game tag (Tales Within the Sand): nothing here.
+// - Ptilopsis, RIN-X `uniequip_002_plosis` stage 3: +100 max HP, +47 ATK. Part `plosis_equip_1_3_p1` (hidden talent
+//   `10`) gives her the attack range `y-3` (one tile further ahead) and keeps the SP recovery +0.3/s for every ally;
+//   part `plosis_equip_1_3_p2` makes talent 0 (`11`) +0.35/s for allies within her attack range. Only the highest
+//   such effect applies to an ally (`spRecover`, loaded from the buff database).
+//   At stage 1 (TR-21): +60 max HP, +30 ATK, and part `plosis_equip_1_1_p1` (hidden talent `10`, no blackboard, no buff)
+//   only gives her the range `y-3`; her own Skill Aura (talent 0) stays as it is.
+// - Mulberry, WDM-X `uniequip_002_mberry` stage 3: +80 max HP, +35 ATK. Trait (data only): Elemental Injury healed at
+//   `ep_heal_ratio` 0.6 of ATK. Hidden talent `mberry_equip_1_3_p1` (`mberry_e_002_t_10`) scales that by her first
+//   skill's `heal_scale` while it runs: reviewed only with her second skill, where it never acts. Talent 0 (data only):
+//   ATK +15% (+16% from Potential 5).
 import source from '../../data/arkpedia-predefined-module-source.json' with { type: 'json' };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -185,8 +204,109 @@ export function logosModuleReviewed(e = source) {
     && hit[2]._sourceType === 'SOURCE' && hit[2]._targetType === 'TARGET' && hit[2]._noSource === false;
 }
 
-const fits = (build, operator) => build?.id === operator && build.elite === 2 && build.level >= 60
+const fits = (build, operator, level = 60) => build?.id === operator && build.elite === 2 && build.level >= level
   && Number.isSafeInteger(build.potential) && build.potential >= 1 && build.potential <= 6;
+
+// ----- 17-16's cards -----
+export const BUILDR = 'char_488_buildr', BUILDR_MODULE = 'uniequip_002_buildr';
+export const ROCKROCK = 'char_4023_rfalcn', ROCKROCK_MODULE = 'uniequip_002_rfalcn';
+export const PTILOPSIS = 'char_128_plosis', PTILOPSIS_MODULE = 'uniequip_002_plosis';
+export const MULBERRY = 'char_473_mberry', MULBERRY_MODULE = 'uniequip_002_mberry';
+const at50 = c => c?.unlockCondition?.phase === 'PHASE_2' && c.unlockCondition.level === 50;
+/** The table frame they share: Global rows, three stages, the third with `attributes` and `parts` ([target, resKey]). */
+function frame(e, id, operator, icon, attributes, parts) {
+  const module = e.modules?.[id], equip = module?.equip, phases = module?.battle?.phases ?? [], phase = phases[2];
+  const ok = module && module.tables == null && equip?.charId === operator && equip.type === 'ADVANCED' && equip.typeIcon === icon
+    && equip.tmplId == null && equip.unlockEvolvePhase === 'PHASE_2' && equip.unlockLevel === 50
+    && phases.length === 3 && phase.equipLevel === 3 && phase.parts.length === parts.length
+    && same(pairs(phase.attributeBlackboard), attributes) && same(phase.tokenAttributeBlackboard, {})
+    && phase.parts.every((p, i) => p.target === parts[i][0] && p.resKey === parts[i][1] && p.isToken === false
+      && p.validInGameTag == null && p.validInMapTag == null);
+  return ok ? phase.parts.map(p => ({ trait: p.overrideTraitDataBundle?.candidates, talent: p.addOrOverrideTalentDataBundle?.candidates })) : null;
+}
+const part = (e, key) => e.prefabs?.[key]?.components?.map(c => c.data) ?? [];
+const effects = (e, id) => { const rows = part(e, id); return rows.length === 1 && !('_buffs' in rows[0]) ? rows[0]._effects : null; };
+const hiddenTalent = (c, prefab, bb, rangeId = null) => c?.length === 1 && at50(c[0]) && c[0].requiredPotentialRank === 0 && c[0].talentIndex === -1
+  && c[0].prefabKey === prefab && c[0].isHideTalent === true && c[0].rangeId === rangeId && c[0].tokenKey == null && same(pairs(c[0].blackboard), bb);
+const dataTalent = (c, index, prefab, name, rows) => c?.length === rows.length && c.every((x, i) => at50(x) && x.talentIndex === index && x.prefabKey === prefab
+  && x.name === name && x.isHideTalent === false && x.rangeId == null && x.tokenKey == null && x.requiredPotentialRank === rows[i][0] && same(pairs(x.blackboard), rows[i][1]));
+const displayOnly = c => c?.length === 1 && at50(c[0]) && c[0].requiredPotentialRank === 0 && same(c[0].blackboard, []) && c[0].prefabKey == null && c[0].rangeId == null;
+
+export function buildrModuleReviewed(e = source) {
+  const p = frame(e, BUILDR_MODULE, BUILDR, 'sol-x', [['max_hp', 260], ['def', 37]], [['TRAIT', 'buildr_equip_1_3_p1'], ['TALENT_DATA_ONLY', null]]);
+  const rows = part(e, 'buildr_equip_1_3_p1'), buffs = rows.find(c => '_buffs' in c)?._buffs ?? [], go = e.templates?.['buildr_trait[e_002]']?.eventToActions;
+  const node = go?.ON_OWNER_BLOCKEE_CHANGED?.[0], made = node?._succeedNodes?.[0]?._buff;
+  return !!p && p[0].talent == null && p[0].trait?.length === 1 && at50(p[0].trait[0]) && p[0].trait[0].requiredPotentialRank === 0
+    && same(pairs(p[0].trait[0].blackboard), [['atk', .08], ['def', .08]]) && p[0].trait[0].prefabKey == null && p[0].trait[0].rangeId == null
+    && p[1].trait == null && dataTalent(p[1].talent, 0, '1', "Demolition Team's Code", [[0, [['interval', 30], ['max_hp', .2]]], [4, [['interval', 30], ['max_hp', .23]]]])
+    && same(effects(e, BUILDR_MODULE), ['equipment_system_pioneer_buff_x']) && rows.length === 1
+    && buffs.length === 1 && buffs[0].buffKey === 'buildr_trait[e_002]' && buffs[0].templateKey === 'buildr_trait[e_002]' && buffs[0].lifeTimeType === 2
+    && same(buffs[0].attributes.attributeModifiers, []) && same(buffs[0].blackboard, [])
+    && same(Object.keys(go ?? {}), ['ON_OWNER_BLOCKEE_CHANGED']) && go.ON_OWNER_BLOCKEE_CHANGED.length === 1 && type(node) === 'IfElse'
+    && type(node._conditionNode) === 'CheckBlocked' && node._conditionNode._targetType === 'BUFF_OWNER' && node._conditionNode._checkBlockedBySource === false
+    && node._conditionNode._checkBlockedCount === false && same(node._succeedNodes.map(type), ['CreateBuff']) && same(node._failNodes.map(type), ['FinishDerivedBuff'])
+    && node._succeedNodes[0]._buffOwner === 'BUFF_OWNER' && node._succeedNodes[0]._isDerivedBuff === true && made?.lifeTimeType === 'INFINITY'
+    && same(made.attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem, m.loadFromBlackboard]), [['ATK', 'MULTIPLIER', true], ['DEF', 'MULTIPLIER', true]]);
+}
+export function rockrockModuleReviewed(e = source) {
+  const p = frame(e, ROCKROCK_MODULE, ROCKROCK, 'sol-y', [['max_hp', 180], ['atk', 30], ['def', 20]], [['DISPLAY', null], ['TALENT', 'rfalcn_equip_1_3_p1'], ['TALENT', 'rfalcn_equip_1_3_p2']]);
+  const p1 = part(e, 'rfalcn_equip_1_3_p1'), p2 = part(e, 'rfalcn_equip_1_3_p2'), cost = p1.find(c => '_costScale' in c), tag = p2.find(c => '_oneOfTags' in c);
+  return !!p && displayOnly(p[0].trait) && p[0].talent == null && p[1].trait == null && hiddenTalent(p[1].talent, '20_root', [['runtime_cost', -4]])
+    && p[2].trait == null && dataTalent(p[2].talent, 1, '10', 'A Matter of Habit', [[0, [['sp_recovery_per_sec', .3]]]])
+    && same(effects(e, ROCKROCK_MODULE), ['equipment_system_pioneerbuff_y'])
+    // The cost part: her own card only, the value as it is (scale 1.0 in 32.32 fixed point).
+    && p1.length === 2 && cost?._overwriteTalentKey === '20_root' && cost._options?.selector?.onlySelectMe === 1 && cost._options.selector.excludeMe === 0
+    && cost._options.selector.categoryMask === 0 && cost._costScale?._serializedValue === 4294967296
+    // The talent part: valid only under the sandbox tag.
+    && p2.find(c => '_overwriteTalentKey' in c)?._overwriteTalentKey === '10' && same(tag?._oneOfTags, ['sandbox_1']);
+}
+export function ptilopsisModuleReviewed(e = source) {
+  const p = frame(e, PTILOPSIS_MODULE, PTILOPSIS, 'rin-x', [['max_hp', 100], ['atk', 47]], [['DISPLAY', null], ['TALENT', 'plosis_equip_1_3_p1'], ['TALENT', 'plosis_equip_1_3_p2']]);
+  const p1 = part(e, 'plosis_equip_1_3_p1'), p2 = part(e, 'plosis_equip_1_3_p2'), range = e.ranges?.['y-3'];
+  const sp = rows => { const b = rows.find(c => '_buffs' in c)?._buffs ?? []; return b.length === 1 && b[0].buffKey === 'spRecover' && b[0].loadFromDB === 1 && b[0].lifeTimeType === 2
+    && same(b[0].attributes.attributeModifiers.map(m => [m.attributeType, m.formulaItem, m.loadFromBlackboard]), [[14, 0, 1]]); };
+  const allies = rows => rows.filter(c => '_targetOptions' in c).length === 1 && same(rows.find(c => '_targetOptions' in c)._targetOptions,
+    { targetSide: 1, targetMotion: 3, targetCategory: 1, enableAdvancedOptions: 1, ignoreTargetFree: 1, ignoreAllyTargetFree: 0, ignoreHealFree: 1, ignoreMotionMode: 0,
+      ignoreTargetSide: 0, excludeSomeAbnormalFlags: 0, containSomeAbnormalFlags: 0, excludeAbnormalFlag: 0, containAbnormalFlag: 0, purposeMask: 0, professionMask: 895,
+      checkUnitType: 0, unitTypeMask: 0, onlyIgnoreSomeOfTargetFreeCase: 0, abnormalFlag: 0, abnormalCombo: 0 });
+  const key = rows => rows.find(c => '_overwriteTalentKey' in c);
+  return !!p && displayOnly(p[0].trait) && p[0].talent == null && p[1].trait == null && hiddenTalent(p[1].talent, '10', [['sp_recovery_per_sec', .3]], 'y-3')
+    && p[1].talent[0].displayRangeId === true && p[2].trait == null && dataTalent(p[2].talent, 0, '11', 'Skill Aura', [[0, [['sp_recovery_per_sec', .35]]]])
+    && same(effects(e, PTILOPSIS_MODULE), ['uniequip_002_plosis_01'])
+    && key(p1)?._overwriteTalentKey === '10' && key(p1)._overrideDefaultRangeId === 1 && sp(p1) && allies(p1)
+    && key(p2)?._overwriteTalentKey === '11' && key(p2)._overrideDefaultRangeId === 0 && sp(p2) && allies(p2)
+    && p2.find(c => '_buffs' in c)._removeBuffWhenTargetLeave === 1
+    && range?.id === 'y-3' && range.direction === 1 && same(range.grids.map(g => [g.row, g.col]),
+      [[1, -1], [1, 0], [1, 1], [1, 2], [0, -1], [0, 0], [0, 1], [0, 2], [0, 3], [-1, -1], [-1, 0], [-1, 1], [-1, 2]]);
+}
+export function ptilopsisModule1Reviewed(e = source) {
+  const module = e.modules?.[PTILOPSIS_MODULE], phase = module?.battle?.phases?.[0], [display, talent] = phase?.parts ?? [];
+  const rows = part(e, 'plosis_equip_1_1_p1'), key = rows.find(c => '_overwriteTalentKey' in c), range = e.ranges?.['y-3'];
+  return !!module && module.tables == null && module.equip?.charId === PTILOPSIS && module.equip.unlockEvolvePhase === 'PHASE_2' && module.equip.unlockLevel === 50
+    && phase.equipLevel === 1 && phase.parts.length === 2 && same(pairs(phase.attributeBlackboard), [['max_hp', 60], ['atk', 30]]) && same(phase.tokenAttributeBlackboard, {})
+    && phase.parts.every(p => p.isToken === false && p.validInGameTag == null && p.validInMapTag == null)
+    && display.target === 'DISPLAY' && display.resKey == null && displayOnly(display.overrideTraitDataBundle?.candidates) && display.addOrOverrideTalentDataBundle?.candidates == null
+    && talent.target === 'TALENT' && talent.resKey === 'plosis_equip_1_1_p1' && talent.overrideTraitDataBundle?.candidates == null
+    && hiddenTalent(talent.addOrOverrideTalentDataBundle?.candidates, '10', [], 'y-3') && talent.addOrOverrideTalentDataBundle.candidates[0].displayRangeId === true
+    // No buff: the part overrides the range and nothing else.
+    && rows.length === 2 && rows.every(c => !('_buffs' in c) && !('_passiveBuffs' in c))
+    && key?._overwriteTalentKey === '10' && key._overrideDefaultRangeId === 1 && key._applyTalentScale === 0 && key._influenceSkillBlackboard === 0
+    && range?.id === 'y-3' && range.direction === 1;
+}
+export function mulberryModuleReviewed(e = source) {
+  const p = frame(e, MULBERRY_MODULE, MULBERRY, 'wdm-x', [['max_hp', 80], ['atk', 35]], [['TRAIT_DATA_ONLY', null], ['TALENT', 'mberry_equip_1_3_p1'], ['TALENT_DATA_ONLY', null]]);
+  const p1 = part(e, 'mberry_equip_1_3_p1'), buffs = p1.find(c => '_buffs' in c)?._buffs ?? [], go = e.templates?.mberry_e_002_t_10?.eventToActions?.ON_ABILITY_START ?? [];
+  return !!p && p[0].talent == null && p[0].trait?.length === 1 && at50(p[0].trait[0]) && p[0].trait[0].requiredPotentialRank === 0
+    && same(pairs(p[0].trait[0].blackboard), [['ep_heal_ratio', .6]]) && p[0].trait[0].prefabKey == null && p[0].trait[0].rangeId == null
+    && p[1].trait == null && hiddenTalent(p[1].talent, '10', [['ep_heal_ratio', .6]])
+    && p[2].trait == null && dataTalent(p[2].talent, 0, '1', 'Helper', [[0, [['atk', .15]]], [4, [['atk', .16]]]])
+    && same(effects(e, MULBERRY_MODULE), ['equipment_system_wandermedic_buff_x'])
+    && p1.find(c => '_overwriteTalentKey' in c)?._overwriteTalentKey === '10' && buffs.length === 1 && buffs[0].templateKey === 'mberry_e_002_t_10' && buffs[0].lifeTimeType === 2
+    && same(Object.keys(e.templates.mberry_e_002_t_10.eventToActions), ['ON_ABILITY_START'])
+    // It acts only when her first skill starts.
+    && same(go.map(type), ['CheckSkillIndex', 'FilterAbilityName', 'AssignCharacterSkillBlackboardToBB', 'CalculateBlackboardValueViaParams', 'ModifyAbilityBlackboard', 'FinishBuff'])
+    && go[0]._skillIndex === 0 && go[1]._abilityName === 'skchr_mberry_1' && go[4]._abilityName === 'skchr_mberry_1';
+}
 const talentOf = (candidates, build, index = 0) => {
   const c = candidates.findLast(c => build.potential - 1 >= c.requiredPotentialRank);
   return { index, name: c.name, description: c.upgradeDescription, blackboard: c.blackboard, bb: Object.fromEntries(pairs(c.blackboard)) };
@@ -217,5 +337,26 @@ export function predefinedModuleDefinition(module, build) {
       trait: phase.parts[0].overrideTraitDataBundle.candidates[0].overrideDescripton,
       talent: talentOf(phase.parts[2].addOrOverrideTalentDataBundle.candidates, build, 1) };
   }
+  const name = id => source.modules[id].equip.uniEquipName, parts = id => source.modules[id].battle.phases[2].parts;
+  if (module?.stage === 3 && module.id === BUILDR_MODULE && fits(build, BUILDR, 50) && buildrModuleReviewed())
+    return { id: BUILDR_MODULE, stage: 3, operator: BUILDR, name: name(BUILDR_MODULE), stats: { maxHp: 260, atk: 0, def: 37 },
+      blockingStatPct: { atk: .08, def: .08 }, trait: parts(BUILDR_MODULE)[0].overrideTraitDataBundle.candidates[0].overrideDescripton,
+      talent: talentOf(parts(BUILDR_MODULE)[1].addOrOverrideTalentDataBundle.candidates, build) };
+  if (module?.stage === 3 && module.id === ROCKROCK_MODULE && fits(build, ROCKROCK, 50) && rockrockModuleReviewed())
+    return { id: ROCKROCK_MODULE, stage: 3, operator: ROCKROCK, name: name(ROCKROCK_MODULE), stats: { maxHp: 180, atk: 30, def: 20 },
+      firstDeployCost: -4, trait: parts(ROCKROCK_MODULE)[0].overrideTraitDataBundle.candidates[0].additionalDescription, talent: null };
+  if (module?.stage === 3 && module.id === PTILOPSIS_MODULE && fits(build, PTILOPSIS, 50) && ptilopsisModuleReviewed())
+    return { id: PTILOPSIS_MODULE, stage: 3, operator: PTILOPSIS, name: name(PTILOPSIS_MODULE), stats: { maxHp: 100, atk: 47 },
+      spAuraAll: .3, rangeGrid: source.ranges['y-3'].grids.map(g => [g.row, g.col]),
+      trait: parts(PTILOPSIS_MODULE)[0].overrideTraitDataBundle.candidates[0].additionalDescription,
+      talent: talentOf(parts(PTILOPSIS_MODULE)[2].addOrOverrideTalentDataBundle.candidates, build) };
+  if (module?.stage === 1 && module.id === PTILOPSIS_MODULE && fits(build, PTILOPSIS, 50) && ptilopsisModule1Reviewed())
+    return { id: PTILOPSIS_MODULE, stage: 1, operator: PTILOPSIS, name: name(PTILOPSIS_MODULE), stats: { maxHp: 60, atk: 30 },
+      rangeOnly: true, rangeGrid: source.ranges['y-3'].grids.map(g => [g.row, g.col]),
+      trait: source.modules[PTILOPSIS_MODULE].battle.phases[0].parts[0].overrideTraitDataBundle.candidates[0].additionalDescription, talent: null };
+  if (module?.stage === 3 && module.id === MULBERRY_MODULE && fits(build, MULBERRY, 50) && build.skillId === 'skchr_mberry_2' && mulberryModuleReviewed())
+    return { id: MULBERRY_MODULE, stage: 3, operator: MULBERRY, name: name(MULBERRY_MODULE), stats: { maxHp: 80, atk: 35 },
+      traitBb: { ep_heal_ratio: .6 }, trait: parts(MULBERRY_MODULE)[0].overrideTraitDataBundle.candidates[0].overrideDescripton,
+      talent: talentOf(parts(MULBERRY_MODULE)[2].addOrOverrideTalentDataBundle.candidates, build) };
   throw Error(`Unsupported predefined operator module: ${module?.id}`);
 }

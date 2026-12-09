@@ -54,7 +54,7 @@ export function revenantSecond(p) {
       const stage = stageOf(b);
       if (a.dying) {
         a.dying.t += dt;
-        if (a.dying.t + 1e-9 >= a.dying.length) { a.dying = null; b.life -= p.suicide.lifeLoss; b.kill(e, null); }
+        if (a.dying.t + 1e-9 >= a.dying.length) { a.dying = null; b.life = Math.max(0, b.life - p.suicide.lifeLoss); b.kill(e, null); }
         return;
       }
       if (a.cast) {

@@ -88,6 +88,14 @@ test('blink: hidden and protected, then at the next checkpoint; cooldowns follow
  assert.deepEqual(b.errors,[]);
 });
 
+test('a blink onto the route final checkpoint enters the objective: he leaks and leaves the field',()=>{
+ const h=fixture(),{b,e,p,ab}=h;const leaks=[];b.on('enemyLeak',c=>leaks.push(c.enemy));
+ e.route={legs:[{t:'move',r:9,c:8},{t:'move',r:9,c:8,final:true}],legIdx:0}; // H8-3: the last checkpoint sits on the objective
+ ab.blinkLeft=0;h.run(.05+p.blink.hide);
+ assert.equal(e.alive,false);assert.deepEqual(leaks,[e]);
+ assert.deepEqual(b.errors,[]);
+});
+
 // M8-8 Challenge doubles the dust (a FOUR_STAR rune); normal M8-8 keeps 50.
 for(const [stageId,level,dust] of [['m8-8',0,50],['m8-8_challenge_mode',0,100],['h8-3',1,80]])
  test(`compiled ${stageId}: Mephisto (level ${level}) goes Dormant, then into Rage; the dust deals ${dust} per stack`,async()=>{

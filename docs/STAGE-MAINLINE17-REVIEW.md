@@ -104,12 +104,15 @@ Kind `leakSeeker`; review `seekerNative`; clocks in `data/arkpedia-leak-animatio
   - Which effects besides Stun cut the cast is my reading; the data only says Stun does not.
 - **Not kept by the native view:** the selectors that pick the nearest unmarked Leak Source; they are in the prefab dump.
 
-## 17-5, 17-6 and TR-28 (skipped)
+## 17-5, 17-6 and TR-28
 
 - **17-5:** PRTS's 18 enemies (20 with the six-star group); one Leak Source sent by the first wave, two Markers.
 - **17-6:** PRTS's 30; one Leak Source sent by the first wave, one Marker.
-- **TR-28:** skipped by the owner's decision (2026-11-30), like the watch-only scenes: a scripted lesson whose waves place its own operators. The gate refuses any chapter 17 level with such a wave action. It had run correctly (PRTS's 9 enemies and 15 Life Points).
-- **Tests** (`test/arkpedia-stage-17-5.test.js`, 8): two Samples on one route; TR-28 blocked; the review of both forms and its refusals; a Marker's starting SP and a wave's Leak Source; seeking, both growths and the return to its route; the burst by form, silenced, and on leaving; a growth cut short; all four levels to the end.
+- **TR-28:** playable since 2026-12-09, at the user's request (the owner had skipped it on 2026-11-30). It is a scripted lesson whose waves switch on its own squad.
+  - **The squad.** Four hidden pre-placed operators (Fang and Kroos at 5 s, then Ansel and Radian) and five hidden cards, each switched on once by an `ACTIVATE_PREDEFINED`. The stage build already handles both (`stage-predefined-operators.mjs`).
+  - **The gate.** It accepted only card reveals; it now also accepts one reveal of a hidden pre-placed operator. Anything else a wave activates is still refused.
+  - **The run.** PRTS's 9 enemies and 15 Life Points. With no player input the lesson squad clears it with one leak. The `STORY` actions are the lesson's text and have no effect in the simulator.
+- **Tests** (`test/arkpedia-stage-17-5.test.js`, 9): two Samples on one route; the TR-28 gate and the compiled lesson; the review of both forms and its refusals; a Marker's starting SP and a wave's Leak Source; seeking, both growths and the return to its route; the burst by form, silenced, and on leaving; a growth cut short; all four levels to the end.
 - **Not checked:** nothing in game or in the browser.
 
 ## The Three-Lives Flower `enemy_10206_muveg` (PRTS 三生花), its stronger form, and 17-7

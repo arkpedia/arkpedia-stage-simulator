@@ -6,25 +6,27 @@
 - **The beam system** `env_v050_mainline14_lrdeadP2Ctrl`, named by the level's `env_system_new` rune.
 - **A branch that runs one phase at a time** (`MoveNextLevelBranch` on a spawn branch).
 
-This batch publishes 14-18 and its adverse variant (1,183 available; main story 451 of 564). H14-3 uses the same enemy and devices with other numbers and stays blocked.
+This batch publishes 14-18 and its adverse variant (1,183 available; main story 451 of 564). H14-3 uses the same enemy and devices with other numbers; it was opened on 2026-12-08 (below).
 
 ## The one rule that is not in the data
 
-The beam system is compiled game code. Its prefab holds effect names only, and its numbers come from the rune. No retained data says where the red and gold beams meet. PRTS and the EN wiki say only that it depends on the energy difference and that each energy step moves it one tile.
+The beam system is compiled game code (`Mainline14LrdeadP2Manager` in GameAssembly). Its prefab holds effect names and `_enemyEffectStartCol` 5; its numbers come from the rune. The reach rule below is read from the native code (2026-12-08), replacing an earlier inference.
 
-The rune gives `difs` 0 to 6 and `offsets` 1 to 7. `revenantBeamReach` (`shared/arkpedia/stage-kindling-revenant-beams.js`) reads them as follows [inference]:
-- **Before the first core skill** the red beams reach the guns (columns 4 to 10).
-- **After it**, with the allies ahead by d (0 to 6; behind counts as 0), the gold beams reach `offsets[d]` columns from the guns. The red beams cover the rest.
-- **The gold beams reach the Revenant** only at their furthest, with the allies 6 or more ahead.
+`revenantBeamReach` (`shared/arkpedia/stage-kindling-revenant-beams.js`):
+- **Lead.** `_UpdateEffectCrossCol` (0x1805f78a0) takes d = ally triggers − enemy triggers, raw and uncapped.
+- **Offset t.** It is `offsets[i]` where d is `difs[i]`. Past the last entry it is the exceed offset, set in `Init` as ally start − 5 + 2 (the prefab's 5, not the rune's `enemy_eff_start_col`): 8 on 14-18 and 9 on H14-3. Below the first entry it is 0.5 once the gold beams have ever fired, else −100.
+- **Who is hit.** `_ValidEntityShoulTakeDamage` (0x1805f8c50) compares a unit's column with cross = ally start − t. Gold takes enemies at or past the cross; red takes allies before it. Neither end is bounded, and `enemy_eff_start_col` only places the visuals.
+  - Before the first core skill the red beams cover every column.
+  - Behind on energy, after a core skill, the cross sits at the guns (0.5).
+- **The Revenant** (`enemy_lrdead[p2_mark]`) takes gold × `atk_scale_to_boss` when it stands at or past the cross, or anywhere once d is past the table. It stands at column 1, so on both stages that means 7 or more ahead; at exactly 6 the cross is column 4 on 14-18 (5 on H14-3). The first form (`enemy_lrking[mark][p1]`) is excluded.
+- **Red ticks** only after the enemy beams have started, and gold only after the ally beams have (`OnTick`).
+- **Cores** take red only with `enable_damage_to_lrcore`, which neither stage sets.
 
-Why this reading:
-- The cores start the second form charged, so four skills put the allies 3 ahead at once. The beams then meet mid-field and the tug of war begins.
-- The Revenant casts once more at 40% HP. One cast pushes the gold beams off it exactly when they have just reached it.
+Still [inference]:
+- Units are taken on the guns' five rows; the unit getter was not traced to a row filter.
+- The lead moves the cross only once `_allyStartEffectDelay` (0.5 s) has passed (gold damage meanwhile uses the previous cross); here it moves at once.
 
-Against this reading:
-- H14-3 keeps `offsets` 1 to 7 with its guns one column further right (column 12) and the red beams still starting in column 4. There the gold beams' furthest reach stops one column short of the red beams' start.
-
-The other reading (the red beams reach `offsets[enemy lead]` columns, and any ally lead reaches the Revenant) fits H14-3's columns but would end the second form with those first four skills. It needs an in-game check.
+The earlier H14-3 concern (the gold beams stopping short of the red start) does not arise: past the table the cross jumps to column 3 on both stages (11 − 8, 12 − 9) and the Revenant is hit anywhere.
 
 ## Devices
 
@@ -71,16 +73,19 @@ The other reading (the red beams reach `offsets[enemy lead]` columns, and any al
 
 **Beam damage** (every 1 s, without a source):
 - **Red:** min(400, 150 + 25 × (enemy energy − 1)) Arts damage to each ally unit in a red tile that is not a device.
-- **Gold:** the same from the ally energy, as true damage, to each enemy in a gold tile. The Revenant takes it × 100 while the gold beams reach it.
+- **Gold:** the same from the ally energy, as true damage, to each enemy in a gold tile. The Revenant takes it × 100 while the gold beams reach it (7 or more ahead, see above).
 
-Only 14-18's rune values are accepted (`compileRevenantBeamRule`). H14-3's differ (guns in column 12, other damage numbers, × 60), and its cores use levels 5 to 8. Both enemy record levels are reviewed, but H14-3 stays refused by the rule and the core levels.
+**H14-3 (opened 2026-12-08).** The controller reads every number from its rune, so `compileRevenantBeamRule` now accepts any rune with the reviewed reach table (`difs` 0–6, `offsets` 1–7) and a 1 s tick. It still refuses non-positive or inverted damage, a zero boss scale, and guns too close to the red start. H14-3's numbers compile: guns in column 12; red 50 and gold 200, each +50 per energy up to 500; boss ×60. Its other differences:
+- **Cores.** Levels 5–8 take the table's own keyframes (HP 25,000 / 37,500 / 50,000 / 62,500; DEF 200, RES 20). All four name `branch_1` (the fourth by override), which has three phases. Each break runs the next phase (`MoveNextLevelBranch`, `_isLoop` false, now pinned), so the fourth break runs nothing.
+- **`char_skill_cd_mul` ×1.5 on `trap_159_lrcore`.** The core skill costs `floor(25 × 1.5)` = 37 SP, floored like any character skill. Its starting SP stays 25.
+- **A branch Nazgul route** has a reach offset of exactly y 0.5. Branch routes now drop offsets up to half a tile, as wave routes already drop all of theirs.
 
 ## Checked
 
 `test/arkpedia-stage-14-18.test.js`:
-- **Reviews:** the gun, core and system reviews pass. A faster beam, another core HP and a cheaper core skill are refused. The rule compiles 14-18's values and refuses H14-3's.
-- **Beam reach:** the table above, including that one enemy cast pushes the gold beams off the Revenant.
-- **Compile:** 14-18 and its adverse variant; four cores with their levels and branches; five guns; the three branch phases; the second form carried by the stage; H14-3 blocked.
+- **Reviews:** the gun, core and system reviews pass. A faster beam, another core HP and a cheaper core skill are refused. The rule compiles 14-18's and H14-3's values and refuses a 2 s tick, zero damage, an inverted bound, a zero boss scale and guns too close to the red start.
+- **Beam reach:** the native rule above for 14-18 and H14-3 numbers: red everywhere before a core skill, the cross at the guns when behind, the exceed offset and the Revenant hit anywhere past the table, and one enemy cast pushing the gold beams off it. In battle, six ahead leaves the Revenant untouched and seven deals gold × 100.
+- **Compile:** 14-18 and its adverse variant; four cores with their levels and branches; five guns; the three branch phases; the second form carried by the stage. H14-3: guns at 12, core levels 5–8 with HP 25,000–62,500, 37 SP cores starting at 25, branch phases 7/8/4.
 - **Soul Echo:** the guns fire 0.5 s in. In Wiš'adel's row only she is hit, once a second, for 150 before RES. With her gone the next unit takes it.
 - **Breaking a core:** invincible again within 0.5 s, 19 Soul Maelstroms from the first phase (none counted), the guns stop, and the next Echo comes 90 s later.
 - **Absorbing:** +20 gun ATK, cleared after the first and second Echo, kept after the third, +100 at the fourth.

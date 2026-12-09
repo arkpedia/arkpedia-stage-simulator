@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContentContext, planStage } from '../tools/arkpedia/content-inventory.mjs';
 import { StandardBattle } from '../server/sim/arkpedia.js';
-import { compilePredefinedOperators, predefinedTrust } from '../tools/arkpedia/stage-predefined-operators.mjs';
+import { compilePredefinedOperators, predefinedTrust, inertSkillOverride } from '../tools/arkpedia/stage-predefined-operators.mjs';
 import { loadStageRuleReceipt } from '../tools/arkpedia/stage-rule-storage.mjs';
 import { readOriginalLevel } from '../tools/arkpedia/original-level.mjs';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
@@ -73,6 +73,8 @@ test('source ambiguity and instance overrides refuse compilation instead of beco
   const { level } = await readOriginalLevel(context.root, receipt);
   for (const alter of [l => l.predefines.characterInsts.push(structuredClone(l.predefines.characterInsts[0])),
     l => l.predefines.characterInsts[0].overrideTalents = {},
+    l => l.predefines.characterInsts[0].overrideSkillBlackboard = [{ key: 'atk_scale', value: 2, valueStr: null }],
+    l => l.predefines.characterInsts[0].overrideSkillBlackboard = [{ key: 'branch_id', value: 0, valueStr: 'route1' }],
     l => l.predefines.characterInsts[0].inst.favorPoint = 100.5]) {
     const changed = structuredClone(level); alter(changed);
     assert.throws(() => compilePredefinedOperators(changed, stage.geometry, operators), /predefined operator/);
@@ -202,4 +204,19 @@ test('enabled source actors do not silently exclude player choices where duplica
     assert.ok(p.blockers.some(b => b.kind === 'wave-program' && /lacks a reviewed squad exclusion/.test(b.message)));
     assert.ok(!p.blockers.some(b => b.kind === 'stage-rules'));
   }
+});
+
+test("the level editor's branch_id/action_index skill override is inert on operators; TR-21 compiles with it", async () => {
+  const pair = [{ key: 'branch_id', value: 0, valueStr: 'route1' }, { key: 'action_index', value: 0, valueStr: null }];
+  assert.equal(inertSkillOverride(null, operators.char_328_cammou), true);
+  assert.equal(inertSkillOverride(pair, operators.char_328_cammou), true);
+  assert.equal(inertSkillOverride([...pair, { key: 'atk_scale', value: 1, valueStr: null }], operators.char_328_cammou), false);
+  // An operator whose own skill read the key would be changed by it.
+  const reads = structuredClone(operators.char_328_cammou);
+  reads.skills[0].levels[0].blackboard.push({ key: 'branch_id', value: 0, valueStr: null });
+  assert.equal(inertSkillOverride(pair, reads), false);
+  const { stage } = await load('tr-21');
+  const ptilopsis = stage.waveProgram.predefined.entries.find(e => e.build.id === 'char_128_plosis');
+  assert.equal(ptilopsis?.module?.stage, 1);
+  assert.equal(ptilopsis.module.rangeOnly, true);
 });

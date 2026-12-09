@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { alladyNativeReviewed } from './stage-allerdale.js';
 import { carapaceNativeReviewed } from './stage-carapaces.js';
+import { netherseaNativeReviewed } from './stage-nethersea.js';
+import { vgctrlNativeReviewed } from './stage-vgctrl.js';
 import { twigsNativeReviewed } from './stage-twigs.js';
 import { powerArmorDeviceNativeReviewed } from './stage-power-armor.js';
 import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativeReviewed } from './stage-magic-circuit.js';
 import { altarSelectorReviewed } from './stage-altar.js';
 import { mineNativeReviewed } from './stage-mines.js';
 import { demolitionNativeReviewed } from './stage-demolition.js';
+import { witheredAltarNativeReviewed } from './stage-withered-altars.js';
 import { sceneryNativeReviewed } from './stage-scenery.js';
 import { rewardDeviceNativeReviewed } from './stage-reward-devices.js';
 import { gramophoneNativeReviewed } from './stage-gramophones.js';
@@ -31,10 +34,16 @@ import { cartsNativeReviewed } from './stage-carts.js';
 import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
 import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-friendly-devices.js';
 import { gasControllerNativeReviewed } from './stage-gas-controller.js';
+import { swordBearerNativeReviewed } from './stage-sword-bearer.js';
 
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
 export const STAGE_DEVICES = Object.freeze({
+  // The Brand controllers sit off the battlefield (0,0) and are no units; the stage's `nethersea` program owns the
+  // tiles, the controllers' skill and their two talents (stage-nethersea.js). Hidden controllers never spawn.
+  'Nethersea Brand': Object.freeze({ keys: Object.freeze(['trap_061_creep']), netherseaBrand: true }),
+  // Il Siracusano's Blood Debt controller: an invisible tagged device the stage's `vgctrl` program spawns (stage-vgctrl.js).
+  'Vengeful Mafioso': Object.freeze({ keys: Object.freeze(['trap_092_vgctrl']), vgctrl: true }),
   'Excrescent Carapace': Object.freeze({ keys: Object.freeze(['trap_156_dsshell']), carapace: true, staticLevelReview: true, maxLevel: 30 }),
   "'Twigs That Crave'": Object.freeze({keys:Object.freeze(['trap_086_larva']),twigs:true,scheduled:true,staticLevelReview:true,maxLevel:30}),
   'R-31 Heavy Power Armor': Object.freeze({keys:Object.freeze(['trap_075_bgarmn']),powerArmor:true,staticLevelReview:true,maxLevel:30}),
@@ -89,6 +98,14 @@ export const STAGE_DEVICES = Object.freeze({
     // recovery and takes 50 True environment damage per second (skill 1).
     environment: Object.freeze({ damage: 50, spMul: 0.2, interval: 1 }),
   }),
+  // TR-19: a Demolition Device the level places, hidden until its wave action switches it on; then it acts as a
+  // deployed one (stage-demolition.js `demolitionDefinition`, runtime StageDemolition.place).
+  'Demolition Device': Object.freeze({ keys: Object.freeze(['trap_045_dublst']), demolitionBlast: true, staticLevelReview: true,
+    activatable: true, directional: true, maxLevel: 1 }),
+  // TR-25: a Withered Altar the level places, hidden until its wave action (by its key) switches it on; then it stands
+  // like a placed card (stage-withered-altars.js `witheredAltarDefinition`, runtime spawnWitheredAltar).
+  'Withered Altar': Object.freeze({ keys: Object.freeze(['trap_161_lrcage']), placedAltar: true, staticLevelReview: true,
+    activatable: true, maxLevel: 30, spawns: Object.freeze(['enemy_1421_lrchld']) }),
   'Tattered Pillar': Object.freeze({ keys: Object.freeze(['trap_043_dupilr']), demolition: true, staticLevelReview: true, maxLevel: 30,
     // PRTS: 5000 HP, 12000 ATK, 0 DEF/RES. Only adjacent friendlies can damage it;
     // the first lethal hit leaves it at 1 HP and invulnerable for 2 s; the next
@@ -197,6 +214,15 @@ export const STAGE_DEVICES = Object.freeze({
   // PRTS 活性态萨卡兹术师结晶(装置) (H15-3): seven level-placed crystals, switched on at 0 s like the drink machines.
   'Active Sarkaz Caster Crystal': Object.freeze({ keys: Object.freeze(['trap_234_mpmageb']), staticLevelReview: true, activatable: true,
     prtsStatic: 'enemy_10079_mpmage_2', spawns: Object.freeze(['enemy_10079_mpmage_2']), maxLevel: 1, skillIndices: Object.freeze([-1]) }),
+  // PRTS 雪中的残影(装置) (15-2): four crystals the level switches on at 0 s, placed as their enemy's fixed form.
+  "'Shadow in the Snow'": Object.freeze({ keys: Object.freeze(['trap_232_mpgroub']), staticLevelReview: true, activatable: true,
+    prtsStatic: 'enemy_10076_mpgrou_2', spawns: Object.freeze(['enemy_10076_mpgrou_2']), maxLevel: 1, skillIndices: Object.freeze([-1]) }),
+  // 15-2 (stage-sword-bearer.js; runtime arkpedia-stage-sword-bearer.js). Theresis: hidden until the level's first
+  // action switches her on by her key; the player's one action is her skill. Shadows of the Lord: four hidden Shadows
+  // her skill's branch `summon_trap` brings out.
+  Theresis: Object.freeze({ keys: Object.freeze(['trap_228_mptxs']), staticLevelReview: true, activatable: true, swordBearer: true, maxLevel: 1 }),
+  'Shadows of the Lord': Object.freeze({ keys: Object.freeze(['trap_761_skzthx']), staticLevelReview: true, swordBearer: true, maxLevel: 1,
+    skillIndices: Object.freeze([-1]) }),
   // Chapter 16 (stage-mainline16-devices.js; runtime arkpedia-stage-mainline16.js). PRTS 严重污染设施: pollutes the tiles
   // around it while it stands. PRTS 阻道岩壁: holds a tile until Miner Guerrillas break it. PRTS 隐蔽矿道: gathers Miner
   // Guerrillas along its own action of the level's branch; its skill switches them between waiting and setting out.
@@ -220,7 +246,7 @@ export const STAGE_DEVICES = Object.freeze({
   'Core Amplifier': Object.freeze({
     // PRTS 核心增幅器 (14-18): the cores the first form dwells in; in the second form their manual skill pushes the gold
     // beams. Its level is its skill level; `branch_id` names the branch whose next phase runs when it is broken.
-    keys: Object.freeze(['trap_159_lrcore']), staticLevelReview: true, revenantCore: true, maxLevel: 4,
+    keys: Object.freeze(['trap_159_lrcore']), staticLevelReview: true, revenantCore: true, maxLevel: 8,
     skillLevels: Object.freeze([1, 2, 3, 4]), spawns: Object.freeze(['enemy_1553_lrdead']),
   }),
   'Bomb Loading Point': Object.freeze({
@@ -256,11 +282,13 @@ export function stageDeviceSpec(device) {
   const spec = STAGE_DEVICES[device?.name];
   // A hidden Turret or Ice Crystal is accepted only when an activation branch switches it on (Faust's ballistae).
   if (!spec || spec.keys && !spec.keys.includes(device.key) || spec.staticLevelReview && !spec.scheduled && device.hidden !== false
-    && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard) && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
+    && !((spec.turret || (spec.statusPulse && !spec.frostsFriend) || spec.flame || spec.guard || spec.swordBearer && device.key === 'trap_761_skzthx') && device.hidden === true && device.branchActivated === true && typeof device.alias === 'string'
       || spec.activatable && device.hidden === true && device.scheduledActivation === true && typeof device.alias === 'string'
       // A Loading Point a Bloodcalling Altar's ActiveOutset reveals on the Altar's tile.
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
     || spec.carapace && !carapaceNativeReviewed()
+    || spec.netherseaBrand && !netherseaNativeReviewed()
+    || spec.vgctrl && !vgctrlNativeReviewed()
     || spec.twigs && !twigsNativeReviewed()
     || spec.powerArmor && !powerArmorDeviceNativeReviewed(device.key)
     || spec.reward && !rewardDeviceNativeReviewed(device.key)
@@ -269,7 +297,8 @@ export function stageDeviceSpec(device) {
     || spec.frostsFriend && !frostsFriendNativeReviewed()
     || spec.oreFriend && !oreFriendNativeReviewed()
     || spec.mine && !mineNativeReviewed()
-    || spec.demolition && !demolitionNativeReviewed()
+    || (spec.demolition || spec.demolitionBlast) && !demolitionNativeReviewed()
+    || spec.placedAltar && !witheredAltarNativeReviewed()
     || spec.scenery && !sceneryNativeReviewed(device.key)
     || spec.manual && !manualDeviceNativeReviewed(device.key)
     || spec.capturable && !capturableDeviceNativeReviewed(device.key)
@@ -294,6 +323,7 @@ export function stageDeviceSpec(device) {
     || spec.revenantCore && !revenantCoreNativeReviewed()
     || spec.bombLoader && !bombLoaderNativeReviewed()
     || spec.gasController && !gasControllerNativeReviewed()
+    || spec.swordBearer && !swordBearerNativeReviewed()
     || spec.electricCoil && !electricCoilNativeReviewed()) return null;
   return spec;
 }

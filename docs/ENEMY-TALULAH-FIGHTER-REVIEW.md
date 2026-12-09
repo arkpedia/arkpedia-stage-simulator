@@ -77,11 +77,14 @@ The 1.2 radius comes from PRTS: the trigger collider is not retained. Her two co
 
 Of the published stages, only the Captain and Raider definitions changed (37 bundles, Chapter 8 and events). With no neutral unit on the map their behaviour is unchanged.
 
+## Target order (native)
+
+Her single-target selectors use `_postFilter` 4. `_postFilter` 4 is HATRED_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_HatredDes` (0x180770010). Among hostile enemies she takes the highest taunt, then the one closest to its exit (`Enemy.get_hatred`), then the earliest created. Her two `_postFilter` 0 (ALL) selectors take every candidate.
+
 ## Not checked
 
 - In game.
 - **Inferences**
-  - She picks the nearest hostile enemy.
   - She stands through each shot and skill clip.
   - The shooters choose the nearest marked unit.
   - Neutral units rank after deployed operators at equal taunt for selectors without the mark filter.

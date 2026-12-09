@@ -22,7 +22,29 @@ Before this change, the artillery was a plain spec, and every artillery ran with
 
 - **Instance review.** The spec is now `staticLevelReview` with `skillLevels` 1 to 3. `selectStaticDeviceInstances` keeps only the instances that are active, from the original `hidden` flag or a `level_predefines_enable` toggle. Actions in a hidden group that the stage's rules switch off are ignored. A hidden artillery is kept when the actions that run switch it on by its own alias (`ACTIVATE_PREDEFINED trap_058_gunctrl#1`). It carries `scheduledActivation`, its alias joins the wave program's device aliases, and the battle keeps it off (no ticks, no charge) until the action runs. From then it charges from its own starting SP. Any other activation is still refused. AW-1 Challenge (`raid` on, wave 0) and `victoria_camp_r_23` (wave 2) are such stages.
 - **Values.** `artilleryDefinition` (`shared/arkpedia/stage-artillery.js`) validates the instance (level 1, skill level 1 to 3) and reads the skill: `AUTO`, no blackboard, `INCREASE_WITH_TIME`, increment 1. The compiled device carries the instance. The battle sets each gun's starting SP and its own cost. `chargeStageArtillery` caps at that cost.
-- **Unchanged.** The 3000 True blast, its shape and its targeting (PRTS).
+- **Unchanged.** The 3000 True blast and its shape (PRTS).
+
+## Target, mark and HUD (2026-12-08, native)
+
+Read from the EN prefab dump (`pkgrps/btl_pfb_tokens_0.ab`) and GameAssembly.dll:
+
+- **HUD.** `trap_058_gunctrl` is a `BossHudTrap`, like `trap_092_vgctrl`: the game shows a boss-style bar with the gun's avatar and an SP slider (`_enableSpSliderWarning`), and no HP. The simulator's `stageArtilleryHud()` gives each live gun's SP, cost, gain, marked unit and shot count. The renderer draws that as a bar under the timer (a warning style at 90% SP and above) and puts a red reticle on the marked unit, which pulses when the shot is near.
+- **Target order.** The shot and talent `1` share an `AdvancedSelector` with `_postFilter` 42. That is BLOCK_COUNT_DES, decoded from `FilterUtil.Filter`'s jump table (0x180769490) and `_Filter_BlockCountDes` (0x18076c0a0). The key is the block-count stat (`AttributeType.BLOCK_CNT`, buffs included), not the number of enemies blocked now. Ties go to hatred: the highest taunt, then the latest deployed (`Character.UpdateHatred` 0x1807f3640), then the lower instanceUid. The earlier reading (the operator blocking the most enemies) was wrong.
+- **Mark.** Talent `1` is a `GloballUniqueBuffAbility` with a global range. It keeps `gunctrl_mark` (template `gunctrl_alert`) on the current target at all times, which is the warning effect over the next victim. The simulator keeps `markId` on every tick.
+- **Shot.** `sktok_gunctrl` fires `projectile_gunctrl` with `_immediatelyReach` 1 (no flight), on range `x-2` (both sides, ignoring target-free). A test on the compiled 10-12 checks the mark, the 3000 True hit on the marked operator, the hits on enemies in the cross, and the shot count.
+
+## Board view and firing without a target (2026-12-09)
+
+- **No board body.** Like the Blood Debt controller, the gun is a BossHudTrap. The board no longer draws its device marker (the charge ring in the corner); its state is the bar at the top (`stage-device-markers.js` treats it as a controller).
+- **Blast area.** The ground layer draws the 21 tiles the next shot hits (range `x-2`: a 5×5 without its corners, `artilleryTiles`), centred on the marked operator's tile, with the reticle on that operator. It fills in as the gun charges and pulses in the last 10%.
+- **Firing without a target.** It doesn't. In game a full gun with no operator deployed holds at full and fires the moment one is deployed (observed in play). The prefab's `_allowNoTarget` 1 is not read as firing into nothing. The bar reads "ready · waiting for a target".
+- **Target order.** The block count stat with every bonus, then taunt, then the most recently deployed, then the earlier unit. This matches the game: the operator blocking the most, and the newest on a tie.
+- **Reborn Creations raise it.** Touch and Gift of the Sanguinarch (`dzoms`, `dzomg`) give their blocker one stack of the shared `enemy_bloodsucker_block_cnt` (+1 Block) while blocked, and take it off when unblocked or dead. All creations share the key, so `max_valid_stack_cnt` 6 caps them together on one operator; past the cap a stack counts for nothing until an earlier one ends. The simulator used to cap each creation alone (seven creations gave +7); it now caps them together (`blockerBlockUp`).
+- **Chargers in battle.** On the compiled stages, with operators deployed:
+  - 10-12: Artificer links add 1 SP a second, 20 per link, and three Artificers link at once.
+  - 10-14: drones add 1 SP per attack.
+  - 13-5: both kinds charge.
+  - The gun fires on the tick a charge fills it.
 
 ## Verification
 

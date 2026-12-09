@@ -5,7 +5,8 @@ import { animatedProjectileAttack } from './arkpedia-enemy-projectiles.js';
 import { elem } from './arkpedia-enemy-effects.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
-const onBrand = (b, u, keys) => keys.includes(b.grid.tile(Math.round(u.y), Math.round(u.x))?.key);
+// A stage's Brand controller knows each tile's mode (arkpedia-stage-nethersea.js); without one every Brand-key tile counts.
+const onBrand = (b, u, keys) => b.stageNethersea ? b.stageNethersea.onBrand(u) : keys.includes(b.grid.tile(Math.round(u.y), Math.round(u.x))?.key);
 // trap_creep_ep_damage: every damage the unit outputs adds Nervous Impairment of ATK x ratio to its target.
 const neuralOnOutput = ratio => (c, b, e) => {
   if (!(ratio > 0) || !c.target?.alive || c.target.side === e.side || c.dmg?.type === 'element') return;

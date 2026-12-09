@@ -2,6 +2,7 @@
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
 import { addSamplingProjectile } from './arkpedia-sampling-projectile.js';
+import { aggroCmp } from '../targeting.js';
 const selectable = u => u.alive && u.deployed && !u.hidden
   && (u.kind !== 'device' || u.profile.characterLikeDevice)
   && !u.s.flags.untargetable && !u.s.flags.targetFree && !u.s.flags.sleep && !u.s.flags.stealth && !u.s.flags.camou;
@@ -11,7 +12,7 @@ export function steamTank(p) {
     duration: p.duration, release: p.release, slowDown: true,
     select(b, e) {
       const target = b.allyUnits.filter(u => selectable(u) && Math.hypot(u.x - e.x, u.y - e.y) <= p.lockRadius)
-        .sort((a, z) => z.s.maxHp - a.s.maxHp || a.deploySeq - z.deploySeq)[0];
+        .sort((a, z) => z.s.maxHp - a.s.maxHp || aggroCmp(a, z))[0]; // `_postFilter` 19 MAX_HP_DES: ties by hatred
       return target ? [{ target, life: target.deploySeq, x: target.x, y: target.y }] : [];
     },
     fire(b, e, [input]) {
@@ -22,7 +23,7 @@ export function steamTank(p) {
         data: { steamTankBombardment: true },
         select: () => b.allyUnits.filter(u => selectable(u)
           && p.range.some(([dr, dc]) => Math.round(u.y) === row + dr && Math.round(u.x) === col + dc))
-          .sort((a, z) => z.hpRatio - a.hpRatio || a.deploySeq - z.deploySeq)[0],
+          .sort((a, z) => z.hpRatio - a.hpRatio || aggroCmp(a, z))[0], // `_postFilter` 45 HP_RATIO_DES: ties by hatred
         hit: target => b.dealDamage(e, target, { amount: e.s.atk * p.scale, type: 'arts',
           isAttack: true, isSkill: false, applyWay: 'none', ignoreSelect: true, canDodge: true, tags: ['steamTankBombardment'] }),
       });

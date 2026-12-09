@@ -3,10 +3,11 @@ import { STAGE_TOKEN_UNITS } from '../../shared/arkpedia/stage-devices.js';
 import { readOriginalLevel } from './original-level.mjs';
 /** A hidden supply card is revealed by one ACTIVATE_PREDEFINED of its key that actually runs (TR-8's crates,
  * 5 s into wave 1): the stage then grants its stock. Any other hidden card has no reviewed controller. */
-export function hiddenSupplyCardRevealed(card, level, rules = {}) {
+export function hiddenSupplyCardRevealed(card, level, rules = {}, alias = null) {
   const actions = (level.waves ?? []).flatMap(w => (w.fragments ?? []).flatMap(f => f.actions ?? []))
     .filter(a => !(a.hiddenGroup && rules?.hiddenGroups?.[a.hiddenGroup] !== true));
-  const reveal = actions.filter(a => a.key === card.unit_id);
+  // TR-19 names the card by its alias (`trap_045_dublst#2`).
+  const reveal = actions.filter(a => a.key === card.unit_id || alias != null && a.key === alias);
   return reveal.length === 1 && ['ACTIVATE_PREDEFINED', 6].includes(reveal[0].actionType) && reveal[0].count === 1
     && !reveal[0].randomSpawnGroupKey;
 }
@@ -15,7 +16,7 @@ export function validateStageSupplyCards(cards, level, rules = {}) {
     const matches = (level.predefines?.tokenCards ?? []).filter(p => p.inst?.characterKey === card.unit_id);
     if (matches.length !== 1) throw Error(`Missing or ambiguous original supply card: ${card.unit_id}`);
     const original = matches[0], inst = original.inst;
-    const hidden = original.hidden === true && card.hidden === true && original.alias == null && hiddenSupplyCardRevealed(card, level, rules);
+    const hidden = original.hidden === true && card.hidden === true && hiddenSupplyCardRevealed(card, level, rules, original.alias ?? null);
     if (original.hidden !== false && !hidden || original.hidden === false && card.hidden === true || original.initialCnt !== card.count || inst.level !== card.level
       || ![0, 'PHASE_0'].includes(inst.phase) || card.elite !== 0 || inst.potentialRank !== card.potential
       || inst.favorPoint !== 0 || original.skillIndex !== card.skill_index || original.mainSkillLvl !== card.skill_level

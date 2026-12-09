@@ -46,6 +46,16 @@ test('Wallbreaker: an arcing speed-6 shot for ATK Physical; it refuses stages wi
   assert.ok(h2.b.errors.some(x => /_postFilter 48/.test(JSON.stringify(x) + String(x?.message ?? x))), 'refused: ' + JSON.stringify(h2.b.errors).slice(0, 200));
 });
 
+test('Wallbreaker: _postFilter 48 (TILE_HEIGHT_DES) shoots high ground first, then the latest deployed', () => {
+  for (const raise of [false, true]) {
+    const h = field([walls[0]], [[9, 5], [9, 7]]), { b } = h, [first, later] = b.allyUnits;
+    if (raise) { const tile = b.grid.tile.bind(b.grid); b.grid.tile = (r, c) => r === 9 && c === 5 ? { ...tile(r, c), height: 'HIGH' } : tile(r, c); }
+    const e = b.spawnEnemy(walls[0], { pos: [9, 6] }); b.addBuff(e, { key: 'hold', flags: { noMove: true } });
+    const hits = []; b.on('damaged', c => { if (c.source === e) hits.push(c.target); });
+    h.run(1.5); assert.deepEqual(hits, [raise ? first : later]);
+  }
+});
+
 test('Sandwalker: loads up to four nearby ground non-machine enemies, carries them hidden, and drops them on its tile when it dies', () => {
   const h = field([buses[0], 'enemy_1007_slime'].filter(id => records.enemies[id])), { b } = h;
   const bus = b.spawnEnemy(buses[0], { pos: [9, 6] }); b.addBuff(bus, { key: 'hold', flags: { noMove: true } });

@@ -12,6 +12,11 @@ export function installStageEnvironments(b, environments = []) {
     } else if (environment.kind === 'mainline14_enemy_sign_effect') {
       // Presentation only (shared/arkpedia/stage-environments.js): a marker over the listed enemies; no combat effect.
       if (environment.presentationOnly !== true) throw Error('Invalid enemy sign environment');
+      // The marker (effect enemy_common_sign_01) is drawn by the renderer from this flag alone.
+      const listed = environment.enemies ? new Set(environment.enemies) : null;
+      const sign = e => { if (e?.side === 'enemy' && (!listed || listed.has(e.defId) || listed.has(e.def?.key))) e.mem.enemySign = true; };
+      b.on('enemySpawn', ({ enemy }) => sign(enemy));
+      for (const e of b.enemies ?? []) sign(e);
     } else if (environment.kind === 'legion_mode_enemy_boost') {
       installStageDanger(b, environment);
     } else if (environment.kind === 'strife_mode_feature') {

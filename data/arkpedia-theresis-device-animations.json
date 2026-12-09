@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "enemies": {
+    "trap_228_mptxs": {
+      "schemaVersion": 1,
+      "enemy": "trap_228_mptxs",
+      "source": {
+        "repository": "Kengxxiao/ArknightsGameData",
+        "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+        "clientVersion": "2.7.71",
+        "resourceVersion": "26-09-22-07-47-20_6c71fa",
+        "baseURL": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-09-22-07-47-20_6c71fa/",
+        "manifestBytes": 3241788,
+        "manifestSha256": "d1ac02a61d98e6e4c772335bb85dc44da4794a0a8bc915354b6f9ffbc7ec1f35",
+        "bundle": {
+          "path": "pkgrps/btl_pfb_tokens_2.ab",
+          "bytes": 4516213,
+          "md5": "06bd903f67a45b4557a3cfc6bc3b0afe",
+          "sha256": "95fd3f39c06cb9d357bbda3f5059f2bcea2753c940e9fc67dbcf6f9eea0f1134"
+        },
+        "skeletonDataPathId": "1418006903499732716",
+        "skeletonPathId": "6690231417846138156",
+        "bytes": 171788,
+        "sha256": "ad35f061031946e7c625b9f38db07233eeb537860ebf99a925d7ddba82c83efd"
+      },
+      "scope": "Exact original skeleton event payloads and durations; no claim of compiled controller or client-frame parity.",
+      "version": "3.8.99",
+      "durations": {
+        "C1_Attack": 5.5,
+        "C1_Default": 0,
+        "C1_Idle": 3,
+        "C1_Move": 2,
+        "C1_Skill_1_Begin": 2.3333332538604736,
+        "C1_Skill_1_End": 4.166666507720947,
+        "C1_Skill_1_Loop": 1
+      },
+      "events": {
+        "C1_Attack": [
+          {
+            "time": 3.2333333492279053,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ],
+        "C1_Skill_1_End": [
+          {
+            "time": 1.899999976158142,
+            "name": "OnAttack",
+            "int": 0,
+            "float": 0,
+            "string": ""
+          }
+        ]
+      }
+    }
+  }
+}

@@ -9,7 +9,8 @@ import { nativeComponents } from '../../shared/arkpedia/enemy-support.js';
 import { recordFeatureIds } from '../../shared/arkpedia/enemy-features.js';
 import native from '../../data/arkpedia-enemy-native-abilities.json' with { type: 'json' };
 import { isStageEnemyAlias, FEATURE_ALIAS_CONTRACTS } from '../../shared/arkpedia/enemy-aliases.js';
-import { RENAMED_ENEMIES } from '../../shared/arkpedia/enemy-renamed.js';
+import { RENAMED_ENEMIES, RENAMED_ENEMY_CHANGES } from '../../shared/arkpedia/enemy-renamed.js';
+import { applyStageEnemyBlackboard } from '../../shared/arkpedia/stage-enemy-talents.js';
 
 const FIELDS = new Set(['name', 'description', 'prefabKey', 'attributes', 'applyWay', 'motion', 'enemyTags',
   'lifePointReduce', 'levelType', 'rangeRadius', 'numOfExtraDrops', 'viewRadius', 'notCountInTotal',
@@ -33,7 +34,12 @@ function compileRenamedEnemy(ref, data, base, records, support) {
   const sameSkill = (s, o) => Object.keys(s).every(k => ['prefabKey', 'priority', 'cooldown', 'initCooldown', 'spCost', 'blackboard'].includes(k))
     && s.prefabKey === o.prefabKey && s.priority === o.priority && s.cooldown === o.cooldown && s.initCooldown === o.initCooldown && s.spCost === o.spCost
     && sameBb(s.blackboard ?? [], o.bb) && !Object.keys(o.bbStr ?? {}).length;
-  if (data.talentBlackboard != null && (!sameBb(data.talentBlackboard, original.talents.bb) || Object.keys(original.talents.bbStr ?? {}).length)
+  // A reviewed change (enemy-renamed.js RENAMED_ENEMY_CHANGES) may restate some talent values: read as the level's
+  // override of the prefab's record, so only values its kit declares may differ.
+  const changes = RENAMED_ENEMY_CHANGES[ref.id];
+  const talents = data.talentBlackboard == null || sameBb(data.talentBlackboard, original.talents.bb) ? original.talents
+    : changes?.talents ? applyStageEnemyBlackboard(original, { level: original.level, blackboard: data.talentBlackboard }).talents : null;
+  if (!talents || data.talentBlackboard != null && Object.keys(original.talents.bbStr ?? {}).length
     || data.skills != null && (data.skills.length !== original.skills.length || data.skills.some((s, i) => !sameSkill(s, original.skills[i])))
     || data.spData?.maxSp > 0 || data.spData?.initSp > 0)
     throw Error('Stage-local enemy has unimplemented skills or talents');
@@ -42,7 +48,7 @@ function compileRenamedEnemy(ref, data, base, records, support) {
     throw Error('Stage-local enemy has unsupported reward or sight overrides');
   const record = compileEnemy({ key: ref.id, rows: [{ level: 0, enemyData: { ...data, talentBlackboard: null, skills: null } }], level: 0 });
   record.assetPrefabKey = base;
-  record.talents = structuredClone(original.talents); record.skills = structuredClone(original.skills); record.abilities = structuredClone(original.abilities);
+  record.talents = structuredClone(talents); record.skills = structuredClone(original.skills); record.abilities = structuredClone(original.abilities);
   if (original.sp) record.sp = structuredClone(original.sp); else delete record.sp;
   if (!data.motion?.m_defined) record.stats.motion = original.stats.motion;
   record.stats.dmgType = original.stats.dmgType; record.stats.dmgTypes = [...original.stats.dmgTypes];
@@ -50,7 +56,8 @@ function compileRenamedEnemy(ref, data, base, records, support) {
   if (!isStageEnemyAlias(record, base, decision.policy) || record.applyWay !== original.applyWay || record.rank !== original.rank
     || ['motion', 'blockCnt', 'rangeRadius', 'rawRangeRadius'].some(k => record.stats[k] !== original.stats[k])
     || JSON.stringify(record.stats.immunities) !== JSON.stringify(original.stats.immunities)
-    || JSON.stringify(record.stats.otherImmunities) !== JSON.stringify(original.stats.otherImmunities))
+    || JSON.stringify([...record.stats.otherImmunities ?? []].sort())
+      !== JSON.stringify([...new Set([...original.stats.otherImmunities ?? [], ...changes?.addImmunities ?? []])].sort()))
     throw Error('Unsupported stage-local enemy behavior');
   return { base, record, entry: { handbook: false, levels: { 0: record }, features: enemyFeatures(record) },
     decision: { policy: decision.policy, reasons: [], features: recordFeatureIds(record), spawns: [...(decision.spawns ?? [])], levels: [0] } };

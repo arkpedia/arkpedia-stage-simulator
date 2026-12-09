@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {artBase} from './stage-art.js';
+import {deliveredUrl} from './asset-delivery.js';
 
 /** Same-kind body aliases share transport/cache identity and keep their own roles. */
 export function modelEntry(sd,key) {
@@ -9,6 +10,6 @@ export function modelEntry(sd,key) {
     ||JSON.stringify([model.skeleton,model.atlas,model.textures])!==JSON.stringify([body.skeleton,body.atlas,body.textures])))
     throw Error('Invalid shared animation body '+key);
   const base=artBase(body.assetsCommit?{...sd,commit:body.assetsCommit,localBase:body.localBase ?? sd.localModelBases?.[body.assetsCommit]}:sd);
-  return {skel:base+body.skeleton.path,atlas:base+body.atlas.path,textures:body.textures.map(t=>base+t.path),
+  return {skel:deliveredUrl(base+body.skeleton.path),atlas:deliveredUrl(base+body.atlas.path),textures:body.textures.map(t=>deliveredUrl(base+t.path)),
     pma:model.premultipliedAlpha,anims:model.animationRoles??{},animations:model.animations??{},hits:model.hits,bounds:model.bounds};
 }

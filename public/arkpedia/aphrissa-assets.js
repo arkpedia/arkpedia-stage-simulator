@@ -4,6 +4,7 @@
 // fixed height above the hit cell, and both use identity orientation: explicit
 // local mappings, not recovered native mount behaviour.
 import review from '../../data/arkpedia-aphrissa-runtime-review.json' with {type:'json'};
+import {assetBase} from '../../shared/arkpedia/asset-delivery.js';
 import effects from '../../data/arkpedia-aphrissa-effects.json' with {type:'json'};
 import animationMeta from '../../data/arkpedia-aphrissa-effect-animations.json' with {type:'json'};
 import shaderMeta from '../../data/arkpedia-aphrissa-effect-shaders.json' with {type:'json'};
@@ -26,7 +27,7 @@ export async function loadAphrissaStageEffects({three: T, stage, descriptor}) {
     || JSON.stringify(descriptor.manifest) !== JSON.stringify(review.nativeEffectManifest)) throw Error('Unreviewed Aphrissa effect delivery');
   const local = `/arkpedia-assets/${descriptor.commit}/`;
   if (descriptor.localBase !== undefined && descriptor.localBase !== local) throw Error('Invalid local Aphrissa effect base');
-  const base = descriptor.localBase ?? `https://raw.githubusercontent.com/${descriptor.repository}/${descriptor.commit}/`;
+  const base = descriptor.localBase ?? assetBase(descriptor.repository, descriptor.commit);
   const meta = JSON.parse(new TextDecoder().decode(await readPinnedEffectBytes(base, descriptor.manifest)));
   if (meta.operator !== effects.operator || meta.resourceVersion !== effects.version || JSON.stringify(meta.pack) !== JSON.stringify(effects.pack)
     || JSON.stringify(meta.animations) !== JSON.stringify(animationMeta.artifact) || JSON.stringify(meta.shaders) !== JSON.stringify(shaderMeta.artifact)

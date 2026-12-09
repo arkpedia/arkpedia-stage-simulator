@@ -2184,6 +2184,404 @@
      "sha256": "1827acfa4e83465970ab8706fc1fb4af6380cccac7675b7b217dbf011e458f9e"
     }
    ]
+  },
+  "character_not_withdrawable": {
+   "bundle": "battle/prefabs/[uc]globalbuffs.ab",
+   "asset": "dyn/battle/prefabs/[uc]globalbuffs/character_not_withdrawable.prefab",
+   "components": [
+    {
+     "pathId": "7285121507748552219",
+     "object": "character_not_withdrawable",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-889982314925646309"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-6296718861144211397"
+      },
+      "m_Name": "",
+      "_key": "",
+      "_options": {
+       "targetSide": 1,
+       "targetMotion": 3,
+       "targetCategory": 7,
+       "enableAdvancedOptions": 0,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [
+          27
+         ],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "char_not_withdrawable",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "empty",
+        "disableOverride": 1,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": 0.20000000298023224,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_overrideCameraEffect": "",
+      "_deckBuffs": [],
+      "_sourceType": 0
+     },
+     "sha256": "48c61515e3948bf5e18704d856bbc5d74b0c51052ac9d83a9045af31e74f8ede"
+    }
+   ]
+  },
+  "enemy_attr_up_no_enemy_in_range": {
+   "bundle": "battle/prefabs/[uc]globalbuffs.ab",
+   "asset": "dyn/battle/prefabs/[uc]globalbuffs/enemy_attr_up_no_enemy_in_range.prefab",
+   "components": [
+    {
+     "pathId": "4072235743954557712",
+     "object": "enemy_attr_up_no_enemy_in_range",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7246944704214836464"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-6296718861144211397"
+      },
+      "m_Name": "",
+      "_key": "",
+      "_options": {
+       "targetSide": 2,
+       "targetMotion": 3,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 0,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "enemy_attr_up_no_enemy_in_range",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "enemy_attr_up_no_enemy_in_range",
+        "disableOverride": 1,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 2,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_overrideCameraEffect": "",
+      "_deckBuffs": [],
+      "_sourceType": 0
+     },
+     "sha256": "d8fd33021eb0f5d75d42a109f323b5c9e4ecfbd5b6dba8d47743c7c8ce11bf96"
+    }
+   ]
+  },
+  "enemy_period_hp_recover": {
+   "bundle": "battle/prefabs/[uc]globalbuffs.ab",
+   "asset": "dyn/battle/prefabs/[uc]globalbuffs/enemy_period_hp_recover.prefab",
+   "components": [
+    {
+     "pathId": "-3547474766887463223",
+     "object": "enemy_period_hp_recover",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "4740690329231611593"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-6296718861144211397"
+      },
+      "m_Name": "",
+      "_key": "",
+      "_options": {
+       "targetSide": 2,
+       "targetMotion": 3,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 0,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "enemy_period_hp_recover",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "enemy_period_hp_recover",
+        "disableOverride": 1,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 2,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_overrideCameraEffect": "",
+      "_deckBuffs": [],
+      "_sourceType": 0
+     },
+     "sha256": "41971c165097a7a417d05855289807caa693755062aa53429c87a4aa68265a98"
+    }
+   ]
+  },
+  "enemy_damage_scale_filter_hp_ratio[out]": {
+   "bundle": "battle/prefabs/[uc]globalbuffs.ab",
+   "asset": "dyn/battle/prefabs/[uc]globalbuffs/enemy_damage_scale_filter_hp_ratio[out].prefab",
+   "components": [
+    {
+     "pathId": "-6316096550843338244",
+     "object": "enemy_damage_scale_filter_hp_ratio[out]",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "3149731953154437628"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-6296718861144211397"
+      },
+      "m_Name": "",
+      "_key": "",
+      "_options": {
+       "targetSide": 2,
+       "targetMotion": 3,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 0,
+       "ignoreTargetFree": 0,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 0,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 0,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      },
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "enemy_damage_scale_filter_hp_ratio[out]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "enemy_damage_scale_filter_hp_ratio[out]",
+        "disableOverride": 1,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_overrideCameraEffect": "",
+      "_deckBuffs": [],
+      "_sourceType": 0
+     },
+     "sha256": "7a30683f43d9decb58e31d80f42bfad40454c70b84cdbc82f5d1f9d5b6588be5"
+    }
+   ]
   }
  },
  "templateSource": {
@@ -3195,6 +3593,171 @@
        }
       ],
       "_failNodes": null
+     }
+    ]
+   }
+  },
+  "enemy_attr_up_no_enemy_in_range": {
+   "templateKey": "enemy_attr_up_no_enemy_in_range",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_TRIGGER": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+      "_conditionNode": {
+       "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange, Assembly-CSharp",
+       "_soureceType": "BUFF_OWNER",
+       "_rangeId": "",
+       "_useAttackRange": false,
+       "_needCheckCount": false,
+       "_assignToBB": false,
+       "_assignBBKey": "value",
+       "_condType": "GE",
+       "_countKey": "cnt",
+       "_checkRadius": true,
+       "_rangeRadius": 0.0,
+       "_excludeSource": true,
+       "_checkId": false,
+       "_includedBuffIds": null,
+       "_excludedBuffIds": null
+      },
+      "_succeedNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff, Assembly-CSharp",
+        "_updateOverrideMap": true
+       }
+      ],
+      "_failNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff, Assembly-CSharp",
+        "_derviedBuffKey": "enemy_attr_up_no_enemy_in_range[buff]"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot, Assembly-CSharp"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": [
+           {
+            "attributeType": "ATK",
+            "formulaItem": "MULTIPLIER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           },
+           {
+            "attributeType": "DEF",
+            "formulaItem": "MULTIPLIER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           }
+          ]
+         },
+         "buffKey": "enemy_attr_up_no_enemy_in_range[buff]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "empty",
+         "disableOverride": true,
+         "overrideKey": null,
+         "overrideType": "DEFAULT",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": "enemy_mpprhd_buff_01",
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": true,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "enemy_period_hp_recover": {
+   "templateKey": "enemy_period_hp_recover",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_BUFF_TRIGGER": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio, Assembly-CSharp",
+      "_healTarget": "BUFF_OWNER",
+      "_getMaxHpFromTarget": false,
+      "_ignoreHealFree": false,
+      "_skipModifierEvent": true
+     }
+    ]
+   }
+  },
+  "enemy_damage_scale_filter_hp_ratio[out]": {
+   "templateKey": "enemy_damage_scale_filter_hp_ratio[out]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_OUTPUT_DAMAGE": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio, Assembly-CSharp",
+      "_targetType": "MODIFIER_TARGET",
+      "_condType": "LT",
+      "_value": 0.0,
+      "_useSourceHpRatio": false,
+      "_sourceType": "SOURCE",
+      "_blackboardPrefix": null
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+      "_filterDamageType": false,
+      "_damageMask": "NONE",
+      "_filterApplyWay": false,
+      "_applyWayFilter": "NONE",
+      "_filterModifierKey": false,
+      "_modifierKey": "",
+      "_isOneMinus": false,
+      "_isStackable": false,
+      "_isValidStackCnt": false,
+      "_cachedDeltaValueToBBKey": "",
+      "_customKey": ""
      }
     ]
    }

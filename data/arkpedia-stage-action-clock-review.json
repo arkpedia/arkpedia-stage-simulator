@@ -814,6 +814,18 @@
       "queueOrder": "mono-quick",
       "validation": "docs/validation/chapter-8.md",
       "validationStatus": "live-game-check"
+    },
+    "f176f05d957d6424e69717f30e6b7b2448643e61": {
+      "stage": "15-2",
+      "movementOnly": true,
+      "validation": "docs/STAGE-SWORD-BEARER-REVIEW.md",
+      "validationStatus": "script-consistency"
+    },
+    "f2066cf410fe2d4e299ec051d2139ea48c815db3": {
+      "stage": "14-22",
+      "movementOnly": true,
+      "validation": "docs/STAGE-SORROW-BLOOMS-REVIEW.md",
+      "validationStatus": "script-consistency"
     }
   }
 }

@@ -52,3 +52,7 @@ victory, Storm pursuit and existing pollution interactions. Browser checks cover
 card placement, HP inspection, the hidden retreat action, Beacon release and
 Storm retargeting. Wave receipts count every scheduled spawn; these controlled
 checks are not full playable clears or native visual-fidelity approvals.
+
+## TR-25: a scripted Altar (2026-12-08)
+
+TR-25 holds one hidden `trap_161_lrcage` instance at (4,5), level 1. A wave action (`ACTIVATE_PREDEFINED`) places it at 30 s. The stage spec `placedAltar` compiles it through `witheredAltarDefinition` (gated by `witheredAltarNativeReviewed`). `StandardBattle.activateStagePredefined` places it with `spawnWitheredAltar`, the same runtime as a player-placed Altar. Killing it releases its Withering Beacon on its tile. `test/arkpedia-stage-tr-25.test.js` covers the hidden start, placement at 30 s, the beacon, and no battle errors.

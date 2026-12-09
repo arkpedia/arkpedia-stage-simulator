@@ -42,7 +42,7 @@ test('both levels of FrostNova are admitted only with the complete native tree',
 test('Ice Nova at 8.5 s: 150% Arts to the target and every operator within 2 of it, -50 ASPD for 8 s',()=>{
  const h=fixture([[10,7],[11,8],[9,10]]),{b,e,p,ab,hits}=h,[target,beside,far]=h.ops;
  h.run(p.blast.initial-.1);assert.equal(ab.cast,null);
- h.run(.15);assert.equal(ab.cast?.kind,'blast');assert.equal(ab.cast.target,target,'the nearest ground operator within 2.5');
+ h.run(.15);assert.equal(ab.cast?.kind,'blast');assert.equal(ab.cast.target,target,'the only ground operator within 2.5');
  h.run(p.blast.anim.hit);
  const nova=tagged(hits,'frstarNova');
  assert.deepEqual(nova.map(x=>[x.target,x.type]).sort((a,c)=>a[0].x-c[0].x),[[target,'arts'],[beside,'arts']]);
@@ -50,6 +50,16 @@ test('Ice Nova at 8.5 s: 150% Arts to the target and every operator within 2 of 
  const aspd=target.findBuff('arctic_blast');assert.ok(aspd);assert.equal(target.s.aspd,100-50);
  h.run(p.blast.duration);assert.ok(!target.findBuff('arctic_blast'));
  assert.deepEqual(b.errors,[]);
+});
+
+test('Ice Nova picks by hatred (_postFilter 4, HATRED_DES): highest taunt, then the latest deployed, not the nearest',()=>{
+ for(const taunt of [0,1]){
+  const h=fixture([[10,6],[10,7]]),{b,p,ab}=h,[near,later]=h.ops;
+  assert.ok(later.aggroSeq>near.aggroSeq);
+  if(taunt)b.addBuff(near,{key:'test:taunt',persist:true,mods:{taunt:1}});
+  h.run(p.blast.initial+.05);assert.equal(ab.cast?.kind,'blast');
+  assert.equal(ab.cast.target,taunt?near:later);
+ }
 });
 
 test('Ice Shield at 30 s: up to two deployable tiles within 2 are sealed and their units defeated; it goes before Ice Nova',()=>{

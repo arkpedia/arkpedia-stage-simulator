@@ -19,6 +19,7 @@
 import { revenantCoreDefinition, revenantGunDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
 import { revenantBeamDamage, revenantBeamReach, SOUL_MAELSTROM } from '../../../shared/arkpedia/stage-kindling-revenant-beams.js';
 import { stageEnemyKey } from '../../../shared/arkpedia/stage-rules.js';
+import { stageDeviceSkillCost } from '../../../shared/arkpedia/stage-card-rules.js';
 
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
 const tile = u => [Math.round(u.tileR ?? u.y), Math.round(u.tileC ?? u.x)];
@@ -34,7 +35,10 @@ export class StageKindlingRevenant {
     const cores = devices.filter(d => stageDeviceSpec(d)?.revenantCore), guns = devices.filter(d => stageDeviceSpec(d)?.revenantGun);
     if (!cores.length && !guns.length) return;
     const rule = this.rule = stage?.rules?.revenantBeams;
-    const specs = cores.map(d => revenantCoreDefinition(d.instance));
+    // char_skill_cd_mul (H14-3: x1.5) scales the core skill's SP cost, floored like any character skill; its starting SP
+    // (25) is unchanged, so such a core starts short of a full charge.
+    const specs = cores.map(d => { const s = revenantCoreDefinition(d.instance);
+      return { ...s, spCost: Math.floor(s.spCost * stageDeviceSkillCost(b.stageCardRules, d.key)) }; });
     if (!rule || !guns.length || guns.length !== rule.rows || guns.some(d => d.col !== rule.allyStartCol || d.hidden) || cores.some(d => d.hidden)
       || new Set(guns.map(d => d.row)).size !== guns.length
       || specs.map(s => s.unlock).sort().join() !== cores.map((_, i) => i + 1).join())
@@ -87,7 +91,8 @@ export class StageKindlingRevenant {
     });
   }
   gunAtk() { return this.gunSync + this.souls * (this.cores[0]?.spec.soulAtk ?? 0) + this.gunBonus; }
-  get beamReach() { const s = this.beams; return s.on ? revenantBeamReach(this.rule, s.enemy, s.ally, s.gold) : { red: null, gold: null, bossHit: false }; }
+  get beamReach() { const s = this.beams; return s.on ? revenantBeamReach(this.rule, s.enemy, s.ally, s.gold, this.bossCol()) : { red: null, gold: null, bossHit: false }; }
+  bossCol() { return live(this.second) ? tile(this.second)[1] : -Infinity; }
 
   // ----- first form -----
   /** enemy_lrking[init]: the first form takes the guns and cores. */
@@ -148,7 +153,7 @@ export class StageKindlingRevenant {
     // enemy_lrking[suicide_p1]
     if (due(b, f.deadlineAt)) {
       f.deadlineAt = null; f.lost = true; this.stopGuns();
-      b.life -= f.p.lifeLoss; b.removeBuff(f.unit, 'ab:revenantFirst'); b.kill(f.unit, null);
+      b.life = Math.max(0, b.life - f.p.lifeLoss); b.removeBuff(f.unit, 'ab:revenantFirst'); b.kill(f.unit, null);
     }
   }
   /** SummonEnemyWithRuntimeRoute: the second form on the first's tile; unharmful, it never walks. */
@@ -231,7 +236,7 @@ export class StageKindlingRevenant {
   secondDied() { this.beams.on = false; this.beams.next = null; }
   beamTick() {
     const s = this.beams, b = this.battle, rule = this.rule;
-    const reach = revenantBeamReach(rule, s.enemy, s.ally, s.gold), inside = (u, cols) => {
+    const reach = revenantBeamReach(rule, s.enemy, s.ally, s.gold, this.bossCol()), inside = (u, cols) => {
       const [r, c] = tile(u); return !!cols && this.rows.includes(r) && c >= cols[0] && c <= cols[1];
     };
     s.ticks++;

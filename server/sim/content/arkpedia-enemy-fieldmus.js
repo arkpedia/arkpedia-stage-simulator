@@ -3,6 +3,7 @@
 // (shared/arkpedia/enemy-fieldmus-features.js).
 import { environmentCondition } from '../../../shared/arkpedia/environment-conditions.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
+import { aggroCmp } from '../targeting.js';
 
 const pos = v => Number.isFinite(v) && v > 0;
 const anim = x => pos(x?.dur) && pos(x.hit) && x.hit <= x.dur;
@@ -13,10 +14,11 @@ export function fieldmus(p) {
   if (!anim(p?.attackAnim) || typeof v?.tag !== 'string' || !pos(v.radius) || !pos(v.ratio) || !anim(v.anim)
     || !pos(s?.interval) || typeof s.key !== 'string') throw Error('Invalid Fieldmus parameters');
   const CAST = 'ab:fieldmusValveCast';
-  // TL's trigger: a live unit tagged trap_dhtl (a Throttle Valve) within the 0.5 collider; one target, the nearest.
+  // TL's trigger: a live unit tagged trap_dhtl (a Throttle Valve) within the 0.5 collider; one target. _postFilter 4 is
+  // HATRED_DES: highest taunt, then the latest placed (Character hatred), not the nearest.
   const valve = (b, e) => b.units
     .filter(u => u !== e && live(u) && u.tags?.has?.(v.tag) && Math.hypot(u.x - e.x, u.y - e.y) <= v.radius + ALLY_COLLIDER_RADIUS)
-    .sort((x, y) => Math.hypot(x.x - e.x, x.y - e.y) - Math.hypot(y.x - e.x, y.y - e.y))[0] ?? null;
+    .sort((x, y) => aggroCmp(x, y))[0] ?? null;
   const finish = (b, e, a) => { a.cast = null; e.profile.noAttack = false; e.skillAnimUntil = b.time; b.removeBuff(e, CAST); };
   const hide = (b, e) => { if (!e.findBuff(s.key)) b.addBuff(e, { key: s.key, persist: true, flags: { stealth: true }, data: { stealthRestore: 0 } }); };
   return {

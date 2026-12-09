@@ -53,6 +53,12 @@
    "bytes": 27996217,
    "gitBlob": "a94bbb391fded80e59db38ad7c3ded89e25fd682",
    "sha256": "b119917318c464f92d28fc5eb40b2069e3644674d26cace165f17bf9044e00ff"
+  },
+  "ranges": {
+   "path": "zh_CN/gamedata/excel/range_table.json",
+   "gitBlob": "8ade26d87026ee7649ff8a2d1636e7c3426959c8",
+   "bytes": 53368,
+   "sha256": "4d974598394630a1ad465b954321254397f514c7fb26cba944d320ac18b874d0"
   }
  },
  "modules": {
@@ -1225,6 +1231,1378 @@
     ]
    },
    "tables": "cn"
+  },
+  "uniequip_002_buildr": {
+   "equip": {
+    "uniEquipId": "uniequip_002_buildr",
+    "uniEquipName": "The Morning Star of the Homeseeker",
+    "typeIcon": "sol-x",
+    "typeName1": "SOL",
+    "typeName2": "X",
+    "charId": "char_488_buildr",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 50
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": "buildr_equip_1_1_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.08,
+             "valueStr": null
+            },
+            {
+             "key": "def",
+             "value": 0.08,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Blocks 2 enemies; Gains +8% ATK and DEF while blocking enemies",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 180,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 32,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": "buildr_equip_1_2_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.08,
+             "valueStr": null
+            },
+            {
+             "key": "def",
+             "value": 0.08,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Blocks 2 enemies; Gains +8% ATK and DEF while blocking enemies",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "After being deployed for 30 seconds, Max HP +18%",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "Demolition Team's Code",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "interval",
+             "value": 30,
+             "valueStr": null
+            },
+            {
+             "key": "max_hp",
+             "value": 0.18,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "After being deployed for 30 seconds, Max HP +21% <@ba.talpu>(+3%)</>",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "Demolition Team's Code",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "interval",
+             "value": 30,
+             "valueStr": null
+            },
+            {
+             "key": "max_hp",
+             "value": 0.21,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 225,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 35,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": "buildr_equip_1_3_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.08,
+             "valueStr": null
+            },
+            {
+             "key": "def",
+             "value": 0.08,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Blocks 2 enemies; Gains +8% ATK and DEF while blocking enemies",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "After being deployed for 30 seconds, Max HP +20%",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "Demolition Team's Code",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "interval",
+             "value": 30,
+             "valueStr": null
+            },
+            {
+             "key": "max_hp",
+             "value": 0.2,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "After being deployed for 30 seconds, Max HP +23% <@ba.talpu>(+3%)</>",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "Demolition Team's Code",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "interval",
+             "value": 30,
+             "valueStr": null
+            },
+            {
+             "key": "max_hp",
+             "value": 0.23,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 260,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 37,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   }
+  },
+  "uniequip_002_rfalcn": {
+   "equip": {
+    "uniEquipId": "uniequip_002_rfalcn",
+    "uniEquipName": "Intimidator",
+    "typeIcon": "sol-y",
+    "typeName1": "SOL",
+    "typeName2": "Y",
+    "charId": "char_4023_rfalcn",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 50
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "The first Deployment Cost -4",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "rfalcn_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "20_root",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "runtime_cost",
+             "value": -4,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 150,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 14,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 12,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "The first Deployment Cost -4",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "rfalcn_equip_1_2_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "20_root",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "runtime_cost",
+             "value": -4,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": "rfalcn_equip_1_2_p2",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "In [Tales Within the Sand], SP recovery rate of this unit +0.2/s; Whenever a skill is activated, all resources carried by this unit will be sent to the backpack",
+           "talentIndex": 1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": "A Matter of Habit",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.2,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 170,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 24,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 18,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "The first Deployment Cost -4",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "rfalcn_equip_1_3_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "20_root",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "runtime_cost",
+             "value": -4,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": "rfalcn_equip_1_3_p2",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "In [Tales Within the Sand], SP recovery rate of this unit +0.3/s; Whenever a skill is activated, all resources carried by this unit will be sent to the backpack",
+           "talentIndex": 1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": "A Matter of Habit",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.3,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 180,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 30,
+        "valueStr": null
+       },
+       {
+        "key": "def",
+        "value": 20,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   }
+  },
+  "uniequip_002_plosis": {
+   "equip": {
+    "uniEquipId": "uniequip_002_plosis",
+    "uniEquipName": "Medic Environment Analyze System",
+    "typeIcon": "rin-x",
+    "typeName1": "RIN",
+    "typeName2": "X",
+    "charId": "char_128_plosis",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 50
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "Attack Range <@ba.kw>expands</>",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "plosis_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": true,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": "y-3",
+           "blackboard": [],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 60,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 30,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "Attack Range <@ba.kw>expands</>",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "plosis_equip_1_2_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": true,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": "y-3",
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.3,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": "plosis_equip_1_2_p2",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When deployed, increases the SP recovery of all allies by 0.3/sec; Allies within Attack Range gain 0.33/sec instead (only the highest effect of this type will be applied)",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "11",
+           "name": "Skill Aura",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.33,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 80,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 40,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "DISPLAY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": "Attack Range <@ba.kw>expands</>",
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [],
+           "overrideDescripton": null,
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "plosis_equip_1_3_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": true,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": "y-3",
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.3,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": "plosis_equip_1_3_p2",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When deployed, increases the SP recovery of all allies by 0.3/sec; Allies within Attack Range gain 0.35/sec instead (only the highest effect of this type will be applied)",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "11",
+           "name": "Skill Aura",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "sp_recovery_per_sec",
+             "value": 0.35,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 100,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 47,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   }
+  },
+  "uniequip_002_mberry": {
+   "equip": {
+    "uniEquipId": "uniequip_002_mberry",
+    "uniEquipName": "Serenity Inside",
+    "typeIcon": "wdm-x",
+    "typeName1": "WDM",
+    "typeName2": "X",
+    "charId": "char_473_mberry",
+    "tmplId": null,
+    "type": "ADVANCED",
+    "unlockEvolvePhase": "PHASE_2",
+    "unlockLevel": 50
+   },
+   "battle": {
+    "phases": [
+     {
+      "equipLevel": 1,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "TRAIT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Restores the HP of allied units and recovers <$ba.dt.element>Elemental Injury</> by <@ba.kw>{ep_heal_ratio:0%}</> of ATK (can recover <$ba.dt.element>Elemental Injury</> of unhurt allied units)",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "mberry_equip_1_1_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 60,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 22,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 2,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "TRAIT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Restores the HP of allied units and recovers <$ba.dt.element>Elemental Injury</> by <@ba.kw>{ep_heal_ratio:0%}</> of ATK (can recover <$ba.dt.element>Elemental Injury</> of unhurt allied units)",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "mberry_equip_1_2_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When Mulberry and at least one more Medic Operator are on the battlefield, all Medic Operators gain +13% ATK",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "Helper",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.13,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When Mulberry and at least one more Medic Operator are on the battlefield, all Medic Operators gain +14% <@ba.talpu>(+1%)</> ATK",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "Helper",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.14,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 70,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 30,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     },
+     {
+      "equipLevel": 3,
+      "parts": [
+       {
+        "resKey": null,
+        "target": "TRAIT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": null
+        },
+        "overrideTraitDataBundle": {
+         "candidates": [
+          {
+           "additionalDescription": null,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "overrideDescripton": "Restores the HP of allied units and recovers <$ba.dt.element>Elemental Injury</> by <@ba.kw>{ep_heal_ratio:0%}</> of ATK (can recover <$ba.dt.element>Elemental Injury</> of unhurt allied units)",
+           "prefabKey": null,
+           "rangeId": null
+          }
+         ]
+        }
+       },
+       {
+        "resKey": "mberry_equip_1_3_p1",
+        "target": "TALENT",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "",
+           "talentIndex": -1,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "10",
+           "name": null,
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "ep_heal_ratio",
+             "value": 0.6,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": true
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       },
+       {
+        "resKey": null,
+        "target": "TALENT_DATA_ONLY",
+        "isToken": false,
+        "validInGameTag": null,
+        "addOrOverrideTalentDataBundle": {
+         "candidates": [
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When Mulberry and at least one more Medic Operator are on the battlefield, all Medic Operators gain +15% ATK",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 0,
+           "prefabKey": "1",
+           "name": "Helper",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.15,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          },
+          {
+           "displayRangeId": false,
+           "upgradeDescription": "When Mulberry and at least one more Medic Operator are on the battlefield, all Medic Operators gain +16% <@ba.talpu>(+1%)</> ATK",
+           "talentIndex": 0,
+           "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 50
+           },
+           "requiredPotentialRank": 4,
+           "prefabKey": "1",
+           "name": "Helper",
+           "description": null,
+           "rangeId": null,
+           "blackboard": [
+            {
+             "key": "atk",
+             "value": 0.16,
+             "valueStr": null
+            }
+           ],
+           "tokenKey": null,
+           "isHideTalent": false
+          }
+         ]
+        },
+        "overrideTraitDataBundle": {
+         "candidates": null
+        }
+       }
+      ],
+      "attributeBlackboard": [
+       {
+        "key": "max_hp",
+        "value": 80,
+        "valueStr": null
+       },
+       {
+        "key": "atk",
+        "value": 35,
+        "valueStr": null
+       }
+      ],
+      "tokenAttributeBlackboard": {}
+     }
+    ]
+   }
   }
  },
  "prefabs": {
@@ -1899,6 +3277,990 @@
      }
     }
    ]
+  },
+  "uniequip_002_buildr": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_buildr.prefab",
+   "components": [
+    {
+     "pathId": "-255162614704966156",
+     "object": "uniequip_002_buildr",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "4374033080264422900"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "equipment_system_pioneer_buff_x"
+      ]
+     }
+    }
+   ]
+  },
+  "buildr_equip_1_3_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/buildr_equip_1_3_p1.prefab",
+   "components": [
+    {
+     "pathId": "949422850513258079",
+     "object": "buildr_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "7009739403329226335"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "buildr_trait[e_002]",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "buildr_trait[e_002]",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "duration",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "uniequip_002_rfalcn": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_rfalcn.prefab",
+   "components": [
+    {
+     "pathId": "516562802699793938",
+     "object": "uniequip_002_rfalcn",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "4834480158920603154"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "equipment_system_pioneerbuff_y"
+      ]
+     }
+    }
+   ]
+  },
+  "rfalcn_equip_1_3_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/rfalcn_equip_1_3_p1.prefab",
+   "components": [
+    {
+     "pathId": "1993487545334608291",
+     "object": "rfalcn_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4592835506921295453"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4865767822664548221"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0
+     }
+    },
+    {
+     "pathId": "4536297980342874531",
+     "object": "rfalcn_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4592835506921295453"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-8270537163856899313"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "20_root",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_options": {
+       "selector": {
+        "categoryMask": 0,
+        "filterTag": "",
+        "subprofessionTag": "",
+        "onlySelectMe": 1,
+        "excludeMe": 0,
+        "mapTags": [],
+        "enableOverride": 0,
+        "excludeNotInHand": 0,
+        "excludeNotShowInCardList": 0,
+        "excludeHiddenByCardState": 0
+       },
+       "minCntToTrig": 0,
+       "trackSourceCardInCardBuff": 0
+      },
+      "_runtimeCost": 0,
+      "_costScale": {
+       "_serializedValue": 4294967296
+      },
+      "_advancedCardBuildState": 0
+     }
+    }
+   ]
+  },
+  "rfalcn_equip_1_3_p2": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/rfalcn_equip_1_3_p2.prefab",
+   "components": [
+    {
+     "pathId": "-2696797335555680888",
+     "object": "rfalcn_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5238080656104565368"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "10",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    },
+    {
+     "pathId": "140709918142223752",
+     "object": "rfalcn_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5238080656104565368"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "5578302910068743633"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [],
+      "_checker": {
+       "m_FileID": 0,
+       "m_PathID": "-3761598089120262776"
+      },
+      "_unmanagedBuffsWhenToggleOn": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": [
+          {
+           "attributeType": 14,
+           "formulaItem": 0,
+           "value": 0,
+           "loadFromBlackboard": 1,
+           "fetchBaseValueFromSourceEntity": 0
+          }
+         ]
+        },
+        "buffKey": "rfalcn_e_t_2",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "empty",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "duration",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_setToggleFalseOnDetached": 0,
+      "_isInverseToggle": 0,
+      "_buffsWhenToggleOff": []
+     }
+    },
+    {
+     "pathId": "-3761598089120262776",
+     "object": "rfalcn_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-5238080656104565368"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-6314426158748220385"
+      },
+      "m_Name": "",
+      "_oneOfTags": [
+       "sandbox_1"
+      ]
+     }
+    }
+   ]
+  },
+  "uniequip_002_plosis": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_plosis.prefab",
+   "components": [
+    {
+     "pathId": "8560591272774631326",
+     "object": "uniequip_002_plosis",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "5808181506889842590"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "uniequip_002_plosis_01"
+      ]
+     }
+    }
+   ]
+  },
+  "plosis_equip_1_1_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/plosis_equip_1_1_p1.prefab",
+   "components": [
+    {
+     "pathId": "8795698358330466919",
+     "object": "plosis_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "9177700810257408615"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "4865767822664548221"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0
+     }
+    },
+    {
+     "pathId": "3496935076889371239",
+     "object": "plosis_equip_1_1_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "9177700810257408615"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "10",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 1,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 1,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    }
+   ]
+  },
+  "plosis_equip_1_3_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/plosis_equip_1_3_p1.prefab",
+   "components": [
+    {
+     "pathId": "1041642708724703855",
+     "object": "plosis_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4544567828509531537"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "10",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 1,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 1,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    },
+    {
+     "pathId": "6680834246796010095",
+     "object": "plosis_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4544567828509531537"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-5793748974791823428"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_targetValidator": {
+       "m_FileID": 0,
+       "m_PathID": "-5647520868310162833"
+      },
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": [
+          {
+           "attributeType": 14,
+           "formulaItem": 0,
+           "value": 0,
+           "loadFromBlackboard": 1,
+           "fetchBaseValueFromSourceEntity": 0
+          }
+         ]
+        },
+        "buffKey": "spRecover",
+        "loadFromDB": 1,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "empty",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_passiveBuffs": [],
+      "_selfOption": 0,
+      "_removeBuffWhenAbilityDetached": 1,
+      "_removeBuffIncludeReborning": 0,
+      "_onlyDetactTargetWhenStarted": 0,
+      "_onlyDetectCurrentMapLayer": 0,
+      "_listenUnitRebornEvent": 0,
+      "_tryRemoveBuffFirstWhenReborn": 0,
+      "_useDurableRallyPointLikeSwitch": 0,
+      "_forceRemoveAllBuffsByKey": 0,
+      "_effects": [],
+      "_forceTick": 0,
+      "_excludeReborningEntity": 0,
+      "_interval": 0,
+      "_clearBuffsWhenDisappear": 0
+     }
+    },
+    {
+     "pathId": "-5647520868310162833",
+     "object": "plosis_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-4544567828509531537"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-3637692038217913187"
+      },
+      "m_Name": "",
+      "_targetOptions": {
+       "targetSide": 1,
+       "targetMotion": 3,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 1,
+       "ignoreTargetFree": 1,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 1,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 895,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      }
+     }
+    }
+   ]
+  },
+  "plosis_equip_1_3_p2": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/plosis_equip_1_3_p2.prefab",
+   "components": [
+    {
+     "pathId": "-8095332376149228552",
+     "object": "plosis_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7222339629947026440"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "11",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 1,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    },
+    {
+     "pathId": "-3188213479235320840",
+     "object": "plosis_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7222339629947026440"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-3637692038217913187"
+      },
+      "m_Name": "",
+      "_targetOptions": {
+       "targetSide": 1,
+       "targetMotion": 3,
+       "targetCategory": 1,
+       "enableAdvancedOptions": 1,
+       "ignoreTargetFree": 1,
+       "ignoreAllyTargetFree": 0,
+       "ignoreHealFree": 1,
+       "ignoreMotionMode": 0,
+       "ignoreTargetSide": 0,
+       "excludeSomeAbnormalFlags": 0,
+       "containSomeAbnormalFlags": 0,
+       "excludeAbnormalFlag": 0,
+       "containAbnormalFlag": 0,
+       "purposeMask": 0,
+       "professionMask": 895,
+       "checkUnitType": 0,
+       "unitTypeMask": 0,
+       "onlyIgnoreSomeOfTargetFreeCase": 0,
+       "abnormalFlag": 0,
+       "abnormalCombo": 0
+      }
+     }
+    },
+    {
+     "pathId": "2653541301466760184",
+     "object": "plosis_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7222339629947026440"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "9073738633337710967"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 0,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": [
+          {
+           "attributeType": 14,
+           "formulaItem": 0,
+           "value": 0,
+           "loadFromBlackboard": 1,
+           "fetchBaseValueFromSourceEntity": 0
+          }
+         ]
+        },
+        "buffKey": "spRecover",
+        "loadFromDB": 1,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "empty",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ],
+      "_passiveBuffs": [],
+      "_selfOption": 0,
+      "_removeBuffWhenTargetLeave": 1,
+      "_removeBuffWhenAbilityDetached": 1,
+      "_onlyAddBuffOnceForEachTarget": 0,
+      "_effects": [],
+      "_createEffectOnDummy": 1,
+      "_targetValidator": {
+       "m_FileID": 0,
+       "m_PathID": "-3188213479235320840"
+      },
+      "_ignoreOwnerFakeDeath": 0
+     }
+    },
+    {
+     "pathId": "3309384588973573112",
+     "object": "plosis_equip_1_3_p2",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7222339629947026440"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2891200616113119906"
+      },
+      "m_Name": "",
+      "_useBlackboardRangeId": 0,
+      "_extendable": 0
+     }
+    }
+   ]
+  },
+  "uniequip_002_mberry": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/uniequip_002_mberry.prefab",
+   "components": [
+    {
+     "pathId": "-2354897287893781543",
+     "object": "uniequip_002_mberry",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-6777244026654460967"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-1805110554459698129"
+      },
+      "m_Name": "",
+      "_effects": [
+       "equipment_system_wandermedic_buff_x"
+      ]
+     }
+    }
+   ]
+  },
+  "mberry_equip_1_3_p1": {
+   "bundle": "battle/prefabs/[uc]equips.ab",
+   "asset": "dyn/battle/prefabs/[uc]equips/mberry_equip_1_3_p1.prefab",
+   "components": [
+    {
+     "pathId": "2496974286928651696",
+     "object": "mberry_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7145378535152114256"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "-2726233351382997147"
+      },
+      "m_Name": "",
+      "_overwriteTalentKey": "10",
+      "_overwriteParentRangeId": 0,
+      "_checkValidBySkillIndex": [],
+      "_attachInDummy": 0,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": [],
+      "_overrideDefaultRangeId": 0,
+      "_applyTalentScale": 0,
+      "_influenceSkillBlackboard": 0,
+      "_fromRawDataToSkill": 0,
+      "_applyTalentRange": 0,
+      "_applyBlackboardBySkill": 0,
+      "_applyStrBlackboardBySkill": 0,
+      "_writeRangeIdToProjectileBlackboard": 0,
+      "_affectWhenNotRootTalent": 0,
+      "_scaleCertainKeyFlag": 0,
+      "_scaleCertainKeyList": [],
+      "_scaleCertainMode": 0,
+      "_scaleModeIndices": []
+     }
+    },
+    {
+     "pathId": "-5278937477553281616",
+     "object": "mberry_equip_1_3_p1",
+     "data": {
+      "m_GameObject": {
+       "m_FileID": 0,
+       "m_PathID": "-7145378535152114256"
+      },
+      "m_Enabled": 1,
+      "m_Script": {
+       "m_FileID": 1,
+       "m_PathID": "3800760148018415462"
+      },
+      "m_Name": "",
+      "_selector": {
+       "m_FileID": 0,
+       "m_PathID": "0"
+      },
+      "_metadata": {
+       "namedAsAlias": "",
+       "blackboardPrefix": ""
+      },
+      "_interruptAbilityOnDetach": 1,
+      "_attachPassiveBuffsOnDummy": 1,
+      "_ignoreIfOwnerDead": 0,
+      "_forceAsDmgOrHealAbility": 0,
+      "_buffs": [
+       {
+        "attributes": {
+         "abnormalFlags": [],
+         "abnormalImmunes": [],
+         "abnormalAntis": [],
+         "abnormalCombos": [],
+         "abnormalComboImmunes": [],
+         "attributeModifiers": []
+        },
+        "buffKey": "mberry_e_002_t_10",
+        "loadFromDB": 0,
+        "isDurableBuff": 0,
+        "isDamageMissable": 0,
+        "isSilenceable": 0,
+        "isStunnable": 0,
+        "isFreezable": 0,
+        "isLevitatable": 0,
+        "isGroundBoundable": 0,
+        "statusResistable": 2,
+        "templateKey": "mberry_e_002_t_10",
+        "disableOverride": 0,
+        "overrideKey": "",
+        "overrideType": 0,
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": 0,
+        "clearAllStackCntWhenTimeUp": 0,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": 0,
+        "overrideEffectKey": "",
+        "overrideOnEventPriority": 0,
+        "onEventPriority": 0,
+        "audioSignal": "",
+        "lifeTimeType": 2,
+        "takeSnapshotWhenExtend": 0,
+        "durationKey": "duration",
+        "remainingTimeKey": "",
+        "lifeTime": 0,
+        "triggerLifeType": 0,
+        "triggerCnt": 0,
+        "triggerInterval": -1,
+        "waitFirstTriggerInterval": 1,
+        "firstTriggerInterval": -1,
+        "priority": -1,
+        "priorityBBKeys": [],
+        "stripBlackboardParamsWithBuffKey": 0,
+        "blackboard": [],
+        "enableInitDirectionFromSource": 0
+       }
+      ]
+     }
+    }
+   ]
   }
  },
  "templates": {
@@ -2363,6 +4725,232 @@
      }
     ]
    }
+  },
+  "buildr_trait[e_002]": {
+   "templateKey": "buildr_trait[e_002]",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_OWNER_BLOCKEE_CHANGED": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+      "_conditionNode": {
+       "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+       "_targetType": "BUFF_OWNER",
+       "_checkBlockedBySource": false,
+       "_checkBlockedBySourceToken": false,
+       "_sourceType": "BUFF_SOURCE",
+       "_checkBlockedCount": false
+      },
+      "_succeedNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": [
+           {
+            "attributeType": "ATK",
+            "formulaItem": "MULTIPLIER",
+            "value": 0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           },
+           {
+            "attributeType": "DEF",
+            "formulaItem": "MULTIPLIER",
+            "value": 0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           }
+          ]
+         },
+         "buffKey": "buildr_trait[e_002_blocked]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "empty",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "UNIQUE",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": true,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false
+       }
+      ],
+      "_failNodes": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff, Assembly-CSharp",
+        "_updateOverrideMap": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "mberry_e_002_t_10": {
+   "templateKey": "mberry_e_002_t_10",
+   "effectKey": "",
+   "onEventPriority": "DEFAULT",
+   "eventToActions": {
+    "ON_ABILITY_START": [
+     {
+      "$type": "Torappu.Battle.Action.Nodes+CheckSkillIndex, Assembly-CSharp",
+      "_ownerType": "BUFF_OWNER",
+      "_skillIndex": 0,
+      "_checkTargetHost": false
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+FilterAbilityName, Assembly-CSharp",
+      "_abilityName": "skchr_mberry_1",
+      "_useSearchName": true
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+AssignCharacterSkillBlackboardToBB, Assembly-CSharp",
+      "_targetType": "BUFF_OWNER",
+      "_sourceBlackboardKey": "heal_scale",
+      "_targetBlackboardKey": "heal_scale"
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+      "_inputKey": "ep_heal_ratio",
+      "_outputKey": "ep_heal_ratio",
+      "_multiplyParamKey": "heal_scale",
+      "_dividedParamKey": null,
+      "_useRemainder": false,
+      "_addParamKey": null,
+      "_minusParamKey": null,
+      "_minValueKey": null,
+      "_maxValueKey": null,
+      "_finalAbs": false,
+      "_finalCeil": false,
+      "_finalFloor": false,
+      "_finalRound": false,
+      "_useAbilityBlackboard": false,
+      "_abilityName": ""
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard, Assembly-CSharp",
+      "_blackboardKeys": "ep_heal_ratio",
+      "_fromBlackboardKeys": "ep_heal_ratio",
+      "fromAbilityBlackBoard": false,
+      "_fromBuffBlackboard": false,
+      "_buffKey": null,
+      "_value": 0,
+      "_useSnapshotAbility": false,
+      "_useOtherAbility": true,
+      "_abilityName": "skchr_mberry_1",
+      "_abilityOwnerType": "BUFF_OWNER",
+      "_isUpdateSelector": false,
+      "_assignString": false,
+      "_stringValue": null
+     },
+     {
+      "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+      "_decCntIfStack": false,
+      "_updateOverrideMap": true
+     }
+    ]
+   }
+  }
+ },
+ "ranges": {
+  "y-3": {
+   "id": "y-3",
+   "direction": 1,
+   "grids": [
+    {
+     "row": 1,
+     "col": -1
+    },
+    {
+     "row": 1,
+     "col": 0
+    },
+    {
+     "row": 1,
+     "col": 1
+    },
+    {
+     "row": 1,
+     "col": 2
+    },
+    {
+     "row": 0,
+     "col": -1
+    },
+    {
+     "row": 0,
+     "col": 0
+    },
+    {
+     "row": 0,
+     "col": 1
+    },
+    {
+     "row": 0,
+     "col": 2
+    },
+    {
+     "row": 0,
+     "col": 3
+    },
+    {
+     "row": -1,
+     "col": -1
+    },
+    {
+     "row": -1,
+     "col": 0
+    },
+    {
+     "row": -1,
+     "col": 1
+    },
+    {
+     "row": -1,
+     "col": 2
+    }
+   ]
   }
  }
 }

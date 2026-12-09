@@ -31,6 +31,9 @@ import { BLOOD_LORD_FEATURES, isBloodLord, bloodLordNative, isBloodLordTwo, bloo
 import { REVENANT_FEATURES, REVENANT_SHARED_FEATURES, isRevenant, isRevenantSecond, revenantSecondNative } from './enemy-kindling-revenant-features.js';
 import { REVENANT_FIRST, REVENANT_SECOND } from './stage-kindling-revenant-beams.js';
 import { MINER_GUERRILLA_FEATURES } from './enemy-miner-guerrilla-features.js';
+import { BROKEN_BLADE_FEATURES } from './enemy-broken-blade-features.js';
+import { ASCALON_FEATURES, ASCALON_SHARED_FEATURES, ASCALON, isAscalon } from './enemy-ascalon-features.js';
+import { SORROW_FEATURES, SORROW_SHARED_FEATURES, THERESIA, AMIYA, isSorrow, isTheresia, theresiaNative } from './enemy-sorrow-features.js';
 import { ARMY_FEATURES, engageNative } from './enemy-army-features.js';
 import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
@@ -47,14 +50,15 @@ import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
 import {FROSTNOVA_FEATURES,isFrostNova,frostNovaNative} from './enemy-frostnova-features.js';
 import {PHANTOM_MIDBOSS_FEATURES,isLostColossus,lostColossusNative,LOST_COLOSSUS_STUN_ATTACK,LOST_COLOSSUS_EXPLAINS} from './enemy-phantom-midboss-features.js';
 /** Bosses whose own contract implements their forms and revive: the shared form/reborn keys defer to it. */
-const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative]];
+const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative]];
 const formBoss=r=>FORM_BOSSES.find(([is])=>is(r))?.[1]??null;
-const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord'];
+const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA];
 import {isIcefieldArts,icefieldArtsNative,icefieldBlastParams,ICEFIELD_BLAST_DESCRIPTION} from './enemy-icefield-arts-features.js';
 import {FAMIGLIA_CAPO_FEATURES} from './enemy-famiglia-capo-features.js';
 import {FAMIGLIA_SILENCER_FEATURES,isFamigliaSilencer,famigliaSilencerNative,FAMIGLIA_SILENCER_STEALTH} from './enemy-famiglia-silencer-features.js';
 import {FAMIGLIA_CROSSBOW_FEATURES} from './enemy-famiglia-crossbow-features.js';
 import {FAMIGLIA_BASIC_FEATURES,isFamigliaBasic,famigliaBasicNative} from './enemy-famiglia-basic-features.js';
+import {SIRACUSAN_CIVILIAN_FEATURES,isSiracusanCivilian,siracusanCivilianNative} from './enemy-siracusan-civilian-features.js';
 import {RADIOACTIVE_FEATURES,isRadioactiveSlug,radioactiveNative} from './enemy-radioactive-features.js';
 import {BLOCKER_FEATURES,isBlocker,blockerNative} from './enemy-blocker-features.js';
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -535,7 +539,7 @@ function withFamily(base, is, shared, rootKeys) {
   }
   return out;
 }
-export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
+export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily({
   ...FLAYER_FEATURES,
   ...SAINT_STATUE_FEATURES,
   ...SIEGEBREAKER_FEATURES,
@@ -546,6 +550,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...BLOCKER_FEATURES,
   ...RADIOACTIVE_FEATURES,
   ...FAMIGLIA_BASIC_FEATURES,
+  ...SIRACUSAN_CIVILIAN_FEATURES,
   ...FAMIGLIA_LIMO_FEATURES,
   ...FATHER_AGENIR_FEATURES,
   // Hui-Ming (yin/yang): start-only attribute choice and same/opposite output scales through the shared account.
@@ -719,7 +724,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...SARKAZ_ALARM_FEATURES,
   ...CHARGE_ENEMY_FEATURES,
   // Handbook lines restating what the record's stats already model.
-  'ability:Flying unit.': { covers: r => r.stats.motion === 'FLY', note: 'motion FLY' },
+  'ability:Flying unit.': { covers: (r,n) => isBlocker(r)?blockerNative(r,n):r.abilities.some(a => a.text === 'Flying unit.'), ability: r=>isBlocker(r)?null:({ kind: 'hover', params: () => ({}) }), note: 'flying unit', explains: /^Flying unit\.$/ },
   'ability:Regenerates HP over time.': { covers: r => r.stats.hpRecoveryPerSec > 0, note: 'hpRecoveryPerSec' },
   // The engine's normal leak already removes `lpr` Life Points; this line only restates the record's stat.
   'ability:Drains 1 Life Point when entering the Objective Point': { covers: r => r.stats.lpr === 1, note: 'the engine drains lpr Life Points on a leak' },
@@ -807,7 +812,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ability: r=>isFamigliaLimo(r)?FAMIGLIA_LIMO_DEATH:isFamigliaBasic(r)?FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].ability:({ kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['DeathRattle.enemy_key'], cnt: 1 }) }),
     dependsOn: r => isFamigliaLimo(r)?[famigliaLimoChild(r)]:[r.talents.bbStr['DeathRattle.enemy_key']].filter(Boolean),
     nativeClaim:(p,n)=>n.enemy_1281_sgcar||n.enemy_1281_sgcar_2?{active:1}:FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].nativeClaim(p,n),note: 'source-gated death SP or named crew spawn', explains:(value,r)=>isFamigliaLimo(r)?famigliaLimoExplains(value,r):isFamigliaBasic(r)?FAMIGLIA_BASIC_FEATURES['talent:DeathRattle'].explains(value,r):/will continue battle after the vehicle is destroyed$/.test(value) },
-  'talent:Drown': { covers: r => sig(r, 'Drown', ['damage']) && r.abilities.some(a => /^Quickly loses HP while under the effects of 'Erosion'$/.test(a.text)),
+  'talent:Drown': { stageMultipliers: { 'Drown.damage': v => Number.isFinite(v) && v >= 0 }, covers: r => sig(r, 'Drown', ['damage']) && r.abilities.some(a => /^Quickly loses HP while under the effects of 'Erosion'$/.test(a.text)),
     ability: { kind: 'drown', params: r => ({ damage: r.talents.bb['Drown.damage'] }) },
     note: 'takes Drown.damage True damage per second while Erosion is active', explains: /^Quickly loses HP while under the effects of 'Erosion'$/ },
   'skill:stuncombat': { covers: (r, nat) => crusherPrefab(r) ? isDefenseCrusher(r, nat)
@@ -851,12 +856,29 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       && r.abilities.some(a => a.text === 'Deals area damage to Operators on the four cardinal tiles next to the primary target.'),
     ability: { kind: 'cardinalSplash', params: () => ({}) }, note: 'normal attack splashes the four cardinal neighbours of its target' },
   // The level's route places these enemies on the field; the record needs nothing more.
-  'ability:Able to land directly onto the battlefield.': { covers: () => true, note: 'the stage route starts at its landing tile' },
+  'ability:Able to land directly onto the battlefield.': {
+    covers: r => r.abilities.some(a => a.text === 'Able to land directly onto the battlefield.'),
+    note: 'Landing is the stage spawn placement', explains: /^Able to land directly onto the battlefield\.$/ },
   'ability:Can appear in the battlefield': { covers: () => true, note: 'the stage route starts on the field' },
-  // "Has a chance to dodge Physical attacks when not blocked": Physical dodge `prob` while unblocked.
-  'talent:Evade': { covers: r => sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked'),
-    ability: { kind: 'dodgeUnblocked', params: r => ({ prob: r.talents.bb['Evade.prob'] }) }, note: 'Physical dodge prob while unblocked',
-    explains: /^Has a chance to dodge Physical attacks when not blocked$/ },
+  // The Nethersea Predators' Evade is covered by their contract (enemy-nethersea-features.js).
+  'talent:Evade': { covers: (r, n) => {
+      if (isPredator(r)) return netherseaNative(r, n);
+      if (sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked')) return true;
+      if (sig(r, 'Evade', ['duration', 'prob']) && r.abilities.some(a => a.text === 'Initially has 100% Physical Dodge for a period of time')) return true;
+      return sig(r, 'Evade', ['duration', 'hp_ratio', 'prob'])
+        && r.abilities.some(a => a.text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time');
+    },
+    ability: r => isPredator(r) ? null : ({ kind: 'evade', params: r => {
+      const bb = r.talents.bb;
+      if (sig(r, 'Evade', ['prob'])) return { mode: 'unblocked', prob: bb['Evade.prob'] };
+      if (sig(r, 'Evade', ['duration', 'prob'])) return { mode: 'timed', prob: bb['Evade.prob'], duration: bb['Evade.duration'], silent: true };
+      return { mode: 'low', prob: bb['Evade.prob'], duration: bb['Evade.duration'], ratio: bb['Evade.hp_ratio'], silent: true };
+    } }),
+    stageMultipliers: { 'Evade.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
+    note: 'physical dodge: unblocked, initial timed, or first low-HP', explains: (text, r) => (isPredator(r) && NETHERSEA_EXPLAINS(text, r))
+      || text === 'Has a chance to dodge Physical attacks when not blocked'
+      || text === 'Initially has 100% Physical Dodge for a period of time'
+      || text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time' },
   // 持续损失生命: `damage` HP lost every second (PRTS "自身每秒损失生命值").
   'talent:periodic_damage': { covers: r => sig(r, 'periodic_damage', ['damage']), ability: { kind: 'periodicLoss', params: r => ({ amount: r.talents.bb['periodic_damage.damage'] }) },
     stageMultipliers: { 'periodic_damage.damage': value => Number.isFinite(value) && value >= 0 },
@@ -976,18 +998,21 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   'ability:Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby.': {
     covers: r => r.abilities.some(a => a.text === 'Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby.'),
     note: 'the bomb stop is talent:BmbcarBuff (enemy-bomb-features.js)', explains: /^Prevents <Anti-Witchcraft Repositionable Bombs> from moving when nearby\.$/ },
-  'talent:Summon': { covers: r => (sig(r, 'Summon', ['cnt', 'enemy_key']) || sig(r, 'Summon', ['attack_speed', 'cnt', 'duration', 'enemy_key']))
+  'talent:Summon': { stageAdditions: { 'Summon.cnt': v => Number.isSafeInteger(v) && v > 0 && v <= 20 }, covers: r => (sig(r, 'Summon', ['cnt', 'enemy_key']) || sig(r, 'Summon', ['attack_speed', 'cnt', 'duration', 'enemy_key']))
       && r.abilities.some(a => a.text === 'Leaves behind <Blood Amber> when defeated.' || a.text === 'Leaves behind 2 <Blood Amber> when defeated.'),
     ability: { kind: 'deathSpawn', params: r => ({ key: r.talents.bbStr['Summon.enemy_key'], cnt: r.talents.bb['Summon.cnt'] }) },
     note: 'leaves the reviewed child on death', dependsOn: r => [r.talents.bbStr['Summon.enemy_key']].filter(Boolean),
     explains: /^Leaves behind <Blood Amber> when defeated\.$/ },
-  'talent:Passive': { matchesRecord: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isAssaultPowerArmor(r)||isBombCart(r)
+  // Strategic Simulation 15-15 1a adds 1 to each hit count; kitTranslator (enemies.js) reads them from the talent.
+  'talent:Passive': { stageAdditions: { 'Passive.phy_max_count': v => Number.isSafeInteger(v) && v > 0, 'Passive.magic_max_count': v => Number.isSafeInteger(v) && v > 0 },
+    matchesRecord: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isAssaultPowerArmor(r)||isBombCart(r)||isSiracusanCivilian(r)
       || sig(r, 'Passive', ['damage_resistance', 'hp_ratio']) || sig(r, 'Passive', ['magic_max_count', 'phy_max_count']),
-    covers: (r, n) => isBombCart(r) ? bombCartNative(r, n) : fatherAgenirNative(r,n)||famigliaSilencerNative(r,n)||assaultPowerArmorNative(r, n) || (sig(r, 'Passive', ['damage_resistance', 'hp_ratio'])
+    // The Siracusan Civilian's passive is its ability feature (enemy-siracusan-civilian-features.js).
+    covers: (r, n) => isSiracusanCivilian(r) ? siracusanCivilianNative(r) : isBombCart(r) ? bombCartNative(r, n) : fatherAgenirNative(r,n)||famigliaSilencerNative(r,n)||assaultPowerArmorNative(r, n) || (sig(r, 'Passive', ['damage_resistance', 'hp_ratio'])
       && r.abilities.some(a => a.text === 'When affected by the pulse of a Bloodcalling Altar, will be reborn as a Bloodborn Spawn at the altar.'))
       || (sig(r, 'Passive', ['magic_max_count', 'phy_max_count'])
         && r.abilities.some(a => a.text === 'Does not initially attack; transforms into different forms when certain conditions are met')),
-    ability: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isBombCart(r)?null:isAssaultPowerArmor(r) ? ASSAULT_POWER_ARMOR_ABILITY : { kind: 'decodeBasis', params: r => sig(r, 'Passive', ['magic_max_count', 'phy_max_count']) ? {
+    ability: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isBombCart(r)||isSiracusanCivilian(r)?null:isAssaultPowerArmor(r) ? ASSAULT_POWER_ARMOR_ABILITY : { kind: 'decodeBasis', params: r => sig(r, 'Passive', ['magic_max_count', 'phy_max_count']) ? {
       fuchou: { hp: r.talents.bb['Mode_Fuchou_Passive.max_hp'], atk: r.talents.bb['Mode_Fuchou_Passive.atk'], def: r.talents.bb['Mode_Fuchou_Passive.def'],
         res: r.talents.bb['Mode_Fuchou_Passive.magic_resistance'], move: r.talents.bb['Mode_Fuchou_Passive.move_speed'], bat: r.talents.bb['Mode_Fuchou_Passive.base_attack_time'] },
       youling: { hp: r.talents.bb['Mode_Youling_Passive.max_hp'], atk: r.talents.bb['Mode_Youling_Passive.atk'], def: r.talents.bb['Mode_Youling_Passive.def'],
@@ -995,7 +1020,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       shushi: { hp: r.talents.bb['Mode_Shushi_Passive.max_hp'], atk: r.talents.bb['Mode_Shushi_Passive.atk'], def: r.talents.bb['Mode_Shushi_Passive.def'],
         res: r.talents.bb['Mode_Shushi_Passive.magic_resistance'], move: r.talents.bb['Mode_Shushi_Passive.move_speed'], bat: r.talents.bb['Mode_Shushi_Passive.base_attack_time'] },
     } : {} },
-    note: 'Reviewed conditional stat polling, Assault Power Armor modes, inert Blood Amber, or Decode Basis modes', nativeClaim: (_p,n) => n.enemy_1284_sgprst||n.enemy_1283_sgkill||n.enemy_1283_sgkill_2||n.enemy_1369_bmbcar1?{}:({ active: 1 }),
+    note: 'Reviewed conditional stat polling, Assault Power Armor modes, inert Blood Amber, or Decode Basis modes', nativeClaim: (p,n) => n.enemy_1284_sgprst||n.enemy_1283_sgkill||n.enemy_1283_sgkill_2||n.enemy_1369_bmbcar1||p?.rootName==='enemy_3004_speople'?{}:({ active: 1 }),
     explains: (text, r) => isAssaultPowerArmor(r) && text === 'Attacks 4 enemies simultaneously'
       || /^When affected by the pulse of a Bloodcalling Altar, will be reborn as a Bloodborn Spawn at the altar\.$/.test(text)
       || text === 'Does not initially attack; transforms into different forms when certain conditions are met'
@@ -1071,7 +1096,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ability: r => isRadioactiveSlug(r)?RADIOACTIVE_FEATURES['talent:Boom'].ability:isExhaustedFlame(r) ? EXHAUSTED_FLAME_ABILITY : isFlamecaller(r) ? FLAMECALLER_ABILITY : null,
     stageAdditions: RADIOACTIVE_FEATURES['talent:Boom'].stageAdditions,
     nativeClaim: (_p,n) => n.enemy_1294_duchns ? {active:2} : {},
-    note: 'death blast is attached by the handbook-line feature',
     note: 'death blast, pollution and a storm boost when consumed',
     explains: text => RADIOACTIVE_FEATURES['talent:Boom'].explains(text)||FLAMECALLER_TEXT.includes(text) || text === 'Upon death, deals Physical damage in an area and causes Originium pollution.'
       || text === 'Increases the strength of an Active Originium Storm when consumed by it.' },
@@ -1124,7 +1148,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     note: 'one non-silenceable 3x3 Arts projectile, applying the source Cold duration; no post-cast movement bonus',
     explains: text => text === 'Can launch a warhead to deal AoE Arts damage and apply the <$ba.cold>Cold</> effect to targets' },
   // Flying text shared by several records.
-  'ability:Flying unit.': { covers: (r,n) => isBlocker(r)?blockerNative(r,n):r.abilities.some(a => a.text === 'Flying unit.'), ability: r=>isBlocker(r)?null:({ kind: 'hover', params: () => ({}) }), note: 'flying unit', explains: /^Flying unit\.$/ },
   // Recon drone: invisible, self-draining, and its attacks charge the artillery (charge state is inert without the device).
   'ability:<$ba.invisible>Invisible</>, gradually loses HP over time': {
     covers: r => r.abilities.some(a => a.text === '<$ba.invisible>Invisible</>, gradually loses HP over time'),
@@ -1149,6 +1172,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   // DP-lock caster: halts DP regeneration for a reviewed duration.
   'skill:StopCost': { covers: r => r.skills.some(s => s.prefabKey === 'StopCost'),
     ability: { kind: 'stopCost', params: r => ({ delay: r.skills[0].initCooldown, duration: r.skills[0].bb.projectile_life_time }) },
+    // Strategic Simulation 15-10 2b: the halt lasts longer (projectile_life_time x1.5).
+    stageSkillMultipliers: { StopCost: { projectile_life_time: v => Number.isFinite(v) && v > 0 } },
     nativeClaim: () => ({ wrappers: 1 }), note: 'halts DP regeneration after a delay',
     explains: /^Temporarily halts your DP regeneration shortly after it enters the battlefield$/ },
   'talent:Mode_Fuchou_Anger': { covers: r => sig(r, 'Mode_Fuchou_Anger', ['atk']), note: 'Decode Basis anger ATK value' },
@@ -1298,9 +1323,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
       || text === 'When Inspired, gains Movement Speed.'
       || text === 'When Inspired, gains greatly increased ATK.' || text === 'When Inspired, gains massively increased ATK.'
       || text === 'When Inspired, gains greatly increased ASPD.' },
-  'ability:Able to land directly onto the battlefield.': {
-    covers: r => r.abilities.some(a => a.text === 'Able to land directly onto the battlefield.'),
-    note: 'Landing is the stage spawn placement', explains: /^Able to land directly onto the battlefield\.$/ },
   // Active Originium Storm: a growing storm aura that damages and slows SP recovery.
   'talent:StormAura': { stageSpInitialization: (r, sp) => r.key === 'enemy_1420_lrmm' && r.skills.length === 0
       && sp.spType === 'INCREASE_WITH_TIME' && sp.maxSp === 0 && sp.initSp === 0 && sp.increment === 1,
@@ -1356,25 +1378,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     note: 'ATK +atk per attack, capped, cleared by negative statuses',
     explains: /^Gains increased ATK with each attack \(up to a limit\); when affected by certain <\$ba\.debuff>Negative Statuses<\/>, these stacks will be lost$/ },
   // Evade: dodge while unblocked, an initial timed dodge, or a one-time low-HP dodge.
-  // The Nethersea Predators' Evade is covered by their contract (enemy-nethersea-features.js).
-  'talent:Evade': { covers: (r, n) => {
-      if (isPredator(r)) return netherseaNative(r, n);
-      if (sig(r, 'Evade', ['prob']) && r.abilities.some(a => a.text === 'Has a chance to dodge Physical attacks when not blocked')) return true;
-      if (sig(r, 'Evade', ['duration', 'prob']) && r.abilities.some(a => a.text === 'Initially has 100% Physical Dodge for a period of time')) return true;
-      return sig(r, 'Evade', ['duration', 'hp_ratio', 'prob'])
-        && r.abilities.some(a => a.text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time');
-    },
-    ability: r => isPredator(r) ? null : ({ kind: 'evade', params: r => {
-      const bb = r.talents.bb;
-      if (sig(r, 'Evade', ['prob'])) return { mode: 'unblocked', prob: bb['Evade.prob'] };
-      if (sig(r, 'Evade', ['duration', 'prob'])) return { mode: 'timed', prob: bb['Evade.prob'], duration: bb['Evade.duration'], silent: true };
-      return { mode: 'low', prob: bb['Evade.prob'], duration: bb['Evade.duration'], ratio: bb['Evade.hp_ratio'], silent: true };
-    } }),
-    stageMultipliers: { 'Evade.duration': value => Number.isFinite(value) && value > 0 && value <= 3600 },
-    note: 'physical dodge: unblocked, initial timed, or first low-HP', explains: (text, r) => (isPredator(r) && NETHERSEA_EXPLAINS(text, r))
-      || text === 'Has a chance to dodge Physical attacks when not blocked'
-      || text === 'Initially has 100% Physical Dodge for a period of time'
-      || text === 'Upon dropping below half HP for the first time, gains 100% Physical Dodge for a period of time' },
   // Rhine Defense: a one-hit Physical/Arts shield.
   'talent:Shield': { covers: (r, n) => isAbnormalSlug(r) ? SLUG_BARRIER.covers(r, n) : isManfred(r) ? manfredNative(r, n) : sig(r, 'Shield', ['block_damage_cnt', 'max_block_damage_cnt'])
       && r.abilities.some(a => a.text === 'Blocks 1 instance of Physical or Arts damage'),
@@ -1418,7 +1421,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...FIRELIGHT_SPECOPS_FEATURES,
   'talent:Aura': EBLANA_AURA_FEATURE,
   'talent:aura': {
-    stageMultipliers: { 'aura.enemy_dsuply_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0 },
+    stageMultipliers: { 'aura.enemy_dsuply_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0, 'aura.enemy_dsuply_2_t[attr_buff].atk': v => Number.isFinite(v) && v >= 0,
+      'aura.ep_damage_ratio': v => Number.isFinite(v) && v >= 0 },
     covers: (r, n) => isManfred(r) ? manfredNative(r, n) : isFlamechaser(r) ? flamechaserNative(r, n) : isSwampRover(r) ? swampRoverNative(r, n) : r.abilities.some(a => a.text === ASV_TEXT) ? !!asvAura(r)
       : sig(r, 'aura', ['atk', 'max_valid_stack_cnt']) && r.abilities.some(a => a.text === HATEDRINKER_TEXT),
     ability: r => isManfred(r) ? null : isFlamechaser(r) ? FLAMECHASER_AURA : isSwampRover(r) ? SWAMP_ROVER_AURA : { kind: 'aura', params: r => r.abilities.some(a => a.text === ASV_TEXT)
@@ -1555,30 +1559,6 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     ability: { kind: 'swim', params: r => ({ atk: r.talents.bb['Swim.atk'] ?? 0 }) },
     note: 'immune to Erosion; while flooded, ATK +Swim.atk and Invisible', explains: /^Immune to Erosion\. While in water/ },
   'talent:Swim': { covers: r => sig(r, 'Swim', ['atk']), note: 'swim behaviour is attached by the handbook-line feature' },
-  'ability:First Form': { covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan' && (sig(r, 'Reborn', ['duration', 'location', 'reborn_invincible.duration']) || sig(r, 'Reborn', ['location'])) && r.skills.some(x => x.prefabKey === 'SummonBmbmot'),
-    // A form boss's forms belong to its own contract, which also claims its skill wrappers.
-    ability: r => formBoss(r) ? null : { kind: 'pancho', params: () => ({}) }, nativeClaim: (_p, n) => FORM_BOSS_ROOTS.some(k => n[k]) ? {} : { wrappers: 5 },
-    note: 'Pancho: two forms, summons, water cannon, burst shot, whirlwind and form-two stats' },
-  'ability:Summons <Kites> and <Pancho\'s Explosive Boats> in battle': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'summoned by the pancho ability' },
-  'ability:Attacks the unit with the highest Max HP with its water cannon, continuously dealing Arts and <$ba.dt.erosion>Corrosion damage</>': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'water cannon in the pancho ability' },
-  "ability:The first time HP drops to 0, jumps to a fixed spot and enters Second Form": { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'form transition in the pancho ability' },
-  'ability:Second Form': { covers: (r, n) => formBoss(r) ? formBoss(r)(r, n) : isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'form-two state in the pancho ability' },
-  'ability:Gains increased ASPD and periodically attacks all surrounding allied units': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'whirlwind in the pancho ability' },
-  'ability:Attacks the unit with the highest DEF with its small arms, and reduces the target\'s DEF': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'burst shot in the pancho ability' },
-  'ability:When Pancho defeats a unit or is defeated, increases the ASPD and Movement Speed of all enemy units': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'encourage in the pancho ability' },
-  'talent:AttackSpeedUp': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho form-two ASPD' },
-  'talent:Encourage': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho kill buff' },
-  'talent:DeathEncourage': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'pancho death buff' },
-  'skill:SummonFcanon': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:SummonBmbmot': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:WaterCannon': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:Whirlwind': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'skill:BurstShoot': { covers: (r, n) => isBladeKnight(r) ? bladeNative(r, n) : r.key === 'enemy_1522_captan', note: 'handled by the pancho ability' },
-  'ability:Immune to Erosion. While in water, gains increased ATK and <$ba.invisible>Invisibility</>': {
-    covers: r => sig(r, 'Swim', ['atk']) && r.talents.bb['Swim.atk'] >= 0,
-    ability: { kind: 'swim', params: r => ({ atk: r.talents.bb['Swim.atk'] ?? 0 }) },
-    note: 'immune to Erosion; while flooded, ATK +Swim.atk and Invisible', explains: /^Immune to Erosion\. While in water/ },
-  'talent:Swim': { covers: r => sig(r, 'Swim', ['atk']), note: 'swim behaviour is attached by the handbook-line feature' },
   'ability:Attacks deal damage to the target and all allied units in the target\'s four adjacent tiles, additionally inflicting <$ba.dt.erosion>Corrosion Damage</>': {
     covers: r => sig(r, 'EpDamage', ['attack@ep_damage_ratio']) && r.talents.bb['EpDamage.attack@ep_damage_ratio'] > 0,
     stageMultipliers: {'EpDamage.attack@ep_damage_ratio': value=>Number.isFinite(value)&&value>0},
@@ -1599,6 +1579,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
   ...PRTS_SOURCE_FEATURES,
   // Miner Guerrilla (chapter 16): a neutral route actor.
   ...MINER_GUERRILLA_FEATURES,
+  ...BROKEN_BLADE_FEATURES,
+  ...ASCALON_FEATURES,
+  ...SORROW_FEATURES,
   // Chapter 16's army soldiers that engage Miner Guerrillas.
   ...ARMY_FEATURES,
   ...RAMPAGING_BEAST_FEATURES,
@@ -1623,7 +1606,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily({
     nativeClaim: (p, nat) => nat?.HorizontalLineAttack ? null : awake.nativeClaim(p, nat),
     ability: r => isAma10(r) ? null : awake.ability,
     note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink'], r => isAma10(r) || isTwin(r)),
-}, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]));
+}, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]),
+  isAscalon, ASCALON_SHARED_FEATURES, [ASCALON]),
+  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
 export const ENEMY_FEATURE_PATTERNS = Object.freeze([

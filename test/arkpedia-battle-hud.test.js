@@ -57,3 +57,19 @@ test('stages without passive DP recovery do not animate a recovery meter', () =>
   assert.equal(battleHud(b, false).recoveryFraction, 0);
   assert.equal(battleHud(b, false).recoveryText, 'No recovery');
 });
+
+test('an enemy that leaves the field without dying or escaping still counts as resolved', () => {
+  // Native Scheduler._OnUnitDestroyed raises m_finishedEnemiesCnt for every destroyed enemy, whatever its finish
+  // reason; get_remainingEnemiesCnt is the total minus it. Kill credit (m_killedEnemiesCnt) stays reason-gated.
+  const b = battle();
+  b.flags.dpPerSec = 0;
+  let e = null;
+  for (let i = 0; i < 60 / b.dt && !e; i++) { b.step(); e = b.enemies.find(x => x.alive && x.counted); }
+  assert.ok(e, 'a counted enemy spawned');
+  b._remove(e, 'explode');
+  b._remove(e, 'explode'); // a repeated removal is not counted twice
+  assert.equal(b.killed, 0);
+  assert.equal(b.leakedCount, 0);
+  assert.equal(b.finishedEnemies, 1);
+  assert.equal(battleHud(b, true).enemies, `1/${b.total}`);
+});

@@ -78,6 +78,8 @@ export function enemyStealthed(e) {
 
 /** Can `attacker` (ally) target enemy `e` at all (ignoring range)? */
 export function canTargetEnemy(attacker, e, profile) {
+  // A projectile whose target died in its arrival frame reports target: null.
+  if (!e) return false;
   if (e.side === 'neutral') return false;
   if (e.profile?.friendly) return false;
   if (!e.alive || e.hidden || !e.deployed) return false;
@@ -125,10 +127,13 @@ export function enemyAttackRadius(e){
  * taunt; the Anti-Witchcraft bomb is "prioritized by both enemy and friendly units"): only those whose reviewed runtime
  * opts in with `profile.enemyTargetable` (the Mark of Epoch never does). Centre within `reach` of (x, y).
  */
-export function targetableNeutrals(b, e, x, y, reach) {
+export function targetableNeutrals(b, e, x, y, reach, { markedShot = false } = {}) {
   if (!b.neutralUnits?.length || !(reach > 0)) return [];
   const r2 = reach * reach + 1e-9;
+  // `profile.markedShotOnly`: only the reviewed marked-shot selectors (Patrol Captain, Ursus Raider — handbook "Can use
+  // long-ranged weapons to attack <Ursus Civilians>") may take the unit; ordinary enemy selectors never do.
   return b.neutralUnits.filter(u => u !== e && u.alive && !u.hidden && u.deployed !== false && u.profile?.enemyTargetable === true
+    && (markedShot || !u.profile.markedShotOnly)
     && !u.s.flags.untargetable && (u.x - x) ** 2 + (u.y - y) ** 2 <= r2);
 }
 
@@ -286,6 +291,14 @@ export function sortAllyTargets(enemy, cands) {
  * 仇恨值 order of two allies for an enemy (negative ⇒ `a` first): higher taunt level, then the latest deployed
  * (`aggroSeq`). The tie-break after an enemy's special priority (优先攻击防御力最高的… — PRTS 索敌: 特殊优先级 → 仇恨值).
  */
+/**
+ * Native hatred order among enemy-side units (Enemy.get_hatred: taunt level, minus the path left to the exit; FilterUtil
+ * HATRED_DES, `_postFilter` 4): the highest taunt, then the one closest to its exit, then the earliest created
+ * (instanceUid). Negative ⇒ `a` first.
+ */
+export const enemyHatredCmp = battle => (a, b) => (b.s.taunt || 0) - (a.s.taunt || 0)
+  || battle.remainingDistance(a) - battle.remainingDistance(b) || (a.spawnSeq ?? 0) - (b.spawnSeq ?? 0);
+
 export function aggroCmp(a, b, sameTauntPriority = null) {
   const ta = a.s.taunt || 0, tb = b.s.taunt || 0;
   if (ta !== tb) return tb - ta;

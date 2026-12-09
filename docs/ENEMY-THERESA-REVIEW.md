@@ -49,7 +49,14 @@ The runtime is the new `theresa` kind, attached through `talent:HpCounter`, whic
 - **Banish.** Every 55% of max HP she loses (35% on level one; damage after the cut), she casts C1_Skill_3. At its strike (1.43 s), every ground operator within 1.5 gets a cage on its tile.
 - **Downed operators.** A 0.3 s poll cages the tile of an operator at or below 0% HP, once per dip. Live operators rarely reach that, so this seldom fires.
 - **Weave Cocoon.** The first cast comes at 400 s. With cooldown 0, a new cast starts as soon as the last ends (C1_Skill_4, strike at 1.37 s).
-- **The spread.** Every cage spreads to its four neighbours. It cannot spread onto a pit, a special (start/end) tile, undeployable high ground, a cage or an obstacle.
+- **The spread.** Every cage spreads to its four neighbours. The rule is decoded from `EnemyLrtsiaSummonEnemyOnSurroundTiles::Execute` (GameAssembly 0x180e354b0). A neighbour is skipped when it is:
+  - outside the map or `tile_empty`;
+  - a pit (hole tile);
+  - high ground that is not deployable;
+  - flagged (`lrccon_flag` > 0 in the tile's blackboard);
+  - holding a `trap_001_crate`.
+- **The flag.** The level presets the flag on the start and end tiles, on the opening cage tiles and on (5,12) and (3,12) of 14-21. Every cage placed, by any route, sets its tile's flag to 1. Only the transport after a defeated cage clears it, so a tile that once held a cage never gets a new one unless that cage was knocked out. Obstacles do not stop the spread.
+- **Cage count.** `countLrccon` is a fresh count of the live cages. Under PRTS's list the spread stalled at 55 cages on 14-21 and Doom never came. With the decoded rule an unchallenged run reaches 59 at about 422 s (the native maximum is 61).
 - **Doom.** When at least 59 cages are on the field, she casts Doom and the player loses 100 Life Points at the end of the clip.
 
 ### Revives and the later forms
@@ -86,7 +93,7 @@ The library rebuild published exactly two more stages, 14-21 and 14-21 Adverse (
 
 ## Boundaries
 
-- **Spread tiles.** `EnemyLrtsiaSummonEnemyOnSurroundTiles` is compiled code. Which tiles a cage may spread to comes from PRTS's list. "Some special tiles" is read as the start and end tiles, and fence tiles are allowed.
+- **Spread tiles.** Decoded from the compiled ability (see The spread). The tile flags are read from the stage's tile blackboards when the battle starts (`b.tileBlackboards`).
 - **Rotation sense.** Counter-clockwise is taken in the battle's screen frame (rows grow downwards). With full rings the cut is the same either way; it only changes where a gap falls.
 - **Mote contact.** A collision is the mote's 0.2 plus the operator's collider (0.25). Operators on orthogonal neighbours touch the inner ring; diagonal ones do not.
 - **Doom timing.** It acts on cast event 4 (`_runActionOnEvent`), read as the end of its clip (2.03 s in form one, 2 s in form two).

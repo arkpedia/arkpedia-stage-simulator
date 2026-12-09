@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The stage simulator as plain files any static host or CDN can serve: no Node server. The battle already runs in the
+// browser (server/index.js only serves files), so the build:
+//  - bundles public/arkpedia/app.js with esbuild, code-split: what a stage loads lazily (the renderer, each stage
+//    device's runtime) stays a separate chunk. Hashed names, so hosts may cache code for good (dist/_headers);
+//  - resolves the server's URL aliases (/sim/, /shared/, /js/, /vendor/) and the generated /data.js stand-in
+//    (server/index.js DATA_SHIM_JS) at build time;
+//  - leaves data JSON outside the bundle, at the same /data/ paths, and copies only what the browser reads;
+//  - with --assets <template>, points pinned art at another host (data/arkpedia-asset-delivery.json), e.g.
+//    https://assets.arkpedia.net/{repository}/{commit}/{path}.
+// Usage: node tools/arkpedia/build-static.mjs [--out dist] [--assets <template>] [--no-minify] [--code-only]
+// Hosting note: the stage library alone is ~21,500 content-addressed files, over Cloudflare Pages' 20,000-file limit;
+// serve dist/ from R2 (or Workers static assets on a paid plan), which have no such limit.
+import { build } from 'esbuild';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const DATA = join(ROOT, 'data') + sep;
+/** URL prefixes server/index.js maps onto the checkout. */
+const ALIASES = { '/sim/': 'server/sim/', '/shared/': 'shared/', '/js/': 'public/js/', '/vendor/': 'public/vendor/' };
+/** Data the browser fetches by URL rather than imports (the imported files come from the bundle's metafile). */
+// (arkpedia-mvp.json is only operator-library.js's fallback for snapshot QA and older deployments: not shipped.)
+const FETCHED = ['arkpedia-library.json', 'arkpedia-stages.json', 'arkpedia-stage-art.json', 'arkpedia-operators.json',
+  'arkpedia-lappland-alter-prefabs.json', 'arkpedia-asset-delivery.json'];
+/** Loaded as classic scripts (app.js script()), not imported. */
+const SCRIPTS = ['pixi.min.js', 'pixi-spine.js'];
+
+async function dataShim() {
+  const source = await readFile(join(ROOT, 'server/index.js'), 'utf8'), m = source.match(/export const DATA_SHIM_JS = `([\s\S]*?)`;/);
+  if (!m) throw Error('server/index.js has no DATA_SHIM_JS');
+  return m[1];
+}
+
+const paths = shim => ({
+  name: 'arkpedia-paths',
+  setup(b) {
+    b.onResolve({ filter: /^\/(sim|shared|js|vendor)\// }, args => {
+      const prefix = Object.keys(ALIASES).find(p => args.path.startsWith(p));
+      return { path: join(ROOT, ALIASES[prefix], args.path.slice(prefix.length)) };
+    });
+    // The sim's content modules import server/data.js; in a browser that is the stand-in over /sim/simdata.js.
+    b.onResolve({ filter: /(^|\/)data\.js$/ }, args => {
+      const target = args.path === '/data.js' ? join(ROOT, 'server/data.js') : resolve(args.resolveDir, args.path);
+      return target === join(ROOT, 'server/data.js') ? { path: 'data.js', namespace: 'arkpedia-shim' } : undefined;
+    });
+    b.onLoad({ filter: /.*/, namespace: 'arkpedia-shim' }, () => ({ contents: shim, resolveDir: join(ROOT, 'server'), loader: 'js' }));
+    // server/sim/simdata.js imports its Node loader only under IS_NODE; anything else importing it is an error.
+    b.onResolve({ filter: /nodeData\.js$/i }, args => args.importer === join(ROOT, 'server/sim/simdata.js') ? { path: 'nodeData.js', namespace: 'arkpedia-node-only' }
+      : { errors: [{ text: `Node-only module in the browser bundle (from ${args.importer})` }] });
+    b.onLoad({ filter: /.*/, namespace: 'arkpedia-node-only' }, () => ({ contents: "throw Error('Node only');", loader: 'js' }));
+    // Data stays JSON at its own URL: smaller to parse than the same object as JS, and cached apart from code.
+    b.onResolve({ filter: /\.json$/ }, args => {
+      const target = resolve(args.resolveDir, args.path);
+      if (target.startsWith(DATA)) return { path: '/data/' + relative(DATA, target).split(sep).join('/'), external: true };
+    });
+  },
+});
+
+/** Builds the site into `out`. `codeOnly` stops after the bundle (tests); warnings fail the build. */
+export async function buildStatic({ out = join(ROOT, 'dist'), assets, minify = true, codeOnly = false, log = console.log } = {}) {
+const OUT = resolve(out), ASSETS = assets;
+const copyData = async file => {
+  await mkdir(dirname(join(OUT, 'data', file)), { recursive: true });
+  await cp(join(DATA, file), join(OUT, 'data', file));
+};
+await rm(OUT, { recursive: true, force: true });
+const result = await build({
+  entryPoints: [join(ROOT, 'public/arkpedia/app.js')], bundle: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
+  supported: { 'import-attributes': true }, outdir: join(OUT, 'arkpedia'), entryNames: '[name]-[hash]', chunkNames: 'chunks/[name]-[hash]',
+  minify, sourcemap: 'linked', metafile: true, logLevel: 'silent', plugins: [paths(await dataShim())],
+});
+// A warning here is a real defect (a duplicate object key silently drops the first definition).
+if (result.warnings.length) throw Error('Bundle warnings:' + result.warnings.map(w => `
+${w.location?.file}:${w.location?.line} ${w.text}`).join(''));
+const imported = new Set(Object.values(result.metafile.outputs).flatMap(o => o.imports).filter(i => i.external && i.path.startsWith('/data/')).map(i => i.path.slice(6)));
+if (codeOnly) return { result, imported, out: OUT };
+
+// The page, pointed at the hashed entry.
+const entry = Object.entries(result.metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('public/arkpedia/app.js'))[0];
+let html = await readFile(join(ROOT, 'public/arkpedia/index.html'), 'utf8');
+const tag = '<script type="module" src="/arkpedia/app.js"></script>';
+if (!html.includes(tag)) throw Error('index.html no longer loads /arkpedia/app.js');
+html = html.replace(tag, `<script type="module" src="/arkpedia/${relative(join(OUT, 'arkpedia'), resolve(entry)).split(sep).join('/')}"></script>`);
+await writeFile(join(OUT, 'arkpedia/index.html'), html);
+await writeFile(join(OUT, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/arkpedia/"><a href="/arkpedia/">Stage simulator</a>\n');
+for (const css of (await readdir(join(ROOT, 'public/arkpedia'))).filter(f => f.endsWith('.css'))) await cp(join(ROOT, 'public/arkpedia', css), join(OUT, 'arkpedia', css));
+await mkdir(join(OUT, 'vendor'), { recursive: true });
+for (const s of SCRIPTS) await cp(join(ROOT, 'public/vendor', s), join(OUT, 'vendor', s));
+
+// Data: every JSON the bundle imports, the fetched files, each stage's own file, and the content-addressed stage library.
+const stages = JSON.parse(await readFile(join(DATA, 'arkpedia-stages.json'), 'utf8'));
+const files = new Set([...imported, ...FETCHED, ...(stages.stages ?? stages).map(s => s.data).filter(Boolean)]);
+for (const file of files) await copyData(file);
+await cp(join(DATA, 'arkpedia-stage-library'), join(OUT, 'data/arkpedia-stage-library'), { recursive: true });
+if (ASSETS) {
+  if (!/^https:\/\/[^/]+\/.*\{repository\}.*\{commit\}.*\{path\}$/.test(ASSETS)) throw Error('--assets must be an https template with {repository}, {commit} and {path}');
+  const delivery = JSON.parse(await readFile(join(DATA, 'arkpedia-asset-delivery.json'), 'utf8'));
+  await writeFile(join(OUT, 'data/arkpedia-asset-delivery.json'), JSON.stringify({ ...delivery, template: ASSETS }, null, 2) + '\n');
+}
+
+// Cache rules in the _headers form Cloudflare Pages and Netlify read: hashed code and content-addressed stage objects
+// never change; everything else is checked on each visit.
+await writeFile(join(OUT, '_headers'), [
+  '/arkpedia/*', '  Cache-Control: no-cache',
+  '/arkpedia/chunks/*', '  Cache-Control: public, max-age=31536000, immutable',
+  '/data/*', '  Cache-Control: no-cache',
+  '/data/arkpedia-stage-library/objects/*', '  Cache-Control: public, max-age=31536000, immutable',
+  '/vendor/*', '  Cache-Control: public, max-age=86400', '',
+].join('\n'));
+const code = Object.entries(result.metafile.outputs).filter(([f]) => f.endsWith('.js'));
+log(`Built ${relative(ROOT, OUT)}: ${code.length} code files (${(code.reduce((a, [, o]) => a + o.bytes, 0) / 1e6).toFixed(1)} MB), ${files.size} data files + the stage library${ASSETS ? `; art from ${ASSETS}` : ''}`);
+return { result, imported, files, out: OUT };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+  await buildStatic({ out: resolve(ROOT, arg('--out') ?? 'dist'), assets: arg('--assets'), minify: !process.argv.includes('--no-minify'),
+    codeOnly: process.argv.includes('--code-only') });
+}

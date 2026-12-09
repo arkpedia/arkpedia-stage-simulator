@@ -93,5 +93,77 @@ for (const [stageId, count, cost, initSp] of [['10-4', 1, 120, 0], ['10-4_advers
     const until = b.time + 10; while (!b.finished && b.time < until) b.step();
     assert.ok(gun.sp >= Math.min(cost, initSp + b.time) - .1 && gun.sp <= cost, `${gun.sp} after ${b.time}`);
     assert.equal(b.chargeStageArtillery(1e4), true); assert.equal(gun.sp, cost);
+    // An interrupted Artificer link drains SP (its sp_reduce penalty is negative) without going below zero.
+    assert.equal(b.chargeStageArtillery(-15), true); assert.equal(gun.sp, cost - 15);
+    assert.equal(b.chargeStageArtillery(-1e4), true); assert.equal(gun.sp, 0);
+    assert.throws(() => b.chargeStageArtillery(NaN), /Invalid artillery charge/);
     assert.deepEqual(b.errors, []);
   });
+
+// trap_058_gunctrl is a BossHudTrap (boss-style SP bar) and its talent `1` keeps `gunctrl_mark` on the operator the next
+// shot takes; the HUD state carries both, and the shot lands on the marked operator.
+test('compiled 10-12: the HUD state and the marked target; the full gun shoots the marked operator for 3000 True', async () => {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = JSON.parse(JSON.stringify(await loader.load(manifest.stages.find(s => s.id === '10-12'))));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }] }, { seed: 1 });
+  b.life = 999; b.step(); b.getPlayer('arkpedia').dp = 99; b.setViewport?.('fullscreen-workspace');
+  b.after(1e6, () => {}, { holdsBattle: true });
+  let [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.name, hud.spCost, hud.markId, hud.shots], [ARTILLERY, 120, null, 0]);
+  let op = null;
+  for (let r = 0; r < b.regularMapSize.rows && !op; r++) for (let c = 0; c < b.regularMapSize.cols && !op; c++)
+    try { op = b.deployOperator('char_151_myrtle', r, c, 'UP'); } catch { /* next tile */ }
+  assert.ok(op);
+  op.base.maxHp = 1e5; op.markDirty(); op.hp = op.s.maxHp;
+  b.step();
+  [hud] = b.stageArtilleryHud();
+  assert.equal(hud.markId, op.id, 'the gun marks its next target at once');
+  const hits = [];
+  b.on('damaged', c => { if (c.dmg?.tags?.includes('artillery')) hits.push([c.target, c.amount, c.type, b.time]); });
+  while (b.time < 61 && !hits.length) b.step();
+  const mine = hits.filter(h => h[0] === op), others = hits.filter(h => h[0] !== op);
+  assert.equal(mine.length, 1, 'one shot on the marked operator');
+  assert.ok(others.every(h => h[0].side === 'enemy' && h[1] === 3000), 'enemies in the x-2 area are hit as well');
+  assert.deepEqual(mine[0].slice(0, 3), [op, 3000, 'true']);
+  [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.shots, hud.sp < 1, hud.markId], [1, true, op.id]);
+  assert.deepEqual(b.errors, []);
+});
+
+// In game a full gun with no operator deployed holds at full and fires the moment one is deployed.
+test('compiled 10-12: a full gun with no target holds its charge and fires at the first deployment', async () => {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = JSON.parse(JSON.stringify(await loader.load(manifest.stages.find(s => s.id === '10-12'))));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }] }, { seed: 1 });
+  b.life = 999; b.after(1e6, () => {}, { holdsBattle: true });
+  const hits = [];
+  b.on('damaged', c => { if (c.dmg?.tags?.includes('artillery')) hits.push(c); });
+  b.step(); b.getPlayer('arkpedia').dp = 99; b.setViewport?.('fullscreen-workspace');
+  const gun = b.mvpStageDevices.find(d => d.artillery);
+  gun.sp = gun.artillery.spCost - .5;
+  while (b.time < 3) b.step();
+  let [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.markId, hud.shots, hud.sp], [null, 0, hud.spCost], 'held at full with no target');
+  let op = null;
+  for (let r = 0; r < b.regularMapSize.rows && !op; r++) for (let c = 0; c < b.regularMapSize.cols && !op; c++)
+    try { op = b.deployOperator('char_151_myrtle', r, c, 'UP'); } catch { /* next tile */ }
+  assert.ok(op);
+  op.base.maxHp = 1e5; op.markDirty(); op.hp = op.s.maxHp;
+  b.step();
+  [hud] = b.stageArtilleryHud();
+  assert.deepEqual([hud.shots, hud.markId], [1, op.id], 'fires at the first deployment');
+  assert.ok(hits.some(c => c.target === op && c.amount === 3000));
+  assert.deepEqual(b.errors, []);
+});

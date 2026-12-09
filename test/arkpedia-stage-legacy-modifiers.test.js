@@ -51,6 +51,6 @@ test('legacy enemy weight additions use actual runtime weight without changing s
 test('legacy declarations reject malformed values and keep unknown stats blocked',()=>{
  const compile=(key,blackboard,professionMask=1023)=>compileStageRules({id:'fixture',battle:{dp_per_second:1,dp_recovery_interval_seconds:1}},
   {schemaVersion:1,stageId:'fixture',source:{commit:'a'.repeat(40),sha256:'b'.repeat(64)},runes:[{key,blackboard,professionMask,buildableMask:'ALL',difficultyMask:'ALL'}]});
- for(const[key,bb]of [['cbuff_attribute',[{key:'attack_speed',value:.5}]],['cbuff_initial_cost',[{key:'cost',value:1.5}]],
+ for(const[key,bb]of [['cbuff_attribute',[{key:'not_a_stat',value:.5}]],['cbuff_initial_cost',[{key:'cost',value:1.5}]],
   ['global_cost_recovery_mul',[{key:'scale',value:0}]],['ebuff_weight',[{key:'value',value:1.5}]]])assert.throws(()=>compile(key,bb),/Unsupported|Invalid/);
 });

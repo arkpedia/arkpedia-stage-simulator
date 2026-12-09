@@ -21,11 +21,15 @@ import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
+import { artilleryTiles } from '/shared/arkpedia/stage-device-geometry.js';
 const P = globalThis.PIXI;
 const tileRangeStripes = rangeStripes();
 // What a blast is, by the colour of its ring.
 const BLAST_COLORS = { default: 0xf08a3c, pulse: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const BLAST_SECONDS = 0.5;
+/** Lasting areas the battle reports with a `zone` fx (Blood Mist, pollution, burning ground, operator fields...). */
+const ZONE_COLORS = { bloodMist: 0xc0263a, pollution: 0x8e5bd6, lightOfGlory: 0xf2d24e, burningArea: 0xf06a2c, sandStorm: 0xd6b46a,
+  barrel: 0x9aa3a8, spores: 0x7fc46b, tinman: 0x7fd0ff, tinman1: 0x7fd0ff, default: 0xb08cf0 };
 const models = createAssets({
   loadSpine: async (entry) => {
     const asset = await P.Assets.load({
@@ -79,6 +83,11 @@ export class StageRenderer {
     this.candleStatus = document.createElement('div');
     this.candleStatus.className = 'stage-art-status heart-candle-status';
     host.append(this.candleStatus);
+    // The Londinium artillery is a BossHudTrap: a boss-style bar (name, SP slider) at the top of the field.
+    this.artilleryHud = document.createElement('div');
+    this.artilleryHud.className = 'artillery-hud';
+    this.artilleryHud.setAttribute('role', 'status');
+    host.append(this.artilleryHud);
     const sky = new THREE.HemisphereLight(0xcce2e4, 0x33454a, 2.2);
     // The gameplay plane is X/Y and height is Z, unlike Three's default Y-up.
     sky.position.set(0, 0, 1);
@@ -372,6 +381,13 @@ export class StageRenderer {
       // The Writing Knife (white) or a character card (black) while it is on its tile.
       for (const mark of ink.marks) polygon(mark.row, mark.col, mark.kind === 'knife' ? 0xffffff : 0x20242a, .6, 2, .28);
     }
+    // Nethersea Brand (arkpedia-stage-nethersea.js): deep teal on Brand tiles, brighter edge while a tile is still protected
+    // from spreading; dormant Brand tiles get a faint wash.
+    const brand = this.currentBattle?.stageNethersea;
+    for (const tile of brand?.tiles.values() ?? []) {
+      if (tile.mode === 1) polygon(tile.row, tile.col, 0x1f8a8a, .42, brand.protectedNow(tile) ? 2 : 1, .05);
+      else polygon(tile.row, tile.col, 0x3c6b73, .1, 0, .05);
+    }
     for (const tile of this.currentBattle?.stageReeds?.tiles.values() ?? []) {
       polygon(tile.row, tile.col, tile.mode === 1 ? 0xef6d38 : tile.mode === 2 ? 0x69b1c1 : 0x7b9a53,
         tile.mode === 1 ? .34 : .15, tile.mode === 1 ? 2 : 1, .06);
@@ -380,9 +396,12 @@ export class StageRenderer {
     const revenant = this.currentBattle?.stageRevenant;
     if (revenant?.rows) {
       const reach = revenant.beamReach;
+      // The reach is unbounded on its far side (±Infinity): draw only the map's columns.
+      const span = side => side ? [Math.max(0, side[0]), Math.min(geometry.cols - 1, side[1])] : [0, -1];
+      const [r0, r1] = span(reach.red), [g0, g1] = span(reach.gold);
       for (const row of revenant.rows) {
-        for (let col = reach.red?.[0]; col <= reach.red?.[1]; col++) polygon(row, col, 0xe5433a, .3, 0, .08);
-        for (let col = reach.gold?.[0]; col <= reach.gold?.[1]; col++) polygon(row, col, 0xf2c24e, .3, 0, .08);
+        for (let col = r0; col <= r1; col++) polygon(row, col, 0xe5433a, .3, 0, .08);
+        for (let col = g0; col <= g1; col++) polygon(row, col, 0xf2c24e, .3, 0, .08);
       }
       for (const gun of revenant.guns) if (gun.firing && this.currentBattle.time >= gun.firing.at)
         for (let col = 0; col < gun.col; col++) if (this.currentBattle.grid.inRect(gun.row, col)) polygon(gun.row, col, 0xe5433a, .2, 0, .2);
@@ -518,6 +537,44 @@ export class StageRenderer {
     }
     for (const [id, mark] of this.deviceViews) if (!live.has(id)) { mark.destroy(); this.deviceViews.delete(id); }
   }
+  /** The artillery HUD and the reticle over the operator its `gunctrl_mark` holds (the next shot's target). */
+  drawArtillery(battle) {
+    const guns = battle?.stageArtilleryHud?.() ?? [];
+    if (!this.artilleryMarks) {
+      this.artilleryMarks = new P.Graphics();
+      this.artilleryMarks.zIndex = 5000;
+      this.pixi.stage.addChild(this.artilleryMarks);
+    }
+    const g = this.artilleryMarks;
+    g.clear();
+    for (const gun of guns) {
+      const unit = gun.markId != null ? battle.units.find(u => u.id === gun.markId && u.alive) : null;
+      if (!unit) continue;
+      const p = this.projection.project(unit.x, unit.y, this.heightAt(Math.round(unit.y), Math.round(unit.x)));
+      const r = Math.max(10, p.s * 0.18), full = gun.sp / gun.spCost;
+      // Brighter and pulsing in the last moments before the shot.
+      const pulse = full > .9 ? .6 + .4 * Math.abs(Math.sin(battle.time * 8)) : .75;
+      g.lineStyle(2, 0xff3b30, pulse).drawCircle(p.x, p.y, r);
+      g.lineStyle(2, 0xff3b30, pulse).drawCircle(p.x, p.y, r * .45);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+        g.moveTo(p.x + dx * r * .6, p.y + dy * r * .6).lineTo(p.x + dx * r * 1.35, p.y + dy * r * 1.35);
+    }
+    const key = guns.map(gun => `${gun.id}:${Math.floor(gun.sp)}:${gun.markId}`).join('|');
+    if (key === this.artilleryHudKey) return;
+    this.artilleryHudKey = key;
+    this.artilleryHud.replaceChildren(...guns.map(gun => {
+      const row = document.createElement('div'), fill = document.createElement('span'), label = document.createElement('b'), note = document.createElement('small');
+      const left = Math.max(0, (gun.spCost - gun.sp) / gun.spPerSecond);
+      row.className = 'artillery-hud-row' + (gun.sp / gun.spCost >= .9 ? ' warning' : '');
+      label.textContent = gun.name ?? 'Secondary Defense Artillery';
+      fill.className = 'artillery-hud-fill';
+      fill.style.width = `${Math.max(0, Math.min(100, 100 * gun.sp / gun.spCost))}%`;
+      note.textContent = `${Math.floor(gun.sp)} / ${gun.spCost} SP · ${left < .05 ? (gun.markId == null ? 'ready · waiting for a target' : 'firing') : `fires in ${Math.ceil(left)} s`}`;
+      const bar = document.createElement('div'); bar.className = 'artillery-hud-bar'; bar.append(fill);
+      row.append(label, bar, note);
+      return row;
+    }));
+  }
   drawPreview() {
     const chosen = this.overlay.chosen,
       id = this.overlay.operator;
@@ -558,6 +615,7 @@ export class StageRenderer {
     }
     this.views.clear();
     this.blasts = [];
+    this.zones = [];
     this.deviceMarkers = [];
     for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
     this.deviceViews?.clear();
@@ -573,6 +631,7 @@ export class StageRenderer {
     for(const pass of nativePasses)if(pass.updateAfterActors!==true)pass.update(battle);
     this.deviceMarkers = tileDeviceMarkers(battle);
     this.drawDeviceMarkers();
+    this.drawArtillery(battle);
     this.drawSurface();
     this.drawPreview();
     this.onLayout?.();
@@ -665,6 +724,12 @@ export class StageRenderer {
         const w = Math.max(24, Math.min(96, point.s * 0.5)),
           y = point.y - view.actor.gaugeHeight * scale,
           x = point.x - w / 2;
+        if (u.mem?.enemySign) {
+          // mainline14_enemy_sign_effect (enemy_common_sign_01): a red marker over the listed enemies.
+          const sy = y - 12, sr = Math.max(6, Math.min(10, point.s * 0.08));
+          view.hp.lineStyle(1.5, 0x2a0a0a).beginFill(0xe0303a)
+            .drawPolygon([point.x - sr, sy - sr, point.x + sr, sy - sr, point.x, sy + sr * .4]).endFill().lineStyle(0);
+        }
         if (!u.mem?.regularHideHp) {
           view.hp
             .beginFill(0x10191d, 0.9)
@@ -676,7 +741,7 @@ export class StageRenderer {
             .endFill();
         }
         const skill = u.side === "ally" || u.mem?.regularModelFacing ? skillHud(skillSourceFor(u)?.skill) : null;
-        const ammo = u.side === 'enemy' ? u.mem?.enemyAmmo : null;
+        const ammo = u.side === 'enemy' ? u.mem?.enemyAmmo ?? u.mem?.hudPips : null;
         if (capture?.state === 'rebooting') {
           const fraction = Math.max(0, Math.min(1, (battle.time - capture.activeAt) / capture.spec.duration));
           view.hp.beginFill(0x263238, .95).drawRect(x, y + 7, w, 4).endFill();
@@ -687,6 +752,16 @@ export class StageRenderer {
           for (let i = 0; i < ammo.max; i++) view.hp
             .beginFill(i < ammo.current ? 0xffb454 : 0x263238, .95)
             .drawRect(x + i * (width + gap), y + 7, width, 4).endFill();
+        }
+        const ident = u.side === 'enemy' ? u.mem?.identityGauge : null;
+        if (ident) {
+          // Chapter-12 identification: two halves, phase one then phase two.
+          const half = (w - 2) / 2;
+          for (let i = 0; i < 2; i++) {
+            const f = i + 1 < ident.phase ? 1 : i + 1 === ident.phase ? ident.fraction : 0;
+            view.hp.beginFill(0x263238, .95).drawRect(x + i * (half + 2), y + 7, half, 4).endFill();
+            if (f > 0) view.hp.beginFill(0x7fc8ff).drawRect(x + i * (half + 2), y + 7, half * f, 4).endFill();
+          }
         }
         if (skill) {
           // The green SP gauge sits immediately below HP; orange counts down an active skill.
@@ -769,6 +844,12 @@ export class StageRenderer {
         // off): without it the damage lands with nothing on the board to explain it.
         if (ev[0] === "fx" && ev[1] === "explode")
           (this.blasts ??= []).push({ x: ev[2], y: ev[3], r: ev[4]?.r ?? 1, color: BLAST_COLORS[ev[4]?.kind] ?? BLAST_COLORS.default, age: 0 });
+        // A lasting area: drawn on the ground for its whole life (`dur` / `duration` battle seconds).
+        if (ev[0] === "fx" && ev[1] === "zone") {
+          const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
+          if (life > 0 && r > 0) (this.zones ??= []).push({ x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: battle.time, end: battle.time + life,
+            color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default });
+        }
         if (ev[0] !== "atk") continue;
         const v = this.views.get(ev[1]);
         const u = battle.units.find((u) => u.id === ev[1]),
@@ -804,6 +885,91 @@ export class StageRenderer {
         .drawPolygon(points.flatMap(p => [p.x, p.y])).endFill();
       this.fx.lineStyle(2, 0xd8a079, .9).moveTo(points[0].x, points[0].y).lineTo(points[2].x, points[2].y)
         .moveTo(points[1].x, points[1].y).lineTo(points[3].x, points[3].y).lineStyle(0);
+    }
+    // Lasting areas: a filled disc with an outline, fading out over its last second.
+    this.zones = (this.zones ?? []).filter(z => battle && battle.time < z.end && battle.time + 1e-6 >= z.start - 1e-6);
+    for (const z of this.zones) {
+      const fade = Math.min(1, (z.end - battle.time) / 1), h = this.heightAt(Math.round(z.y), Math.round(z.x)) + 0.02;
+      const ring = Array.from({ length: 36 }, (_, i) => {
+        const angle = i / 36 * Math.PI * 2;
+        return this.projection.project(z.x + Math.cos(angle) * z.r, z.y + Math.sin(angle) * z.r, h);
+      });
+      this.fx.lineStyle(2, z.color, .7 * fade).beginFill(z.color, .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+    }
+    // Londinium artillery: the 21 tiles (range x-2, a 5x5 without its corners) the next shot hits, centred on the tile of
+    // the operator its mark holds. The shot takes the target's tile when it fires, so the area follows the target.
+    // Fills in as the gun charges and pulses in the last 10%.
+    const field = this.data.stage.geometry;
+    for (const gun of battle?.stageArtilleryHud?.() ?? []) {
+      const unit = gun.markId != null ? battle.units.find(u => u.id === gun.markId && u.alive) : null;
+      if (!unit) continue;
+      const row = Math.round(unit.y), col = Math.round(unit.x), charge = Math.max(0, Math.min(1, gun.sp / gun.spCost));
+      const pulse = charge >= .9 ? .65 + .35 * Math.abs(Math.sin(battle.time * 8)) : 1;
+      const tiles = artilleryTiles(row, col).filter(([r, c]) => r >= 0 && c >= 0 && r < field.rows && c < field.cols);
+      for (const [r, c] of tiles) {
+        const h = this.heightAt(r, c) + .018, corner = (x, y) => this.projection.project(c + x, r + y, h);
+        const pts = [corner(-.5, -.5), corner(.5, -.5), corner(.5, .5), corner(-.5, .5)];
+        const centre = r === row && c === col;
+        this.fx.lineStyle(1, 0xff6b5e, .35 * pulse).beginFill(0xff3b30, ((centre ? .2 : .1) + .25 * charge) * pulse)
+          .drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill();
+      }
+      this.fx.lineStyle(3, 0xff3b30, (.55 + .45 * charge) * pulse);
+      for (const edge of regionEdges(tiles.map(([r, c]) => r * 21 + c), field.rows, field.cols)) {
+        const h = this.heightAt(edge.row, edge.col) + .02;
+        const a = this.projection.project(...edge.a, h), b = this.projection.project(...edge.b, h);
+        this.fx.moveTo(a.x, a.y).lineTo(b.x, b.y);
+      }
+      this.fx.lineStyle(0);
+    }
+    // Tiles an effect has closed to deployment for now (Steam Knight seals, Frost Nova's and Winter's Scar's ice,
+    // the Mandragora's Gaze): a grey-blue cross, unless a device body stands there.
+    const sealed = new Set([...(battle?.noDeployTiles ?? []), ...(battle?.mandragoraSeals ?? []).map(t => `${t.row},${t.col}`)]);
+    for (const key of sealed) {
+      const [row, col] = key.split(',').map(Number);
+      if (!battle.grid?.inRect?.(row, col) || battle.units.some(u => u.alive && u.kind === 'device' && Math.round(u.y) === row && Math.round(u.x) === col)) continue;
+      const h = this.heightAt(row, col) + .02, corner = (x, y) => this.projection.project(col + x, row + y, h);
+      const pts = [corner(-.4, -.4), corner(.4, -.4), corner(.4, .4), corner(-.4, .4)];
+      this.fx.lineStyle(2, 0x8fb4c9, .85).beginFill(0x2a3a44, .35).drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill();
+      this.fx.moveTo(pts[0].x, pts[0].y).lineTo(pts[2].x, pts[2].y).moveTo(pts[1].x, pts[1].y).lineTo(pts[3].x, pts[3].y).lineStyle(0);
+    }
+    // Yurodstvo's Domain (16-16, H16-4): tiles where ally units lose 70 ASPD; a violet square.
+    for (const key of battle?.stageDomainTiles ?? []) {
+      const [row, col] = key.split(',').map(Number);
+      if (!battle.grid?.inRect?.(row, col)) continue;
+      const h = this.heightAt(row, col) + .02, corner = (x, y) => this.projection.project(col + x, row + y, h);
+      const pts = [corner(-.47, -.47), corner(.47, -.47), corner(.47, .47), corner(-.47, .47)];
+      this.fx.lineStyle(2, 0xb07cff, .9).beginFill(0x6a3fb0, .3).drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+    }
+    // Mimic Machine (15-20, H15-4): Heavy Ion orbs (their shrinking collider; the burst radius once triggered) and the
+    // rays it fires through its nodes while airborne.
+    for (const e of battle?.enemies ?? []) for (const a of e.alive ? e.mem?.ab?.list ?? [] : []) {
+      for (const o of Array.isArray(a.orbs) ? a.orbs : []) {
+        const h = this.heightAt(Math.round(o.y), Math.round(o.x)) + .45, c = this.projection.project(o.x, o.y, h);
+        const ring = (r, color, alpha, fill) => {
+          const pts = Array.from({ length: 24 }, (_, i) => this.projection.project(o.x + Math.cos(i / 24 * Math.PI * 2) * r, o.y + Math.sin(i / 24 * Math.PI * 2) * r, h - .43));
+          this.fx.lineStyle(2, color, alpha).beginFill(color, fill).drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+        };
+        if (o.fuse != null) ring(o.radius, 0xb08cf0, .9, .18); else ring(o.hit, 0xb08cf0, .55, .06);
+        this.fx.beginFill(0xd9c8ff, .95).drawCircle(c.x, c.y, Math.max(4, c.s * .06)).endFill();
+      }
+      if (a.fly && typeof a.fly === 'object' && 'threshold' in a.fly) {
+        // Held in the air by the hand: a cyan ring on the ground under it and a tether up to the hand.
+        const g = this.heightAt(Math.round(e.y), Math.round(e.x)) + .02;
+        const pts = Array.from({ length: 24 }, (_, i) => this.projection.project(e.x + Math.cos(i / 24 * Math.PI * 2) * .45, e.y + Math.sin(i / 24 * Math.PI * 2) * .45, g));
+        this.fx.lineStyle(2, 0x6fe3ff, .9).beginFill(0x6fe3ff, .12).drawPolygon(pts.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+        const hand = battle.stagePrts?.hand;
+        if (hand?.alive) {
+          const p1 = this.projection.project(e.x, e.y, g + .6), p2 = this.projection.project(hand.x, hand.y, this.heightAt(Math.round(hand.y), Math.round(hand.x)) + .6);
+          this.fx.lineStyle(2, 0x6fe3ff, .6).moveTo(p1.x, p1.y).lineTo(p2.x, p2.y).lineStyle(0);
+        }
+      }
+      for (const s of a.raySegments ?? []) {
+        if (battle.time - s.at > .2) continue;
+        const h = this.heightAt(Math.round(s.y1), Math.round(s.x1)) + .3;
+        const p1 = this.projection.project(s.x1, s.y1, h), p2 = this.projection.project(s.x2, s.y2, h);
+        this.fx.lineStyle(Math.max(3, p1.s * s.width * .5), 0xb08cf0, .25).moveTo(p1.x, p1.y).lineTo(p2.x, p2.y)
+          .lineStyle(2, 0xe6dcff, .9).moveTo(p1.x, p1.y).lineTo(p2.x, p2.y).lineStyle(0);
+      }
     }
     // Blasts: a ring that opens over the area and fades in half a second of battle time.
     this.blasts = (this.blasts ?? []).filter(blast => (blast.age += dt) < BLAST_SECONDS);

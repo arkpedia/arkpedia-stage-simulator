@@ -274,6 +274,12 @@ a {
 .dp-recovery span { display: block; width: 100%; height: 100%; background: #fff; transform-origin: left; }
 .dp-rate { display: block; font-size: 10px; line-height: 1.6; text-align: right; color: #dce2e6; }
 .deployment-limit { padding: 5px 8px; background: #202326bc; color: #fff; font-size: 13px; min-width: 12ch; text-align: right; }
+.blood-debt { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 74px); left: 50%; transform: translateX(-50%); width: min(360px, 60vw); display: flex; flex-direction: column; gap: 3px; padding: 4px 10px 6px; background: #1c2027c4; color: #f0c9c3; font-size: 13px; text-align: center; }
+.blood-debt-bar { display: block; height: 6px; background: #ffffff22; overflow: hidden; }
+.blood-debt-bar span { display: block; height: 100%; background: #b3261e; transform-origin: left; transform: scaleX(0); }
+.blood-debt.warning .blood-debt-bar span { background: #e5433a; }
+.blood-debt.active { color: #fff; background: #6e1410d9; font-weight: 600; }
+.blood-debt.active .blood-debt-bar span { background: #f2c24e; }
 .fever-reading { padding: 5px 8px; background: #202326bc; color: #f2b8dd; font-size: 13px; min-width: 12ch; text-align: right; }
 .fever-reading.full { color: #fff; background: #8a2c6bcc; }
 .fever-reading.active { color: #fff; background: #b8338fe0; font-weight: 600; }
@@ -515,6 +521,14 @@ footer {
   #settings { width: 44px; height: 44px; font-size: 31px; }
   .battle-controls button { width: 54px; height: 44px; min-height: 44px; font-size: 26px; }
   .battle-status-plate { top: 7px; }
+  .blood-debt { top: 64px; width: min(280px, 70vw); font-size: 11px; }
+  /* The artillery bar: one line of text over a thin bar, so it hides as little of the field as it can. */
+  .artillery-hud { top: 58px; gap: 3px; }
+  .artillery-hud-row { min-width: 0; width: min(240px, 46vw); padding: 3px 8px 4px; font-size: 10px; gap: 2px;
+    grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; }
+  .artillery-hud-row .artillery-hud-bar { grid-column: 1 / -1; grid-row: 2; height: 4px; }
+  .artillery-hud-row b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .artillery-hud-row small { white-space: nowrap; text-align: right; }
   .battle-reading { gap: 7px; padding: 0 12px; }
   .battle-reading img { width: 25px; height: 25px; }
   .battle-reading strong { font-size: 25px; }
@@ -613,6 +627,25 @@ footer {
 .brief-title h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.12; color: var(--ink); }
 .brief-title h1 span { color: var(--accent); margin-right: 5px; }
 .brief-title .prepare-actions { flex-shrink: 0; margin: 0; }
+/* Normal / Challenge / Adverse / Strategic Simulation: the stage's modes, like the toggle on the game's stage page. */
+.stage-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.stage-mode { font: 600 12px/1 ui-monospace, monospace; letter-spacing: .04em; padding: 7px 11px; border: 1px solid var(--hairline);
+  border-radius: 4px; color: var(--muted); background: var(--control); text-decoration: none; }
+a.stage-mode:hover, a.stage-mode:focus-visible { color: var(--ink); border-color: var(--accent); }
+.stage-mode[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.stage-mode.unavailable { opacity: .45; cursor: not-allowed; }
+/* Strategic Simulation: the stage's condition and its optional conditions, at most one per level. */
+.strategic { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--control); }
+.strategic-condition { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+.strategic-condition b { color: var(--ink); margin-right: 6px; }
+.strategic-level { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 6px 0; }
+.strategic-level-name { flex: 0 0 38px; align-self: center; font: 600 12px/1 ui-monospace, monospace; color: var(--muted); }
+.strategic-option { flex: 1 1 220px; font-size: 12px; line-height: 1.35; padding: 7px 10px; border: 1px solid var(--hairline); border-radius: 4px;
+  color: var(--text); background: var(--bg); text-decoration: none; }
+a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); border-color: var(--accent); }
+.strategic-option[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.strategic-option.unavailable { opacity: .45; cursor: not-allowed; }
+.strategic .help { margin: 6px 0 0; }
 #start { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; }
 .mission-description { font-size: 13px; line-height: 1.55; color: var(--text); margin: 12px 0; }
 .operation-facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; color: var(--muted); font-size: 12px; }
@@ -678,3 +711,14 @@ footer {
 .operator-details { position: relative; background: #1e3139; color: white; border-color: #73858c; font-size: 12px; padding: 4px 8px; min-height: 32px; }
 .status-note:empty { display: none; }
 .battle-board:has(.command[data-alive="false"]:not(.expanded)) .status-note { left: 12px; max-width: 44%; }
+
+/* Londinium artillery (BossHudTrap): boss-style SP bars at the top of the field. */
+.artillery-hud { position:absolute; top:86px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; pointer-events:none; z-index:5; }
+.artillery-hud:empty { display:none; }
+.artillery-hud-row { min-width:260px; padding:6px 10px; background:#10191de6; border:1px solid #e5574a66; border-radius:4px; color:#f2e6e4; font-size:12px; display:grid; gap:4px; }
+.artillery-hud-row b { font-weight:600; letter-spacing:.02em; }
+.artillery-hud-bar { height:6px; background:#263238; border-radius:3px; overflow:hidden; }
+.artillery-hud-fill { display:block; height:100%; background:#e5574a; transition:width .2s linear; }
+.artillery-hud-row small { color:#c9b3af; }
+.artillery-hud-row.warning { border-color:#ff3b30; animation:artillery-warn .5s ease-in-out infinite alternate; }
+@keyframes artillery-warn { from { box-shadow:0 0 0 #ff3b3000; } to { box-shadow:0 0 12px #ff3b30aa; } }

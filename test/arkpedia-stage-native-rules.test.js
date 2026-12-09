@@ -16,14 +16,15 @@ test('original stage-rule components retain their canonical hashes and narrow co
     ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonical(v[k])])) : v;
   for (const row of Object.values(evidence.prefabs).flatMap(p => p.components))
     assert.equal(createHash('sha256').update(JSON.stringify(canonical(row.data))).digest('hex'), row.sha256);
-  for (const key of ['silenceimmue', 'invisible', 'common_char_melee_built', 'deploy_damage', 'apply_elemental_damage']) assert.equal(nativeStageRuleReviewed(key), true, key);
+  for (const key of ['silenceimmue', 'invisible', 'common_char_melee_built', 'character_not_withdrawable', 'deploy_damage', 'apply_elemental_damage']) assert.equal(nativeStageRuleReviewed(key), true, key);
   const changed = structuredClone(evidence);
   changed.prefabs.silenceimmue.components[0].data._buffs[0].attributes.abnormalImmunes = [8];
   changed.prefabs.invisible.components.find(c => '_restoreDelay' in c.data).data._restoreDelay = 0;
   changed.templates.common_char_melee_built.eventToActions.ON_BUFF_START[0]._conditionNode._heightType = 'HIGHLAND';
+  changed.prefabs.character_not_withdrawable.components[0].data._buffs[0].attributes.abnormalFlags = [26];
   changed.templates.deploy_damage.eventToActions.ON_OWNER_POST_BORN[0]._skipModifierEvent = true;
   changed.templates['apply_elemental_damage[enemy]'].eventToActions.ON_OUTPUT_DAMAGE[0]._baseOnHostAtk = true;
-  for (const key of ['silenceimmue', 'invisible', 'common_char_melee_built', 'deploy_damage', 'apply_elemental_damage', 'unknown']) assert.equal(nativeStageRuleReviewed(key, changed), false, key);
+  for (const key of ['silenceimmue', 'invisible', 'common_char_melee_built', 'character_not_withdrawable', 'deploy_damage', 'apply_elemental_damage', 'unknown']) assert.equal(nativeStageRuleReviewed(key, changed), false, key);
 });
 test('BW-7 Silence immunity is stage-local and rejects Silence while leaving unrelated statuses valid', async () => {
   const id = 'enemy_1067_snslime', plan = await planStage(context, 'bw-7_challenge_mode');
@@ -67,6 +68,21 @@ test('melee-built native rule logs real melee ground births without changing pla
   b.emit('deploy', { unit: u, move: true }); b.emit('deploy', { unit: u, moveLikeRespawn: true });
   assert.equal(b.stageExtraBattleInfo.melee_built, 1);
   b.emit('deploy', { unit: u }); assert.equal(b.stageExtraBattleInfo.melee_built, 2);
+  assert.deepEqual(b.errors, []);
+});
+test('15-19 not-withdrawable rule marks every ally-side birth NOT_WITHDRAWABLE and leaves enemies alone', () => {
+  const op = chessRec({ id: 'stay_op' });
+  const h = makeBattle({ content: 'none', autoFinish: false, defs: { chess: { [op.chessId]: op } },
+    units: [{ chessId: op.chessId, row: 9, col: 6 }],
+    setup: b => installNativeStageRules(b, { environmentBuffs: ['character_not_withdrawable'] }) });
+  h.b.start(); const b = h.b, u = b.allyUnits.find(u => u.defId === op.chessId);
+  assert.equal(u.s.flags.noRetreat, true);
+  b.emit('deploy', { unit: u, move: true });
+  assert.equal(u.buffs.filter(x => x.key === 'char_not_withdrawable').length, 1);
+  const receipt = { schemaVersion: 1, stageId: 'fixture', source: { commit: 'a'.repeat(40), sha256: 'b'.repeat(64) } };
+  const rules = compileStageRules({ id: 'fixture' }, { ...receipt, runes: [{ key: 'env_gbuff_new', difficultyMask: 'ALL', professionMask: 1023,
+    buildableMask: 'ALL', blackboard: [{ key: 'key', value: 0, valueStr: 'character_not_withdrawable' }] }] });
+  assert.deepEqual(rules.environmentBuffs, ['character_not_withdrawable']);
   assert.deepEqual(b.errors, []);
 });
 test('unknown ability/environment IDs and duplicate targets are blocked before compilation', () => {

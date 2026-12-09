@@ -11,9 +11,13 @@ export function wallbreaker(p) {
   return {
     ...shot,
     spawn(b, e, a) {
-      // Its Trigger selector (_postFilter 48) prefers units on Yumen Catastrophe Defenses, which are stage devices.
+      // Its Trigger selector's _postFilter 48 is TILE_HEIGHT_DES (FilterUtil._Filter_TileHeightDes 0x180772fa0): the unit
+      // on the highest tile first, then hatred. Yumen Catastrophe Defenses are stage devices whose tile height is not
+      // known, so device stages are refused; elsewhere high ground comes before low ground.
       if (stageHasDevices(b)) throw Error('Wallbreaker defense priority (_postFilter 48) is not implemented on device stages');
       shot.spawn(b, e, a);
+      const high = u => b.grid.tile(Math.round(u.y), Math.round(u.x))?.height === 'HIGH' ? 1 : 0;
+      e.profile.targetPriority = (x, y) => high(y) - high(x);
     },
   };
 }

@@ -87,7 +87,7 @@ export function revenantFirstNative(r, n) {
     && gun[1]._buff.buffKey === 'trap_lrlgun[syncAtk]' && gun[1]._buff.attributes.attributeModifiers[0].attributeType === 'ATK'
     && types(core?.ON_BUFF_TRIGGER) === 'FilterByTargetHp,FinishBuffsById,CreateBuff,FinishBuffsById,MoveNextLevelBranch,AlwaysNext,FinishBuff'
     && core.ON_BUFF_TRIGGER[0]._condType === 'LE' && core.ON_BUFF_TRIGGER[1]._buffKey === 'enemy_lrking[coreCount][stack]'
-    && same(core.ON_BUFF_TRIGGER[2]._buff.attributes?.abnormalFlags, ['INVINCIBLE']) && core.ON_BUFF_TRIGGER[4]._maxValidEnemyCount === -1
+    && same(core.ON_BUFF_TRIGGER[2]._buff.attributes?.abnormalFlags, ['INVINCIBLE']) && core.ON_BUFF_TRIGGER[4]._maxValidEnemyCount === -1 && core.ON_BUFF_TRIGGER[4]._isLoop === false
     && type(ctrl) === 'IfElse' && same(ctrl._conditionNode?._buffKeys, ['enemy_lrking[coreCount][stack]'])
     && types(changed) === 'CalculateBlackboardValueViaParams,CreateBuffUseAbilitySelector,AssignBuffBlackboard,SwitchMode,CreateBuffUseAbilitySelector,IfElse'
     && changed[1]._buff.templateKey === 'enemy_lrking[switchmode]' && changed[5]._succeedNodes[0]._buff.durationKey === 'second_interval'
