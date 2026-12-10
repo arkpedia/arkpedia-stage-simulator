@@ -99,10 +99,10 @@ export function offenderRush(p) {
     },
     tick(b, e, a, dt) {
       if (!e.alive) return;
-      // Rush: an operator entering the 0.3 circle gets the buff; its start strikes while the Offender moves by itself
+      // Rush: any operator (target motion 3: ground and air) entering the 0.3 circle gets the buff; its start strikes while the Offender moves by itself
       // and the operator stands on low ground. Leaving removes it, so a new entry strikes again.
       const now = new Set(b.alliesInRadius(e.x, e.y, p.rush.radius + ALLY_COLLIDER_RADIUS)
-        .filter(u => u.alive && u.deployed !== false && !u.hidden && !u.isFlying));
+        .filter(u => u.alive && u.deployed !== false && !u.hidden));
       for (const u of now) {
         if (a.inside.has(u)) continue;
         if (movingBySelf(e) && b.grid.tile(u.tileR, u.tileC)?.height === 'LOW') { a.rushes += 1; packets(b, e, u, p.rush, 'offenderRush'); }

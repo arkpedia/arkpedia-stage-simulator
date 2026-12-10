@@ -27,7 +27,7 @@
 
 ## Offender
 
-- **Attack:** an ordinary Physical melee (Attack, 2 s, OnAttack at 1.067 s). Block volume 3: only operators with Block 3 or more stop it.
+- **Attack:** an ordinary Physical melee (Attack, 2 s, OnAttack at 1.067 s). Its root `_blockVolume` is 3, so it takes up three of its blocker's Block slots: only an operator with three free slots stops it.
 - **Rush:** every operator whose body enters its 0.3 circle gets `enemy_cbrush_t_rush`, removed when the operator leaves. At its start, if the Offender moves by itself and the operator stands on low ground, two Physical packets:
   - `rush_damage` × ATK (0.4; 0.5 for `_2`);
   - DamageViaAttr: MOVE_SPEED × `atk_scale` (800; 1000 for `_2`). The disassembly of `Nodes+DamageViaAttr.Execute` shows that `_getAttrFromTarget` reads the entity named by the node's `_sourceType`, so this is the Offender's own current Movement Speed.
@@ -40,5 +40,5 @@
 - The disabling flags for the Arc Commando's mode buffs are taken as Stun (including Freeze, Sleep and Levitate in the simulator's stun flag), Silence and Levitate. Ground Bind (`isGroundBoundable`) is not modelled.
 - `[a]`'s UNMOVABLE check is not modelled; only Stun clears the trigger.
 - The Takeoff clip uses the FROM_ATTACK_SPEED rule with `_maxAnimScale` 1: it lasts min(clip, attack interval).
-- The Offender's Rush selects ground operators only (target motion 3, category 1, then the LOWLAND check).
+- The Offender's Rush selector takes target motion 3 (ground and air) and category 1, then keeps operators standing on LOWLAND.
 - The rush and DamageViaAttr packets are not attacks (no on-attack effects). The speed packet gives no SP (`_ignoreForSp`).

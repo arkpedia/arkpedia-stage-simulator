@@ -15,7 +15,7 @@
 //   0.5 s stun and ends (back to WALK), the switch ends (back to mode 0). The passive has ended, so it never flies again.
 //
 // 'Offender' (enemy_1330_cbrush[_2]): a melee machine (block volume 3).
-// - Rush: every ground operator whose body enters the 0.3 circle gets enemy_cbrush_t_rush (removed when it leaves).
+// - Rush: every operator (target motion 3) whose body enters the 0.3 circle gets enemy_cbrush_t_rush (removed when it leaves).
 //   At its start, if the Offender moves by itself and the operator stands on LOWLAND: Physical rush_damage x ATK, and
 //   Physical DamageViaAttr = the Offender's own MOVE_SPEED x atk_scale (_getAttrFromTarget picks the node's
 //   _sourceType entity: disassembled, Nodes+DamageViaAttr.Execute).

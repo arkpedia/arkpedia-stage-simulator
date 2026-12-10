@@ -95,13 +95,17 @@ test('Offender strikes an operator it passes on low ground, and its first hit af
     assert.ok(speedPacket.speed > 0 && Math.abs(speedPacket.amount - speedPacket.speed * 800) < 1e-9, 'its own MOVE_SPEED x 800');
     assert.equal(e.blockedBy ?? null, null);
   }
-  // A Defender with Block 3 stops it: only its first attack carries the bonus.
+  // A Defender with all three Block slots free stops it: only its first attack carries the bonus.
   {
     const { b, packets } = await battle('cw-5', ['char_122_beagle']);
     let e; while (!e) { b.step(); e = first(b, 'enemy_1330_cbrush'); }
     const u = b.deployOperator('char_122_beagle', 5, 3, 'DOWN');
     assert.ok(u && u.s.blockCnt >= 3, 'Beagle deploys with Block 3');
-    while (!e.blockedBy && b.time < 200) b.step();
+    // Block volume 3: Beagle must have all three slots free, so other enemies reaching her are cleared.
+    while (!e.blockedBy && b.time < 200) {
+      for (const x of u.blocking.slice()) if (x !== e) b.dealDamage(null, x, { amount: 1e9, type: 'true' });
+      b.step();
+    }
     assert.equal(e.blockedBy, u);
     const end = b.time + 12;
     while (b.time < end && e.alive && u.alive) b.step();
