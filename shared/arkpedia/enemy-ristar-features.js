@@ -81,6 +81,67 @@ function prefabReviewed(n) {
 let reviewed;
 function nativeReviewed() { return reviewed ??= prefabReviewed(source); }
 
+// 'Crossroads' (enemy_1331_cbsisy[_2]) against the Debris, from the pinned enemy_1331_cbsisy prefab (both variants
+// share the tree: enemy-crossroads-features.js pins their closures as identical). PhysicsRange shapes are trigger
+// BoxCollider2D components in map axes (x = column, y = row); they meet the Debris's own 0.4 trigger circle.
+// - AntiRistar (aura on the Debris): `enemy_cbsisy_block_gractrl` (overrideKey gractrl_block, holds the gravity fall)
+//   and `enemy_cbsisy_move_ristar` every 0.01 s: direction from the Crossroads to the Debris (RistarRecordDirection,
+//   aura), and with a rail next to it that way RistarMove there (no start buff). Range: a 0.3 x 2.0 and a 1.5 x 0.3 box.
+// - RistarSpeedDown (aura): MOVE_SPEED MULTIPLIER -0.7 (overrideKey gractrl_block) inside a 0.3 x 0.3 box 1.05 above or
+//   below.
+// - AttackTriggerForRistar: every 0.1 s CloseAttackForRistar on its next OnAttack event: one Debris inside the
+//   AntiRistar cross (hit range ignored), Arts, ATK x 1.
+// - FourDirAttackForRistar (with the 1 s AttackTrigger cast): four projectile_enemy_cbsisy_2 lasers (speed 6, life 0.2,
+//   radius 0.2) that hit only a Debris, Arts, ATK x 1.
+// A Crossroads hit on the Debris (enemy_ristar_hit_counter, source with enemy_cbsisy_t): the count is zeroed, and with a
+// rail next to it in the recorded direction (away from the Crossroads; a laser's flight) RistarMove there plus the
+// start buff; it never adds a hit.
+export const CROSSROADS_RISTAR = Object.freeze({
+  body: .4, cross: [[.15, 1], [.75, .15]], slowBoxes: [[0, 1.05], [0, -1.05]], slowHalf: .15, slow: -.7,
+  pushInterval: .01, closeInterval: .1, closeScale: 1, laserScale: 1, laserRadius: .2,
+});
+function crossroadsReviewed(n) {
+  const C = new Map((n.prefabs?.enemy_1331_cbsisy?.components ?? []).map(c => [c.pathId, c.data]));
+  const R = new Map((n.prefabs?.[RISTAR]?.components ?? []).map(c => [c.pathId, c.data]));
+  const T = k => n.templates?.[k]?.eventToActions;
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const box = (id, w, h, y = 0) => { const d = C.get(id); return d?.m_IsTrigger === true && near(d.m_Size?.x, w) && near(d.m_Size?.y, h) && near(d.m_Offset?.x, 0) && near(d.m_Offset?.y, y); };
+  const validator = id => C.get(id)?._targetId === RISTAR && C.get(id)._targetOptions?.targetSide === 1 && C.get(id)._targetOptions.targetMotion === 3;
+  const buffs = id => (C.get(id)?._buffs ?? []).map(b => [b.buffKey, b.templateKey, b.overrideKey, Math.round(b.triggerInterval * 1000) / 1000,
+    (b.attributes?.attributeModifiers ?? []).map(m => [m.attributeType, m.formulaItem, Math.round(m.value * 1e6) / 1e6, m.loadFromBlackboard])]);
+  const aura = C.get('-2779664539215401811'), slow = C.get('-7555044745922220883'), close = C.get('1761137557717380269');
+  const sel = C.get('-4192610357552681811'), laser = C.get('5449010322126466221');
+  const fall = (n.prefabs?.sktok_gractrl?.components ?? []).flatMap(c => c.data._buffs ?? []).find(b => b.buffKey === 'gractrl_s_ristar');
+  const push = T('enemy_cbsisy_move_ristar'), close2 = T('enemy_cbsisy_t_2')?.ON_BUFF_TRIGGER ?? [];
+  const pushes = ['ON_BUFF_START', 'ON_BUFF_TRIGGER'].map(k => push?.[k] ?? []);
+  const hit = T('enemy_ristar_hit_counter')?.ON_TAKE_DAMAGE?.[2]?._succeedNodes ?? [];
+  return near(R.get('4039834965606251208')?.m_Radius, .4) && R.get('4039834965606251208').m_IsTrigger === true
+    && fall?.overrideKey === 'gractrl_block'
+    && aura?._targetValidator?.m_PathID === '6004218213568146605' && validator('6004218213568146605') && aura._removeBuffWhenTargetLeave === 1
+    && same(buffs('-2779664539215401811'), [['enemy_cbsisy_block_gractrl', 'empty', 'gractrl_block', -1, []], ['enemy_cbsisy_move_ristar', 'enemy_cbsisy_move_ristar', '', .01, []]])
+    && box('3398208476155604141', .3, 2) && box('-6157076801926796115', 1.5, .3)
+    && slow?._targetValidator?.m_PathID === '-4962724136339182419' && validator('-4962724136339182419') && slow._removeBuffWhenTargetLeave === 1
+    && same(buffs('-7555044745922220883'), [['enemy_cbsisy_ristar_speed_down', 'empty', 'gractrl_block', -1, [[6, 1, -.7, 0]]]])
+    && box('7463974560466070701', .3, .3, 1.05) && box('-3782552359105991507', .3, .3, -1.05)
+    && same(buffs('-8227178584758424403'), [['enemy_cbsisy_t_2', 'enemy_cbsisy_t_2', '', .1, []]])
+    && types(close2) === 'TriggerAbility' && close2[0]._abilityName === 'CloseAttackForRistar' && close2[0]._castDirectly === true
+    && close?._selector?.m_PathID === '-4192610357552681811' && close._waitForAttackEvent === 1 && close._damageType === 2
+    && close._preDelay === 0 && close._atkScale === 1 && close._allowNoTarget === 1
+    && sel?._buffKey === 'enemy_ristar_hit_counter' && sel._maxNum === 1 && sel._excludeOwner === 1
+    && box('-9096127710033285971', .3, 2) && box('5980549181501795501', 1.5, .3)
+    && laser?._projectileKey === 'projectile_enemy_cbsisy_2' && laser._atkScale === 1 && laser._damageType === 2 && laser._atkScaleKey === ''
+    && pushes.every(l => types(l) === 'RistarRecordDirection,AssignBuffBlackboardFromOthers,IfElse' && l[0]._isAura === true
+      && l[0]._source === 'BUFF_SOURCE' && same(l[2]._conditionNode._tileKeyList, RAILS)
+      && types(l[2]._succeedNodes) === 'RistarMove,RewriteTileOptions' && l[2]._succeedNodes[0]._isAllyTrigger === true)
+    && types(hit) === 'ModifyBlackboard,IfElse' && hit[0]._blackboardKeys === 'hit_count' && hit[0]._value === 0
+    && types(hit[1]._succeedNodes) === 'RistarMove,CreateBuff,RewriteTileOptions' && hit[1]._succeedNodes[1]._buff?.buffKey === 'enemy_ristar_start';
+}
+let crossroadsOk;
+/** The Crossroads' Ristar abilities against the pinned prefab and templates. */
+export function crossroadsRistarReviewed(n = source) {
+  return n === source ? crossroadsOk ??= crossroadsReviewed(source) : crossroadsReviewed(n);
+}
+
 /** Every level: the record's fixed shape. Level 0 carries every Default-mode number; levels 1 (StarMark only) and 2
  * (a partial Default list that replaces level 0's) are reviewed as records, but no supported stage uses them
  * (compileGravity refuses a Ristar of another level). */

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Retain the Lone Trail (act25side) gravity contract: the hidden trap_121_gractrl controller ('Gravity'), its sktok_gractrl
-skill, the enemy_1334_ristar ('Planetary Debris') prefab, and every gravity/Ristar buff template, from the pinned CN bundles
+skill, the enemy_1334_ristar ('Planetary Debris') prefab, the enemy_1331_cbsisy ('Crossroads') prefab for its Ristar
+pushes, and every gravity/Ristar buff template, from the pinned CN bundles
 and tables (docs/STAGE-GRAVITY-REVIEW.md). The Gravity Switch tile prefab is not in the cached bundles; its serialized
 constants are recorded in the review from the decoded EN prefab and checked by shared/arkpedia/stage-gravity.js."""
 import hashlib
@@ -22,10 +23,11 @@ manifest = json.loads(manifest_raw)
 prefabs, bundles = {}, []
 for bundle, group, keys, uncensored in [('pkgrps/btl_pfb_tokens_1.ab', 'tokens', ['trap_121_gractrl'], True),
                                         ('battle/prefabs/[uc]skills.ab', 'skills', ['sktok_gractrl'], True),
-                                        ('battle/enm_pfb_13.ab', 'enemies', ['enemy_1334_ristar'], False)]:
-    # The Ristar's HitEnemy/HitAlly auras take their reach from trigger CircleCollider2D components (radius 0.6).
+                                        ('battle/enm_pfb_13.ab', 'enemies', ['enemy_1334_ristar', 'enemy_1331_cbsisy'], False)]:
+    # The Ristar's HitEnemy/HitAlly auras take their reach from trigger CircleCollider2D components (radius 0.6); the
+    # Crossroads' Ristar auras and selector from BoxCollider2D components (PhysicsRange).
     rows, row = read_prefabs(CACHE, manifest, bundle, group, keys, uncensored=uncensored,
-                             component_types=('MonoBehaviour', 'CircleCollider2D'))
+                             component_types=('MonoBehaviour', 'CircleCollider2D', 'BoxCollider2D'))
     prefabs.update(rows)
     bundles.append(row)
 
@@ -41,7 +43,7 @@ templates = json.loads(templates_raw)
 character = json.loads(chars_raw)['trap_121_gractrl']
 # Every template of the gravity controller, the Ristar and the env block (cw-p); the Cosmic Lord (cstlrs) ones too, as they
 # drive the Ristar's star modes.
-keys = sorted(k for k in templates if re.search(r'gractrl|ristar|cstlrs', k))
+keys = sorted(k for k in templates if re.search(r'gractrl|ristar|cstlrs', k) or k == 'enemy_cbsisy_t_2')
 result = {'schemaVersion': 1, 'source': {
     'repository': 'Kengxxiao/ArknightsGameData', 'commit': commit,
     'resourceVersion': manifest['versionId'], 'manifestSha256': manifest_sha,
@@ -58,4 +60,4 @@ if '--check' in sys.argv:
     assert target.read_bytes().decode('utf-8') == text, 'Gravity source changed'
 else:
     target.write_bytes(text.encode('utf-8'))
-print(f'Verified the gravity controller, its skill, the Ristar and {len(keys)} templates')
+print(f'Verified the gravity controller, its skill, the Ristar, the Crossroads and {len(keys)} templates')

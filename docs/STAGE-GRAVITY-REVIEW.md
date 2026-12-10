@@ -21,7 +21,7 @@ Lone Trail (act25side, CW) turns gravity on vertical maps. A hidden controller s
   - an unknown Switch blackboard key (`cd_min` / `cd_max` included);
   - the cw-p steering extra (`act25side_extra`);
   - a Ristar other than level 0;
-  - a map with both Crossroads and rails (the Crossroads Ristar push is not implemented).
+  - a map with both Crossroads and rails, unless the Crossroads Ristar parts pass their review (below).
 - **Switch** (`tile_grvtybtn`, every 0.1 s, the `UniformRandomTrigger` default):
   - An operator or token on it presses it when its current Block ≥ `activate_block_cnt` (1). Otherwise a WALK enemy of weight ≥ 3 on it does.
   - The first held Switch sets `button_signal` and turns gravity to its `source_direction`. The other Switch cannot turn it until the first is released.
@@ -62,6 +62,23 @@ Default mode only. The Star Ring modes (StarP1, StarP2, AfterBoom) are entered o
 - **Status:** cannot be blocked or shifted, immune to Slow, aggression -1.
 - **Slow start:** after a turn of gravity, two `enemy_ristar_gractrl_speed` buffs each apply MOVE_SPEED MULTIPLIER -0.64 × the remaining ratio of 2.2 s, while it moves vertically. This is the wiki's -128 %, which decays to 0.
 
+## Crossroads against the Debris (`enemy_1331_cbsisy[_2]`, CW-8)
+
+Evidence: the `enemy_1331_cbsisy` prefab is pinned in the same source file, with its trigger `BoxCollider2D` ranges (`PhysicsRange`). `crossroadsRistarReviewed` in `shared/arkpedia/enemy-ristar-features.js` checks it. Both variants share the tree. The ranges are in map axes (x = column, y = row) and meet the Debris's own 0.4 trigger circle.
+
+- **AntiRistar** (aura on the Debris):
+  - Range: a 0.3 × 2.0 box and a 1.5 × 0.3 box, centred on the Crossroads. Against the 0.4 body this reaches the 4 tiles next to it.
+  - `enemy_cbsisy_block_gractrl` (overrideKey `gractrl_block`, the same as the gravity fall `gractrl_s_ristar`) holds the gravity fall while the Debris is in range.
+  - `enemy_cbsisy_move_ristar` every 0.01 s records the direction from the Crossroads to the Debris. With a rail next to the Debris that way, RistarMove there, with no start buff.
+- **RistarSpeedDown** (aura): MOVE_SPEED MULTIPLIER -0.7 inside a 0.3 × 0.3 box 1.05 above or below the Crossroads. Its overrideKey is also `gractrl_block`, so it holds the fall too.
+- **AttackTriggerForRistar**: every 0.1 s, CloseAttackForRistar on the clip's next OnAttack event (preDelay 0, so no cap). It hits one Debris inside the AntiRistar cross, Arts, ATK × 1, ignoring the Debris's hit range.
+- **FourDirAttackForRistar**: on the same 1 s cast as the lasers, four `projectile_enemy_cbsisy_2` lasers (speed 6, life 0.2, radius 0.2) that hit only a Debris, Arts, ATK × 1.
+- **A Crossroads hit** on the Debris (the hit counter's `enemy_cbsisy_t` branch):
+  - The count is zeroed and never increased.
+  - With a rail next to the Debris in the recorded direction, RistarMove there plus the start buff. The direction is away from the Crossroads, or the laser's flight.
+- The Debris's collisions skip the Crossroads (`enemy_cbsisy_t`).
+- In CW-8 the Crossroads routes wait beside Debris that sit at a rail's end with plain ground beyond. A parked Debris blocks its tile, so routes detour around it. The pushes therefore matter once the player moves the Debris. The tests place a Crossroads directly.
+
 ## UI
 
 - The HUD shows a gravity reading: an arrow, "held" while a Switch holds the lock, and a highlight during the 3.3 s shake.
@@ -73,7 +90,11 @@ Default mode only. The Star Ring modes (StarP1, StarP2, AfterBoom) are entered o
 - The Debris is drawn with the fallback marker. Its prefab is a mesh (`ristar_acti` / `ristar_stan`), not a spine. It is listed as `mesh-body` in `data/arkpedia-enemy-artwork-gaps.json`.
 - Debris levels 1 and 2 overwrite the talent list, and level 2 lacks the collision damage. Their plans carry those values as null. The kit is inert without a controller and refuses such a level with one; `compileGravity` refuses their stages first.
 - Command Panel upgrades (special operations) are not applied. The simulator plays with none selected.
-- Crossroads pushing the Debris; cbrokt, cbrush, cbterm, Cstlrs and the cw-p steering.
+- cbrokt, cbrush, cbterm, Cstlrs and the cw-p steering.
+- Crossroads:
+  - Its auras act once per simulation step, not every 0.01 s.
+  - How two buffs sharing the `gractrl_block` overrideKey interact is not disassembled. Both are taken to hold the fall while present, and the speed-down to apply.
+  - CloseAttackForRistar's wait for the OnAttack event is taken as uncapped.
 - An enemy hit records "away from the enemy" even for a projectile. The game uses the projectile's flight, which matches for a straight shot.
 - A displacement does not count as an enemy's last walk direction. Not confirmed.
 - The exact first Switch tick and whether its random interval draw uses battle randomness.

@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1563,
-  "blocked": 2373,
-  "componentObjects": 11614,
-  "componentBytes": 28645668,
-  "manifestBytes": 1378948,
-  "inlineStageBytes": 36299918,
-  "referencedComponentBytes": 49478722,
+  "available": 1564,
+  "blocked": 2372,
+  "componentObjects": 11619,
+  "componentBytes": 28672490,
+  "manifestBytes": 1378873,
+  "inlineStageBytes": 36329608,
+  "referencedComponentBytes": 49510603,
   "priorities": [
     {
       "kind": "branch-program",
@@ -14076,24 +14076,6 @@
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_01"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Crossroads pushing Planetary Debris is not implemented",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-8",
-        "cw-9",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-s-3-a",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": [
-        "cw-8"
-      ]
     },
     {
       "kind": "enemy",

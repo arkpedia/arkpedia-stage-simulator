@@ -10,6 +10,7 @@
 //  - Three global auras: operators facing with/against gravity +/-25 ASPD (0.25 s); WALK enemies walking with/against it
 //    MOVE_SPEED FINAL_SCALER mass factor x move_speed, taken at buff start (0.1 s); the Ristar's gravity fall (0.1 s).
 import source from '../../data/arkpedia-gravity-source.json' with { type: 'json' };
+import { crossroadsRistarReviewed } from './enemy-ristar-features.js';
 
 export const GRACTRL = 'trap_121_gractrl';
 export const GRAVITY_BUTTON = 'tile_grvtybtn';
@@ -132,13 +133,13 @@ export function compileGravity(level, n = source) {
   if (JSON.stringify(level.runes ?? []).includes('act25side_extra') || JSON.stringify(level.mapData?.tags ?? []).includes('act25side_extra'))
     throw Error('Lone Trail steering (env_006_act25side_extra) is not implemented');
   const values = gravityValues(p.mainSkillLvl, n);
-  // The Ristar's Default mode is reviewed for its level-0 record only (levels 1 and 2 replace its talent list), and
-  // Crossroads' Ristar pushes (enemy_cbsisy_move_ristar, AntiRistar) are not implemented.
+  // The Ristar's Default mode is reviewed for its level-0 record only (levels 1 and 2 replace its talent list);
+  // Crossroads' Ristar pushes (enemy-ristar-features.js CROSSROADS_RISTAR) need their pinned review.
   const refs = level.enemyDbRefs ?? [];
   if (refs.some(r => r.id === 'enemy_1334_ristar' && (r.level !== 0 || r.overwrittenData?.talentBlackboard != null)))
     throw Error('Planetary Debris other than level 0 is not implemented');
-  if (refs.some(r => /^enemy_1331_cbsisy/.test(r.id)) && (level.mapData?.tiles ?? []).some(t => RISTAR_TILES.includes(t.tileKey)))
-    throw Error('Crossroads pushing Planetary Debris is not implemented');
+  if (refs.some(r => /^enemy_1331_cbsisy/.test(r.id)) && (level.mapData?.tiles ?? []).some(t => RISTAR_TILES.includes(t.tileKey))
+    && !crossroadsRistarReviewed()) throw Error('Crossroads pushing Planetary Debris is not reviewed');
   const byKey = tilesByKey(level);
   const buttons = (byKey.get(GRAVITY_BUTTON) ?? []).map(({ row, col, tile }) => {
     const bb = Object.fromEntries((tile.blackboard ?? []).map(b => [b.key, b.value]));

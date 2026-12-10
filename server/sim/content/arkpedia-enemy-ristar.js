@@ -18,12 +18,16 @@
 //   immune to Slow, aggression -1.
 // - After a turn of gravity: two `enemy_ristar_gractrl_speed` buffs, each MOVE_SPEED MULTIPLIER -0.64 x remaining
 //   ratio of 2.2 s, while it moves vertically (wiki: -128 % decaying to 0 over 2.2 s).
+// - Crossroads (arkpedia-enemy-crossroads.js) acts through `e.mem.ristarApi`: its auras hold the gravity fall
+//   (gractrl_block) and slow it while it is in range, its aura pushes it away (no start buff), and its hits zero the
+//   count and push it at once with the start buff (never adding a hit).
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { DIR_VEC } from '../../../shared/direction.js';
 import { moveDirection } from './arkpedia-stage-gravity.js';
 
 const BODY = .1; // an enemy unit's own collider (the engine's convention, arkpedia-enemy-mirbst.js)
 const IMMUNE = 'enemy_ristar_immune', START = 'enemy_ristar_start', SLOW = 'enemy_ristar_gractrl_speed';
+const CB_SLOW = 'enemy_cbsisy_ristar_speed_down';
 const SLOW_START = Object.freeze({ duration: 2.2, value: -.64, count: 2, interval: .05 });
 const installed = new WeakSet();
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden && !u.removed;
@@ -107,11 +111,20 @@ export function ristar(p) {
       if (g && partial) throw Error('Planetary Debris other than level 0 is not implemented');
       install(b);
       Object.assign(a, { p, hit: 0, dir: null, parked: null, counterAt: b.time, antiUntil: -Infinity, slowUntil: -Infinity, slowAt: b.time,
-        last: { x: e.x, y: e.y }, cool: new Map([['enemy', new Map()], ['ally', new Map()]]) });
+        last: { x: e.x, y: e.y }, cool: new Map([['enemy', new Map()], ['ally', new Map()]]), heldAt: -Infinity, cbSlowAt: -Infinity, cbSlow: 0 });
       e.mem.ristar = true; e.mem.ristarState = a; e.mem.plusHitRange = true;
+      e.mem.ristarApi = {
+        // gractrl_block: the gravity fall waits while a Crossroads aura covers it. A hold lasts through the next step
+        // too, as the controller may tick before the Crossroads within a step.
+        hold: () => { a.heldAt = b.time; },
+        // RistarSpeedDown, refreshed every step while it covers the Debris.
+        speedDown: value => { a.cbSlowAt = b.time; a.cbSlow = value; },
+        // enemy_cbsisy_move_ristar: record the direction; with a rail that way, RistarMove (no start buff).
+        auraPush: dir => { if (!live(e) || !dir) return; a.dir = dir; move(b, e, a, dir); },
+      };
       e.profile.noAttack = true;
       b.addBuff(e, { key: IMMUNE, persist: true, flags: { unblockable: true, noDisplace: true }, mods: { taunt: -1, damageHpFloorRatio: 1 } });
-      a.fall = () => { if (live(e) && b.time + 1e-9 >= a.antiUntil) move(b, e, a, g.dir); };
+      a.fall = () => { if (live(e) && b.time + 1e-9 >= a.antiUntil && b.time - a.heldAt > b.dt + 1e-9) move(b, e, a, g.dir); };
       g?.fall.add(a.fall);
     },
     tick(b, e, a) {
@@ -132,6 +145,10 @@ export function ristar(p) {
           b.addBuff(e, { key: START, duration: p.startDuration, refresh: 'replace', flags: { invulnerable: true }, mods: { movePct: p.startMove } });
         }
       }
+      // Crossroads' RistarSpeedDown: present while an aura refreshed it this tick.
+      const slowed = b.time - a.cbSlowAt <= b.dt + 1e-9;
+      if (slowed && !e.findBuff(CB_SLOW)) b.addBuff(e, { key: CB_SLOW, persist: true, mods: { movePct: a.cbSlow } });
+      else if (!slowed && e.findBuff(CB_SLOW)) b.removeBuff(e, CB_SLOW);
       // The slow start after a turn of gravity, while it moves vertically.
       if (b.time + 1e-9 >= a.slowAt) {
         a.slowAt = b.time + SLOW_START.interval;
@@ -146,9 +163,18 @@ export function ristar(p) {
       if (!(amount > 0)) return;
       const s = c.source;
       if (s?.side === 'enemy' && s.kind === 'enemy') {
-        a.dir = moveDirection(s, e) ?? a.dir;
+        // A projectile records its flight (a Crossroads laser carries it as a tag), else away from the enemy.
+        const flight = c.dmg?.tags?.find(t => t.startsWith('ristarDir:'))?.slice(10);
+        a.dir = flight || (moveDirection(s, e) ?? a.dir);
         a.hit = 0;
       } else if (s?.dir) a.dir = s.dir;
+      if (s?.findBuff?.('enemy_cbsisy_t')) {
+        // The Crossroads branch: no hit is added; with a rail that way it is pushed at once with the start buff.
+        a.hit = 0;
+        if (a.dir && move(b, e, a, a.dir))
+          b.addBuff(e, { key: START, duration: p.startDuration, refresh: 'replace', flags: { invulnerable: true }, mods: { movePct: p.startMove } });
+        return;
+      }
       if (!e.moving) a.hit += 1;
     },
     death(c, b, e, a) {

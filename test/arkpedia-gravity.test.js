@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import source from '../data/arkpedia-gravity-source.json' with { type: 'json' };
 import records from '../data/arkpedia-enemy-records.json' with { type: 'json' };
 import { gravityNativeReviewed, compileGravity, gravityValues } from '../shared/arkpedia/stage-gravity.js';
-import { ristarNative, ristarParams } from '../shared/arkpedia/enemy-ristar-features.js';
+import { ristarNative, ristarParams, crossroadsRistarReviewed } from '../shared/arkpedia/enemy-ristar-features.js';
 import { ristar } from '../server/sim/content/arkpedia-enemy-ristar.js';
 import { moveDirection } from '../server/sim/content/arkpedia-stage-gravity.js';
 import { loadContentContext, planStage } from '../tools/arkpedia/content-inventory.mjs';
@@ -49,7 +49,7 @@ test('Planetary Debris is reviewed for its records; a changed prefab is refused'
   for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(ristarNative(levels[0], n), false); }
 });
 
-test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 and other levels are refused', async () => {
+test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compiles; other levels are refused', async () => {
   const context = await loadContentContext();
   const ex4 = await planStage(context, 'cw-ex-4', { waves: true });
   assert.deepEqual(ex4.blockers, []);
@@ -59,7 +59,8 @@ test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 and oth
   assert.equal(g.roads.length, 6);
   assert.equal((await planStage(context, 'cw-tr-2', { waves: true })).stage.gravity.direction, 'UP');
   const cw8 = await planStage(context, 'cw-8', { waves: true });
-  assert.ok(cw8.blockers.some(b => b.id === 'Gravity' && /Crossroads/.test(b.message)));
+  assert.deepEqual(cw8.blockers, [], 'Crossroads pushing the Debris is reviewed');
+  assert.equal(cw8.stage.gravity.roads.length, 18);
   const rules = JSON.parse(await readFile(new URL('../data/stage-rules/cw-ex-4.json', import.meta.url)));
   const receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${rules.level.path}`, import.meta.url)));
   const { level } = await readOriginalLevel(context.root, receipt);
@@ -135,4 +136,60 @@ test('a Gravity Switch: Block 1 presses it, the first held one locks it, release
   assert.equal(g.dir, 'UP', 'releasing never turns gravity back');
   assert.equal(g.status.locked, null);
   assert.equal(moveDirection({ x: 0, y: 0 }, { x: .2, y: -1 }), 'DOWN');
+});
+
+test('the Crossroads Ristar parts are reviewed; a changed range or buff is refused', () => {
+  assert.equal(crossroadsRistarReviewed(), true);
+  const part = (n, id) => n.prefabs.enemy_1331_cbsisy.components.find(c => c.pathId === id).data;
+  const changes = [
+    n => { part(n, '3398208476155604141').m_Size.y = 3; },
+    n => { part(n, '7463974560466070701').m_Offset.y = 2; },
+    n => { part(n, '-7555044745922220883')._buffs[0].attributes.attributeModifiers[0].value = -.5; },
+    n => { part(n, '-2779664539215401811')._buffs[0].overrideKey = ''; },
+    n => { part(n, '-4192610357552681811')._maxNum = 2; },
+    n => { n.templates.enemy_cbsisy_move_ristar.eventToActions.ON_BUFF_TRIGGER[0]._isAura = false; },
+    n => { n.prefabs.enemy_1334_ristar.components.find(c => c.pathId === '4039834965606251208').data.m_Radius = .6; },
+  ];
+  for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(crossroadsRistarReviewed(n), false); }
+});
+
+test('CW-8: a Crossroads pushes the Debris away along its rail, holds its fall and slows it', async () => {
+  const b = await battle('cw-8');
+  until(b, 1);
+  const [one, , three] = debris(b).sort((x, y) => x.id - y.id);
+  assert.deepEqual([at(one), at(three)], [[5, 3], [2, 1]]);
+  // Left of the Debris at the end of row 5: pushed right to the far end of the rail (the aura, no start buff).
+  const left = b.spawnEnemy('enemy_1331_cbsisy', { pos: [5, 2], routeIndex: 0 });
+  until(b, 1.1);
+  assert.ok(one.moving && one.route.legs[0].c === 9);
+  until(b, 4);
+  assert.deepEqual(at(one), [5, 9]);
+  // Directly above the Debris at the foot of column 1: no rail below, so no push; the gravity fall waits, -70 % speed.
+  const above = b.spawnEnemy('enemy_1331_cbsisy', { pos: [3, 1], routeIndex: 0 });
+  until(b, 4.2);
+  assert.ok(three.findBuff('enemy_cbsisy_ristar_speed_down'));
+  b.stageGravity.setDirection('UP');
+  until(b, 6);
+  assert.deepEqual(at(three), [2, 1], 'held while the Crossroads covers it');
+  b.kill(above); b.kill(left);
+  until(b, 8);
+  assert.deepEqual(at(three), [5, 1], 'released: it climbs column 1');
+  assert.equal(three.findBuff('enemy_cbsisy_ristar_speed_down'), null);
+  assert.deepEqual(b.errors, []);
+});
+
+test('a Crossroads hit pushes at once with the start buff and never counts', async () => {
+  const b = await battle('cw-8');
+  until(b, 1);
+  const two = debris(b).sort((x, y) => x.id - y.id)[1], a = two.mem.ristarState;
+  // A Crossroads far away (no aura) whose laser reaches the Debris along row 2 from the left.
+  const cb = b.spawnEnemy('enemy_1331_cbsisy', { pos: [2, 2], routeIndex: 0 });
+  // Keep the aura out of it: only the damage branch is under test here.
+  two.mem.ristarApi.auraPush = () => {};
+  a.hit = 5;
+  b.dealDamage(cb, two, { amount: 100, type: 'arts', tags: ['ristarDir:RIGHT'] });
+  assert.equal(a.hit, 0);
+  assert.ok(two.findBuff('enemy_ristar_start'));
+  assert.equal(two.route.legs[0].c, 9);
+  assert.equal(two.hp, two.s.maxHp);
 });
