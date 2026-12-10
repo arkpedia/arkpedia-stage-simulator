@@ -2,6 +2,7 @@
 import test from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';import{createHash}from'node:crypto';import{execFileSync}from'node:child_process';
 import normal from'../data/arkpedia-mvp.json'with{type:'json'};import review from'../data/arkpedia-yukari-runtime-review.json'with{type:'json'};
 import{StandardBattle}from'../server/sim/arkpedia.js';import{defaultBuild,recordFor}from'../shared/arkpedia/loadout.js';import{selectedYukariBuild}from'../server/sim/content/arkpedia-yukari-source.js';import{skillHud}from'../shared/arkpedia/skill-hud.js';import{interfaceAssetUrl}from'../shared/arkpedia/interface-assets.js';import{near,advance}from'./helpers/mon3tr-fixture.js';
+import{pinnedAssetAddress}from'./helpers/pinned-asset.js';
 const ID='char_4219_yukari',G='char_122_beagle',candidate=process.env.ARKPEDIA_REVIEW_YUKARI==='1',check=candidate||review.enabledOperators.includes(ID)?test:test.skip;
 const data=candidate?JSON.parse(await readFile(new URL('../.cache/arkpedia/arkpedia-yukari-candidate.json',import.meta.url))):normal,fixtures=[];
 test.afterEach(()=>{for(const f of fixtures.splice(0))assert.deepEqual(f.b.errors,[]);});
@@ -20,7 +21,7 @@ check('Public Yukari binds original source/art/clocks/selection and four exact s
  assert.deepEqual(data.reviewCandidates,candidate?[ID]:undefined);assert.equal(data.operators[ID].name,'Yukari Takeba');assert.deepEqual(data.operators[ID].skills.map(s=>s.assetIcon),['skill-icons/Yukari Takeba - Cyclone Arrow.webp','skill-icons/Yukari Takeba - Tranquility.webp']);
  for(const[path,key]of[['native-operators/'+ID,'sourceFoundationSha256'],['yukari-art','ownerArtworkSha256'],['yukari-clocks','sourceClocksSha256'],['yukari-selection','sourceSelectionSha256']])assert.equal(createHash('sha256').update(await readFile(new URL('../data/arkpedia-'+path+'.json',import.meta.url))).digest('hex'),review[key]);
  for(const[k,v]of Object.entries(review.originalArtwork))assert.deepEqual(data.sd.models[k],v);assert.equal(review.interfaceAssets.length,4);assert.deepEqual(review.interfaceProvenance.map(p=>typeof p.binding==='string'?p.binding:p.binding.sourcePath),['avatar/'+ID+'.png','skill/skill_icon_skchr_yukari_1.png','skill/skill_icon_skchr_yukari_2.png','skin/'+ID+'_1b.png']);
- for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.ok(interfaceAssetUrl(data,a.repository,a.path).includes('/'+a.commit+'/'));}
+ for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.equal(interfaceAssetUrl(data,a.repository,a.path),pinnedAssetAddress(a.repository,a.commit,a.path));}
  const front=data.sd.models[`operator/${ID}/default/front`],back=data.sd.models[`operator/${ID}/default/back`];for(const clip of['Attack_Begin','Attack_Loop','Attack_End','Skill_1','Skill_2'])assert.ok(Object.hasOwn(front.animations,clip)&&Object.hasOwn(back.animations,clip));assert.equal(back.animations.Attack_Down_Loop,undefined);assert.equal(back.animations.Die,undefined);assert.equal(front.premultipliedAlpha,true);
  for(const a of Object.values(normal.operators))assert.deepEqual(data.operators[a.id],a);for(const[k,v]of Object.entries(normal.sd.models))assert.deepEqual(data.sd.models[k],v);
 });
