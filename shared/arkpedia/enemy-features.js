@@ -71,6 +71,7 @@ import {REDMARK_FEATURE,REDMARK_DESCRIPTION} from './enemy-redmark-features.js';
 import {EXPLETIVE_FEATURE,EXPLETIVE_DESCRIPTION} from './enemy-expletive-features.js';
 import {NIGHT_CRAWLER_FEATURES} from './enemy-night-crawler-features.js';
 import {WEAKSAUCE_FEATURE} from './enemy-weaksauce-features.js';
+import { RISTAR_FEATURES, RISTAR_EMPTY_LINE, isRistar } from './enemy-ristar-features.js';
 import {TREE_SHIELD_FEATURES} from './enemy-tree-shield-features.js';
 import {SIEGEBREAKER_FEATURES} from './enemy-siegebreaker-features.js';
 import {isNativeInspiration,inspirationNative,nativeInspirationAbility} from './enemy-inspiration-features.js';
@@ -636,7 +637,11 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   [`ability:${REDMARK_DESCRIPTION}`]:REDMARK_FEATURE,
   [`ability:${EXPLETIVE_DESCRIPTION}`]:EXPLETIVE_FEATURE,
   ...NIGHT_CRAWLER_FEATURES,
-  'ability:-':WEAKSAUCE_FEATURE,
+  // One key, two reviews: the contact enemies' empty line and the Ristar's.
+  'ability:-':((w,r)=>({...w,matchesRecord:x=>isRistar(x)||w.matchesRecord(x),
+    covers:(x,n,...rest)=>isRistar(x)?r.covers(x):w.covers(x,n,...rest),
+    ability:x=>isRistar(x)?null:(typeof w.ability==='function'?w.ability(x):w.ability),
+    note:`${w.note} / ${r.note}`}))(WEAKSAUCE_FEATURE,RISTAR_EMPTY_LINE),
   ...TREE_SHIELD_FEATURES,
   ...SURFING_INSTRUCTOR_FEATURES,
   'native:loggedChest': LOGGED_CHEST_FEATURE,
@@ -1585,6 +1590,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // Chapter 16's army soldiers that engage Miner Guerrillas.
   ...ARMY_FEATURES,
   ...RAMPAGING_BEAST_FEATURES,
+  // Lone Trail's Planetary Debris.
+  ...RISTAR_FEATURES,
   ...STUPOR_FEATURES,
   ...YURODSTVO_FEATURES,
   ...LEAK_FEATURES,

@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Lone Trail gravity (docs/STAGE-GRAVITY-REVIEW.md): the trap_121_gractrl review and compile, the Gravity Switches,
+// the auras, and Planetary Debris (enemy_1334_ristar).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import source from '../data/arkpedia-gravity-source.json' with { type: 'json' };
+import records from '../data/arkpedia-enemy-records.json' with { type: 'json' };
+import { gravityNativeReviewed, compileGravity, gravityValues } from '../shared/arkpedia/stage-gravity.js';
+import { ristarNative, ristarParams } from '../shared/arkpedia/enemy-ristar-features.js';
+import { ristar } from '../server/sim/content/arkpedia-enemy-ristar.js';
+import { moveDirection } from '../server/sim/content/arkpedia-stage-gravity.js';
+import { loadContentContext, planStage } from '../tools/arkpedia/content-inventory.mjs';
+import { readOriginalLevel } from '../tools/arkpedia/original-level.mjs';
+
+const part = (n, key, id) => n.prefabs[key].components.find(c => c.pathId === id).data;
+
+test('the pinned gravity evidence is reviewed; a changed field is refused', () => {
+  assert.equal(gravityNativeReviewed(), true);
+  const changes = [
+    n => { part(n, 'sktok_gractrl', '7689240782018069482')._buffs[0].blackboard[3].value = 3; },
+    n => { part(n, 'sktok_gractrl', '4231694893754958826')._targetOptions.targetSide = 2; },
+    n => { part(n, 'sktok_gractrl', '4044437094070961130')._buffs[0].triggerInterval = 1; },
+    n => { n.skill.levels[0].blackboard.find(b => b.key === 'gractrl_s_ally[equal].attack_speed').value = 30; },
+    n => { n.templates.trap_gractrl_shake.eventToActions = {}; },
+  ];
+  for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(gravityNativeReviewed(n), false); }
+  const v = gravityValues(1);
+  assert.deepEqual([v.allyAspd.equal, v.allyAspd.opposite, v.moveSpeed.equal, v.moveSpeed.opposite, v.ristar.equal, v.ristar.opposite],
+    [25, -25, 1.2, 0.6, 2, 0.9]);
+  assert.deepEqual(gravityValues(2).ristar, { equal: 0.9, opposite: 1.5 });
+});
+
+test('Planetary Debris is reviewed for its records; a changed prefab is refused', () => {
+  const levels = records.enemies.enemy_1334_ristar.levels;
+  for (const r of Object.values(levels)) assert.equal(ristarNative(r), true);
+  const p = ristarParams(levels[0]);
+  assert.deepEqual([p.enemy.damage, p.enemy.scale, p.enemy.force, p.ally.damage, p.ally.scale, p.maxHit, p.antiDuration], [3000, 2.1, 1, 3000, 1, 20, 0]);
+  const lv2 = ristarParams(levels[2]);
+  assert.deepEqual([lv2.enemy.damage, lv2.ally.damage], [null, null], 'level 2 overwrites the talent list without the damage');
+  assert.throws(() => ristar(lv2).spawn({ stageGravity: {} }, {}, {}, {}), /level 0/);
+  assert.throws(() => ristar({ ...p, radius: 1 }));
+  const changes = [
+    n => { part(n, 'enemy_1334_ristar', '-6290370817222591800').m_Radius = 1; },
+    n => { part(n, 'enemy_1334_ristar', '-2655322194998740280')._cooldown = 1; },
+    n => { part(n, 'enemy_1334_ristar', '30244696607537864')._buffs[0].blackboard[1].value = 2; },
+    n => { n.templates.enemy_ristar_knockback.eventToActions.ON_BUFF_START[0]._conditionNode.$type = 'Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp'; },
+  ];
+  for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(ristarNative(levels[0], n), false); }
+});
+
+test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 and other levels are refused', async () => {
+  const context = await loadContentContext();
+  const ex4 = await planStage(context, 'cw-ex-4', { waves: true });
+  assert.deepEqual(ex4.blockers, []);
+  const g = ex4.stage.gravity;
+  assert.equal(g.direction, 'DOWN');
+  assert.deepEqual(g.buttons.map(b => [b.row, b.col, b.dir, b.blockCnt]), [[6, 3, 'UP', 1], [1, 3, 'DOWN', 1]]);
+  assert.equal(g.roads.length, 6);
+  assert.equal((await planStage(context, 'cw-tr-2', { waves: true })).stage.gravity.direction, 'UP');
+  const cw8 = await planStage(context, 'cw-8', { waves: true });
+  assert.ok(cw8.blockers.some(b => b.id === 'Gravity' && /Crossroads/.test(b.message)));
+  const rules = JSON.parse(await readFile(new URL('../data/stage-rules/cw-ex-4.json', import.meta.url)));
+  const receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${rules.level.path}`, import.meta.url)));
+  const { level } = await readOriginalLevel(context.root, receipt);
+  const lv1 = structuredClone(level); lv1.enemyDbRefs.find(r => r.id === 'enemy_1334_ristar').level = 1;
+  assert.throws(() => compileGravity(lv1), /level 0/);
+  const three = structuredClone(level); three.predefines.tokenInsts.push(structuredClone(three.predefines.tokenInsts.find(p => p.inst.characterKey === 'trap_121_gractrl')));
+  assert.throws(() => compileGravity(three), /Several/);
+});
+
+async function battle(id) {
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const context = await loadContentContext();
+  const { stage } = await planStage(context, id, { waves: true });
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }] }, { seed: 1 });
+  b.life = 1e9;
+  return b;
+}
+const until = (b, t) => { while (b.time + 1e-9 < t && !b.finished) b.step(); };
+const debris = b => b.enemies.filter(e => e.mem.ristar).sort((x, y) => x.x - y.x);
+const at = e => [Math.round(e.y * 100) / 100, Math.round(e.x * 100) / 100];
+
+test('CW-EX-4: the Debris falls along its rails, parks, and climbs when gravity turns', async () => {
+  const b = await battle('cw-ex-4'), g = b.stageGravity;
+  until(b, 1);
+  const [left, right] = debris(b);
+  assert.deepEqual([at(left), at(right)], [[3, 2], [2, 6]], 'falls to the bottom of each rail');
+  assert.ok(left.s.moveSpeed > 10, 'walking with gravity: 4.5 x mass_ristar 2 x 1.2');
+  assert.equal(left.hp, left.s.maxHp);
+  assert.ok(b.noDeployTiles.has('3,2') && b.noDeployTiles.has('2,6'), 'a parked Debris refuses deployment');
+  g.setDirection('UP');
+  until(b, 1.5);
+  assert.ok(right.findBuff('enemy_ristar_gractrl_speed'), 'the slow start after a turn');
+  until(b, 4);
+  assert.deepEqual([at(left), at(right)], [[4, 2], [5, 6]], 'climbs to the top of each rail');
+  assert.equal(b.noDeployTiles.has('2,6'), false);
+  assert.deepEqual(b.errors, []);
+});
+
+test('CW-EX-4: twenty hits from an operator push the Debris the way it faces', async () => {
+  const b = await battle('cw-ex-4'), g = b.stageGravity;
+  until(b, 1);
+  g.setDirection('UP');
+  until(b, 4);
+  const right = debris(b)[1];
+  b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+  const u = b.deployOperator('char_151_myrtle', 6, 6, 'DOWN');
+  assert.ok(u);
+  const moves = [];
+  b.on('enemyMoved', ({ enemy, to }) => { if (enemy === right) moves.push([b.time, to.y]); });
+  let hits = 0;
+  b.on('damaged', c => { if (c.target === right) hits++; });
+  until(b, 60);
+  assert.ok(hits >= 20);
+  assert.ok(moves.some(([, y]) => y < 4.5), 'pushed down along the rail by the operator facing down');
+  assert.equal(right.hp, right.s.maxHp);
+  assert.deepEqual(b.errors, []);
+});
+
+test('a Gravity Switch: Block 1 presses it, the first held one locks it, release keeps gravity', async () => {
+  const b = await battle('cw-ex-4'), g = b.stageGravity;
+  b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+  until(b, 0.5);
+  const u = b.deployOperator('char_151_myrtle', 6, 3, 'RIGHT');
+  until(b, 0.8);
+  assert.equal(g.dir, 'UP');
+  assert.equal(g.status.locked, 'UP');
+  assert.equal(u.findBuff('gractrl_s_atk_speed_up'), null, 'facing sideways: no attack speed change');
+  b.retreat(u);
+  until(b, 1.2);
+  assert.equal(g.dir, 'UP', 'releasing never turns gravity back');
+  assert.equal(g.status.locked, null);
+  assert.equal(moveDirection({ x: 0, y: 0 }, { x: .2, y: -1 }), 'DOWN');
+});

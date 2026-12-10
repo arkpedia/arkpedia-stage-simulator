@@ -92,6 +92,9 @@ export function canTargetEnemy(attacker, e, profile) {
   if (f.stealth && enemyStealthed(e) && !profile?.ignoreStealth) return false;
   if (typeof profile?.canTarget === 'function' && !profile.canTarget(attacker, e)) return false;
   if (e.mem?.stageUnitDevice?.pillar && Math.abs((attacker.tileR ?? 0) - e.tileR) + Math.abs((attacker.tileC ?? 0) - e.tileC) !== 1) return false;
+  // The Ristar's `hitRangeId` x-5 (modes 0 and 3): only a unit on its tile or one of the 4 next to it selects it.
+  if (e.mem?.plusHitRange && attacker?.side !== e.side
+    && Math.abs((attacker.tileR ?? Math.round(attacker.y)) - Math.round(e.y)) + Math.abs((attacker.tileC ?? Math.round(attacker.x)) - Math.round(e.x)) > 1) return false;
   if (e.isFlying && !(profile && profile.canHitFly)) return false;
   if (profile && profile.groundOnly && e.isFlying) return false;
   return true;

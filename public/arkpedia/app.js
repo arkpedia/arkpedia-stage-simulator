@@ -213,6 +213,7 @@ function battleReadouts() {
       </div>
       <span class="deployment-limit" id="deployment-limit"></span>
       <span class="fever-reading" id="fever-reading" role="status" hidden></span>
+      <span class="gravity-reading" id="gravity-reading" role="status" hidden></span>
     </div>
   </div>`;
 }
@@ -1071,6 +1072,16 @@ function drawHud() {
     debtPanel.setAttribute("aria-valuetext", debt.active ? `Vengeance, ${Math.ceil(debt.remaining)} seconds left: enemies ATK +20%, DEF +15%` : `${debt.sp} of ${debt.max}`);
     debtPanel.title = debt.active ? "Vengeance: every enemy has ATK +20% and DEF +15%; Blood Debt cannot rise"
       : "Blood Debt: rises 3 a second and when Famiglia fall; at full, Vengeance strengthens every enemy and calls reinforcements. Siracusan Civilians lower it while they live, and raise it by 40 if killed.";
+  }
+  // Lone Trail's gravity (arkpedia-stage-gravity.js): its direction, and which Gravity Switch holds it.
+  const gravity = battle.stageGravity?.status, gravityReading = workspace.querySelector("#gravity-reading");
+  gravityReading.hidden = !gravity;
+  if (gravity) {
+    const down = gravity.gravity === "DOWN", held = gravity.buttons.find(b => b.pressed && b.dir === gravity.locked);
+    gravityReading.textContent = `Gravity ${down ? "↓" : "↑"}${held ? " · held" : ""}`;
+    gravityReading.classList.toggle("shaking", gravity.shaking);
+    gravityReading.title = `Gravity points ${down ? "down" : "up"} the map.${held ? ` The ${down ? "down" : "up"} Gravity Switch is held; the other cannot turn it until it is released.` : ""}`
+      + " Operators facing with gravity attack faster (+25 ASPD), facing against it slower; enemies walking with it move faster, against it slower, heavier ones more so.";
   }
   // Ave Mujica Fever: shown only once a member has created the battle's gauge.
   const fever = battle._aveMujicaFever, feverReading = workspace.querySelector("#fever-reading");

@@ -54,6 +54,7 @@ import { StageMire } from './content/arkpedia-stage-mire.js';
 import { StageWater } from './content/arkpedia-stage-water.js';
 import { StageNethersea } from './content/arkpedia-stage-nethersea.js';
 import { StageVgctrl } from './content/arkpedia-stage-vgctrl.js';
+import { StageGravity } from './content/arkpedia-stage-gravity.js';
 import { configureStageObstacle } from './content/arkpedia-stage-obstacles.js';
 import { sceneryDefinition, alladyDefinition } from '../../shared/arkpedia/device-runtime.js';
 import { installAllerdaleGuard } from './content/arkpedia-stage-allerdale.js';
@@ -404,6 +405,7 @@ export class StandardBattle extends Battle {
     this.stageWater = data.stage.water ? new StageWater(this, data.stage.water) : null;
     this.stageNethersea = data.stage.nethersea ? new StageNethersea(this, data.stage.nethersea) : null;
     this.stageVgctrl = data.stage.vgctrl ? new StageVgctrl(this, data.stage.vgctrl) : null;
+    this.stageGravity = data.stage.gravity ? new StageGravity(this, data.stage.gravity) : null;
     this.unitLimit = config.unit_limit;
     this.regularMapSize = Object.freeze({ rows: data.stage.geometry.rows, cols: data.stage.geometry.cols });
     this.mapTags = Object.freeze([...(data.stage.mapTags ?? [])]);

@@ -89,7 +89,7 @@ test('selective dispatch preserves factory identity; the public catalogue admits
   assert.equal(typeof KITS[ID], 'function'); assert.equal(REGULAR_ENEMIES[ID], 'stats-attacks-and-features');
   const snapshot = JSON.parse(readFileSync(new URL('../data/arkpedia-mvp.json', import.meta.url)));
   assert.equal(snapshot.enemies[ID], undefined);
-  const unsupported = 'enemy_1334_ristar';
+  const unsupported = 'enemy_1543_cstlrs';
   assert.equal(REGULAR_ENEMIES[unsupported], undefined);
   assert.throws(() => assertRegularEnemies({ ...snapshot, enemies: { ...snapshot.enemies, [unsupported]: {} } }), /Unsupported/);
 });

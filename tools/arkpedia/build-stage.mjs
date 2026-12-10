@@ -25,6 +25,7 @@ import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
 import { prepareStageNethersea } from './stage-nethersea.mjs';
 import { prepareStageVgctrl } from './stage-vgctrl.mjs';
+import { prepareStageGravity } from './stage-gravity.mjs';
 import { loadStageRuleReceipt } from './stage-rule-storage.mjs';
 import { stageCardMultiplier, stageCardAddition } from '../../shared/arkpedia/stage-card-rules.js';
 import { stageDeviceAttributes } from '../../shared/arkpedia/stage-character-attributes.js';
@@ -112,7 +113,7 @@ export function variationStageSource(source, parent) {
 /** Compile one stage without mutating inputs or writing files. Unsupported content
  * fails before an addition can reach the catalogue. */
 export function compileStage({ source, geometry: inputGeometry, playback = {}, mvp, records, support,
-  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, nethersea = null, vgctrl = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
+  tokenData, supportOperators = { operators: {} }, devices = [], deviceInstances = {}, conditional = [], rules = null, environment = [], waveProgram, mode = null, water = null, nethersea = null, vgctrl = null, gravity = null, mire = null, reeds = null, huiMing = null, enemyAliases = {}, enemyBlackboards = {}, enemyAttributes = null }) {
   for (const key of ['code', 'name']) if (typeof source[key] !== 'string' || !source[key].trim())
     throw Error(`Missing stage ${key}`);
   const compiledRules = compileStageRules(source, rules);
@@ -127,6 +128,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
   if ((devices.some(d => d.key === 'trap_061_creep') || inputGeometry.tileLegend.some(t => ['tile_creep', 'tile_creepf'].includes(t.key))) && !nethersea)
     throw Error('Missing original Nethersea Brand program');
   if (devices.some(d => d.key === 'trap_092_vgctrl' && d.hidden === false) && !vgctrl) throw Error('Missing original Blood Debt program');
+  if (devices.some(d => d.key === 'trap_121_gractrl') && !gravity) throw Error('Missing original gravity program');
   for (const [key, mul] of Object.entries(compiledRules?.deviceSkillMul ?? {})) {
     if (key !== 'trap_042_tidectrl' || !water) throw Error(`Unsupported device skill-parameter target: ${key}`);
     // Rune ApplyChangesToBlackboardMul scales the skill's final blackboard; aspd is stored ×100, moveMul as the ratio.
@@ -240,6 +242,7 @@ export function compileStage({ source, geometry: inputGeometry, playback = {}, m
     ...(water ? { water } : {}),
     ...(nethersea ? { nethersea } : {}),
     ...(vgctrl ? { vgctrl } : {}),
+    ...(gravity ? { gravity } : {}),
     ...(mire ? { mire } : {}),
     ...(reeds ? { reeds } : {}),
     ...(huiMing ? { huiMing } : {}),
@@ -493,7 +496,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { water } = await prepareStageWater({ root, rules, geometry, devices });
   const { nethersea } = await prepareStageNethersea({ root, rules, geometry, devices });
   const { vgctrl } = await prepareStageVgctrl({ root, rules, devices });
-  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, nethersea, vgctrl, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
+  const { gravity } = await prepareStageGravity({ root, rules, devices });
+  const stage = compileStage({ source, geometry, playback, mvp, records, support, tokenData, supportOperators, devices, deviceInstances, conditional, rules, environment, water, nethersea, vgctrl, gravity, mire, reeds, huiMing, enemyBlackboards, enemyAttributes });
   await writeFile(args.out, JSON.stringify(stage, null, 1) + '\n');
   console.log(`Built ${stage.code}: ${stage.geometry.rows}x${stage.geometry.cols}, ${stage.geometry.waves.length} waves, ${Object.keys(stage.enemies).length} enemies -> ${args.out}`);
 }

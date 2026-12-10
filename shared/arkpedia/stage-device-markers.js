@@ -10,7 +10,7 @@ export const DEVICE_MARKER_TONES = Object.freeze({ pulse: 0xf08a3c, cold: 0x7fd0
 
 /** A device with no body of its own: its effect is drawn on the tiles it rules. The Londinium artillery, like the Blood
  * Debt controller, is a BossHudTrap: the game shows it only as the boss-style bar at the top (renderer drawArtillery). */
-const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.vgctrl || spec.artillery || spec.unit?.tide || spec.unit?.platformDevice);
+const isController = spec => !!(spec.environment || spec.mire || spec.netherseaBrand || spec.vgctrl || spec.gravity || spec.artillery || spec.unit?.tide || spec.unit?.platformDevice);
 
 /** Whether a placed device is a thing on the board at all, rather than a rule of the stage. */
 export function stageDeviceHasBody(device) {
