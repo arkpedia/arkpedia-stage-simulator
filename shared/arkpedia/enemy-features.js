@@ -126,6 +126,7 @@ import { BASOROBEAST_FEATURES } from './enemy-basorobeast-features.js';
 import { FIELDMUS_FEATURES } from './enemy-fieldmus-features.js';
 import { DRIFTER_FEATURES } from './enemy-drifter-features.js';
 import { CROSSROADS_FEATURES } from './enemy-crossroads-features.js';
+import { LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS, isLoneTrailMachine } from './enemy-lone-trail-features.js';
 import { HOARDER_FEATURES } from './enemy-hoarder-features.js';
 import { isBurnSlug, burnSlugNative, BURN_SLUG_ABILITY, BURN_SLUG_EXPLAINS } from './enemy-burn-slug-features.js';
 import { isNethersea, isSpewer, isPredator, netherseaNative, NETHERSEA_ABILITY, NETHERSEA_EXPLAINS } from './enemy-nethersea-features.js';
@@ -540,7 +541,7 @@ function withFamily(base, is, shared, rootKeys) {
   }
   return out;
 }
-export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily({
+export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily(withFamily({
   ...FLAYER_FEATURES,
   ...SAINT_STATUE_FEATURES,
   ...SIEGEBREAKER_FEATURES,
@@ -1615,7 +1616,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink'], r => isAma10(r) || isTwin(r)),
 }, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]),
   isAscalon, ASCALON_SHARED_FEATURES, [ASCALON]),
-  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]));
+  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]),
+  // Lone Trail machines share talent and skill names (passive, TakeOff, Rush, Combat) with other families.
+  isLoneTrailMachine, LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
 export const ENEMY_FEATURE_PATTERNS = Object.freeze([

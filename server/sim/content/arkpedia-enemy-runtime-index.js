@@ -53,6 +53,7 @@ export const ENEMY_RUNTIME_INDEX=Object.freeze([
   {key:'arkpedia-enemy-cleanup-squad',load:()=>import('./arkpedia-enemy-cleanup-squad.js'),exports:{cleanupSquad:'cleanupSquad'}},
   {key:'arkpedia-enemy-hoarder',load:()=>import('./arkpedia-enemy-hoarder.js'),exports:{hoarderSplit:'hoarderSplit'}},
   {key:'arkpedia-enemy-crossroads',load:()=>import('./arkpedia-enemy-crossroads.js'),exports:{crossroads:'crossroads'}},
+  {key:'arkpedia-enemy-lone-trail-machines',load:()=>import('./arkpedia-enemy-lone-trail-machines.js'),exports:{arcCommando:'arcCommando',offenderRush:'offenderRush'}},
   {key:'arkpedia-enemy-drifter',load:()=>import('./arkpedia-enemy-drifter.js'),exports:{drifter:'drifter'}},
   {key:'arkpedia-enemy-city-defender',load:()=>import('./arkpedia-enemy-city-defender.js'),exports:{cityDefenderBlock:'cityDefenderBlock'}},
   {key:'arkpedia-enemy-fieldmus',load:()=>import('./arkpedia-enemy-fieldmus.js'),exports:{fieldmus:'fieldmus'}},

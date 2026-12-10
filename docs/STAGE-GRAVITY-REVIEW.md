@@ -90,7 +90,7 @@ Evidence: the `enemy_1331_cbsisy` prefab is pinned in the same source file, with
 - The Debris is drawn with the fallback marker. Its prefab is a mesh (`ristar_acti` / `ristar_stan`), not a spine. It is listed as `mesh-body` in `data/arkpedia-enemy-artwork-gaps.json`.
 - Debris levels 1 and 2 overwrite the talent list, and level 2 lacks the collision damage. Their plans carry those values as null. The kit is inert without a controller and refuses such a level with one; `compileGravity` refuses their stages first.
 - Command Panel upgrades (special operations) are not applied. The simulator plays with none selected.
-- cbrokt, cbrush, cbterm, Cstlrs and the cw-p steering.
+- cbterm (and the Traffic Officer it ejects), Cstlrs and the cw-p steering. Arc Commando and Offender: `docs/ENEMY-LONE-TRAIL-MACHINES-REVIEW.md`.
 - Crossroads:
   - Its auras act once per simulation step, not every 0.01 s.
   - How two buffs sharing the `gractrl_block` overrideKey interact is not disassembled. Both are taken to hold the fall while present, and the speed-down to apply.
