@@ -1,25 +1,17 @@
 {
   "combatStages": 3936,
-  "available": 1546,
-  "blocked": 2390,
-  "componentObjects": 9956,
-  "componentBytes": 25392099,
-  "manifestBytes": 1343900,
-  "inlineStageBytes": 34469762,
-  "referencedComponentBytes": 37950244,
+  "available": 1589,
+  "blocked": 2347,
+  "componentObjects": 11823,
+  "componentBytes": 29230384,
+  "manifestBytes": 1376480,
+  "inlineStageBytes": 37091384,
+  "referencedComponentBytes": 50375268,
   "priorities": [
     {
       "kind": "branch-program",
       "reason": "Missing or unsupported stage branch binding",
       "stages": [
-        "ak-1",
-        "ak-2",
-        "ak-3",
-        "ak-4",
-        "ak-6",
-        "ak-7",
-        "ak-8",
-        "ak-s-1",
         "at-1",
         "at-2",
         "at-3",
@@ -57,19 +49,12 @@
         "at-s-4_challenge_mode",
         "at-tr-1",
         "at-tr-2",
-        "beginner_mode",
-        "cg-2",
-        "cg-2_challenge_mode",
-        "cg-6",
-        "cg-6_challenge_mode",
         "dh-9",
         "dh-ex-8",
         "dh-ex-8_challenge_mode",
         "dt-8",
         "dt-ex-8",
         "dt-ex-8_challenge_mode",
-        "dv-ex-4",
-        "dv-ex-4_challenge_mode",
         "ea-5",
         "ea-7",
         "ea-ex-1",
@@ -105,9 +90,6 @@
         "ep-tr-1",
         "fm-7",
         "fm-7_challenge_mode",
-        "fm-s-1",
-        "h13-3_adverse_environment",
-        "h14-3_adverse_environment",
         "he-8",
         "he-ex-8",
         "he-ex-8_challenge_mode",
@@ -117,8 +99,6 @@
         "hs-8",
         "hs-ex-3",
         "hs-ex-3_challenge_mode",
-        "hs-ex-5",
-        "hs-ex-5_challenge_mode",
         "hs-ex-7",
         "hs-ex-7_challenge_mode",
         "hs-ex-8",
@@ -128,14 +108,10 @@
         "hs-tr-1",
         "hs-tr-2",
         "iberia_camp_r_29",
-        "ig-11_act1multi_rm01",
-        "ig-12_act2multi_09",
-        "ig-13_act1multi_rm04",
         "ig-1_act2vmulti_01",
         "ig-2_act1multi_03",
         "ig-2_act2vmulti_02",
         "ig-3_act2vmulti_03",
-        "ig-4_act1multi_07",
         "ig-4_act2vmulti_04",
         "ig-5_act1multi_rm02",
         "ig-5_act2vmulti_05",
@@ -143,7 +119,6 @@
         "ig-6_act2vmulti_06",
         "ig-7_act1multi_rm06",
         "ig-7_act2vmulti_07",
-        "ig-8_act2multi_rm02",
         "ig-df-1_act1multi_fortress_rm01",
         "ig-df-1_act2multi_fortress_01",
         "ig-df-2_act1multi_fortress_01",
@@ -156,14 +131,10 @@
         "ig-df-5_act2multi_fortress_ex_02",
         "ig-df-6_act1multi_fortress_ex_02",
         "ig-df-6_act2multi_fortress_ex_rm01",
-        "ig-ex-11_act1multi_rm_ex01",
-        "ig-ex-12_act2multi_ex09",
-        "ig-ex-13_act1multi_rm_ex04",
         "ig-ex-1_act2vmulti_ex01",
         "ig-ex-2_act1multi_ex03",
         "ig-ex-2_act2vmulti_ex02",
         "ig-ex-3_act2vmulti_ex03",
-        "ig-ex-4_act1multi_ex07",
         "ig-ex-4_act2vmulti_ex04",
         "ig-ex-5_act1multi_rm_ex02",
         "ig-ex-5_act2vmulti_ex05",
@@ -171,7 +142,6 @@
         "ig-ex-6_act2vmulti_ex06",
         "ig-ex-7_act1multi_rm_ex06",
         "ig-ex-7_act2vmulti_ex07",
-        "ig-ex-8_act2multi_rm_ex02",
         "ig-s-1_act1multi_hard_01",
         "ig-s-1_act2multi_hard_01",
         "ig-s-2_act2vmulti_de01",
@@ -179,52 +149,10 @@
         "ig-s-4_act2vmulti_de02",
         "ig-s-5_act1multi_fortress_hard_01",
         "ig-s-5_act2multi_fortress_hard_01",
-        "ig-tr-1_act1multi_tr01",
-        "ig-tr-1_act2multi_tr01",
         "ig-tr-1_act2vmulti_tr01",
         "ig-tr-3_act1multi_tr03",
         "ig-tr-3_act2multi_tr03",
         "ig-tr-3_act2vmulti_tr03",
-        "is-10",
-        "is-2",
-        "is-3",
-        "is-4",
-        "is-5",
-        "is-6",
-        "is-7",
-        "is-8",
-        "is-9",
-        "is-ex-1",
-        "is-ex-1_challenge_mode",
-        "is-ex-2",
-        "is-ex-2_challenge_mode",
-        "is-ex-3",
-        "is-ex-3_challenge_mode",
-        "is-ex-4",
-        "is-ex-4_challenge_mode",
-        "is-ex-5",
-        "is-ex-5_challenge_mode",
-        "is-ex-6",
-        "is-ex-6_challenge_mode",
-        "is-ex-7",
-        "is-ex-7_challenge_mode",
-        "is-ex-8",
-        "is-ex-8_challenge_mode",
-        "is-qt_act21side_02_t",
-        "is-qt_act21side_05_t",
-        "is-qt_act21side_06_t",
-        "is-qt_act21side_09_t",
-        "is-s-1",
-        "is-s-1_challenge_mode",
-        "is-s-2",
-        "is-s-2_challenge_mode",
-        "is-s-3",
-        "is-s-3_challenge_mode",
-        "is-s-4",
-        "is-s-4_challenge_mode",
-        "is-s-5",
-        "is-s-5_challenge_mode",
-        "is-tr-1",
         "isw-df_level_obt_roguelike_ro1_level_rogue1_b-7",
         "isw-df_level_obt_roguelike_ro1_level_rogue1_b-8",
         "isw-df_level_obt_roguelike_ro1_level_rogue1_b-9",
@@ -240,15 +168,11 @@
         "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-5_r1",
         "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-6_r1",
         "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-7_r1",
-        "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-4-b_dlc2",
-        "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-4_dlc2",
         "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-5-b_dlc2",
         "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-5_dlc2",
         "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-7_dlc2",
         "isw-df_level_obt_roguelike_ro5_level_rogue5_b-10",
         "isw-df_level_obt_roguelike_ro5_level_rogue5_b-10-b",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-4",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-4-b",
         "isw-df_level_obt_roguelike_ro5_level_rogue5_b-5",
         "isw-df_level_obt_roguelike_ro5_level_rogue5_b-5-b",
         "isw-df_level_obt_roguelike_ro5_level_rogue5_b-7",
@@ -336,9 +260,6 @@
         "isw-no_level_obt_roguelike_ro4_level_rogue4_3-6",
         "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
         "isw-no_level_obt_roguelike_ro4_level_rogue4_d-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_d-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_d-3",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_d-b",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r1",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r2",
         "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_3-6_r1",
@@ -403,11 +324,7 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_7-2",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_d-1",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_d-1-b",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-b",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-c",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_d-3",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-4",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-10-b",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-13",
@@ -415,133 +332,30 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-3",
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-3-b",
         "isw-sp_level_obt_roguelike_ro2_level_rogue2_ev-3",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-5",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_ev-1",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_ev-2",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-5",
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-6",
         "kazimierz_camp_r_10",
-        "kr-3",
-        "kr-3_challenge_mode",
         "kr-8",
         "kr-8_challenge_mode",
         "laterano",
         "le-8",
         "le-ex-8",
         "le-ex-8_challenge_mode",
-        "level_act1autochess_01",
-        "level_act1autochess_02",
-        "level_act1autochess_03",
-        "level_act1autochess_04",
-        "level_act1autochess_05",
-        "level_act1autochess_06",
-        "level_act1autochess_07",
-        "level_act1autochess_escaped_multi",
-        "level_act1autochess_escaped_single",
-        "level_act1autochess_h01",
-        "level_act1autochess_h02",
-        "level_act1autochess_h03",
-        "level_act1autochess_h04",
-        "level_act1autochess_h05",
-        "level_act1autochess_h06",
         "level_act1autochess_h07_01",
         "level_act1autochess_h07_01_s",
-        "level_act1autochess_h07_02",
-        "level_act1autochess_h07_02_s",
-        "level_act1autochess_h07_03",
-        "level_act1autochess_h07_03_s",
         "level_act1autochess_h07_04",
         "level_act1autochess_h07_04_s",
-        "level_act1autochess_h07_06",
-        "level_act1autochess_h07_06_s",
-        "level_act1autochess_h07_07",
-        "level_act1autochess_h07_07_s",
         "level_act1autochess_h08_01",
         "level_act1autochess_h08_01_s",
-        "level_act1autochess_h08_02",
-        "level_act1autochess_h08_02_s",
-        "level_act1autochess_h08_03",
-        "level_act1autochess_h08_03_s",
-        "level_act1autochess_tr01",
-        "level_act1autochess_tr02",
-        "level_act1autochess_tr04",
-        "level_act1vautochess_01-01",
-        "level_act1vautochess_01-02",
-        "level_act1vautochess_01-03",
-        "level_act1vautochess_01-04",
-        "level_act1vautochess_01-05",
-        "level_act1vautochess_01-06",
-        "level_act1vautochess_01-07",
-        "level_act1vautochess_01-08",
-        "level_act1vautochess_01-09",
         "level_act1vautochess_01-10",
-        "level_act1vautochess_01-e01",
-        "level_act1vautochess_01-e02",
-        "level_act1vautochess_01-e03",
-        "level_act1vautochess_02-01",
-        "level_act1vautochess_02-02",
-        "level_act1vautochess_02-03",
-        "level_act1vautochess_02-04",
-        "level_act1vautochess_02-05",
-        "level_act1vautochess_02-06",
-        "level_act1vautochess_02-07",
-        "level_act1vautochess_02-08",
-        "level_act1vautochess_02-09",
-        "level_act1vautochess_02-10",
-        "level_act1vautochess_02-e01",
-        "level_act1vautochess_02-e02",
-        "level_act1vautochess_02-e03",
-        "level_act1vautochess_03-01",
-        "level_act1vautochess_03-02",
-        "level_act1vautochess_03-04",
-        "level_act1vautochess_03-05",
-        "level_act1vautochess_03-06",
-        "level_act1vautochess_03-07",
-        "level_act1vautochess_03-08",
-        "level_act1vautochess_03-09",
-        "level_act1vautochess_03-10",
-        "level_act1vautochess_03-e01",
-        "level_act1vautochess_03-e02",
-        "level_act1vautochess_03-e03",
-        "level_act1vautochess_04-01",
-        "level_act1vautochess_04-02",
-        "level_act1vautochess_04-03",
-        "level_act1vautochess_04-04",
-        "level_act1vautochess_04-05",
-        "level_act1vautochess_04-06",
-        "level_act1vautochess_04-07",
-        "level_act1vautochess_04-08",
-        "level_act1vautochess_04-09",
-        "level_act1vautochess_04-10",
-        "level_act1vautochess_04-e01",
-        "level_act1vautochess_04-e02",
-        "level_act1vautochess_04-e03",
-        "level_act1vautochess_05-01",
-        "level_act1vautochess_05-02",
-        "level_act1vautochess_05-03",
-        "level_act1vautochess_05-04",
-        "level_act1vautochess_05-05",
-        "level_act1vautochess_05-06",
-        "level_act1vautochess_05-07",
-        "level_act1vautochess_05-08",
-        "level_act1vautochess_05-09",
-        "level_act1vautochess_05-10",
-        "level_act1vautochess_05-e01",
-        "level_act1vautochess_05-e02",
-        "level_act1vautochess_05-e03",
-        "level_act2autochess_h07_05",
-        "level_act2autochess_h07_05_s",
         "level_act2multi_raft_hard_mid-lr-b-3",
         "level_act2multi_raft_hard_mid-lr-b-6",
         "level_act2multi_raft_mid-lr-b-3",
         "level_crisis_v2_04-05",
-        "level_rogue4_b-9",
-        "lt-4_lt_16_04",
-        "lt-4_lt_16_04_ex",
         "lt-6_lt_15_06",
         "lt-6_lt_15_06_ex",
-        "lt-6_lt_17_06",
-        "lt-6_lt_17_06_ex",
         "lt-8_lt_04_08",
         "me-8",
         "me-ex-8",
@@ -622,7 +436,6 @@
         "pm-7",
         "pm-8",
         "pm-9",
-        "protocol_prototype",
         "pv-1",
         "pv-10",
         "pv-2",
@@ -663,106 +476,7 @@
         "pv-sp-2",
         "pv-sp-3",
         "pv-tr-1",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_01",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_02",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_03",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_04",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_05",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06_t",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07_t",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_08",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_09",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_10",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_100",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_102",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_104",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_105",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_106",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_11",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_12",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_13",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_14",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_15",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_16",
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_17",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_18",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_19",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_20",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_21",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_22",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_23",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_24",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_25",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_26",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_27",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_28",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_29",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_30",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_31",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_32",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_34",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_35",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_36",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_37",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_38",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_39",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_40",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_41",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_42",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43_t",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_44",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_45",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_46",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_47",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_48",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_49",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_50",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_51",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_52",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_53",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_54",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_55",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_56",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_57",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_58",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_59",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_60",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_61",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_62",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_63",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_64",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_65",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_66",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_67",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_68",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_69",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_70",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_71",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_72",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_73",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_74",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_75",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_76",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_77",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_78",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_79",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_80",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_89",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_97",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_98",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_99",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr01",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr02",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr03",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr_home",
-        "regular_mode_act1vautochess_m03",
-        "regular_mode_act1vautochess_m04",
-        "regular_mode_act1vautochess_m05",
         "rm-1",
         "rm-2",
         "rm-3",
@@ -777,7 +491,6 @@
         "rm-h6",
         "rm-h7",
         "rm-h8",
-        "rm-tr-1",
         "ss-7",
         "ss-8",
         "ss-ex-2",
@@ -791,8 +504,6 @@
         "ss-ex-8",
         "ss-ex-8_challenge_mode",
         "ta-10",
-        "ta-ex-8",
-        "ta-ex-8_challenge_mode",
         "tn-1_act2bossrush_01",
         "tn-1_act3bossrush_01",
         "tn-1_orientation_trial_act2bossrush_tm01",
@@ -821,7 +532,6 @@
         "tn-4_ultimate_trial_act5bossrush_fin04",
         "vec-05_act1vecb_05",
         "vec-b_act2break_h02",
-        "vec-sp14_act2break_sp09",
         "wb-9",
         "wb-ex-8",
         "wb-ex-8_challenge_mode",
@@ -2157,6 +1867,91 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: normal_route1",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_01",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_02",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_03",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_04",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_05",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06_t",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07_t",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_08",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_09",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_10",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_100",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_106",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_11",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_12",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_13",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_14",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_15",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_16",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_19",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_20",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_21",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_23",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_24",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_25",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_26",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_27",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_28",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_30",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_32",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_34",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_35",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_36",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_37",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_38",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_40",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_41",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_42",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_44",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_45",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_46",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_47",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_49",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_50",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_51",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_52",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_53",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_54",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_56",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_57",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_58",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_59",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_61",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_62",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_63",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_64",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_65",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_66",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_67",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_68",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_69",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_70",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_71",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_72",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_73",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_74",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_75",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_76",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_78",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_79",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_89",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_97",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_98",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_99",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr_home"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "device",
       "id": "Entitative Program Controller",
       "stages": [
@@ -2566,6 +2361,81 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: default",
+      "stages": [
+        "beginner_mode",
+        "level_act1vautochess_01-01",
+        "level_act1vautochess_01-02",
+        "level_act1vautochess_01-03",
+        "level_act1vautochess_01-04",
+        "level_act1vautochess_01-05",
+        "level_act1vautochess_01-06",
+        "level_act1vautochess_01-07",
+        "level_act1vautochess_01-08",
+        "level_act1vautochess_01-09",
+        "level_act1vautochess_01-e01",
+        "level_act1vautochess_01-e02",
+        "level_act1vautochess_01-e03",
+        "level_act1vautochess_02-01",
+        "level_act1vautochess_02-02",
+        "level_act1vautochess_02-03",
+        "level_act1vautochess_02-04",
+        "level_act1vautochess_02-05",
+        "level_act1vautochess_02-06",
+        "level_act1vautochess_02-07",
+        "level_act1vautochess_02-08",
+        "level_act1vautochess_02-09",
+        "level_act1vautochess_02-10",
+        "level_act1vautochess_02-e01",
+        "level_act1vautochess_02-e02",
+        "level_act1vautochess_02-e03",
+        "level_act1vautochess_03-01",
+        "level_act1vautochess_03-02",
+        "level_act1vautochess_03-04",
+        "level_act1vautochess_03-05",
+        "level_act1vautochess_03-06",
+        "level_act1vautochess_03-07",
+        "level_act1vautochess_03-08",
+        "level_act1vautochess_03-09",
+        "level_act1vautochess_03-10",
+        "level_act1vautochess_03-e01",
+        "level_act1vautochess_03-e02",
+        "level_act1vautochess_03-e03",
+        "level_act1vautochess_04-01",
+        "level_act1vautochess_04-02",
+        "level_act1vautochess_04-03",
+        "level_act1vautochess_04-04",
+        "level_act1vautochess_04-05",
+        "level_act1vautochess_04-06",
+        "level_act1vautochess_04-07",
+        "level_act1vautochess_04-08",
+        "level_act1vautochess_04-09",
+        "level_act1vautochess_04-10",
+        "level_act1vautochess_04-e01",
+        "level_act1vautochess_04-e02",
+        "level_act1vautochess_04-e03",
+        "level_act1vautochess_05-01",
+        "level_act1vautochess_05-02",
+        "level_act1vautochess_05-03",
+        "level_act1vautochess_05-04",
+        "level_act1vautochess_05-05",
+        "level_act1vautochess_05-06",
+        "level_act1vautochess_05-07",
+        "level_act1vautochess_05-08",
+        "level_act1vautochess_05-09",
+        "level_act1vautochess_05-10",
+        "level_act1vautochess_05-e01",
+        "level_act1vautochess_05-e02",
+        "level_act1vautochess_05-e03",
+        "protocol_prototype",
+        "regular_mode_act1vautochess_m03",
+        "regular_mode_act1vautochess_m04",
+        "regular_mode_act1vautochess_m05"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "environment",
       "reason": "Unsupported stage environment: act1vautochess_time_out_global_buff",
       "stages": [
@@ -2775,73 +2645,6 @@
         "vec-12_act2break_12",
         "vec-b_act2break_h02",
         "vec-d_act2break_h04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Vengeful Mafioso",
-      "stages": [
-        "cg-2",
-        "cg-2_challenge_mode",
-        "cg-6",
-        "cg-6_challenge_mode",
-        "fm-s-1",
-        "ig-12_act2multi_09",
-        "ig-2_act1multi_03",
-        "ig-ex-12_act2multi_ex09",
-        "ig-ex-2_act1multi_ex03",
-        "is-10",
-        "is-2",
-        "is-3",
-        "is-4",
-        "is-5",
-        "is-6",
-        "is-7",
-        "is-8",
-        "is-9",
-        "is-ex-1",
-        "is-ex-1_challenge_mode",
-        "is-ex-2",
-        "is-ex-2_challenge_mode",
-        "is-ex-3",
-        "is-ex-3_challenge_mode",
-        "is-ex-4",
-        "is-ex-4_challenge_mode",
-        "is-ex-5",
-        "is-ex-5_challenge_mode",
-        "is-ex-6",
-        "is-ex-6_challenge_mode",
-        "is-ex-7",
-        "is-ex-7_challenge_mode",
-        "is-ex-8",
-        "is-ex-8_challenge_mode",
-        "is-qt_act21side_02_t",
-        "is-qt_act21side_05_t",
-        "is-qt_act21side_06_t",
-        "is-qt_act21side_09_t",
-        "is-s-1",
-        "is-s-1_challenge_mode",
-        "is-s-2",
-        "is-s-2_challenge_mode",
-        "is-s-3",
-        "is-s-3_challenge_mode",
-        "is-s-4",
-        "is-s-4_challenge_mode",
-        "is-s-5",
-        "is-s-5_challenge_mode",
-        "is-tr-1",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-5",
-        "kr-3",
-        "kr-3_challenge_mode",
-        "lt-4_lt_16_04",
-        "lt-4_lt_16_04_ex",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43_t",
-        "tn-4_act3bossrush_04",
-        "tn-4_orientation_trial_act3bossrush_tm04",
-        "tn-4_spectacular_trial_act3bossrush_ex04",
-        "tn-4_ultimate_trial_act3bossrush_fin04"
       ],
       "soleReportedBlockerStages": []
     },
@@ -3104,72 +2907,6 @@
         "isw-sp_level_obt_roguelike_ro5_level_rogue5_t-8"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Nethersea Brand",
-      "stages": [
-        "bp-6",
-        "bp-9",
-        "bp-ex-5",
-        "bp-ex-5_challenge_mode",
-        "dt-6",
-        "iberia_camp_r_13",
-        "ig-3_act1multi_05",
-        "ig-ex-3_act1multi_ex05",
-        "isw-no_level_obt_roguelike_ro2_level_rogue2_4-5",
-        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-7",
-        "level_crisis_v2_02-01",
-        "lt-5_lt_10_05",
-        "lt-5_lt_10_05_ex",
-        "sn-10",
-        "sn-3",
-        "sn-4",
-        "sn-5",
-        "sn-6",
-        "sn-7",
-        "sn-8",
-        "sn-9",
-        "sn-ex-1",
-        "sn-ex-1_challenge_mode",
-        "sn-ex-2",
-        "sn-ex-2_challenge_mode",
-        "sn-ex-3",
-        "sn-ex-3_challenge_mode",
-        "sn-ex-4",
-        "sn-ex-4_challenge_mode",
-        "sn-ex-5",
-        "sn-ex-5_challenge_mode",
-        "sn-ex-6",
-        "sn-ex-6_challenge_mode",
-        "sn-ex-7",
-        "sn-ex-7_challenge_mode",
-        "sn-ex-8",
-        "sn-ex-8_challenge_mode",
-        "sn-s-1-a",
-        "sn-s-1-b",
-        "sn-s-2-a",
-        "sn-s-2-b",
-        "sn-s-3-a",
-        "sn-s-3-b",
-        "sn-s-4-a",
-        "sn-s-4-b",
-        "sn-s-5",
-        "sn-tr-1",
-        "tn-3_act3bossrush_03",
-        "tn-3_orientation_trial_act3bossrush_tm03",
-        "tn-3_spectacular_trial_act3bossrush_ex03",
-        "vec-07_act2break_07",
-        "vec-sp05_act2break_sp05",
-        "vec-sp09_act2break_sp11",
-        "vec-sp15_act2break_sp15"
-      ],
-      "soleReportedBlockerStages": [
-        "sn-ex-1",
-        "sn-ex-1_challenge_mode",
-        "vec-sp05_act2break_sp05",
-        "vec-sp15_act2break_sp15"
-      ]
     },
     {
       "kind": "grid-size",
@@ -3455,62 +3192,6 @@
         "level_act2multi_raft_tr_start-r"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_3004_speople",
-      "stages": [
-        "cg-2",
-        "cg-2_challenge_mode",
-        "ig-12_act2multi_09",
-        "ig-ex-12_act2multi_ex09",
-        "is-10",
-        "is-2",
-        "is-4",
-        "is-5",
-        "is-6",
-        "is-7",
-        "is-8",
-        "is-9",
-        "is-ex-1",
-        "is-ex-1_challenge_mode",
-        "is-ex-2",
-        "is-ex-2_challenge_mode",
-        "is-ex-3",
-        "is-ex-3_challenge_mode",
-        "is-ex-4",
-        "is-ex-4_challenge_mode",
-        "is-ex-6",
-        "is-ex-6_challenge_mode",
-        "is-ex-7",
-        "is-ex-7_challenge_mode",
-        "is-ex-8",
-        "is-ex-8_challenge_mode",
-        "is-qt_act21side_01_t",
-        "is-qt_act21side_02_t",
-        "is-qt_act21side_05_t",
-        "is-qt_act21side_06_t",
-        "is-qt_act21side_09_t",
-        "is-s-1",
-        "is-s-1_challenge_mode",
-        "is-s-2",
-        "is-s-2_challenge_mode",
-        "is-s-3",
-        "is-s-3_challenge_mode",
-        "is-s-4",
-        "is-s-4_challenge_mode",
-        "is-s-5",
-        "is-s-5_challenge_mode",
-        "is-tr-1",
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-5",
-        "isw-sp_level_obt_roguelike_ro4_level_rogue4_t-1",
-        "isw-sp_level_obt_roguelike_ro4_levelreplacers_level_rogue4_t-1_r1",
-        "kr-3",
-        "kr-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "is-qt_act21side_01_t"
-      ]
     },
     {
       "kind": "device",
@@ -4472,98 +4153,6 @@
     },
     {
       "kind": "device",
-      "id": "Gravity",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-3",
-        "cw-4",
-        "cw-5",
-        "cw-7",
-        "cw-8",
-        "cw-9",
-        "cw-ex-1",
-        "cw-ex-1_challenge_mode",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-3",
-        "cw-ex-3_challenge_mode",
-        "cw-ex-4",
-        "cw-ex-4_challenge_mode",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-p-1",
-        "cw-p-2",
-        "cw-s-1-a",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "cw-tr-1",
-        "cw-tr-2",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1334_ristar",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-3",
-        "cw-4",
-        "cw-5",
-        "cw-7",
-        "cw-8",
-        "cw-9",
-        "cw-ex-1",
-        "cw-ex-1_challenge_mode",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-3",
-        "cw-ex-3_challenge_mode",
-        "cw-ex-4",
-        "cw-ex-4_challenge_mode",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-p-1",
-        "cw-p-2",
-        "cw-s-1-a",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "cw-tr-1",
-        "cw-tr-2",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
       "id": "Tuning Node",
       "stages": [
         "isw-no_level_obt_roguelike_ro4_level_rogue4_5-3",
@@ -4841,7 +4430,24 @@
         "level_act2autochess_h07_05",
         "level_act2autochess_h07_05_s"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "level_act1autochess_01",
+        "level_act1autochess_02",
+        "level_act1autochess_03",
+        "level_act1autochess_04",
+        "level_act1autochess_05",
+        "level_act1autochess_06",
+        "level_act1autochess_07",
+        "level_act1autochess_escaped_single",
+        "level_act1autochess_h01",
+        "level_act1autochess_h02",
+        "level_act1autochess_h03",
+        "level_act1autochess_h04",
+        "level_act1autochess_h05",
+        "level_act1autochess_h06",
+        "level_act1autochess_tr01",
+        "level_act1autochess_tr02"
+      ]
     },
     {
       "kind": "stage-rules",
@@ -7983,6 +7589,34 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "wave-program",
+      "reason": "Unsupported scheduled predefined target: trap_042_tidectrl#1",
+      "stages": [
+        "dh-1",
+        "dh-2",
+        "dh-3",
+        "dh-4",
+        "dh-5",
+        "dh-ex-5",
+        "dh-ex-5_challenge_mode",
+        "dh-ex-6",
+        "dh-mo-1",
+        "dh-s-1",
+        "dh-s-1_challenge_mode",
+        "dh-s-2",
+        "dh-s-2_challenge_mode",
+        "dh-s-4",
+        "dh-s-4_challenge_mode",
+        "dh-tr-1",
+        "vec-02_act1break_02",
+        "vec-03_act1break_03",
+        "vec-09_act1break_09",
+        "vec-11_act1break_11",
+        "vec-b_act1break_h02"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "stage-data",
       "reason": "Unsupported overlapping water controllers",
       "stages": [
@@ -8064,7 +7698,9 @@
         "tn-3_orientation_trial_act3bossrush_tm03",
         "tn-3_spectacular_trial_act3bossrush_ex03"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "sn-ex-3"
+      ]
     },
     {
       "kind": "device",
@@ -8551,32 +8187,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_042_tidectrl#1",
-      "stages": [
-        "dh-1",
-        "dh-2",
-        "dh-3",
-        "dh-4",
-        "dh-5",
-        "dh-ex-5",
-        "dh-ex-5_challenge_mode",
-        "dh-ex-6",
-        "dh-mo-1",
-        "dh-s-1",
-        "dh-s-1_challenge_mode",
-        "dh-s-4",
-        "dh-s-4_challenge_mode",
-        "dh-tr-1",
-        "vec-02_act1break_02",
-        "vec-03_act1break_03",
-        "vec-09_act1break_09",
-        "vec-11_act1break_11",
-        "vec-b_act1break_h02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "L-44 'Gramophone'",
       "stages": [
@@ -8859,33 +8469,6 @@
         "pf-s-2"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
-      "stages": [
-        "cf-ex-7_challenge_mode",
-        "go-ex-5_challenge_mode",
-        "ig-df-1_act1multi_fortress_rm01",
-        "ig-df-4_act1multi_fortress_ex_rm01",
-        "is-ex-1_challenge_mode",
-        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1"
-      ]
     },
     {
       "kind": "device",
@@ -10005,29 +9588,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1330_cbrush_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-6",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1406_chghmr",
       "stages": [
         "cr-6",
@@ -10959,6 +10519,30 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Invalid rune parameter: level_hidden_group_disable.key",
+      "stages": [
+        "ig-df-1_act1multi_fortress_rm01",
+        "ig-df-4_act1multi_fortress_ex_rm01",
+        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-6",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_4-1",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-6_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_4-1_r2",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_06",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_07",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_101",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_103",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43"
+      ],
+      "soleReportedBlockerStages": [
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_1-1"
+      ]
+    },
+    {
       "kind": "enemy",
       "id": "enemy_4009_murgby",
       "stages": [
@@ -11260,6 +10844,27 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-rules",
+      "reason": "Unsupported stage rune: global_enemy_taunt_level_pow",
+      "stages": [
+        "ep-6",
+        "ep-7",
+        "ep-8",
+        "ep-ex-4",
+        "ep-ex-4_challenge_mode",
+        "ep-ex-5",
+        "ep-ex-5_challenge_mode",
+        "ep-ex-6",
+        "ep-ex-6_challenge_mode",
+        "ep-ex-7",
+        "ep-ex-7_challenge_mode",
+        "ep-ex-8",
+        "ep-ex-8_challenge_mode",
+        "ep-tr-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy",
       "id": "enemy_1384_winfrz",
       "stages": [
@@ -11299,7 +10904,13 @@
         "tn-4_spectacular_trial_act3bossrush_ex04",
         "tn-4_ultimate_trial_act3bossrush_fin04"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "is-10",
+        "is-ex-8",
+        "is-ex-8_challenge_mode",
+        "is-s-5",
+        "is-s-5_challenge_mode"
+      ]
     },
     {
       "kind": "enemy",
@@ -11511,7 +11122,11 @@
         "tn-4_spectacular_trial_act3bossrush_ex04",
         "tn-4_ultimate_trial_act3bossrush_fin04"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "is-qt_act21side_02_t",
+        "is-qt_act21side_05_t",
+        "is-qt_act21side_06_t"
+      ]
     },
     {
       "kind": "enemy",
@@ -11847,26 +11462,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1327_cbrokt",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-3",
-        "cw-4",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_2-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-3",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_2-6",
-        "lt-3_lt_11_03",
-        "lt-3_lt_11_03_ex",
-        "vec-02_act1break_02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1405_boomer",
       "stages": [
         "cr-5",
@@ -11882,26 +11477,6 @@
         "lt-5_lt_19_05",
         "lt-5_lt_19_05_ex",
         "vec-d_act1break_h04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage rune: global_enemy_taunt_level_pow",
-      "stages": [
-        "ep-6",
-        "ep-7",
-        "ep-8",
-        "ep-ex-4",
-        "ep-ex-4_challenge_mode",
-        "ep-ex-5",
-        "ep-ex-5_challenge_mode",
-        "ep-ex-6",
-        "ep-ex-6_challenge_mode",
-        "ep-ex-7",
-        "ep-ex-7_challenge_mode",
-        "ep-ex-8",
-        "ep-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -12465,44 +12040,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1330_cbrush",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-5",
-        "cw-9",
-        "cw-p-1",
-        "ig-6_act2multi_05",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "ig-ex-6_act2multi_ex05",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_2-6",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1332_cbterm_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-b",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-c",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-4",
-        "rm-h8",
-        "vec-08_act1vecb_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1402_tgshd_2",
       "stages": [
         "cr-ex-2",
@@ -12988,24 +12525,6 @@
         "bp-ex-8",
         "bp-ex-8_challenge_mode",
         "gir"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1327_cbrokt_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-s-3-b",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9"
       ],
       "soleReportedBlockerStages": []
     },
@@ -13770,6 +13289,23 @@
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_51",
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr03",
         "td-p-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "branch-program",
+      "reason": "Unsupported branch route",
+      "stages": [
+        "columbia_camp_r_14",
+        "level_act1autochess_escaped_multi",
+        "level_act1autochess_h07_02",
+        "level_act1autochess_h08_02",
+        "level_act2autochess_h07_05",
+        "lt-2_lt_15_02",
+        "lt-2_lt_15_02_ex",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_31",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_43_t"
       ],
       "soleReportedBlockerStages": []
     },
@@ -15109,6 +14645,23 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "wave-program",
+      "reason": "Unsupported original wave action condition",
+      "stages": [
+        "im-2",
+        "isw-du_level_obt_roguelike_ro2_level_rogue2_t-1",
+        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-1-b",
+        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-4",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r1",
+        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r2",
+        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-11",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_29"
+      ],
+      "soleReportedBlockerStages": [
+        "isw-du_level_obt_roguelike_ro2_level_rogue2_t-1"
+      ]
+    },
+    {
       "kind": "enemy",
       "id": "enemy_2045_smdrn",
       "stages": [
@@ -15720,7 +15273,9 @@
         "bp-ex-5_challenge_mode",
         "gir"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "bp-6"
+      ]
     },
     {
       "kind": "enemy",
@@ -16015,22 +15570,6 @@
         "pf-s-2"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported original wave action condition",
-      "stages": [
-        "im-2",
-        "isw-du_level_obt_roguelike_ro2_level_rogue2_t-1",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-1-b",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-4",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_5-4_r2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-11"
-      ],
-      "soleReportedBlockerStages": [
-        "isw-du_level_obt_roguelike_ro2_level_rogue2_t-1"
-      ]
     },
     {
       "kind": "enemy",
@@ -16439,18 +15978,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Shadows of the Lord",
-      "stages": [
-        "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5",
-        "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5-b",
-        "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5-c",
-        "isw-df_level_obt_roguelike_ro4_level_rogue4_b-5-d",
-        "isw-df_level_obt_roguelike_ro4_levelreplacers_level_rogue4_b-5_r1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10096_crprp",
       "stages": [
@@ -16764,7 +16291,9 @@
         "sn-9",
         "vec-sp09_act2break_sp11"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "vec-sp09_act2break_sp11"
+      ]
     },
     {
       "kind": "enemy",
@@ -17312,18 +16841,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1332_cbterm",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-9",
-        "ig-6_act2multi_05",
-        "ig-ex-6_act2multi_ex05",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1408_scotcn_2",
       "stages": [
         "cr-ex-4",
@@ -17331,30 +16848,6 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-15",
         "lt-5_lt_19_05",
         "lt-5_lt_19_05_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: enemy_weight_add.value",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1543_cstlrs",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -18440,17 +17933,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported enemy skill cooldown rule",
-      "stages": [
-        "ep-ex-8_challenge_mode",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-10-b",
-        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-9-e",
-        "wr-ex-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1127_sptrkg_2_0",
       "stages": [
@@ -18568,6 +18050,17 @@
         "ig-1_act2vmulti_01",
         "ig-ex-11_act1multi_rm_ex01",
         "ig-ex-1_act2vmulti_ex01"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-data",
+      "reason": "Scheduled Blood Debt controller is not implemented",
+      "stages": [
+        "ig-12_act2multi_09",
+        "ig-2_act1multi_03",
+        "ig-ex-12_act2multi_ex09",
+        "ig-ex-2_act1multi_ex03"
       ],
       "soleReportedBlockerStages": []
     },
@@ -18766,6 +18259,17 @@
         "isw-no_level_obt_roguelike_ro3_level_rogue3_6-2",
         "level_act1vautochess_05-10",
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_106"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: yin",
+      "stages": [
+        "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-4-b_dlc2",
+        "isw-df_level_obt_roguelike_ro5_dlc2_level_rogue5_b-4_dlc2",
+        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-4",
+        "isw-df_level_obt_roguelike_ro5_level_rogue5_b-4-b"
       ],
       "soleReportedBlockerStages": []
     },
@@ -19656,26 +19160,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage rune: enemy_talent_blackb_add",
-      "stages": [
-        "cg-6_challenge_mode",
-        "dh-s-2",
-        "dh-s-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "branch-program",
-      "reason": "Unsupported branch route",
-      "stages": [
-        "columbia_camp_r_14",
-        "lt-2_lt_15_02",
-        "lt-2_lt_15_02_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_1407_hummbd",
       "stages": [
@@ -20286,18 +19770,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Incomplete enemy skill multiplier",
-      "stages": [
-        "nl-s-5",
-        "nl-s-5_challenge_mode",
-        "tb-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "tb-8_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10055_cjgost",
       "stages": [
@@ -20564,6 +20036,16 @@
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_79",
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_89",
         "rm-tr-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Unsupported rune targeting: char_dynamic_ability_new",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_84",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_85",
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_86"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20988,16 +20470,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "environment",
-      "reason": "Unsupported chapter 17 Leak Sources",
-      "stages": [
-        "tr-28"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-28"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10098_crhro",
       "stages": [
@@ -21125,7 +20597,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Invalid enemy skill selector",
+      "reason": "Unsupported enemy skill cooldown rule",
       "stages": [
         "bi-ex-8_challenge_mode",
         "bp-ex-8_challenge_mode"
@@ -21268,26 +20740,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_006_act25side_extra",
-      "stages": [
-        "cw-p-1",
-        "cw-p-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid stage deployment locations",
-      "stages": [
-        "cw-s-2-b",
-        "dh-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "dh-ex-7_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_1075_dmgswd_2",
       "stages": [
@@ -21385,6 +20837,18 @@
         "dt-ex-8_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "compile",
+      "reason": "Missing or mismatched original enemy attributes: enemy_1256_lyacpa_2",
+      "stages": [
+        "dv-ex-4",
+        "dv-ex-4_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "dv-ex-4",
+        "dv-ex-4_challenge_mode"
+      ]
     },
     {
       "kind": "enemy",
@@ -21569,6 +21033,15 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "stage-data",
+      "reason": "Scheduled Nethersea Brand controller is not implemented",
+      "stages": [
+        "ig-3_act1multi_05",
+        "ig-ex-3_act1multi_ex05"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy skill/SP override: enemy_1309_mhboar",
       "stages": [
@@ -21718,15 +21191,6 @@
       "stages": [
         "ig-tr-3_act1multi_tr03",
         "ig-tr-3_act2multi_tr03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported rune targeting: level_hidden_group_enable",
-      "stages": [
-        "is-s-4",
-        "is-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -22089,6 +21553,15 @@
       "stages": [
         "kazimierz_camp_r_01",
         "mn-7"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: vgctrl_bro",
+      "stages": [
+        "kr-3",
+        "kr-3_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -22630,17 +22103,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator skill selection: char_130_doberm",
-      "stages": [
-        "lttb",
-        "unknown_stage_guide_02"
-      ],
-      "soleReportedBlockerStages": [
-        "unknown_stage_guide_02"
-      ]
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10157_mnggyl",
       "stages": [
@@ -23001,36 +22463,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported character attribute: attack_speed",
-      "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_84",
-        "wr-ex-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported rune targeting: char_dynamic_ability_new",
-      "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_85",
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_86"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device-instance",
-      "reason": "Missing or ambiguous original device instance: trap_015_tree",
-      "stages": [
-        "ri-ex-4",
-        "ri-ex-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "ri-ex-4",
-        "ri-ex-4_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_1549_windoc",
       "stages": [
@@ -23084,6 +22516,17 @@
       "stages": [
         "sn-3",
         "sn-4"
+      ],
+      "soleReportedBlockerStages": [
+        "sn-3"
+      ]
+    },
+    {
+      "kind": "stage-data",
+      "reason": "Unsupported Nethersea Brand tile parameters: mode,HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+      "stages": [
+        "sn-ex-2",
+        "sn-ex-2_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23210,6 +22653,15 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: head_room_branch",
+      "stages": [
+        "ta-ex-8",
+        "ta-ex-8_challenge_mode"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "grid-size",
       "id": "32x33",
       "stages": [
@@ -23316,6 +22768,18 @@
         "tn-2_spectacular_trial_act3bossrush_ex02"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "compile",
+      "reason": "Missing stage name",
+      "stages": [
+        "unknown_stage_guide_01",
+        "unknown_stage_guide_02"
+      ],
+      "soleReportedBlockerStages": [
+        "unknown_stage_guide_01",
+        "unknown_stage_guide_02"
+      ]
     },
     {
       "kind": "enemy",
@@ -23525,36 +22989,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage rune: ebuff_skill_radius",
-      "stages": [
-        "4-10_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "4-10_challenge_mode"
-      ]
-    },
-    {
-      "kind": "conditional",
-      "id": "ak-1",
-      "stages": [
-        "ak-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "grid-size",
       "id": "7x29",
       "stages": [
         "ak-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ak-2",
-      "stages": [
-        "ak-2"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23575,26 +23013,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "ak-3",
-      "stages": [
-        "ak-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "grid-size",
       "id": "9x35",
       "stages": [
         "ak-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ak-4",
-      "stages": [
-        "ak-4"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23631,14 +23053,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "ak-6",
-      "stages": [
-        "ak-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_5063_yrjump",
       "stages": [
@@ -23651,14 +23065,6 @@
       "reason": "Unsupported original enemy parameter: enemy_5063_yrjump.CollectCoin.range_radius",
       "stages": [
         "ak-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ak-7",
-      "stages": [
-        "ak-7"
       ],
       "soleReportedBlockerStages": []
     },
@@ -23679,14 +23085,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "ak-8",
-      "stages": [
-        "ak-8"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_5065_yrcflwr",
       "stages": [
@@ -23699,14 +23097,6 @@
       "reason": "Unsupported original enemy parameter: enemy_5065_yrcflwr.revive.move_speed",
       "stages": [
         "ak-8"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ak-s-1",
-      "stages": [
-        "ak-s-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -24239,38 +23629,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "cg-2",
-      "stages": [
-        "cg-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "cg-2_challenge_mode",
-      "stages": [
-        "cg-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "cg-6",
-      "stages": [
-        "cg-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "cg-6_challenge_mode",
-      "stages": [
-        "cg-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "wave-program",
       "reason": "Unsupported scheduled predefined target: trap_040_canoe#6",
       "stages": [
@@ -24339,24 +23697,6 @@
       ]
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.magic_resistance",
-      "stages": [
-        "cw-s-3-a"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: char_skill_blackb_mul.char",
-      "stages": [
-        "dc-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "dc-3_challenge_mode"
-      ]
-    },
-    {
       "kind": "conditional",
       "id": "dh-9",
       "stages": [
@@ -24391,6 +23731,16 @@
         "dh-ex-6_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid stage deployment locations",
+      "stages": [
+        "dh-ex-7_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "dh-ex-7_challenge_mode"
+      ]
     },
     {
       "kind": "conditional",
@@ -24487,32 +23837,6 @@
         "dt-ex-8_challenge_mode"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "dv-ex-4",
-      "stages": [
-        "dv-ex-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "dv-ex-4_challenge_mode",
-      "stages": [
-        "dv-ex-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported rune targeting: enemy_attribute_mul",
-      "stages": [
-        "dv-s-1"
-      ],
-      "soleReportedBlockerStages": [
-        "dv-s-1"
-      ]
     },
     {
       "kind": "conditional",
@@ -24867,14 +24191,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "fm-s-1",
-      "stages": [
-        "fm-s-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_1437_dsfull_2.0.prob1",
       "stages": [
@@ -24931,62 +24247,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "h13-3_adverse_environment",
-      "stages": [
-        "h13-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1547_blord.BloodFog.attack_speed",
-      "stages": [
-        "h13-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1547_blord_2.Attack.attack@hp_ratio",
-      "stages": [
-        "h13-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "reason": "Missing Altar branch with Amber users: enemy_1360_dfello, enemy_1367_dseed",
-      "stages": [
-        "h13-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported Kindling Revenant beam rule",
-      "stages": [
-        "h14-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device-instance",
-      "reason": "Unimplemented device instance override: trap_159_lrcore",
-      "stages": [
-        "h14-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "h14-3_adverse_environment",
-      "stages": [
-        "h14-3_adverse_environment"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_3005_lpeopl_2",
       "stages": [
@@ -25020,7 +24280,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Invalid rune parameter: enemy_skill_blackb_add.enemy",
+      "reason": "Unsupported enemy skill addition",
       "stages": [
         "he-ex-8_challenge_mode"
       ],
@@ -25103,22 +24363,6 @@
       "id": "hs-ex-3_challenge_mode",
       "stages": [
         "hs-ex-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "hs-ex-5",
-      "stages": [
-        "hs-ex-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "hs-ex-5_challenge_mode",
-      "stages": [
-        "hs-ex-5_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -26044,22 +25288,6 @@
     },
     {
       "kind": "conditional",
-      "id": "ig-tr-1_act1multi_tr01",
-      "stages": [
-        "ig-tr-1_act1multi_tr01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ig-tr-1_act2multi_tr01",
-      "stages": [
-        "ig-tr-1_act2multi_tr01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "ig-tr-1_act2vmulti_tr01",
       "stages": [
         "ig-tr-1_act2vmulti_tr01"
@@ -26151,326 +25379,6 @@
       "id": "enemy_5055_dqkill",
       "stages": [
         "im-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-10",
-      "stages": [
-        "is-10"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-2",
-      "stages": [
-        "is-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-3",
-      "stages": [
-        "is-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-4",
-      "stages": [
-        "is-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-5",
-      "stages": [
-        "is-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-6",
-      "stages": [
-        "is-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-7",
-      "stages": [
-        "is-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-8",
-      "stages": [
-        "is-8"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-9",
-      "stages": [
-        "is-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-1",
-      "stages": [
-        "is-ex-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-1_challenge_mode",
-      "stages": [
-        "is-ex-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-2",
-      "stages": [
-        "is-ex-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-2_challenge_mode",
-      "stages": [
-        "is-ex-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-3",
-      "stages": [
-        "is-ex-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-3_challenge_mode",
-      "stages": [
-        "is-ex-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-4",
-      "stages": [
-        "is-ex-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-4_challenge_mode",
-      "stages": [
-        "is-ex-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-5",
-      "stages": [
-        "is-ex-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-5_challenge_mode",
-      "stages": [
-        "is-ex-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-6",
-      "stages": [
-        "is-ex-6"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-6_challenge_mode",
-      "stages": [
-        "is-ex-6_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-7",
-      "stages": [
-        "is-ex-7"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-7_challenge_mode",
-      "stages": [
-        "is-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-8",
-      "stages": [
-        "is-ex-8"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-ex-8_challenge_mode",
-      "stages": [
-        "is-ex-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-qt_act21side_02_t",
-      "stages": [
-        "is-qt_act21side_02_t"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-qt_act21side_05_t",
-      "stages": [
-        "is-qt_act21side_05_t"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-qt_act21side_06_t",
-      "stages": [
-        "is-qt_act21side_06_t"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-qt_act21side_09_t",
-      "stages": [
-        "is-qt_act21side_09_t"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-1",
-      "stages": [
-        "is-s-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-1_challenge_mode",
-      "stages": [
-        "is-s-1_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-2",
-      "stages": [
-        "is-s-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-2_challenge_mode",
-      "stages": [
-        "is-s-2_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-3",
-      "stages": [
-        "is-s-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-3_challenge_mode",
-      "stages": [
-        "is-s-3_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-4",
-      "stages": [
-        "is-s-4"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-4_challenge_mode",
-      "stages": [
-        "is-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-5",
-      "stages": [
-        "is-s-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-s-5_challenge_mode",
-      "stages": [
-        "is-s-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "is-tr-1",
-      "stages": [
-        "is-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -27553,6 +26461,14 @@
       "id": "isw-no_level_obt_roguelike_ro2_level_rogue2_5-6",
       "stages": [
         "isw-no_level_obt_roguelike_ro2_level_rogue2_5-6"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-data",
+      "reason": "Unsupported Nethersea Brand tile parameters: damage,duration,atk,attack_speed",
+      "stages": [
+        "isw-no_level_obt_roguelike_ro2_level_rogue2_5-7"
       ],
       "soleReportedBlockerStages": []
     },
@@ -29677,14 +28593,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-5",
-      "stages": [
-        "isw-sp_level_obt_roguelike_ro3_level_rogue3_ev-5"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_3004_speople.Passive.speople_dead_vg.sp",
       "stages": [
@@ -29903,26 +28811,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1160_hvyslr_2.Drown.damage",
-      "stages": [
-        "kr-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "kr-4_challenge_mode"
-      ]
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1224_dsuply_2.aura.ep_damage_ratio",
-      "stages": [
-        "kr-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "kr-7_challenge_mode"
-      ]
-    },
-    {
       "kind": "conditional",
       "id": "kr-8",
       "stages": [
@@ -29980,121 +28868,9 @@
     },
     {
       "kind": "conditional",
-      "id": "level_act1autochess_01",
-      "stages": [
-        "level_act1autochess_01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_02",
-      "stages": [
-        "level_act1autochess_02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_03",
-      "stages": [
-        "level_act1autochess_03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_04",
-      "stages": [
-        "level_act1autochess_04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_05",
-      "stages": [
-        "level_act1autochess_05"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_06",
-      "stages": [
-        "level_act1autochess_06"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_07",
-      "stages": [
-        "level_act1autochess_07"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "level_act1autochess_escaped_multi",
       "stages": [
         "level_act1autochess_escaped_multi"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_escaped_single",
-      "stages": [
-        "level_act1autochess_escaped_single"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h01",
-      "stages": [
-        "level_act1autochess_h01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h02",
-      "stages": [
-        "level_act1autochess_h02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h03",
-      "stages": [
-        "level_act1autochess_h03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h04",
-      "stages": [
-        "level_act1autochess_h04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h05",
-      "stages": [
-        "level_act1autochess_h05"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h06",
-      "stages": [
-        "level_act1autochess_h06"
       ],
       "soleReportedBlockerStages": []
     },
@@ -30132,30 +28908,6 @@
     },
     {
       "kind": "conditional",
-      "id": "level_act1autochess_h07_02_s",
-      "stages": [
-        "level_act1autochess_h07_02_s"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_03",
-      "stages": [
-        "level_act1autochess_h07_03"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_03_s",
-      "stages": [
-        "level_act1autochess_h07_03_s"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "level_act1autochess_h07_04",
       "stages": [
         "level_act1autochess_h07_04"
@@ -30179,42 +28931,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_06",
-      "stages": [
-        "level_act1autochess_h07_06"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_06_s",
-      "stages": [
-        "level_act1autochess_h07_06_s"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_07",
-      "stages": [
-        "level_act1autochess_h07_07"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_9033_acdeer.Madness.damage_resistance",
       "stages": [
         "level_act1autochess_h07_07"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_h07_07_s",
-      "stages": [
-        "level_act1autochess_h07_07_s"
       ],
       "soleReportedBlockerStages": []
     },
@@ -30279,30 +28999,6 @@
       "id": "level_act1autochess_h08_03_s",
       "stages": [
         "level_act1autochess_h08_03_s"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_tr01",
-      "stages": [
-        "level_act1autochess_tr01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_tr02",
-      "stages": [
-        "level_act1autochess_tr02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "level_act1autochess_tr04",
-      "stages": [
-        "level_act1autochess_tr04"
       ],
       "soleReportedBlockerStages": []
     },
@@ -30852,14 +29548,6 @@
     },
     {
       "kind": "conditional",
-      "id": "level_act2autochess_h07_05_s",
-      "stages": [
-        "level_act2autochess_h07_05_s"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "level_act2multi_raft_hard_mid-lr-b-3",
       "stages": [
         "level_act2multi_raft_hard_mid-lr-b-3"
@@ -31019,14 +29707,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "level_rogue4_b-9",
-      "stages": [
-        "level_rogue4_b-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy-parameters",
       "reason": "Unsupported original enemy parameter: enemy_2092_skzamy.ReduceDamageS1.damage_resistance",
       "stages": [
@@ -31052,22 +29732,6 @@
     },
     {
       "kind": "conditional",
-      "id": "lt-4_lt_16_04",
-      "stages": [
-        "lt-4_lt_16_04"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "lt-4_lt_16_04_ex",
-      "stages": [
-        "lt-4_lt_16_04_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "lt-6_lt_15_06",
       "stages": [
         "lt-6_lt_15_06"
@@ -31079,22 +29743,6 @@
       "id": "lt-6_lt_15_06_ex",
       "stages": [
         "lt-6_lt_15_06_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "lt-6_lt_17_06",
-      "stages": [
-        "lt-6_lt_17_06"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "lt-6_lt_17_06_ex",
-      "stages": [
-        "lt-6_lt_17_06_ex"
       ],
       "soleReportedBlockerStages": []
     },
@@ -32749,6 +31397,14 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: commander_route1",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_105"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "conditional",
       "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_105",
       "stages": [
@@ -33022,14 +31678,6 @@
     },
     {
       "kind": "conditional",
-      "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_29",
-      "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_29"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
       "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_30",
       "stages": [
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_30"
@@ -33113,6 +31761,14 @@
       "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_38",
       "stages": [
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_38"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: normal_route3",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_39"
       ],
       "soleReportedBlockerStages": []
     },
@@ -33205,6 +31861,14 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: deer_route1",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_48"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "conditional",
       "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_48",
       "stages": [
@@ -33273,6 +31937,14 @@
       "id": "9x22",
       "stages": [
         "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_54"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: normal_route2",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_55"
       ],
       "soleReportedBlockerStages": []
     },
@@ -33605,6 +32277,14 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: insect_route_random",
+      "stages": [
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_80"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "conditional",
       "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_80",
       "stages": [
@@ -33717,14 +32397,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr01",
-      "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "grid-size",
       "id": "9x23",
       "stages": [
@@ -33733,18 +32405,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "conditional",
-      "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr02",
+      "kind": "wave-program",
+      "reason": "Preplaced operator lacks a reviewed squad exclusion: char_416_zumama",
       "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "conditional",
-      "id": "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr03",
-      "stages": [
-        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr03"
+        "ra-no_level_obt_sandbox_sandbox_1_level_sandbox1_tr01"
       ],
       "soleReportedBlockerStages": []
     },
@@ -33817,14 +32481,6 @@
       "id": "regular_mode_act1vautochess_m05",
       "stages": [
         "regular_mode_act1vautochess_m05"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "supply-card",
-      "reason": "Unimplemented original supply card override: trap_016_peon",
-      "stages": [
-        "ri-tr-1"
       ],
       "soleReportedBlockerStages": []
     },
@@ -33973,6 +32629,14 @@
       "soleReportedBlockerStages": []
     },
     {
+      "kind": "branch-program",
+      "reason": "Unsupported branch action: boss_branch",
+      "stages": [
+        "rm-tr-1"
+      ],
+      "soleReportedBlockerStages": []
+    },
+    {
       "kind": "conditional",
       "id": "rm-tr-1",
       "stages": [
@@ -34011,16 +32675,6 @@
         "sargon_camp_r_06"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent addition: enemy_1363_spnshd.Summon.cnt",
-      "stages": [
-        "se-8_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "se-8_challenge_mode"
-      ]
     },
     {
       "kind": "wave-program",
@@ -34092,7 +32746,9 @@
       "stages": [
         "sn-tr-1"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "sn-tr-1"
+      ]
     },
     {
       "kind": "enemy-parameters",
@@ -34229,16 +32885,6 @@
         "ss-tr-1"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "compile",
-      "reason": "Unsupported enemy talent multiplier: enemy_1076_bsthmr.aoe.attack@bsthmr_range.atk_scale",
-      "stages": [
-        "sv-5_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "sv-5_challenge_mode"
-      ]
     },
     {
       "kind": "stage-rules",
@@ -34643,60 +33289,10 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "device",
-      "id": "Demolition Device",
-      "stages": [
-        "tr-19"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "supply-card",
-      "reason": "Unimplemented original supply card override: trap_045_dublst",
-      "stages": [
-        "tr-19"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_045_dublst#1",
-      "stages": [
-        "tr-19"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "wave-program",
       "reason": "Unsupported predefined operator override: char_158_milu",
       "stages": [
         "tr-1_lt_tr_01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator override: char_328_cammou",
-      "stages": [
-        "tr-21"
-      ],
-      "soleReportedBlockerStages": [
-        "tr-21"
-      ]
-    },
-    {
-      "kind": "device",
-      "id": "Withered Altar",
-      "stages": [
-        "tr-25"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "wave-program",
-      "reason": "Unsupported scheduled predefined target: trap_161_lrcage",
-      "stages": [
-        "tr-25"
       ],
       "soleReportedBlockerStages": []
     },
@@ -34829,16 +33425,6 @@
       ]
     },
     {
-      "kind": "compile",
-      "reason": "Missing stage name",
-      "stages": [
-        "unknown_stage_guide_01"
-      ],
-      "soleReportedBlockerStages": [
-        "unknown_stage_guide_01"
-      ]
-    },
-    {
       "kind": "device-instance",
       "reason": "Unimplemented device instance override: trap_015_tree",
       "stages": [
@@ -34919,14 +33505,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator skill selection: char_272_strong",
-      "stages": [
-        "uo-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_5019_hmotfd",
       "stages": [
@@ -34975,14 +33553,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "wave-program",
-      "reason": "Unsupported predefined operator skill selection: char_486_takila",
-      "stages": [
-        "uo-3"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "device",
       "id": "'My Past Self'",
       "stages": [
@@ -34992,7 +33562,7 @@
     },
     {
       "kind": "wave-program",
-      "reason": "Unsupported predefined operator skill selection: char_4064_mlynar",
+      "reason": "Unsupported scheduled predefined target: trap_116_stdurk",
       "stages": [
         "uo-tr-1"
       ],
@@ -35161,14 +33731,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.max_stack_cnt",
-      "stages": [
-        "vec-08_act1vecb_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_8016_misery_2",
       "stages": [
@@ -35275,12 +33837,14 @@
       ]
     },
     {
-      "kind": "conditional",
-      "id": "vec-sp14_act2break_sp09",
+      "kind": "compile",
+      "reason": "Missing or mismatched original enemy attributes: enemy_1283_sgkill",
       "stages": [
         "vec-sp14_act2break_sp09"
       ],
-      "soleReportedBlockerStages": []
+      "soleReportedBlockerStages": [
+        "vec-sp14_act2break_sp09"
+      ]
     },
     {
       "kind": "conditional",
@@ -35340,7 +33904,7 @@
     },
     {
       "kind": "stage-rules",
-      "reason": "Invalid rune parameter: map_tile_blackb_mul.tile",
+      "reason": "Unsupported tile blackboard multiplier",
       "stages": [
         "wr-ex-8_challenge_mode"
       ],

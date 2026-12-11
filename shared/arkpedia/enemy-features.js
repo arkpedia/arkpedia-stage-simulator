@@ -50,9 +50,9 @@ import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
 import {FROSTNOVA_FEATURES,isFrostNova,frostNovaNative} from './enemy-frostnova-features.js';
 import {PHANTOM_MIDBOSS_FEATURES,isLostColossus,lostColossusNative,LOST_COLOSSUS_STUN_ATTACK,LOST_COLOSSUS_EXPLAINS} from './enemy-phantom-midboss-features.js';
 /** Bosses whose own contract implements their forms and revive: the shared form/reborn keys defer to it. */
-const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative]];
+const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative],[isKristen,kristenNative]];
 const formBoss=r=>FORM_BOSSES.find(([is])=>is(r))?.[1]??null;
-const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA];
+const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA,KRISTEN];
 import {isIcefieldArts,icefieldArtsNative,icefieldBlastParams,ICEFIELD_BLAST_DESCRIPTION} from './enemy-icefield-arts-features.js';
 import {FAMIGLIA_CAPO_FEATURES} from './enemy-famiglia-capo-features.js';
 import {FAMIGLIA_SILENCER_FEATURES,isFamigliaSilencer,famigliaSilencerNative,FAMIGLIA_SILENCER_STEALTH} from './enemy-famiglia-silencer-features.js';
@@ -71,6 +71,7 @@ import {REDMARK_FEATURE,REDMARK_DESCRIPTION} from './enemy-redmark-features.js';
 import {EXPLETIVE_FEATURE,EXPLETIVE_DESCRIPTION} from './enemy-expletive-features.js';
 import {NIGHT_CRAWLER_FEATURES} from './enemy-night-crawler-features.js';
 import {WEAKSAUCE_FEATURE} from './enemy-weaksauce-features.js';
+import { RISTAR_FEATURES, RISTAR_EMPTY_LINE, isRistar } from './enemy-ristar-features.js';
 import {TREE_SHIELD_FEATURES} from './enemy-tree-shield-features.js';
 import {SIEGEBREAKER_FEATURES} from './enemy-siegebreaker-features.js';
 import {isNativeInspiration,inspirationNative,nativeInspirationAbility} from './enemy-inspiration-features.js';
@@ -125,6 +126,9 @@ import { BASOROBEAST_FEATURES } from './enemy-basorobeast-features.js';
 import { FIELDMUS_FEATURES } from './enemy-fieldmus-features.js';
 import { DRIFTER_FEATURES } from './enemy-drifter-features.js';
 import { CROSSROADS_FEATURES } from './enemy-crossroads-features.js';
+import { LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS, isLoneTrailMachine } from './enemy-lone-trail-features.js';
+import { LONE_TRAIL_TRAFFIC_FEATURES, LONE_TRAIL_TRAFFIC_ROOTS, isLoneTrailTraffic } from './enemy-lone-trail-traffic-features.js';
+import { KRISTEN, KRISTEN_FEATURES, isKristen, kristenNative } from './enemy-cstlrs-features.js';
 import { HOARDER_FEATURES } from './enemy-hoarder-features.js';
 import { isBurnSlug, burnSlugNative, BURN_SLUG_ABILITY, BURN_SLUG_EXPLAINS } from './enemy-burn-slug-features.js';
 import { isNethersea, isSpewer, isPredator, netherseaNative, NETHERSEA_ABILITY, NETHERSEA_EXPLAINS } from './enemy-nethersea-features.js';
@@ -521,6 +525,11 @@ const NATIVE_ONLY_FEATURES = Object.freeze({
 
 /** A family whose records reuse feature keys other families own: for the family's records its entry answers; every
  * other record keeps the existing entry (a key only the family uses is added as it is). */
+/** Prefabs whose pinned root _blockVolume is N: they occupy N of their blocker's slots (docs/REACTIVE-ENEMIES-REVIEW.md).
+ *  Gate lines without that evidence keep the required-Block reading. */
+const BLOCK_VOLUME = { 3: ['enemy_1058_traink', 'enemy_1058_traink_2', 'enemy_1330_cbrush', 'enemy_1330_cbrush_2'],
+  4: ['enemy_1302_ymtro', 'enemy_1302_ymtro_2', 'enemy_1332_cbterm', 'enemy_1332_cbterm_2'] };
+const blockVolumeOf = (r, n) => BLOCK_VOLUME[n].includes(r.prefabKey) || n === 3 && isBeachBus(r);
 function withFamily(base, is, shared, rootKeys) {
   const out = { ...base };
   for (const [key, f] of Object.entries(shared)) {
@@ -532,14 +541,19 @@ function withFamily(base, is, shared, rootKeys) {
       matchesRecord: r => is(r) ? f.matchesRecord(r) : g.matchesRecord ? g.matchesRecord(r) : true,
       covers: (r, n) => is(r) ? f.covers(r, n) : g.covers(r, n),
       ability: r => is(r) ? resolve(f.ability, r) : resolve(g.ability, r),
-      ...(g.nativeClaim ? { nativeClaim: (p, n) => rootKeys.some(k => n?.[k]) ? {} : g.nativeClaim(p, n) } : {}),
-      ...(g.explains ? { explains: (text, r) => !is(r) && (typeof g.explains === 'function' ? g.explains(text, r) : g.explains.test(text)) } : {}),
-      ...(g.dependsOn ? { dependsOn: r => is(r) ? [] : g.dependsOn(r) } : {}),
+      // The family keeps its own claim, explanations and dependencies on the shared key.
+      ...(g.nativeClaim || f.nativeClaim ? { nativeClaim: (p, n) => rootKeys.some(k => n?.[k]) ? f.nativeClaim?.(p, n) ?? {} : g.nativeClaim?.(p, n) ?? {} } : {}),
+      ...(g.explains || f.explains ? { explains: (text, r) => {
+        const e = is(r) ? f.explains : g.explains;
+        return !!e && (typeof e === 'function' ? e(text, r) : e.test(text));
+      } } : {}),
+      ...(g.dependsOn || f.dependsOn ? { dependsOn: r => (is(r) ? f.dependsOn : g.dependsOn)?.(r) ?? [] } : {}),
+      ...(f.stageOverrides ? { stageOverrides: r => is(r) ? (typeof f.stageOverrides === 'function' ? f.stageOverrides(r) : f.stageOverrides) : null } : {}),
       note: `${g.note ?? ''} / ${f.note}` };
   }
   return out;
 }
-export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily({
+export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily(withFamily(withFamily(withFamily({
   ...FLAYER_FEATURES,
   ...SAINT_STATUE_FEATURES,
   ...SIEGEBREAKER_FEATURES,
@@ -636,7 +650,11 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   [`ability:${REDMARK_DESCRIPTION}`]:REDMARK_FEATURE,
   [`ability:${EXPLETIVE_DESCRIPTION}`]:EXPLETIVE_FEATURE,
   ...NIGHT_CRAWLER_FEATURES,
-  'ability:-':WEAKSAUCE_FEATURE,
+  // One key, two reviews: the contact enemies' empty line and the Ristar's.
+  'ability:-':((w,r)=>({...w,matchesRecord:x=>isRistar(x)||w.matchesRecord(x),
+    covers:(x,n,...rest)=>isRistar(x)?r.covers(x):w.covers(x,n,...rest),
+    ability:x=>isRistar(x)?null:(typeof w.ability==='function'?w.ability(x):w.ability),
+    note:`${w.note} / ${r.note}`}))(WEAKSAUCE_FEATURE,RISTAR_EMPTY_LINE),
   ...TREE_SHIELD_FEATURES,
   ...SURFING_INSTRUCTOR_FEATURES,
   'native:loggedChest': LOGGED_CHEST_FEATURE,
@@ -1230,11 +1248,10 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // 1320: a three-Block gate and a first-attack splash.
   'ability:Can only be blocked by Operators with 3 or more Block': {
     covers: (r, nat) => r.abilities.some(a => a.text === 'Can only be blocked by Operators with 3 or more Block')
-      && (!(['enemy_1058_traink', 'enemy_1058_traink_2'].includes(r.prefabKey) || isBeachBus(r))
-        || nat[r.prefabKey]?.[0]?._blockVolume === 3),
-    ability: r => (['enemy_1058_traink', 'enemy_1058_traink_2'].includes(r.prefabKey) || isBeachBus(r))
+      && (!blockVolumeOf(r, 3) || nat[r.prefabKey]?.find(c => '_blockVolume' in c)?._blockVolume === 3),
+    ability: r => blockVolumeOf(r, 3)
       ? { kind: 'blockWeight', params: () => ({ n: 3 }) }
-      : { kind: 'requiredBlock', params: () => ({ block: 3 }) }, note: 'Bully and beach buggies occupy three slots; other reviewed gate-only enemies require a blocker with 3 Block',
+      : { kind: 'requiredBlock', params: () => ({ block: 3 }) }, note: 'Bully, beach buggies and the Offender occupy three slots (root _blockVolume 3); other reviewed gate-only enemies require a blocker with 3 Block',
     explains: /^Can only be blocked by Operators with 3 or more Block$/ },
   'ability:First attack deals Splash damage': { covers: r => r.abilities.some(a => a.text === 'First attack deals Splash damage') && r.skills.some(s => s.prefabKey === 'AOEAttack'),
     ability: { kind: 'firstSplash', params: r => ({ scale: r.talents.bb['AOEAttack.atk_scale'] ?? 1.5 }) },
@@ -1338,8 +1355,10 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     ability: { kind: 'pollutionArts', params: () => ({}) }, note: 'Arts attacks on toxic tiles',
     explains: /^Attacks deal Arts damage when inside Originium pollution\.$/ },
   // Theater Golem: a four-Block requirement plus a splash around its own body.
-  'ability:Can only be blocked by units with at least 4 Block': { covers: r => r.abilities.some(a => a.text === 'Can only be blocked by units with at least 4 Block'),
-    ability: { kind: 'requiredBlock', params: () => ({ block: 4 }) }, note: 'needs a blocker with 4 Block',
+  'ability:Can only be blocked by units with at least 4 Block': { covers: (r, nat) => r.abilities.some(a => a.text === 'Can only be blocked by units with at least 4 Block')
+      && (!blockVolumeOf(r, 4) || nat[r.prefabKey]?.find(c => '_blockVolume' in c)?._blockVolume === 4),
+    ability: r => blockVolumeOf(r, 4) ? { kind: 'blockWeight', params: () => ({ n: 4 }) } : { kind: 'requiredBlock', params: () => ({ block: 4 }) },
+    note: 'Sandwalker and the Traffic Tower occupy four slots (root _blockVolume 4); others need a blocker with 4 Block',
     explains: /^Can only be blocked by units with at least 4 Block$/ },
   'ability:Attacks deal Splash damage to allied units in a small area around self': { covers: r => r.abilities.some(a => a.text === 'Attacks deal Splash damage to allied units in a small area around self'),
     ability: { kind: 'selfSplash', params: () => ({ radius: 1.5 }) }, note: 'splashes allies around itself',
@@ -1585,6 +1604,8 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // Chapter 16's army soldiers that engage Miner Guerrillas.
   ...ARMY_FEATURES,
   ...RAMPAGING_BEAST_FEATURES,
+  // Lone Trail's Planetary Debris.
+  ...RISTAR_FEATURES,
   ...STUPOR_FEATURES,
   ...YURODSTVO_FEATURES,
   ...LEAK_FEATURES,
@@ -1608,7 +1629,13 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
     note: `${awake.note} / ${FIREWALL_BLINK.note}` }))(AWAKEN_BOSS_FEATURES['skill:Blink'], r => isAma10(r) || isTwin(r)),
 }, isRevenant, REVENANT_SHARED_FEATURES, [REVENANT_FIRST, REVENANT_SECOND]), isPrtsBoss, PRTS_SOURCE_SHARED_FEATURES, [PRTS_SOURCE, MIMIC_MACHINE]),
   isAscalon, ASCALON_SHARED_FEATURES, [ASCALON]),
-  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]));
+  isSorrow, SORROW_SHARED_FEATURES, [THERESIA, AMIYA]),
+  // Lone Trail machines share talent and skill names (passive, TakeOff, Rush, Combat) with other families.
+  isLoneTrailMachine, LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS),
+  // Lone Trail traffic units share passive and ReduceBlockCnt with the machines and the City Defenders.
+  isLoneTrailTraffic, LONE_TRAIL_TRAFFIC_FEATURES, LONE_TRAIL_TRAFFIC_ROOTS),
+  // Kristen shares skill:Reborning with the Boneguard; talent:Reborn and the form lines dispatch through FORM_BOSSES.
+  isKristen, KRISTEN_FEATURES, [KRISTEN]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
 export const ENEMY_FEATURE_PATTERNS = Object.freeze([

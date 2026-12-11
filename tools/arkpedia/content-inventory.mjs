@@ -32,6 +32,7 @@ import { prepareStageMire } from './stage-mire.mjs';
 import { prepareStageWater } from './stage-water.mjs';
 import { prepareStageNethersea } from './stage-nethersea.mjs';
 import { prepareStageVgctrl } from './stage-vgctrl.mjs';
+import { prepareStageGravity } from './stage-gravity.mjs';
 import { validateStageLibrary } from '../../shared/arkpedia/stage-library.js';
 import { groupStageBlockers } from './content-priorities.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
@@ -166,6 +167,11 @@ export async function planStage(context, id, { compile = true, waves = false, ex
     const prepared = await prepareStageVgctrl({ root: context.root, rules, devices });
     vgctrl = prepared.vgctrl; localSources.push(...prepared.sources);
   } catch (error) { blockers.push({ kind: 'stage-data', id: 'Blood Debt', message: error.message }); }
+  let gravity;
+  try {
+    const prepared = await prepareStageGravity({ root: context.root, rules, devices });
+    gravity = prepared.gravity; localSources.push(...prepared.sources);
+  } catch (error) { blockers.push({ kind: 'stage-data', id: 'Gravity', message: error.message }); }
   let stage, waveProgram, mode, enemyBlackboards = {}, enemyAttributes = null, environment = [];
   if (source.battle && rules) try {
     const prepared = await prepareStageMode({ root: context.root, rules, source });
@@ -281,7 +287,7 @@ export async function planStage(context, id, { compile = true, waves = false, ex
     } catch (error) { blockers.push({ kind: 'wave-program', id, message: error.message }); }
   }
   if (compile && blockers.length === 0) {
-    try { stage = compileStage({ ...context, records, support, source, geometry, devices, deviceInstances, conditional, rules, environment, waveProgram, mode, water, nethersea, vgctrl, mire, reeds, huiMing, enemyBlackboards, enemyAttributes, enemyAliases: localEnemies.aliases }); }
+    try { stage = compileStage({ ...context, records, support, source, geometry, devices, deviceInstances, conditional, rules, environment, waveProgram, mode, water, nethersea, vgctrl, gravity, mire, reeds, huiMing, enemyBlackboards, enemyAttributes, enemyAliases: localEnemies.aliases }); }
     catch (error) { blockers.push({ kind: 'compile', id, message: error.message }); }
     // An opened Contingency Contract level carries its contracts (stage-contracts.js): each compiled against the
     // level's own rules now, so the battle only has to merge the chosen ones.

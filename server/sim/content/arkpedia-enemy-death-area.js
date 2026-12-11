@@ -20,7 +20,7 @@ export function deathAreaBuff({ radius, duration, mods, key }) {
 
 /** One death pulse, with an independent, resistance-aware debuff per source.
  * Spawn-on-death remains a separate feature and is not suppressed by silence. */
-export function deathAreaDebuff({ radius, scale = 1, type = 'arts', duration, aspd, key = 'teaBoom' }) {
+export function deathAreaDebuff({ radius, scale = 1, type = 'arts', duration, aspd, key = 'teaBoom', air = false }) {
   return {
     sil: true,
     death(c, b, e) {
@@ -28,7 +28,7 @@ export function deathAreaDebuff({ radius, scale = 1, type = 'arts', duration, as
       const { x, y } = e, amount = e.s.atk * scale;
       b.fx('explode', { x, y, r: radius, kind: key, id: e.id });
       for (const u of b.allies()) {
-        if (!areaSelectable(e, u) || u.isFlying || Math.hypot(u.x - x, u.y - y) > radius + 1e-9) continue;
+        if (!areaSelectable(e, u) || (u.isFlying && !air) || Math.hypot(u.x - x, u.y - y) > radius + 1e-9) continue;
         b.dealDamage(e, u, { amount, type, isSkill: true, canDodge: false, applyWay: 'none', tags: [key] });
         if (u.alive && duration > 0 && aspd) b.addBuff(u, { key: `ab:${key}:${e.id}`, source: e,
           duration: duration * (1 - b.resistOf(u)), sourceStatusResistable: true,
