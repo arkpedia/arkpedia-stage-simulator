@@ -29,6 +29,11 @@ test('the pinned gravity evidence is reviewed; a changed field is refused', () =
   assert.deepEqual([v.allyAspd.equal, v.allyAspd.opposite, v.moveSpeed.equal, v.moveSpeed.opposite, v.ristar.equal, v.ristar.opposite],
     [25, -25, 1.2, 0.6, 2, 0.9]);
   assert.deepEqual(gravityValues(2).ristar, { equal: 0.9, opposite: 1.5 });
+  // cw-s-3-b's controller retunes the operator aura; only numeric keys the skill already has may change.
+  const ally = [{ key: 'gractrl_s_ally[equal].attack_speed', value: 60, valueStr: null }, { key: 'gractrl_s_ally[opposite].attack_speed', value: -60, valueStr: null }];
+  assert.deepEqual(gravityValues(1, source, ally).allyAspd, { equal: 60, opposite: -60 });
+  assert.throws(() => gravityValues(1, source, [{ key: 'gractrl_s_ally[equal].unknown', value: 1 }]), /Unsupported gravity controller blackboard/);
+  assert.throws(() => gravityValues(1, source, [ally[0], ally[0]]), /Unsupported gravity controller blackboard/);
 });
 
 test('Planetary Debris is reviewed for its records; a changed prefab is refused', () => {
@@ -36,20 +41,31 @@ test('Planetary Debris is reviewed for its records; a changed prefab is refused'
   for (const r of Object.values(levels)) assert.equal(ristarNative(r), true);
   const p = ristarParams(levels[0]);
   assert.deepEqual([p.enemy.damage, p.enemy.scale, p.enemy.force, p.ally.damage, p.ally.scale, p.maxHit, p.antiDuration], [3000, 2.1, 1, 3000, 1, 20, 0]);
+  // Levels 1 and 2 are read over level 0. CW-P's level 2 (wiki: 40 % of 3000 on operators, 320 % on enemies).
   const lv2 = ristarParams(levels[2]);
-  assert.deepEqual([lv2.enemy.damage, lv2.ally.damage], [null, null], 'level 2 overwrites the talent list without the damage');
-  assert.throws(() => ristar(lv2).spawn({ stageGravity: {} }, {}, {}, {}), /level 0/);
+  assert.deepEqual([lv2.enemy.damage, lv2.enemy.scale, lv2.enemy.force, lv2.enemy.stun, lv2.ally.damage, lv2.ally.scale, lv2.maxHit, lv2.antiDuration],
+    [3000, 3.2, 3, 2, 3000, .4, 10, 2.5]);
+  const { star: s1, ...lv1 } = ristarParams(levels[1]), { star: s0, ...lv0 } = p;
+  assert.deepEqual(lv1, lv0, 'level 1 retunes only the Star Rings');
+  assert.notDeepEqual(s1, s0);
+  // A sparse level listing keys outside its reviewed set, or a changed level-0 value, is refused.
+  assert.equal(ristarNative({ ...levels[1], talents: { ...levels[1].talents, bb: { ...levels[1].talents.bb, 'HitEnemy.force': 9 } } }), false);
+  assert.equal(ristarNative({ ...levels[0], talents: { ...levels[0].talents, bb: { ...levels[0].talents.bb, 'HitEnemy.enemy_damage': 2000 } } }), false);
   assert.throws(() => ristar({ ...p, radius: 1 }));
   const changes = [
     n => { part(n, 'enemy_1334_ristar', '-6290370817222591800').m_Radius = 1; },
     n => { part(n, 'enemy_1334_ristar', '-2655322194998740280')._cooldown = 1; },
     n => { part(n, 'enemy_1334_ristar', '30244696607537864')._buffs[0].blackboard[1].value = 2; },
     n => { n.templates.enemy_ristar_knockback.eventToActions.ON_BUFF_START[0]._conditionNode.$type = 'Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp'; },
+    // Star Rings: RistarBoom's pre-delay, CloseAura's range, the boss buff's block volume.
+    n => { part(n, 'enemy_1334_ristar', '4740349649431935688')._preDelay = 3; },
+    n => { part(n, 'enemy_1334_ristar', '4076396330455644872')._rangeId = 'x-5'; },
+    n => { n.templates.enemy_ristar_boss_buff.eventToActions.ON_BUFF_START[0]._additionVolume = 2; },
   ];
   for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(ristarNative(levels[0], n), false); }
 });
 
-test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compiles; other levels are refused', async () => {
+test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compiles; unknown levels are refused', async () => {
   const context = await loadContentContext();
   const ex4 = await planStage(context, 'cw-ex-4', { waves: true });
   assert.deepEqual(ex4.blockers, []);
@@ -65,7 +81,9 @@ test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compile
   const receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${rules.level.path}`, import.meta.url)));
   const { level } = await readOriginalLevel(context.root, receipt);
   const lv1 = structuredClone(level); lv1.enemyDbRefs.find(r => r.id === 'enemy_1334_ristar').level = 1;
-  assert.throws(() => compileGravity(lv1), /level 0/);
+  assert.doesNotThrow(() => compileGravity(lv1), 'levels 1 and 2 are read over level 0');
+  const lv3 = structuredClone(level); lv3.enemyDbRefs.find(r => r.id === 'enemy_1334_ristar').level = 3;
+  assert.throws(() => compileGravity(lv3), /Unsupported Planetary Debris level/);
   const three = structuredClone(level); three.predefines.tokenInsts.push(structuredClone(three.predefines.tokenInsts.find(p => p.inst.characterKey === 'trap_121_gractrl')));
   assert.throws(() => compileGravity(three), /Several/);
 });
@@ -192,4 +210,47 @@ test('a Crossroads hit pushes at once with the start buff and never counts', asy
   assert.ok(two.findBuff('enemy_ristar_start'));
   assert.equal(two.route.legs[0].c, 9);
   assert.equal(two.hp, two.s.maxHp);
+});
+
+test('cw-p steering: its env rune, map tag and single Debris compile; the [env] template is reviewed', async () => {
+  const context = await loadContentContext();
+  for (const id of ['cw-p-1', 'cw-p-2']) assert.deepEqual((await planStage(context, id)).blockers, [], id);
+  const rules = JSON.parse(await readFile(new URL('../data/stage-rules/cw-p-1.json', import.meta.url)));
+  const receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${rules.level.path}`, import.meta.url)));
+  const { level } = await readOriginalLevel(context.root, receipt);
+  assert.equal(compileGravity(level).steering.env, 'env_006_act25side_extra');
+  const untagged = structuredClone(level); untagged.mapData.tags = [];
+  assert.throws(() => compileGravity(untagged), /Unsupported Lone Trail steering/);
+  const two = structuredClone(level); two.waves[0].fragments[0].actions.find(a => a.key === 'enemy_1334_ristar').count = 2;
+  assert.throws(() => compileGravity(two), /one Planetary Debris/);
+  const n = structuredClone(source);
+  n.templates['[env]block_gractrl'].eventToActions.ON_BUFF_TRIGGER[0]._checkPointIndex = 0;
+  assert.equal(gravityNativeReviewed(n), false);
+});
+
+test('cw-p-1: a tapped rail steers the Debris there; it refuses while moving, then gravity takes over again', async () => {
+  const b = await battle('cw-p-1'), g = b.stageGravity;
+  until(b, 3);
+  const [d] = debris(b);
+  assert.deepEqual(at(d), [4, 5], 'falls one tile from its spawn');
+  assert.equal(g.status.steering.ready, true);
+  assert.match(g.steer(1, 1), /rail/, 'only a rail tile');
+  assert.equal(g.steer(4, 8), null);
+  assert.deepEqual(g.status.steering.target, [4, 8], 'the target tile glows');
+  b.step();
+  assert.ok(d.findBuff('enemy_ristar_gractrl_speed'), 'the slow start of the steering');
+  assert.equal(d.mem.gravitySpeedImmune, true);
+  until(b, 3.2);
+  assert.match(g.steer(5, 3), /still moving/);
+  until(b, 8);
+  assert.deepEqual(at(d), [4, 8], 'arrives and parks');
+  assert.equal(g.status.steering.target, null);
+  assert.equal(d.mem.gravitySpeedImmune, false);
+  assert.ok(b.noDeployTiles.has('4,8'));
+  // Steered to the top of the left rail, it falls once it arrives.
+  assert.equal(g.steer(5, 3), null);
+  until(b, 20);
+  assert.deepEqual(at(d), [2, 3], 'gravity pulls it down the rail after it arrives');
+  assert.equal(b.noDeployTiles.has('4,8'), false);
+  assert.deepEqual(b.errors, []);
 });

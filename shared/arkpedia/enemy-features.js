@@ -50,9 +50,9 @@ import { INTRUSIVE_CALL_FEATURE } from './enemy-intrusive-call-features.js';
 import {FROSTNOVA_FEATURES,isFrostNova,frostNovaNative} from './enemy-frostnova-features.js';
 import {PHANTOM_MIDBOSS_FEATURES,isLostColossus,lostColossusNative,LOST_COLOSSUS_STUN_ATTACK,LOST_COLOSSUS_EXPLAINS} from './enemy-phantom-midboss-features.js';
 /** Bosses whose own contract implements their forms and revive: the shared form/reborn keys defer to it. */
-const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative]];
+const FORM_BOSSES=[[isRevenantSecond,revenantSecondNative],[isDamaztiCluster,damaztiNative],[isEmperorsBlade,emperorsBladeNative],[isAndoain,andoainNative],[isTheLeader,theLeaderNative],[isMandragora,mandragoraNative],[isAwaken,awakenBossNative],[isMephisto,mephistoNative],[isBigUglyThing,bigUglyThingNative],[isManfred,manfredNative],[isTheresa,theresaNative],[isPatriot,patriotNative],[isFrostNova,frostNovaNative],[isWintersScar,wintersScarNative],[isBlackSnake,blackSnakeNative],[isSteamKnight,steamKnightNative],[isSteamKnightS,steamKnightSNative],[isBloodLord,bloodLordNative],[isTheresia,theresiaNative],[isKristen,kristenNative]];
 const formBoss=r=>FORM_BOSSES.find(([is])=>is(r))?.[1]??null;
-const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA];
+const FORM_BOSS_ROOTS=[REVENANT_SECOND,'enemy_1542_wdslm','enemy_1542_wdslm_2','enemy_1520_empgrd','enemy_1527_martyr','enemy_1536_ncrmcr','enemy_1523_mandra','enemy_1531_bbrain','enemy_1514_smephi','enemy_1512_mcmstr','enemy_1528_manfri','enemy_1554_lrtsia','enemy_1506_patrt','enemy_1505_frstar','enemy_1533_stmkgt','enemy_1547_blord',THERESIA,KRISTEN];
 import {isIcefieldArts,icefieldArtsNative,icefieldBlastParams,ICEFIELD_BLAST_DESCRIPTION} from './enemy-icefield-arts-features.js';
 import {FAMIGLIA_CAPO_FEATURES} from './enemy-famiglia-capo-features.js';
 import {FAMIGLIA_SILENCER_FEATURES,isFamigliaSilencer,famigliaSilencerNative,FAMIGLIA_SILENCER_STEALTH} from './enemy-famiglia-silencer-features.js';
@@ -128,6 +128,7 @@ import { DRIFTER_FEATURES } from './enemy-drifter-features.js';
 import { CROSSROADS_FEATURES } from './enemy-crossroads-features.js';
 import { LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS, isLoneTrailMachine } from './enemy-lone-trail-features.js';
 import { LONE_TRAIL_TRAFFIC_FEATURES, LONE_TRAIL_TRAFFIC_ROOTS, isLoneTrailTraffic } from './enemy-lone-trail-traffic-features.js';
+import { KRISTEN, KRISTEN_FEATURES, isKristen, kristenNative } from './enemy-cstlrs-features.js';
 import { HOARDER_FEATURES } from './enemy-hoarder-features.js';
 import { isBurnSlug, burnSlugNative, BURN_SLUG_ABILITY, BURN_SLUG_EXPLAINS } from './enemy-burn-slug-features.js';
 import { isNethersea, isSpewer, isPredator, netherseaNative, NETHERSEA_ABILITY, NETHERSEA_EXPLAINS } from './enemy-nethersea-features.js';
@@ -547,11 +548,12 @@ function withFamily(base, is, shared, rootKeys) {
         return !!e && (typeof e === 'function' ? e(text, r) : e.test(text));
       } } : {}),
       ...(g.dependsOn || f.dependsOn ? { dependsOn: r => (is(r) ? f.dependsOn : g.dependsOn)?.(r) ?? [] } : {}),
+      ...(f.stageOverrides ? { stageOverrides: r => is(r) ? (typeof f.stageOverrides === 'function' ? f.stageOverrides(r) : f.stageOverrides) : null } : {}),
       note: `${g.note ?? ''} / ${f.note}` };
   }
   return out;
 }
-export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily(withFamily(withFamily({
+export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(withFamily(withFamily(withFamily(withFamily({
   ...FLAYER_FEATURES,
   ...SAINT_STATUE_FEATURES,
   ...SIEGEBREAKER_FEATURES,
@@ -1631,7 +1633,9 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // Lone Trail machines share talent and skill names (passive, TakeOff, Rush, Combat) with other families.
   isLoneTrailMachine, LONE_TRAIL_MACHINE_FEATURES, LONE_TRAIL_MACHINE_ROOTS),
   // Lone Trail traffic units share passive and ReduceBlockCnt with the machines and the City Defenders.
-  isLoneTrailTraffic, LONE_TRAIL_TRAFFIC_FEATURES, LONE_TRAIL_TRAFFIC_ROOTS));
+  isLoneTrailTraffic, LONE_TRAIL_TRAFFIC_FEATURES, LONE_TRAIL_TRAFFIC_ROOTS),
+  // Kristen shares skill:Reborning with the Boneguard; talent:Reborn and the form lines dispatch through FORM_BOSSES.
+  isKristen, KRISTEN_FEATURES, [KRISTEN]));
 
 /** Ability lines that carry a number: matched by pattern, then checked against the record. */
 export const ENEMY_FEATURE_PATTERNS = Object.freeze([

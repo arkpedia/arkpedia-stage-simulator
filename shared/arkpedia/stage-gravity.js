@@ -81,17 +81,51 @@ function templatesReviewed(n) {
     && RISTAR_TILES.every(k => fall.includes(k));
 }
 
+// The cw-p steering (env_006_act25side_extra, Torappu.Battle.Act25SideExtraManager; review: "Steering"). The env
+// prefab's serialized fields, from the decoded EN bundle (battle/prefabs/[uc]envsystems.ab; the CN bundle is not cached):
+// _ristarMove "move", _movingCursorIndex 0, _cantMoveMark [env]block_gractrl and [env]block_gractrl_delay, _tileKeyList
+// the two rail tiles, the map_038_sign_glow_01 effect, and the "move" status giving the Debris [env]block_gractrl
+// (CreateNoSourceBuff, INFINITY, trigger 0.05 s, duration_protect 0.4). The template itself is pinned and checked here.
+export const STEERING_ENV = 'env_006_act25side_extra';
+export const STEERING_TAG = 'act25side_extra';
+export const STEERING = Object.freeze({ env: STEERING_ENV, tiles: RISTAR_TILES, movingCursor: 0, checkInterval: .05, protect: .4,
+  slowStart: Object.freeze({ duration: 2.2, value: -.63, count: 2 }) });
+
+function steeringReviewed(n) {
+  const block = n.templates?.['[env]block_gractrl']?.eventToActions ?? {};
+  const type = node => node.$type.replace('Torappu.Battle.Action.Nodes+', '').replace(', Assembly-CSharp', '');
+  const trigger = block.ON_BUFF_TRIGGER ?? [], start = block.ON_BUFF_START ?? [];
+  const slow = b => b._buff.templateKey === 'enemy_ristar_gractrl_speed' && b._buff.lifeTimeType === 'LIMITED'
+    && same(b._buff.blackboard.map(x => [x.key, Math.round(x.value * 100) / 100]), [['duration', 2.2], ['move_speed', -.63]]);
+  return same(trigger.map(type), ['CheckEnemyWhetherReachedSomeCheckPoint', 'CreateBuff', 'CreateBuff', 'CreateBuff', 'TriggerEnvSystem', 'FinishBuffsById'])
+    && trigger[0]._checkPointIndex === 1 && trigger[0]._backToFront === false && trigger[0]._targetType === 'BUFF_OWNER'
+    && trigger[1]._buff.buffKey === '[env]block_gractrl_delay' && trigger[1]._buff.durationKey === 'duration_protect'
+    && slow(trigger[2]) && slow(trigger[3]) && trigger[2]._buff.buffKey !== trigger[3]._buff.buffKey
+    && !trigger[2]._isDerivedBuff && !trigger[3]._isDerivedBuff
+    && trigger[4]._envKey === STEERING_ENV && trigger[5]._buffKey === '[env]block_gractrl'
+    && same(start.map(type), ['CreateBuff', 'CreateBuff', 'CreateBuff'])
+    && start[0]._buff.buffKey === 'ristar_immune_gractrl_speed' && start[0]._buff.overrideKey === 'gractrl_speed'
+    && slow(start[1]) && slow(start[2]) && start.every(b => b._isDerivedBuff === true);
+}
+
 let reviewed;
 export function gravityNativeReviewed(n = source) {
-  if (n !== source) return skillReviewed(n) && templatesReviewed(n);
+  if (n !== source) return skillReviewed(n) && templatesReviewed(n) && steeringReviewed(n);
   return reviewed ??= gravityNativeReviewed({ ...source });
 }
 
 /** The gravity values of one controller skill level (blackboard plus the prefab's mass factors). */
-export function gravityValues(skillLevel, n = source) {
+export function gravityValues(skillLevel, n = source, overrides = []) {
   const level = n.skill.levels[skillLevel - 1];
   if (!level) throw Error('Unsupported gravity controller level');
   const bb = Object.fromEntries(level.blackboard.map(b => [b.key, b.value]));
+  // A level's overrideSkillBlackboard (cw-s-3-b: operator ASPD ±60) may retune a numeric key the skill already has.
+  const seen = new Set();
+  for (const o of overrides) {
+    if (!Object.hasOwn(bb, o?.key) || seen.has(o.key) || !Number.isFinite(o.value) || o.valueStr != null && o.valueStr !== '')
+      throw Error('Unsupported gravity controller blackboard');
+    seen.add(o.key); bb[o.key] = o.value;
+  }
   const S = parts(n, 'sktok_gractrl'), factors = S.get('7689240782018069482')._buffs.map(b => b.blackboard.map(x => x.value));
   return Object.freeze({
     skillLevel,
@@ -121,23 +155,25 @@ function tilesByKey(level) {
  */
 export function compileGravity(level, n = source) {
   const insts = (level.predefines?.tokenInsts ?? []).filter(p => p.inst?.characterKey === GRACTRL);
-  if (!insts.length) return null;
+  const steering = compileSteering(level);
+  if (!insts.length) {
+    if (steering) throw Error('Lone Trail steering without a gravity controller');
+    return null;
+  }
   if (insts.length !== 1) throw Error('Several gravity controllers');
   const p = insts[0];
   const actions = (level.waves ?? []).flatMap(w => w.fragments.flatMap(f => f.actions));
   if (actions.some(a => a.key && (a.key === p.alias || a.key === GRACTRL))) throw Error('Scheduled gravity controller is not implemented');
   if (p.position?.row !== 0 || p.position?.col !== 0 || p.inst.level !== 1 || ![0, 'PHASE_0'].includes(p.inst.phase) || p.tmplId
-    || p.skillIndex !== 0 || p.overrideSkillBlackboard?.length || p.overrideTalents != null)
+    || p.skillIndex !== 0 || p.overrideTalents != null)
     throw Error('Unsupported gravity controller');
   if (!['UP', 'DOWN'].includes(p.direction)) throw Error('Unsupported gravity direction');
-  if (JSON.stringify(level.runes ?? []).includes('act25side_extra') || JSON.stringify(level.mapData?.tags ?? []).includes('act25side_extra'))
-    throw Error('Lone Trail steering (env_006_act25side_extra) is not implemented');
-  const values = gravityValues(p.mainSkillLvl, n);
-  // The Ristar's Default mode is reviewed for its level-0 record only (levels 1 and 2 replace its talent list);
-  // Crossroads' Ristar pushes (enemy-ristar-features.js CROSSROADS_RISTAR) need their pinned review.
+  const values = gravityValues(p.mainSkillLvl, n, p.overrideSkillBlackboard ?? []);
+  // The Ristar's levels 1 and 2 are read over level 0 (enemy-ristar-features.js); a stage's own talent override is not
+  // reviewed. Crossroads' Ristar pushes (enemy-ristar-features.js CROSSROADS_RISTAR) need their pinned review.
   const refs = level.enemyDbRefs ?? [];
-  if (refs.some(r => r.id === 'enemy_1334_ristar' && (r.level !== 0 || r.overwrittenData?.talentBlackboard != null)))
-    throw Error('Planetary Debris other than level 0 is not implemented');
+  if (refs.some(r => r.id === 'enemy_1334_ristar' && (![0, 1, 2].includes(r.level) || r.overwrittenData?.talentBlackboard != null)))
+    throw Error('Unsupported Planetary Debris level');
   if (refs.some(r => /^enemy_1331_cbsisy/.test(r.id)) && (level.mapData?.tiles ?? []).some(t => RISTAR_TILES.includes(t.tileKey))
     && !crossroadsRistarReviewed()) throw Error('Crossroads pushing Planetary Debris is not reviewed');
   const byKey = tilesByKey(level);
@@ -153,5 +189,25 @@ export function compileGravity(level, n = source) {
   if (buttons.length !== 2 || new Set(buttons.map(b => b.dir)).size !== 2) throw Error('Unsupported Gravity Switch layout');
   const roads = RISTAR_TILES.flatMap(key => (byKey.get(key) ?? []).map(({ row, col }) => Object.freeze({ row, col, key })));
   return Object.freeze({ kind: 'gravity', direction: p.direction, values, buttons: Object.freeze(buttons), roads: Object.freeze(roads),
-    activateMass: BUTTON_ACTIVATE_MASS, buttonInterval: BUTTON_INTERVAL, shake: GRAVITY_SHAKE });
+    activateMass: BUTTON_ACTIVATE_MASS, buttonInterval: BUTTON_INTERVAL, shake: GRAVITY_SHAKE, ...(steering ? { steering } : {}) });
+}
+
+/**
+ * The cw-p steering, or null. It needs the env rune (key only, every profession and tile), the map tag, and exactly one
+ * Planetary Debris (the manager binds one and logs an error for a second).
+ */
+function compileSteering(level) {
+  const tagged = (level.mapData?.tags ?? []).includes(STEERING_TAG);
+  const runes = [...(level.runes ?? []), ...(level.optionalRunes ?? [])].filter(r => JSON.stringify(r).includes(STEERING_TAG));
+  if (!tagged && !runes.length) return null;
+  const rune = runes[0];
+  if (!tagged || runes.length !== 1 || !(level.runes ?? []).includes(rune) || rune.key !== 'env_system_new'
+    || !same(rune.blackboard, [{ key: 'key', value: 0, valueStr: STEERING_ENV }]) || rune.professionMask !== 1023
+    || !['ALL', 3].includes(rune.buildableMask) || !['ALL', 'NORMAL', 'FOUR_STAR'].includes(rune.difficultyMask ?? 'ALL'))
+    throw Error('Unsupported Lone Trail steering');
+  if (!steeringReviewed(source)) throw Error('Lone Trail steering is not reviewed');
+  const debris = (level.waves ?? []).flatMap(w => w.fragments.flatMap(f => f.actions)).filter(a => a.key === 'enemy_1334_ristar');
+  if (debris.length !== 1 || debris[0].count !== 1 || !['SPAWN', 0].includes(debris[0].actionType))
+    throw Error('Lone Trail steering needs one Planetary Debris');
+  return STEERING;
 }

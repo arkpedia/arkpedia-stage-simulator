@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1579,
-  "blocked": 2357,
-  "componentObjects": 11718,
-  "componentBytes": 29038659,
-  "manifestBytes": 1378125,
-  "inlineStageBytes": 36825875,
-  "referencedComponentBytes": 50063092,
+  "available": 1589,
+  "blocked": 2347,
+  "componentObjects": 11823,
+  "componentBytes": 29229946,
+  "manifestBytes": 1376480,
+  "inlineStageBytes": 37091384,
+  "referencedComponentBytes": 50374173,
   "priorities": [
     {
       "kind": "branch-program",
@@ -16852,30 +16852,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: enemy_weight_add.value",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1543_cstlrs",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "enemy",
       "id": "enemy_10071_ftprg_2_d",
       "stages": [
@@ -17876,17 +17852,6 @@
         "cr-mo-1",
         "lt-5_lt_19_05",
         "lt-5_lt_19_05_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Planetary Debris other than level 0 is not implemented",
-      "stages": [
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20773,36 +20738,6 @@
         "cg-8_challenge_mode"
       ],
       "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_006_act25side_extra",
-      "stages": [
-        "cw-p-1",
-        "cw-p-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Lone Trail steering (env_006_act25side_extra) is not implemented",
-      "stages": [
-        "cw-p-1",
-        "cw-p-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid stage deployment locations",
-      "stages": [
-        "cw-s-2-b",
-        "dh-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "cw-s-2-b",
-        "dh-ex-7_challenge_mode"
-      ]
     },
     {
       "kind": "enemy-alias",
@@ -23762,26 +23697,6 @@
       ]
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.magic_resistance",
-      "stages": [
-        "cw-s-3-a"
-      ],
-      "soleReportedBlockerStages": [
-        "cw-s-3-a"
-      ]
-    },
-    {
-      "kind": "stage-data",
-      "reason": "Unsupported gravity controller",
-      "stages": [
-        "cw-s-3-b"
-      ],
-      "soleReportedBlockerStages": [
-        "cw-s-3-b"
-      ]
-    },
-    {
       "kind": "conditional",
       "id": "dh-9",
       "stages": [
@@ -23816,6 +23731,16 @@
         "dh-ex-6_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid stage deployment locations",
+      "stages": [
+        "dh-ex-7_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "dh-ex-7_challenge_mode"
+      ]
     },
     {
       "kind": "conditional",
@@ -33802,14 +33727,6 @@
       "id": "enemy_8011_mcndog_2",
       "stages": [
         "vec-08_act1break_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.max_stack_cnt",
-      "stages": [
-        "vec-08_act1vecb_08"
       ],
       "soleReportedBlockerStages": []
     },

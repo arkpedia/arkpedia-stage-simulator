@@ -36,6 +36,10 @@ export class StageGravity {
     this.pressed = new Set();
     this.buttonAt = 0; this.allyAt = 0; this.enemyAt = 0;
     this.fall = new Set(); // callbacks run with the 0.1 s gravity-fall aura (the Ristar's)
+    // cw-p: tapping a rail tile steers the one Planetary Debris there (arkpedia-enemy-ristar.js binds it on spawn).
+    const S = program.steering;
+    this.steering = S ? { program: S, ristar: null, target: null,
+      isRail: (r, c) => b.grid.inBounds(r, c) && S.tiles.includes(b.grid.tile(r, c)?.key) } : null;
     b.on('tick', () => this.tick());
     // lastMoveDirection: the walk (route, attraction); a displacement is not a walk (unconfirmed, see the review).
     b.on('enemyMoved', ({ enemy, from, to, kind }) => { if (kind === 'displace') return; const d = moveDirection(from, to); if (d) enemy.mem.lastMoveDir = d; });
@@ -107,8 +111,21 @@ export class StageGravity {
         b.addBuff(e, { key: want, persist: true, visible: true, mods: { moveMul: this.speedFactor(e, rel) } });
     }
   }
+  /**
+   * Act25SideExtraManager._OnTileClicked: steer the Debris to a rail tile. Returns why nothing happened, or null. The game
+   * ignores such a tap silently; the message is only for the HUD.
+   */
+  steer(row, col) {
+    const s = this.steering;
+    if (!s) throw Error('This stage has no steering');
+    if (this.b.finished) return 'The battle is over';
+    if (!s.isRail(row, col)) return 'Only a rail tile can be chosen';
+    if (!s.ristar) return 'No Planetary Debris to steer';
+    return s.ristar.steer(row, col);
+  }
   get status() {
     return { gravity: this.dir, locked: this.signal, shaking: this.b.time < this.shakeUntil,
+      ...(this.steering ? { steering: { ready: !!this.steering.ristar?.ready(), target: this.steering.target } } : {}),
       buttons: this.program.buttons.map(btn => ({ row: btn.row, col: btn.col, dir: btn.dir, pressed: this.pressed.has(btn) })) };
   }
 }

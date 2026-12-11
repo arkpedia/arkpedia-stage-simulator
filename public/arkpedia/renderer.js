@@ -411,6 +411,9 @@ export class StageRenderer {
     // Chapter 15: the tile the Intrusive Call is carrying an enemy to (occupying it stops the deploy).
     const prtsMarker = this.currentBattle?.stagePrts?.marker;
     if (prtsMarker) polygon(prtsMarker[0], prtsMarker[1], 0xffffff, .28, 3, .12);
+    // Lone Trail cw-p: the rail tile the Planetary Debris is being steered to glows until it arrives (map_038_sign_glow_01).
+    const steerTarget = this.currentBattle?.stageGravity?.steering?.target;
+    if (steerTarget) polygon(steerTarget[0], steerTarget[1], 0x7fe3ff, .35, 3, .1);
     for (const tile of this.currentBattle?.stageEpoch?.tiles.values() ?? [])
       polygon(tile.row, tile.col, 0x9877d5, .22, 1, .04);
     for (const e of this.currentBattle?.stageMagicCircuit?.entries.values() ?? []) {

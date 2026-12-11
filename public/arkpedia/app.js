@@ -874,6 +874,15 @@ function pick(row, col) {
     return;
   }
   battleError = "";
+  // Lone Trail cw-p: a tap on an empty rail tile, with no card waiting to be placed, steers the Planetary Debris there
+  // (Act25SideExtraManager). A card being placed keeps the tap for itself.
+  const steering = battle.stageGravity?.steering, waiting = selectedEntry();
+  if (steering?.isRail(row, col) && !battle.unitAt(row, col) && !(waiting && !waiting.unit)) {
+    submitBattleInput(current => { const error = current.stageGravity.steer(row, col); if (error) battleError = error; });
+    selected = null; pending = null;
+    drawHud();
+    return;
+  }
   // Owned devices can deliberately use the enemy targeting side (Stainless).
   const selectable = battle.units.filter(u => u.side === 'ally' || u.mem.regularSummonCard || u.mem.stageDeviceId || u.mem.stageSupplyId);
   // A firewall boss is an enemy: it stands where it is now, not on the tile it came in on.
@@ -1081,7 +1090,9 @@ function drawHud() {
     gravityReading.textContent = `Gravity ${down ? "↓" : "↑"}${held ? " · held" : ""}`;
     gravityReading.classList.toggle("shaking", gravity.shaking);
     gravityReading.title = `Gravity points ${down ? "down" : "up"} the map.${held ? ` The ${down ? "down" : "up"} Gravity Switch is held; the other cannot turn it until it is released.` : ""}`
-      + " Operators facing with gravity attack faster (+25 ASPD), facing against it slower; enemies walking with it move faster, against it slower, heavier ones more so.";
+      + " Operators facing with gravity attack faster (+25 ASPD), facing against it slower; enemies walking with it move faster, against it slower, heavier ones more so."
+      + (gravity.steering ? " Tap an empty rail tile to steer the Planetary Debris there; it can be steered again once it has stopped." : "");
+    if (gravity.steering) gravityReading.textContent += gravity.steering.target ? " · Debris steering" : gravity.steering.ready ? " · tap a rail to steer" : "";
   }
   // Ave Mujica Fever: shown only once a member has created the battle's gauge.
   const fever = battle._aveMujicaFever, feverReading = workspace.querySelector("#fever-reading");

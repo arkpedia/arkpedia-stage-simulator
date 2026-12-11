@@ -29,6 +29,9 @@ test('global and scoped weight additions compose while malformed selectors remai
   const bad=structuredClone(r);bad.runes.find(r=>r.key==='enemy_weight_add').blackboard.find(x=>x.key==='enemy').valueStr=selector;
   assert.throws(()=>compileStageRules(source,bad),/enemy targeting/);
  }
+ // Lone Trail's finale stages take 5 weight from every enemy.
+ const lighter=structuredClone(receipt);lighter.runes.push({...weight,blackboard:[{key:'value',value:-5,valueStr:null}]});
+ assert.equal(compileStageRules(source,lighter).enemyAdd.massLevel,-5);
  const fractional=structuredClone(r);fractional.runes.find(r=>r.key==='enemy_weight_add').blackboard.find(x=>x.key==='value').value=1.5;
  assert.throws(()=>compileStageRules(source,fractional),/Unsupported stage rune/);
 });

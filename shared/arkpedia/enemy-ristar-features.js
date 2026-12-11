@@ -3,8 +3,8 @@
 // CN battle/enm_pfb_13.ab prefab with its trigger colliders, and the templates). Review: docs/STAGE-GRAVITY-REVIEW.md.
 // Runtime: server/sim/content/arkpedia-enemy-ristar.js.
 //
-// Default mode (0), the only one a stage reaches without the boss Cstlrs (enemy_1543_cstlrs, not implemented; its
-// stages stay blocked by it, and the runtime refuses a Ristar on a map that spawns one):
+// Default mode (0); the Star Ring modes (1 StarP1, 2 StarP2, 3 AfterBoom) only the boss Kristen (enemy_1543_cstlrs,
+// enemy-cstlrs-features.js) reaches. They are reviewed below (starReviewed) and described in the runtime.
 // - HitCounter `enemy_ristar_hit_counter` (0.03 s): HP never drops (min_hp_ratio 1); each landed hit records a direction
 //   (a non-enemy source: its facing; an enemy: away from it, and the count restarts) and, while it is not moving by
 //   itself, adds hit_add (1). At max_hit_count with a rail tile next to it in that direction: RistarMove there, the
@@ -28,6 +28,20 @@ const types = list => (list ?? []).map(type).join();
 const RAILS = ['tile_ristar_road', 'tile_ristar_road_forbidden'];
 const DEFAULT_KEYS = ['HitAlly.ally_damage', 'HitAlly.damage_scale', 'HitCounter.anti_duration', 'HitCounter.max_hit_count',
   'HitEnemy.damage_resistance', 'HitEnemy.damage_scale', 'HitEnemy.enemy_damage', 'HitEnemy.force', 'HitEnemy.stun'];
+// Level 0's Default-mode talents. Levels 1 and 2 list only what differs and are read over these, as for the sparse
+// boss levels: the wiki gives CW-P's level 2 collisions as 40 % of 3000 on operators and 320 % on enemies, which only
+// the overlay yields. ristarNative checks level 0 against this table.
+const LEVEL0_DEFAULT = Object.freeze({ 'HitAlly.ally_damage': 3000, 'HitAlly.damage_scale': 1, 'HitCounter.anti_duration': 0,
+  'HitCounter.max_hit_count': 20, 'HitEnemy.damage_resistance': .7, 'HitEnemy.damage_scale': 2.1, 'HitEnemy.enemy_damage': 3000,
+  'HitEnemy.force': 1, 'HitEnemy.stun': 0 });
+// What each sparse level may list: level 1 retunes the Star Ring marks only, level 2 the Default-mode hits.
+const SPARSE_KEYS = Object.freeze({ 1: /^StarMark\./, 2: /^(HitEnemy|HitAlly|HitCounter)\./ });
+// Level 0's Star Ring talents (StarMark, CloseAura, DeathGlobalBuff); level 1 retunes four StarMark keys over them.
+const LEVEL0_STAR = Object.freeze({ 'StarMark.max_stack_cnt': 80, 'StarMark.magic_resistance': -80, 'StarMark.def': -4000,
+  'StarMark.change1_stack_cnt': 10, 'StarMark.change2_stack_cnt': 30, 'StarMark.change3_stack_cnt': 50, 'CloseAura.attack_speed': -25,
+  'DeathGlobalBuff.move_speed': .1, 'StarMark.max_hp': .5, 'StarMark.damage_resistance': .3 });
+/** A level's talents read over level 0's tables. */
+export const ristarTalents = r => r.level === 0 ? r.talents.bb : { ...LEVEL0_DEFAULT, ...LEVEL0_STAR, ...r.talents.bb };
 
 function prefabReviewed(n) {
   const P = new Map((n.prefabs[RISTAR]?.components ?? []).map(c => [c.pathId, c.data]));
@@ -142,46 +156,122 @@ export function crossroadsRistarReviewed(n = source) {
   return n === source ? crossroadsOk ??= crossroadsReviewed(source) : crossroadsReviewed(n);
 }
 
-/** Every level: the record's fixed shape. Level 0 carries every Default-mode number; levels 1 (StarMark only) and 2
- * (a partial Default list that replaces level 0's) are reviewed as records, but no supported stage uses them
- * (compileGravity refuses a Ristar of another level). */
+/** Every level: the record's fixed shape. Level 0 carries every Default-mode number (and must equal LEVEL0_DEFAULT);
+ * levels 1 (StarMark only) and 2 (Default-mode hits only) are read over it. */
 export function ristarNative(r, n = source) {
   if (!isRistar(r) || r.rank !== 'BOSS' || r.applyWay !== 'NONE' || r.stats.motion !== 'WALK' || r.stats.lpr !== 0 || !r.notCountInTotal
     || !same(r.abilities, [{ text: '-', format: 'NORMAL' }]) || !same(r.skills.map(s => s.prefabKey), ['RistarBoom', 'CloseAttack', 'CloseAttack2'])
     || r.skills.some(s => s.cooldown !== 10000 || s.initCooldown !== 10000 || s.spCost !== 0)) return false;
   if (r.level === 0 && !(same(Object.keys(r.talents.bb).filter(k => !/^(StarMark|CloseAura|DeathGlobalBuff)\./.test(k)).sort(), DEFAULT_KEYS)
-    && ristarParams(r))) return false;
-  return n === source ? nativeReviewed() : prefabReviewed(n);
+    && DEFAULT_KEYS.every(k => r.talents.bb[k] === LEVEL0_DEFAULT[k])
+    && same(Object.keys(r.talents.bb).filter(k => /^(StarMark|CloseAura|DeathGlobalBuff)\./.test(k)).sort(), Object.keys(LEVEL0_STAR).sort())
+    && Object.entries(LEVEL0_STAR).every(([k, v]) => r.talents.bb[k] === v) && ristarParams(r))) return false;
+  if (r.level > 0 && !(SPARSE_KEYS[r.level] && Object.keys(r.talents.bb).every(k => SPARSE_KEYS[r.level].test(k)) && ristarParams(r))) return false;
+  return n === source ? nativeReviewed() && starNativeReviewed() : prefabReviewed(n) && starReviewed(n);
 }
 
-/** The Default-mode numbers of a level-0 record. */
+/** The Default-mode numbers of a record (a sparse level read over level 0). */
 export function ristarParams(r) {
-  // A level that overwrites the talent list (level 2) lacks some values: they stay null, and the runtime refuses them
-  // (compileGravity already refuses every stage with such a level).
-  const bb = r.talents.bb, v = key => Number.isFinite(bb[key]) ? bb[key] : null, p = {
-    enemy: { damage: v('HitEnemy.enemy_damage'), scale: v('HitEnemy.damage_scale'), force: v('HitEnemy.force'), stun: v('HitEnemy.stun') },
+  const bb = ristarTalents(r), v = key => Number.isFinite(bb[key]) ? bb[key] : null, p = {
+    enemy: { damage: v('HitEnemy.enemy_damage'), scale: v('HitEnemy.damage_scale'), force: v('HitEnemy.force'), stun: v('HitEnemy.stun'),
+      resistance: v('HitEnemy.damage_resistance') },
     ally: { damage: v('HitAlly.ally_damage'), scale: v('HitAlly.damage_scale') },
     maxHit: v('HitCounter.max_hit_count'), antiDuration: v('HitCounter.anti_duration'),
     // Prefab constants (reviewed above).
     radius: .6, cooldown: 2, counterInterval: .03, startDuration: .2, startMove: 1, hitAdd: 1, rails: RAILS,
+    star: starParams(r, bb),
   };
-  const ok = v => v === null || v >= 0;
-  return [p.enemy.damage, p.enemy.scale, p.enemy.force, p.enemy.stun, p.ally.damage, p.ally.scale, p.antiDuration].every(ok)
-    && (p.maxHit === null || Number.isSafeInteger(p.maxHit) && p.maxHit > 0) ? p : null;
+  const ok = v => v !== null && v >= 0;
+  return [p.enemy.damage, p.enemy.scale, p.enemy.force, p.enemy.stun, p.enemy.resistance, p.ally.damage, p.ally.scale, p.antiDuration].every(ok)
+    && p.enemy.resistance < 1 && Number.isSafeInteger(p.maxHit) && p.maxHit > 0 && p.star ? p : null;
 }
+
+/** Star Ring numbers: StarMark/CloseAura/DeathGlobalBuff talents, the three skills' scales, the reviewed constants. */
+function starParams(r, bb) {
+  const sk = k => r.skills.find(s => s.prefabKey === k)?.bb ?? {};
+  const star = {
+    close: [sk('CloseAttack').CloseAttackATKScale, sk('CloseAttack2').CloseAttack2ATKScale], boom: sk('RistarBoom').RistarBoomATKScale,
+    aspd: bb['CloseAura.attack_speed'], def: bb['StarMark.def'], res: bb['StarMark.magic_resistance'], maxStack: bb['StarMark.max_stack_cnt'],
+    dr: bb['StarMark.damage_resistance'], maxHp: bb['StarMark.max_hp'], move: bb['DeathGlobalBuff.move_speed'],
+    // Pinned (starReviewed): the count stack's maxStackCnt and _useOneAsMinCnt, RistarBoom's _preDelay, the 0.5 s
+    // INVINCIBLE after a Ring ends, the 2.5 s boom warning / boom_wait fallback, the captures' 0.2 s trigger interval.
+    stackCap: 100, minStacks: 2, boomDelay: 2, revertInvincible: .5, boomWait: 2.5, captureInterval: .2,
+  };
+  const fin = v => Number.isFinite(v);
+  return star.close.every(v => fin(v) && v > 0) && fin(star.boom) && star.boom > 0 && fin(star.aspd) && star.aspd <= 0
+    && fin(star.def) && star.def <= 0 && fin(star.res) && star.res <= 0 && Number.isSafeInteger(star.maxStack) && star.maxStack > 0
+    && fin(star.dr) && star.dr >= 0 && star.dr < 1 && fin(star.maxHp) && star.maxHp >= 0 && fin(star.move) && star.move >= 0 ? star : null;
+}
+
+// The Star Ring modes against the pinned prefab and templates: what the runtime and starParams rely on.
+function starReviewed(n) {
+  const P = new Map((n.prefabs[RISTAR]?.components ?? []).map(c => [c.pathId, c.data]));
+  const T = k => n.templates?.[k]?.eventToActions;
+  const root = P.get('-8800788456267007288');
+  const keys = list => (list ?? []).map(b => b.buffKey);
+  const mods = b => (b?.attributes?.attributeModifiers ?? []).map(m => [m.attributeType, m.formulaItem, m.value, m.loadFromBlackboard]);
+  const everyone = id => { const s = P.get(id); return s?._targetSide === 2 && s._targetMotion === 3 && !s._limitTargetNum; };
+  const square = id => P.get(id)?._rangeId === 'x-4';
+  const attack = (id, sel, range, key) => { const a = P.get(id); return a?._selector?.m_PathID === sel && everyone(sel) && square(range)
+    && a._atkScaleKey === key && a._damageType === 2 && a._preDelay === 0 && a._cooldown === 0; };
+  const aura = (id, range) => { const a = P.get(id); return same(keys(a?._buffs), ['enemy_ristar_close_debuff']) && same(mods(a._buffs[0]), [[7, 0, 0, 1]])
+    && a._removeBuffWhenTargetLeave === 1 && square(range); };
+  const mark = (id, first) => { const b = P.get(id)?._buffs; return same(keys(b), [first, 'enemy_ristar_def_reduce', 'enemy_ristar_boss_buff_trigger'])
+    && same(mods(b[1]), [[20, 0, 1, 0]]); };
+  const boom = P.get('4740349649431935688'), death = P.get('-2978505233822401848'), deathCheck = P.get('-8486681705526281528');
+  const lethal = k => { const t = T(k)?.ON_TAKE_DAMAGE?.[0]; return type(t) === 'IfElse' && type(t._conditionNode) === 'CompareModifierValueWithTargetType'
+    && t._conditionNode._condType === 'GE' && t._conditionNode._targetType === 'HP' && t._conditionNode._ratio === 1 ? t._succeedNodes : null; };
+  const l1 = lethal('enemy_ristar_star_mode'), l2 = lethal('enemy_ristar_star_mode_2');
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const reduce = T('enemy_ristar_def_reduce')?.ON_TAKE_DAMAGE ?? [], heal = T('enemy_ristar_mode_heal')?.ON_BUFF_START ?? [];
+  const bossBuff = T('enemy_ristar_boss_buff'), fall = T('gractrl_s_ristar')?.ON_BUFF_TRIGGER?.[0];
+  return same(root?._modes?.map(m => m.m_PathID), ['7495581967244769992', '-1457233298934613304', '-112834290248926520', '-904184899942237496'])
+    && attack('7355289987548822216', '-8487708831438030136', '4893714482992691912', 'CloseAttackATKScale')
+    && attack('-6353568711143933240', '-1110094790686491960', '283472135767243464', 'CloseAttack2ATKScale')
+    && aura('-8255493846805464376', '4076396330455644872') && aura('-7626703346797659448', '-5513585379707077944')
+    && mark('-3799609626044286264', 'enemy_ristar_star_mode') && mark('1729408522909301448', 'enemy_ristar_star_mode_2')
+    && same(mods(P.get('1729408522909301448')._buffs[0]), [[0, 1, 0, 1]])
+    && boom?._selector?.m_PathID === '-2537654868406191416' && everyone('-2537654868406191416') && boom._preDelay === 2
+    && boom._affectedBySlowDown === 0 && boom._atkScaleKey === 'RistarBoomATKScale' && boom._damageType === 2
+    && same(keys(death?._buffs), ['enemy_ristar_death_buff']) && same(mods(death._buffs[0]), [[6, 1, 0, 1]]) && death._buffs[0].maxStackCnt === 99
+    && death._targetValidator?.m_PathID === '-8486681705526281528' && deathCheck?._targetOptions?.targetSide === 1
+    && deathCheck._excludeKey === 1 && same(deathCheck._buffs, ['enemy_ristar_immune'])
+    && same(keys(P.get('4848301168620321480')?._buffs), ['enemy_ristar_hit_counter'])
+    && types(l1) === 'CancelModifier,FinishBuffsById,AlwaysNext,SwitchMode,CreateBuff' && !l1[3]._modeIndex
+    && near(l1[4]._buff.lifeTime, .5) && same(l1[4]._buff.attributes.abnormalFlags, ['INVINCIBLE']) && l1[4]._buff.templateKey === 'enemy_ristar_mode_heal'
+    && types(l2) === 'CancelModifier,FinishBuffsById,AlwaysNext,SwitchMode,CreateBuff,CreateBuff,TriggerAbility' && l2[3]._modeIndex === 3
+    && near(l2[4]._buff.lifeTime, .5) && near(l2[5]._buff.lifeTime, 2.5) && same(l2[5]._buff.attributes.abnormalFlags, ['UNMOVABLE_PRIVATE', 'INVINCIBLE'])
+    && l2[6]._abilityName === 'RistarBoom'
+    && types(reduce).startsWith('CreateBuff,AttributeModifierWithCertainBuffCount,AttributeModifierWithCertainBuffCount')
+    && reduce[0]._buff.buffKey === 'enemy_ristar_def_reduce_cnt' && reduce[0]._buff.maxStackCnt === 100 && reduce[0]._buff.overrideType === 'STACK'
+    && reduce[1]._attributeType === 'DEF' && reduce[2]._attributeType === 'MAGIC_RESISTANCE' && !reduce[1]._useOneAsMinCnt
+    && types(heal) === 'HealViaMaxHpRatio,FinishBuffsById' && heal[1]._buffKey === 'enemy_ristar_def_reduce_cnt'
+    && types(bossBuff?.ON_BUFF_START) === 'AddEnemyBlockVolume' && bossBuff.ON_BUFF_START[0]._additionVolume === 1
+    && types(bossBuff.ON_TAKE_DAMAGE) === 'DamageScale' && bossBuff.ON_TAKE_DAMAGE[0]._isOneMinus === true
+    && type(fall?._conditionNode) === 'CheckContainsBuff' && same(fall._conditionNode._buffKeys, ['enemy_ristar_hit_counter']);
+}
+let starOk;
+const starNativeReviewed = () => starOk ??= starReviewed(source);
 
 const covers = r => ristarNative(r);
 const part = note => ({ matchesRecord: isRistar, covers, note });
-const DORMANT = 'dormant: only the boss Cstlrs switches the Ristar out of Default mode (its stages stay blocked by it)';
+const DORMANT = 'with Kristen on the field (enemy-cstlrs-features.js), kind ristar';
 export const RISTAR_FEATURES = Object.freeze({
   'talent:HitCounter': { ...part('Planetary Debris: rails, gravity fall, the hit counter push, collisions (kind ristar)'),
     // HitEnemy, HitAlly, HitCounter wrappers of Default mode and its one common ability; the StarP1/StarP2/AfterBoom
-    // wrappers are not reachable (see DORMANT).
+    // wrappers belong to the same kind (Kristen switches them).
     nativeClaim: () => ({ wrappers: 3, active: 1 }),
     ability: r => ({ kind: 'ristar', params: () => ristarParams(r) }) },
   'talent:HitEnemy': part('Planetary Debris: collision with enemies'),
   'talent:HitAlly': part('Planetary Debris: collision with operators on low ground'),
-  'talent:StarMark': part(`Star Ring marks (${DORMANT})`),
+  // Level 1 lists only StarMark: the kind rides on it when the record has no HitCounter group.
+  // CW-S-4 Challenge adds to CloseAura.attack_speed and StarMark.damage_resistance (enemy_talent_blackb_add) on level 1,
+  // which lists neither of the first: the base is the level read over level 0. starParams reads the sums.
+  'talent:StarMark': { ...part(`Star Ring marks (${DORMANT})`),
+    ability: r => r.talents.groups?.HitCounter ? null : { kind: 'ristar', params: () => ristarParams(r) },
+    stageTalentBase: r => ristarTalents(r),
+    stageAdditions: { 'CloseAura.attack_speed': v => Number.isFinite(v) && v <= 0 && v >= -100,
+      'StarMark.damage_resistance': v => Number.isFinite(v) && v >= 0 && v < 1 } },
   'talent:CloseAura': part(`Star Ring aura (${DORMANT})`),
   'talent:DeathGlobalBuff': part(`After the Star Ring blast (${DORMANT})`),
   'skill:RistarBoom': part(`Star Ring blast (${DORMANT})`),

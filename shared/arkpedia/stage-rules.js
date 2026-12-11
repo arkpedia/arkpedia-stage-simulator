@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { SIGHT_SYSTEM, sightNativeReviewed } from './stage-sight.js';
+import { STEERING_ENV } from './stage-gravity.js';
 import { REVENANT_SYSTEM, compileRevenantBeamRule } from './stage-kindling-revenant-beams.js';
 import { PRTS_CONTROL_SYSTEM, PRTS_STATIC_TRAPS, compilePrtsControlRule } from './stage-prts-control.js';
 import { PROFESSION_BITS, BUILDABLE_BITS, cardRuleMask } from './stage-card-rules.js';
@@ -135,7 +136,7 @@ export function compileStageRules(source, receipt) {
   let enemySkillCooldownScale = 1, enemySkillRadiusGlobal = 1;
   const enemySkillPeriodScoped = {}, enemySkillInitPeriodScoped = {};
   let deploymentExcludedProfessionMask = 0;
-  let excludePredefinedTraps = false, predefinedDeckCards = false, inputCardsDeleted = false;
+  let excludePredefinedTraps = false, predefinedDeckCards = false, inputCardsDeleted = false; let gravitySteering = false;
   const enemyExcluding = [];
   const hiddenGroupsOff = new Set();
   const tileBlackboardMul = {};
@@ -261,6 +262,8 @@ export function compileStageRules(source, receipt) {
       // Chapter 17's bosses: their firewalls (stage-mainline17-boss.js).
       if (keys[0].valueStr === MAINLINE17_BOSS_SYSTEM && !mainline17Boss && ['ALL', 3].includes(rune.buildableMask)
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) { mainline17Boss = compileMainline17BossRule(rune); mainline17Room = mainline17BossRoom(rune); continue; }
+      // Lone Trail's cw-p steering: stage-gravity.js compileGravity checks the rune, the map tag and the Debris, and runs it.
+      if (keys[0].valueStr === STEERING_ENV && !gravitySteering) { gravitySteering = true; continue; }
       // The ink event's printing (stage-ink.js).
       if (keys[0].valueStr === INK_SYSTEM && !inkPrint && ['ALL', 3].includes(rune.buildableMask)
         && cardRuleMask(rune.professionMask, PROFESSION_BITS, 1023) === 1023) {
@@ -691,9 +694,10 @@ export function compileStageRules(source, receipt) {
     if (rune.key === 'global_forbid_location') {
       const [entry] = rune.blackboard ?? [];
       if (rune.blackboard?.length !== 1 || entry.key !== 'location' || entry.value !== 0
-        || !/^\(\d+,\d+\)(?:\|\(\d+,\d+\))*$/.test(entry.valueStr ?? ''))
+        || !/^\(\d+,\d+\)(?:\|\(\d+,\d+\))*\|?$/.test(entry.valueStr ?? ''))
         throw Error('Invalid stage deployment locations');
-      for (const pair of entry.valueStr.split('|')) {
+      // Lone Trail cw-s-2-b ends its list with a separator; the live stage shows the empty last entry is skipped.
+      for (const pair of entry.valueStr.replace(/\|$/, '').split('|')) {
         const [row, col] = pair.slice(1, -1).split(',').map(Number);
         if (!Number.isSafeInteger(row) || !Number.isSafeInteger(col)
           || forbiddenLocations.some(p => p.row === row && p.col === col)) throw Error('Duplicate or invalid stage deployment location');
@@ -831,7 +835,8 @@ export function compileStageRules(source, receipt) {
         else if (new Set(targets).size !== targets.length) throw Error(`Duplicate enemy targeting: ${rune.key}`);
         continue;
       }
-      const signedAddition = ['global_initial_cost_add', 'global_placable_char_num_add', 'gbuff_placable_char_num', 'enemy_attribute_add', 'enemy_talent_blackb_add'].includes(rune.key);
+      // Lone Trail's finale stages take 5 weight from every enemy (enemy_weight_add -5); live weight stays clamped at 0.
+      const signedAddition = ['global_initial_cost_add', 'global_placable_char_num_add', 'gbuff_placable_char_num', 'enemy_attribute_add', 'enemy_talent_blackb_add', 'enemy_weight_add'].includes(rune.key);
       const nonnegativeMultiplier = ['enemy_talent_blackb_mul', 'ebuff_talent_blackb_mul'].includes(rune.key);
       if (Object.hasOwn(bb, entry.key) || !Number.isFinite(entry.value)
         || (!signedAddition && (nonnegativeMultiplier ? entry.value < 0 : entry.value <= 0)) || entry.valueStr)

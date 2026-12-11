@@ -58,9 +58,12 @@ export function applyStageEnemyTalentMultipliers(record, multipliers, additions 
     result.talents.bb[key] = value === 0 ? 0 : value;
   }
   const additive = recordFeatureIds(record).map(id => enemyFeature(id)?.stageAdditions).filter(Boolean);
+  // A sparse level (read over level 0 by its feature) may omit the key a rune adds to: the feature names its base.
+  const bases = recordFeatureIds(record).map(id => enemyFeature(id)?.stageTalentBase?.(record)).filter(Boolean);
   for (const [key, amount] of Object.entries(additions)) {
     const validators = additive.map(d => d[key]).filter(Boolean);
-    const before = record.talents.bb[key], value = before + amount;
+    const before = Object.hasOwn(record.talents.bb, key) ? record.talents.bb[key] : bases.find(b => Object.hasOwn(b, key))?.[key];
+    const value = before + amount;
     if (Object.hasOwn(multipliers ?? {}, key)) throw Error(`Unreviewed mixed enemy talent arithmetic: ${record.key}.${key}`);
     if (!validators.length || !Number.isFinite(before) || !Number.isFinite(amount)
       || !validators.every(validate => validate(value))) throw Error(`Unsupported enemy talent addition: ${record.key}.${key}`);
@@ -137,7 +140,9 @@ export function applyStageEnemyBlackboard(record, override) {
     record = { ...record, talents: structuredClone(talentBases[0]) }; result.talents = structuredClone(talentBases[0]);
   }
   applyLiteralParameters(record.key, record.talents, result.talents, override.blackboard,
-    features.map(f => f.stageOverrides).filter(Boolean), features.map(f => f.stageInjectedParameters).filter(Boolean),
+    // A shared feature may declare its overrides per record (a family that shares a talent name).
+    features.map(f => typeof f.stageOverrides === 'function' ? f.stageOverrides(record) : f.stageOverrides).filter(Boolean),
+    features.map(f => f.stageInjectedParameters).filter(Boolean),
     features.map(f => f.stageStringOverrides).filter(Boolean));
   const invalid = () => { throw Error(`Unsupported original enemy skill/SP override: ${record.key}`); };
   let sparse = false;

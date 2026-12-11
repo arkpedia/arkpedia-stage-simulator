@@ -48,15 +48,15 @@ test('the Traffic units are reviewed against their pinned prefabs; a changed fie
   assert.equal(gate.covers(r, nativeComponents(heavier, 'enemy_1332_cbterm')), false);
 });
 
-async function battle(operators = []) {
-  const { stage } = await planStage(ctx, 'cw-9', { waves: true });
+async function battle(operators = [], stageId = 'cw-9', towerKey = 'enemy_1332_cbterm') {
+  const { stage } = await planStage(ctx, stageId, { waves: true });
   const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
     { operators: [{ ...defaultBuild(mvp.operators.char_151_myrtle) }, ...operators.map(k => ({ ...defaultBuild(mvp.operators[k]) }))] }, { seed: 1 });
   b.life = 1e9; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
   const packets = [];
   const deal = b.dealDamage.bind(b);
   b.dealDamage = (src, target, opts) => { packets.push({ t: b.time, src, target, ...opts }); return deal(src, target, opts); };
-  let tower; while (!tower && b.time < 300) { b.step(); tower = b.enemies.find(e => e.defId === 'enemy_1332_cbterm' && e.alive); }
+  let tower; while (!tower && b.time < 600) { b.step(); tower = b.enemies.find(e => e.defId === towerKey && e.alive); }
   return { b, packets, tower };
 }
 const hit = (b, e) => b.dealDamage(null, e, { amount: 1, type: 'true' });
@@ -121,4 +121,29 @@ test('Traffic Tower: a Silenced Tower does not blow up, but still ejects its Off
   while (b.time < dead + 2) b.step();
   assert.equal(packets.filter(p => p.tags?.includes('trafficBoom')).length, 0);
   assert.ok(b.enemies.some(e => e.defId === 'enemy_1333_cbbgen' && e.alive));
+});
+
+test('cw-s-3-a retunes the Prototype: from 0 DEF/0 RES it gains 100 DEF and 1 RES per count, up to 90 counts', async () => {
+  // The level overrides passive.def 9000, magic_resistance 90 and max_stack_cnt 90 (the native _maxCnt reads that key).
+  const { b, tower } = await battle([], 'cw-s-3-a', 'enemy_1332_cbterm_2');
+  assert.ok(tower, 'cw-s-3-a fields the Prototype');
+  assert.deepEqual([tower.s.def, tower.s.res], [0, 0]);
+  hit(b, tower); b.step();
+  assert.deepEqual([tower.s.def, tower.s.res], [0, 0], 'the first count changes nothing');
+  hit(b, tower); b.step();
+  assert.deepEqual([tower.s.def, tower.s.res], [200, 2]);
+  for (let i = 0; i < 150; i++) hit(b, tower);
+  b.step();
+  assert.equal(tower.findBuff('ab:defDecay').stacks, 90);
+  assert.deepEqual([tower.s.def, tower.s.res], [9000, 90]);
+});
+
+test('a Tower override outside the reviewed keys is refused', () => {
+  const r = { ...record('enemy_1332_cbterm_2'), level: 0 };
+  const passive = enemyFeature('talent:passive');
+  const allowed = passive.stageOverrides(r);
+  assert.equal(allowed['passive.max_stack_cnt'](0), false);
+  assert.equal(allowed['passive.max_stack_cnt'](90), true);
+  assert.equal(allowed['Boom.atk_scale'], undefined);
+  assert.equal(passive.stageOverrides(record('enemy_1333_cbbgen')), null);
 });

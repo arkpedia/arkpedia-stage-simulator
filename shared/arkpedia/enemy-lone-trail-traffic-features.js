@@ -79,10 +79,17 @@ export const trafficOfficerStartParams=r=>({duration:bb(r)["Invisible.invisible_
 export const trafficOfficerBlockParams=r=>({attackAnim:{dur:CLOCK.officer.Attack,hit:CLOCK.officer.hit[0]},
  duration:bb(r)["ReduceBlockCnt.duration"],tileKey:"tile_grvtybtn",tileMul:bb(r)["ReduceBlockCnt.tile_block_cnt"],normalAdd:bb(r)["ReduceBlockCnt.normal_block_cnt"]});
 const line=(r,i)=>SPECS[r?.prefabKey]?.abilities[i]?.text;
+const finite=Number.isFinite,count=v=>Number.isInteger(v)&&v>0,tier=v=>Number.isInteger(v)&&v>=0;
+const TOWER_STAGE_OVERRIDES=Object.freeze({"passive.def":finite,"passive.magic_resistance":finite,"passive.max_stack_cnt":count,
+ "passive.change1_stack_cnt":tier,"passive.change2_stack_cnt":tier,"passive.change3_stack_cnt":tier});
 /** Features keyed by shared talent names; enemy-features.js joins them with withFamily. */
 export const LONE_TRAIL_TRAFFIC_FEATURES={
  "talent:passive":{matchesRecord:isTrafficTower,covers:trafficTowerNative,ability:{kind:"trafficTower",params:trafficTowerParams},
   explains:(text,r)=>text===line(r,1)||text===line(r,2),dependsOn:r=>[r.talents.bbStr["passive.enemy_key"]],
+  // A stage may retune the count modifier (cw-s-3-a: +9000 DEF/+90 RES over 90 counts). The native
+  // AttributeModifierWithCertainBuffCount replaces its _maxCnt with the blackboard's max_stack_cnt (disassembled
+  // Execute), so the divisor and cap follow the override; the change*_stack_cnt keys only pick effect tiers.
+  stageOverrides:r=>isTrafficTower(r)?TOWER_STAGE_OVERRIDES:null,
   note:"Traffic Tower: shot, -50 DEF/-1 RES per damage count from two counts (100 counts), ejects its Traffic Officer 1.1 s after death"},
  "talent:Boom":{matchesRecord:isTrafficTower,covers:trafficTowerNative,ability:{kind:"trafficBoom",params:trafficBoomParams},
   note:"Traffic Tower death splash: Physical 2x ATK in 1.25 tiles, unless Silenced"},
