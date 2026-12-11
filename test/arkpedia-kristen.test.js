@@ -69,6 +69,7 @@ test('CW-10: Kristen captures the farthest Debris, the Rings fight, Heat Death, 
   until(b, t0 + 10.9);
   const far = debris().sort((x, y) => Math.hypot(y.x - boss.x, y.y - boss.y) - Math.hypot(x.x - boss.x, x.y - boss.y))[0];
   assert.equal(far.mem.ristarState.mode, 1, 'the farthest Debris becomes a Star Ring');
+  assert.equal(far.mem.markerState.label, 'Star Ring', 'the board names and colours the Ring');
   assert.equal(boss.blockWeight, 2, '+1 block volume per Ring');
   assert.ok(Math.abs(boss.s.dmgTakenMul - .7) < 1e-9, 'damage taken x (1 - 0.3)');
   assert.equal(far.s.taunt, 0, 'taunt +1 over the Debris -1');
@@ -83,6 +84,7 @@ test('CW-10: Kristen captures the farthest Debris, the Rings fight, Heat Death, 
   b.dealDamage(null, far, { amount: 1e6, type: 'true', sourceless: true });
   assert.equal(far.mem.ristarState.mode, 0);
   assert.equal(far.hp, far.s.maxHp);
+  assert.equal(far.mem.markerState, null, 'back to the plain Debris marker');
   assert.ok(far.s.flags.invulnerable);
   assert.equal(boss.blockWeight, 1);
   assert.ok(Math.abs(boss.s.dmgTakenMul - 1) < 1e-9);
@@ -136,6 +138,7 @@ test('CW-10: Kristen captures the farthest Debris, the Rings fight, Heat Death, 
   until(b, b.time + 5);
   b.dealDamage(null, p2, { amount: 1e6, type: 'true', sourceless: true });
   assert.equal(p2.mem.ristarState.mode, 3);
+  assert.equal(p2.mem.markerState.label, undefined, 'a spent Ring is dimmed, keeping its name');
   assert.equal(boss.blockWeight, 3);
   b.step();
   assert.ok(Math.abs((boss.findBuff('enemy_ristar_death_buff')?.mods.movePct ?? 0) - .1) < 1e-9, 'DeathGlobalBuff');

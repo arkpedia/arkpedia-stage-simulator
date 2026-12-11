@@ -692,6 +692,7 @@ export class StageRenderer {
         view.unit = u;
         const gramophone = battle.stageGramophones?.entries.get(u.mem?.stageDeviceId);
         view.actor.setSide?.(gramophone?.control ?? u.side);
+        if (view.actor instanceof FallbackActor) view.actor.setMarkerState?.(u.mem?.markerState ?? null);
         const capture = battle.capturableStageDevices?.entries.get(u.mem?.stageDeviceId);
         if (capture) view.actor.spine.alpha = capture.state === 'rebooting' ? .45 : 1;
         // An owner may take its unit off the field visually without ending its life (Ch'en the Dawnstreak S2).

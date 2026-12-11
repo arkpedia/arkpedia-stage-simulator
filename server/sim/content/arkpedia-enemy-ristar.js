@@ -204,7 +204,14 @@ export function ristar(p) {
   // --- Modes (0 Default, 1 StarP1, 2 StarP2, 3 AfterBoom) ---
   const counting = a => a.mode === 0 || a.mode === 3;
   const bosses = b => b.enemies.filter(o => live(o) && o.mem.cstlrsApi);
+  // The board's marker (the Debris has a mesh body the board cannot draw, fallback-actor.js): a Star Ring is named and
+  // gold, its ring filling with the DEF/RES count; after its blast it is dimmed.
+  const marker = (e, a) => {
+    e.mem.markerState = ring(a) ? { label: 'Star Ring', tone: 0xffd27a, charge: Math.min(1, a.cnt / S.maxStack) }
+      : a.mode === 3 ? { tone: 0x6f6658, charge: null } : null;
+  };
   const decay = (b, e, a) => {
+    marker(e, a);
     // AttributeModifierWithCertainBuffCount (_useOneAsMinCnt false), _maxCnt read from max_stack_cnt.
     const n = a.cnt >= S.minStacks ? Math.min(a.cnt, S.maxStack) : 0;
     b.addBuff(e, { key: REDUCE, persist: true, visible: true, refresh: 'replace',
@@ -218,6 +225,7 @@ export function ristar(p) {
   const switchMode = (b, e, a, mode) => {
     if (ring(a)) leaveRing(b, e);
     a.mode = mode; a.cnt = 0;
+    marker(e, a);
     if (counting(a)) {
       // HitCounter (HP never drops) and, in Default only, the available mark.
       b.addBuff(e, { key: HIT, persist: true, mods: { damageHpFloorRatio: 1 } });
