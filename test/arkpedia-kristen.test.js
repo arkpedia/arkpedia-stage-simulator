@@ -58,11 +58,14 @@ test('CW-10: Kristen captures the farthest Debris, the Rings fight, Heat Death, 
   const t0 = b.time;
   assert.deepEqual(debris().map(tile).sort(), ['1,8', '2,6', '3,3']);
   assert.equal(boss.mem.cstlrsImmuneP1, true);
+  assert.equal(boss.mem.regularFormVisual.attack, 'Attack_A', 'first form on the *_A clips');
   assert.equal(b.applyStatus(boss, 'stun', { duration: 1 }), false, 'first form: immune to Stun');
 
   // BecomeStar: initial cooldown 10 s, Skill_A, the buff at 0.8 s; the farthest available Debris.
   until(b, t0 + 10.7);
   assert.deepEqual(debris().map(e => e.mem.ristarState.mode), [0, 0, 0]);
+  until(b, t0 + 10.5);
+  assert.equal(boss.mem.regularFormVisual.clip, 'Skill_A', 'BecomeStar plays Skill_A');
   until(b, t0 + 10.9);
   const far = debris().sort((x, y) => Math.hypot(y.x - boss.x, y.y - boss.y) - Math.hypot(x.x - boss.x, x.y - boss.y))[0];
   assert.equal(far.mem.ristarState.mode, 1, 'the farthest Debris becomes a Star Ring');
@@ -104,13 +107,18 @@ test('CW-10: Kristen captures the farthest Debris, the Rings fight, Heat Death, 
   // Heat Death: Kristen's first knock-out blasts every Ring (2 s), which returns to Default; the revive takes 5 s.
   b.dealDamage(null, boss, { amount: boss.s.maxHp * 2, type: 'true', sourceless: true });
   assert.ok(boss.alive, 'the first knock-out revives');
+  assert.equal(boss.mem.regularFormVisual.clip, 'Revive_1');
   assert.equal(ring.mem.ristarState.mode, 0);
   assert.ok(ring.s.flags.invulnerable && ring.mem.ristarState.unmovableUntil > b.time);
   const ko = b.time, booms = [];
   b.on('damageFinal', c => { if (c.dmg?.tags?.includes('ristarBoom')) booms.push([Math.round((b.time - ko) * 30), c.target === op, c.amount]); });
   until(b, b.time + 2.05);
   assert.deepEqual(booms, [[60, true, 700]], 'RistarBoom 2 s later: 7 x the Debris ATK 100, Arts, every operator');
-  until(b, b.time + 3.1);
+  assert.equal(boss.mem.regularFormVisual.clip, 'Revive_2', 'held after Revive_1');
+  until(b, b.time + 2.1);
+  assert.equal(boss.mem.regularFormVisual.clip, 'Revive_3', 'the last second of the revive');
+  until(b, b.time + 1);
+  assert.equal(boss.mem.regularFormVisual.attack, 'Attack_B', 'second form on the *_B clips');
   // Second form: ATK +20 %, two targets, every available Debris captured into StarP2 (5 s INVINCIBLE, +50 % max HP).
   assert.equal(boss.mem.cstlrsImmuneP1, false);
   assert.equal(boss.profile.maxTargets, 2);

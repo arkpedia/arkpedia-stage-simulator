@@ -17,10 +17,15 @@ export function kristen(p) {
   const shoot = (b, e, u, attackId) => b.addProjectile({ from: e, target: u, speed: p.shotSpeed, visual: 'enemy', source: e,
     onHit: c => { if (c.target?.alive) b.dealDamage(e, c.target, { amount: e.s.atk, type: 'arts', isAttack: true, attackId, applyWay: 'ranged', tags: ['cstlrsAttack'] }); } });
 
+  // --- The board's clip sets (snapshot e.mem.regularFormVisual) ---
+  const form = (e, a) => { e.mem.regularFormVisual = { ...(a.form === 2 ? p.look.form2 : p.look.form1), loop: true, replace: true }; };
+  const once = (e, a, clip) => { e.mem.regularFormVisual = { clip, loop: false, speed: 1, playId: `cstlrs:${++a.seq}` }; };
+
   // --- BecomeStar (first form) ---
   const finishCast = (b, e, a) => {
     if (!a.cast) return;
     a.cast = null; e.profile.noAttack = false; e.skillAnimUntil = b.time; b.removeBuff(e, CAST);
+    if (e.alive && a.state !== 'reborn') form(e, a);
   };
   /** _postFilter 25 (HatredDesDistFartherFirst): the highest taunt, then the farthest from Kristen. */
   const pick = (b, e) => debris(b).filter(o => o.mem.ristarApi.available())
@@ -67,12 +72,20 @@ export function kristen(p) {
     dur: p.reborn.dur, hpRatio: p.reborn.hpRatio, invincible: p.reborn.invincible,
     onKo(b, e, a) {
       finishCast(b, e, a);
+      a.revive = 0; once(e, a, p.look.revive[0]);
       // Reborning's start: enemy_cstlrs_trigger_all_boom (mode 0) on every Debris.
       boomAll(b, 0);
     },
+    // Revive_1 (its length), Revive_2 held, Revive_3 timed to end with the revive.
+    during(b, e, a, elapsed) {
+      if (a.revive === 0 && elapsed + 1e-9 >= p.reborn.clips.start) {
+        a.revive = 1; e.mem.regularFormVisual = { clip: p.look.revive[1], move: p.look.revive[1], loop: true, replace: true };
+      }
+      if (a.revive === 1 && elapsed + 1e-9 >= p.reborn.dur - p.reborn.clips.end) { a.revive = 2; once(e, a, p.look.revive[2]); }
+    },
     onReborn(b, e, a) {
       // Reborning's end (event 3): BecomeStar2 and FinishCurrentWave (no tracking); then the second form.
-      a.form = 2;
+      a.form = 2; form(e, a);
       setImmune(e, false);
       b.removeBuff(e, IMMUNE_P1);
       b.addBuff(e, { key: P2_BUFF, persist: true, visible: true, mods: { atkPct: p.form2.atk } });
@@ -87,7 +100,8 @@ export function kristen(p) {
     ...rebirth,
     iv: 0,
     spawn(b, e, a) {
-      Object.assign(a, { form: 1, cast: null, starLeft: p.star.initial, ringAt: b.time, rings: new Map(), baseWeight: e.blockWeight ?? 1 });
+      Object.assign(a, { form: 1, seq: 0, cast: null, starLeft: p.star.initial, ringAt: b.time, rings: new Map(), baseWeight: e.blockWeight ?? 1 });
+      form(e, a);
       e.profile.shot = 'none'; e.profile.deferHit = true; e.profile.melee = false;
       e.profile.maxTargets = p.form1.targets;
       e.def = { ...e.def, attackAnim: p.form1.attackAnim };
@@ -115,7 +129,7 @@ export function kristen(p) {
       if (a.starLeft > 1e-9 || !e.canAct || !pick(b, e)) return;
       a.starLeft = p.star.cooldown;
       a.cast = { elapsed: 0, released: false };
-      e.profile.noAttack = true; e.skillAnimUntil = b.time + p.star.anim.duration;
+      e.profile.noAttack = true; e.skillAnimUntil = b.time + p.star.anim.duration; once(e, a, p.look.skill);
       b.addBuff(e, { key: CAST, persist: true, flags: { noMove: true } });
     },
     killed(c, b, e, a) { return a.form === 2 ? false : rebirth.killed(c, b, e, a); },
@@ -135,7 +149,10 @@ function validate(p) {
   if (!p || !pos(p.shotSpeed) || !clip(p.form1?.attackAnim) || !clip(p.form2?.attackAnim) || p.form1.targets !== 1 || p.form2.targets !== 2
     || !pos(p.form2.atk) || !Array.isArray(p.immune) || !pos(p.star?.cooldown) || !nn(p.star.initial) || !pos(p.star.anim?.duration)
     || !(nn(p.star.anim.release) && p.star.anim.release <= p.star.anim.duration) || !pos(p.capture2?.invincible) || !pos(p.ringAttackInterval)
-    || !pos(p.reborn?.dur) || !(p.reborn.hpRatio > 0 && p.reborn.hpRatio <= 1) || !nn(p.reborn.invincible) || !pos(p.deathBoom?.delay))
+    || !pos(p.reborn?.dur) || !(p.reborn.hpRatio > 0 && p.reborn.hpRatio <= 1) || !nn(p.reborn.invincible) || !pos(p.deathBoom?.delay)
+    || !(pos(p.reborn.clips?.start) && pos(p.reborn.clips.end) && p.reborn.clips.start + p.reborn.clips.end <= p.reborn.dur)
+    || ![p.look?.form1, p.look?.form2].every(f => f && ['clip', 'move', 'attack', 'die'].every(k => typeof f[k] === 'string'))
+    || typeof p.look.skill !== 'string' || !(Array.isArray(p.look.revive) && p.look.revive.length === 3 && p.look.revive.every(c => typeof c === 'string')))
     throw Error('Invalid Kristen');
 }
 kristen.validate = validate;

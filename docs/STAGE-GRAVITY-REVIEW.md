@@ -131,7 +131,7 @@ Evidence: the CN `battle/enm_pfb_18.ab` prefab of `enemy_1543_cstlrs` (its whole
 - Abnormal flags 13 and 25 in her immunity are not identified; the wiki lists Silence and Levitate. Neither is applied.
 - RistarBoom's damage is taken at its 2.0 s pre-delay; the wiki says 2.5 s, which matches the invincible window instead.
 - `enemy_cstlrs_block_cnt[effect]` carries UNBALANCE_IMMUNE, which has no counterpart here. Its shield visuals per Ring count are not drawn.
-- Kristen and the Debris have no portrait or body pins yet and use the fallback marker.
+- Kristen's body is her original `enm_art_17` skeleton (arkpedia-sd-assets 1ec7d4f8): the first form on the `*_A` clips, BecomeStar on Skill_A, the revive on Revive_1, Revive_2 held and Revive_3 (timed to end with it), the second form on `*_B`. The Debris keeps the fallback marker (a mesh body).
 - On CW-EX-8 a Crossroads Prototype parked under a two-tile rail holds that Debris at the edge of its push aura, so the Debris keeps moving and a capture on it waits until it stops. This follows from the reviewed auras acting once a step; not confirmed in game.
 
 ## UI

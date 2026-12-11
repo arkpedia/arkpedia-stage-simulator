@@ -77,6 +77,10 @@ export function kristenParams(r){
   reborn:{dur:bb["Reborn.duration"],hpRatio:bb["Reborn.hp_ratio"],invincible:bb["Reborn.invincible"],
    clips:{start:CLOCK.durations.Revive_1,end:CLOCK.durations.Revive_3}},
   deathBoom:{delay:1},
+  // The skeleton's clip sets (enm_art_17): the first form on *_A, the second on *_B, BecomeStar on Skill_A and the
+  // revive on Revive_1, Revive_2 held, Revive_3 (CLIPS above pins the cast and revive ones to the prefab).
+  look:{form1:{clip:"Idle_A",move:"Move_A",attack:"Attack_A",die:"Die"},form2:{clip:"Idle_B",move:"Move_B",attack:"Attack_B",die:"Die"},
+   skill:"Skill_A",revive:["Revive_1","Revive_2","Revive_3"]},
  };
 }
 const ok=v=>Number.isFinite(v)&&v>0;
