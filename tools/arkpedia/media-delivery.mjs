@@ -21,12 +21,26 @@ const PATH = /^(?:[^/\s:?#]+\/)+[^/\s:?#]+\.(?:skel|atlas|png|webp|jpe?g|gif|avi
 const directory = path => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 
+// Version 2 (image and skin art only) also names single files stored at another revision than their
+// folder: native.files is revision -> folder -> file names (arkpedia-app lib/assets/mediaDelivery.mjs).
+const FILE_REPOSITORY = /^arkpedia-(?:image|skin)-assets$/;
+const NAME = /^[^/\\\u0000-\u001f\u007f]+$/;
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+function validFiles(name, files) {
+  if (!FILE_REPOSITORY.test(name) || !object(files)) return false;
+  const seen = new Set();
+  return Object.entries(files).every(([rev, folders]) => COMMIT.test(rev) && object(folders)
+    && Object.entries(folders).every(([group, names]) => mediaGroup(name, `${group ? `${group}/` : ''}x.webp`) === group && Array.isArray(names) && names.length
+      && names.every(file => typeof file === 'string' && NAME.test(file) && file !== '.' && file !== '..' && !seen.has(`${group}/${file}`) && seen.add(`${group}/${file}`))));
+}
+
 export function validReceipt(receipt, name, commit) {
   if (receipt?.version !== 1 || receipt.repository !== name || receipt.revision !== commit || !receipt.shards
     || !Object.keys(receipt.shards).every(key => SHA256.test(key))) throw Error(`Invalid readiness receipt: ${name}/${commit}`);
   const native = receipt.native;
-  if (native !== undefined && (native?.version !== 1 || !COMMIT.test(native.baseRevision) || !native.overrides
-    || !Object.values(native.overrides).every(rev => COMMIT.test(rev)))) throw Error(`Invalid media map: ${name}/${commit}`);
+  if (native !== undefined && (![1, 2].includes(native?.version) || !COMMIT.test(native.baseRevision) || !object(native.overrides)
+    || !Object.values(native.overrides).every(rev => COMMIT.test(rev))
+    || (native.version === 2 ? !validFiles(name, native.files) : native.files !== undefined))) throw Error(`Invalid media map: ${name}/${commit}`);
   return receipt;
 }
 
@@ -36,7 +50,7 @@ export function buildMediaDelivery(ready, paths) {
   for (const { repository, commit, receipt } of ready) {
     const native = receipt.native, overrides = native?.overrides ?? {};
     if (!native) revisions[`${repository}@${commit}`] = { full: true, base: commit, overrides: {} };
-    else if (Object.keys(overrides).length <= FULL_OVERRIDES) revisions[`${repository}@${commit}`] = { full: true, base: native.baseRevision, overrides };
+    else if (Object.keys(overrides).length <= FULL_OVERRIDES) revisions[`${repository}@${commit}`] = { full: true, base: native.baseRevision, overrides, ...(native.files ? { files: native.files } : {}) };
     else partial.push({ repository, commit, receipt });
   }
   const stored = new Map(); // repository -> group -> Map(commit -> stored revision)
@@ -50,6 +64,10 @@ export function buildMediaDelivery(ready, paths) {
       const group = mediaGroup(name, path), at = groups.get(group) ?? new Map();
       groups.set(group, at);
       at.set(commit, Object.hasOwn(receipt.native.overrides, group) ? receipt.native.overrides[group] : receipt.native.baseRevision);
+      // A single file stored elsewhere than its folder is named for this revision only.
+      const file = path.slice(path.lastIndexOf('/') + 1);
+      const stored = Object.entries(receipt.native.files ?? {}).find(([, folders]) => folders[group]?.includes(file))?.[0];
+      if (stored) (((revisions[`${repository}@${commit}`].files ??= {})[stored] ??= {})[group] ??= []).push(file);
     }
   }
   const shared = {};
@@ -61,6 +79,7 @@ export function buildMediaDelivery(ready, paths) {
       else for (const [commit, revision] of at) (revisions[`${repository}@${commit}`].groups ??= {})[group] = revision;
     }
   }
+  for (const entry of Object.values(revisions)) if (!entry.full && entry.files) for (const folders of Object.values(entry.files)) for (const names of Object.values(folders)) names.sort();
   const sorted = Object.fromEntries(Object.entries(revisions).sort(([a], [b]) => a.localeCompare(b)));
   return {
     schemaVersion: 1,

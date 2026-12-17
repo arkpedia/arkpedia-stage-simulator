@@ -6,7 +6,8 @@
 // R2 (data/arkpedia-media-delivery.json): arkpedia-data's Content release copies every revision the simulator pins
 // (data/arkpedia-asset-pins.json). With media reuse, a folder that did not change is stored only under the revision
 // that first had it, so the R2 address can name an earlier revision than the pin. A file R2 is not known to hold
-// keeps the template host (GitHub raw), so an incomplete copy only costs speed, never a missing file.
+// keeps the template host (GitHub raw), so an incomplete copy only costs speed, never a missing file. Image and skin
+// maps can also name single files stored at another revision than their folder (`files`).
 import delivery from '../../data/arkpedia-asset-delivery.json' with { type: 'json' };
 import media from '../../data/arkpedia-media-delivery.json' with { type: 'json' };
 
@@ -27,9 +28,12 @@ export function r2Url(repository, commit, path, map = media) {
   const entry = map.revisions?.[`${repository}@${commit}`];
   if (!entry || !path) return null;
   const decoded = path.split(/[?#]/, 1)[0].split('/').map(part => { try { return decodeURIComponent(part); } catch { return part; } }).join('/');
-  const group = mediaGroup(repository.split('/')[1], decoded);
-  const stored = entry.full ? (Object.hasOwn(entry.overrides, group) ? entry.overrides[group] : entry.base)
-    : entry.groups?.[group] ?? map.groups?.[repository]?.[group];
+  const group = mediaGroup(repository.split('/')[1], decoded), file = decoded.slice(decoded.lastIndexOf('/') + 1);
+  // A file named in `files` is stored at that revision, even when its folder is elsewhere; a deleted
+  // file is named at a revision that does not hold it, so it never falls back to an older copy.
+  const single = Object.entries(entry.files ?? {}).find(([, folders]) => folders[group]?.includes(file))?.[0];
+  const stored = single ?? (entry.full ? (Object.hasOwn(entry.overrides, group) ? entry.overrides[group] : entry.base)
+    : entry.groups?.[group] ?? map.groups?.[repository]?.[group]);
   return COMMIT.test(stored ?? '') ? fill(map.template, repository, stored, path) : null;
 }
 /** `path` is already URL-encoded by the caller (or ''). */
