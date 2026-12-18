@@ -17,7 +17,10 @@ const rules=compileStageRules(source,receipt);
 test('SA-3 original coordinates remain bottom-origin row/column; malformed, duplicate and out-of-map locations fail',()=>{
   assert.deepEqual(rules.forbiddenLocations,expected);
   assert.deepEqual(forbiddenStageTiles({...original,rules}),expected);
-  for(const text of ['(2,3)|(-1,2)','(4,2)|(4,2)','(1,2);(3,4)','(1.5,2)']){
+  // Lone Trail cw-s-2-b ends its list with one separator; the empty last entry is skipped.
+  const trailing=structuredClone(receipt);trailing.runes.find(r=>r.key==='global_forbid_location').blackboard[0].valueStr='(4,2)|(4,3)|(4,4)|(5,4)|';
+  assert.deepEqual(compileStageRules(source,trailing).forbiddenLocations,expected);
+  for(const text of ['(2,3)|(-1,2)','(4,2)|(4,2)','(1,2);(3,4)','(1.5,2)','(4,2)||','|(4,2)','(4,2)||(4,3)']){
     const bad=structuredClone(receipt);bad.runes.find(r=>r.key==='global_forbid_location').blackboard[0].valueStr=text;
     assert.throws(()=>compileStageRules(source,bad),/Invalid|Duplicate/);
   }

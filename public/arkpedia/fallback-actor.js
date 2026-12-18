@@ -24,6 +24,7 @@ export class FallbackActor {
     this.label.anchor.set(.5, 0);
     this.label.position.set(0, this.device ? 205 : 285);
     this.label.visible = !!this.label.text;
+    this.baseLabel = this.label.text; this.baseTone = tone;
     this.spine.addChild(this.body, this.ring, this.label);
     this.setSide(unit.side);
     this.gaugeHeight = 38;
@@ -55,6 +56,13 @@ export class FallbackActor {
     const start = -Math.PI / 2;
     this.ring.lineStyle(26, 0x10181c, 0.7).arc(0, 0, 228, 0, Math.PI * 2);
     if (charge > 0) this.ring.lineStyle(26, this.tone ?? 0xffd27a, 1).moveTo(0, -228).arc(0, 0, 228, start, start + Math.PI * 2 * charge);
+  }
+  /** A kit's presentation of the unit (`u.mem.markerState`): another name, tone and ring fill; null restores it. */
+  setMarkerState(state) {
+    const label = state?.label ?? this.baseLabel, tone = state?.tone ?? this.baseTone, charge = state?.charge ?? null;
+    if (label !== this.label.text) { this.label.text = label; this.label.visible = !!label; }
+    if (tone !== this.tone) { this.tone = tone; const side = this.side; this.side = null; this.setSide(side); }
+    this.setCharge(charge);
   }
   deploy() {}
   attack() {} // a marker has no attack clip; the renderer calls this for every attack event

@@ -2297,6 +2297,8 @@ export class Battle {
    */
   push(e, force, { from = null, dir = null, fixed = false, fixedAngle = false, inward = false,
     effect = false, directionalReduction = 2, onFall = null, onTravel = null, onCollision = null } = {}) {
+    // Content that answers a push it refuses (the Ristar's KnockBack override) observes the attempt.
+    if (this._hooks.pushAttempt) this.emit('pushAttempt', { enemy: e, force, from });
     if (!(this.regularDisplacement ? this.regularDisplacement.canForce(e) : this._displaceable(e))) return 0;
     let level = this.forceLevel(e, force);
     const fx0 = fin(from?.x, e.x), fy0 = fin(from?.y, e.y);

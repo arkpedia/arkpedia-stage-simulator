@@ -5,7 +5,8 @@
     "no-client-body": "The game client holds no Spine body for it: it is an effect, a device or a pointer to another object.",
     "straight-alpha": "Its body uses a straight-alpha shader; the registry accepts premultiplied bodies only (docs/ENEMY-DRIFTER-REVIEW.md).",
     "idle-is-hidden": "The game binds its idle to a clip that draws nothing, so a body would be invisible while it stands.",
-    "not-yet-published": "Its body is in the pinned client but not yet published to arkpedia-sd-assets; register it with tools/arkpedia/enemy-artwork.mjs."
+    "not-yet-published": "Its body is in the pinned client but not yet published to arkpedia-sd-assets; register it with tools/arkpedia/enemy-artwork.mjs.",
+    "mesh-body": "Its body is a 3D mesh with animator clips, not a Spine skeleton; the board has no mesh renderer (docs/STAGE-GRAVITY-REVIEW.md)."
   },
   "enemies": {
     "enemy_10082_mpweak": "no-client-body",
@@ -16,6 +17,7 @@
     "enemy_1245_ltseal": "no-client-body",
     "enemy_1294_duchns": "no-client-body",
     "enemy_1294_duchns_2": "no-client-body",
+    "enemy_1334_ristar": "mesh-body",
     "enemy_1370_bmbcar2": "no-client-body",
     "enemy_1420_lrmm": "no-client-body",
     "enemy_1432_lrccon": "no-client-body",

@@ -8,11 +8,12 @@
 //   attack@FourDirAttack x ATK. Both wait for the next OnAttack event of the looping Move (1 s: 0.2, 0.7) or Idle
 //   (0.5 s: 0.2) clip; preDelay 3 caps the wait. The interrupt buffs end each cast once it has fired.
 // - The Ristar abilities (AntiRistar, RistarSpeedDown, the *ForRistar casts, enemy_cbsisy_t_2, enemy_cbsisy_move_ristar)
-//   only act on Planetary Debris (tile_ristar_road); no published stage has debris yet.
+//   only act on Planetary Debris; their ranges and numbers are reviewed in enemy-ristar-features.js (CROSSROADS_RISTAR).
 // Every component reachable from the retained abilities, the templates and both projectiles are pinned below with
 // local references reduced to null/local; the variants differ only in their skeleton.
 import clocks from "../../data/arkpedia-crossroads-animations.json" with{type:"json"};
 import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {CROSSROADS_RISTAR,crossroadsRistarReviewed} from "./enemy-ristar-features.js";
 export const isCrossroads=r=>r?.prefabKey==="enemy_1331_cbsisy"||r?.prefabKey==="enemy_1331_cbsisy_2";
 const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
  :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
@@ -49,10 +50,11 @@ export function crossroadsNative(r,n){
 export const crossroadsParams=r=>({interval:1,maxWait:3,
  close:{radius:f32(.7),scale:r.talents.bb["AttackTrigger.attack@CloseAttack"]},
  laser:{speed:6,life:f32(.2),radius:f32(.2),scale:r.talents.bb["AttackTrigger.attack@FourDirAttack"]},
- loops:{Move:{dur:CLOCK.durations.Move,events:CLOCK.events.Move},Idle:{dur:CLOCK.durations.Idle,events:CLOCK.events.Idle}}});
+ loops:{Move:{dur:CLOCK.durations.Move,events:CLOCK.events.Move},Idle:{dur:CLOCK.durations.Idle,events:CLOCK.events.Idle}},
+ ristar:crossroadsRistarReviewed()?CROSSROADS_RISTAR:null});
 export const CROSSROADS_FEATURES={
  "talent:AttackTrigger":{matchesRecord:isCrossroads,covers:crossroadsNative,ability:{kind:"crossroads",params:crossroadsParams},nativeClaim:()=>({active:5}),
   explains:text=>CROSSROADS_ABILITIES.some(x=>x.text===text),
   stageMultipliers:{"AttackTrigger.attack@FourDirAttack":v=>Number.isFinite(v)&&v>=0,"AttackTrigger.attack@CloseAttack":v=>Number.isFinite(v)&&v>=0},
-  note:"1 s close Arts hit plus four cardinal lasers; debris pushing inert without Planetary Debris"},
+  note:"1 s close Arts hit plus four cardinal lasers; pushes Planetary Debris along its rails (auras, close hit, lasers)"},
 };

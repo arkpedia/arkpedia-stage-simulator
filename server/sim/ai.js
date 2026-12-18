@@ -531,7 +531,8 @@ const tileKey = (b, e) => {
 function planLeg(b, e, leg) {
   const R = e.route;
   let pts;
-  if (e.motion === 'FLY') {
+  // A `straight` leg goes in a line whatever the flow field says (the Ristar's RistarMove along its rails).
+  if (e.motion === 'FLY' || leg.straight) {
     pts = [{ x: leg.c, y: leg.r }];
   } else {
     const k = tileKey(b, e);

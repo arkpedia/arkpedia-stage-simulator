@@ -213,6 +213,7 @@ function battleReadouts() {
       </div>
       <span class="deployment-limit" id="deployment-limit"></span>
       <span class="fever-reading" id="fever-reading" role="status" hidden></span>
+      <span class="gravity-reading" id="gravity-reading" role="status" hidden></span>
     </div>
   </div>`;
 }
@@ -873,6 +874,15 @@ function pick(row, col) {
     return;
   }
   battleError = "";
+  // Lone Trail cw-p: a tap on an empty rail tile, with no card waiting to be placed, steers the Planetary Debris there
+  // (Act25SideExtraManager). A card being placed keeps the tap for itself.
+  const steering = battle.stageGravity?.steering, waiting = selectedEntry();
+  if (steering?.isRail(row, col) && !battle.unitAt(row, col) && !(waiting && !waiting.unit)) {
+    submitBattleInput(current => { const error = current.stageGravity.steer(row, col); if (error) battleError = error; });
+    selected = null; pending = null;
+    drawHud();
+    return;
+  }
   // Owned devices can deliberately use the enemy targeting side (Stainless).
   const selectable = battle.units.filter(u => u.side === 'ally' || u.mem.regularSummonCard || u.mem.stageDeviceId || u.mem.stageSupplyId);
   // A firewall boss is an enemy: it stands where it is now, not on the tile it came in on.
@@ -1071,6 +1081,18 @@ function drawHud() {
     debtPanel.setAttribute("aria-valuetext", debt.active ? `Vengeance, ${Math.ceil(debt.remaining)} seconds left: enemies ATK +20%, DEF +15%` : `${debt.sp} of ${debt.max}`);
     debtPanel.title = debt.active ? "Vengeance: every enemy has ATK +20% and DEF +15%; Blood Debt cannot rise"
       : "Blood Debt: rises 3 a second and when Famiglia fall; at full, Vengeance strengthens every enemy and calls reinforcements. Siracusan Civilians lower it while they live, and raise it by 40 if killed.";
+  }
+  // Lone Trail's gravity (arkpedia-stage-gravity.js): its direction, and which Gravity Switch holds it.
+  const gravity = battle.stageGravity?.status, gravityReading = workspace.querySelector("#gravity-reading");
+  gravityReading.hidden = !gravity;
+  if (gravity) {
+    const down = gravity.gravity === "DOWN", held = gravity.buttons.find(b => b.pressed && b.dir === gravity.locked);
+    gravityReading.textContent = `Gravity ${down ? "↓" : "↑"}${held ? " · held" : ""}`;
+    gravityReading.classList.toggle("shaking", gravity.shaking);
+    gravityReading.title = `Gravity points ${down ? "down" : "up"} the map.${held ? ` The ${down ? "down" : "up"} Gravity Switch is held; the other cannot turn it until it is released.` : ""}`
+      + " Operators facing with gravity attack faster (+25 ASPD), facing against it slower; enemies walking with it move faster, against it slower, heavier ones more so."
+      + (gravity.steering ? " Tap an empty rail tile to steer the Planetary Debris there; it can be steered again once it has stopped." : "");
+    if (gravity.steering) gravityReading.textContent += gravity.steering.target ? " · Debris steering" : gravity.steering.ready ? " · tap a rail to steer" : "";
   }
   // Ave Mujica Fever: shown only once a member has created the battle's gauge.
   const fever = battle._aveMujicaFever, feverReading = workspace.querySelector("#fever-reading");

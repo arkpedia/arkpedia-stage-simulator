@@ -283,6 +283,8 @@ a {
 .fever-reading { padding: 5px 8px; background: #202326bc; color: #f2b8dd; font-size: 13px; min-width: 12ch; text-align: right; }
 .fever-reading.full { color: #fff; background: #8a2c6bcc; }
 .fever-reading.active { color: #fff; background: #b8338fe0; font-weight: 600; }
+.gravity-reading { padding: 5px 8px; background: #202326bc; color: #bcd7f2; font-size: 13px; min-width: 9ch; text-align: right; }
+.gravity-reading.shaking { color: #fff; background: #2f5f8fd9; font-weight: 600; }
 .pause-label { position: absolute; z-index: 5; top: 86px; right: 22px; padding: 3px 8px; background: #202326ca; color: #fff; font: 600 15px Rajdhani, sans-serif; pointer-events: none; }
 .command { position: absolute; z-index: 6; left: 0; top: 0; bottom: calc(var(--shelf-height) + 18px); width: var(--inspector-width); display: flex; flex-direction: column; padding: 110px 22px 0; color: #fff; background: linear-gradient(90deg,#0a1016eb,#0a101698 80%,transparent); }
 .command.placing { pointer-events: none; }

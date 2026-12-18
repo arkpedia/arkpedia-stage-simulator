@@ -1899,14 +1899,15 @@ function kitDefDecay(ab) {
   const max = T(ab, 'def_reduce.max_stack_cnt') ?? 0, def = T(ab, 'def_reduce.def') ?? 0, res = T(ab, 'def_reduce.magic_resistance') ?? 0;
   return [damageStatDecay({ maxStacks: max, defTotal: def, resTotal: res })];
 }
-function damageStatDecay({ maxStacks: max, defTotal: def, resTotal: res, minStacks = 2 }) {
+/** `stackCap` is the count buff's own maxStackCnt when it is below the modifier's _maxCnt (Traffic Tower: 100 of 110). */
+export function damageStatDecay({ maxStacks: max, defTotal: def, resTotal: res, minStacks = 2, stackCap = max }) {
   return {
     taken(c, b, e) {
       if (!(max > 0)) return;
       // Native _useOneAsMinCnt=false: the first count is recorded, but the
       // numeric modifier starts at two counts and includes both stacks.
       const active = (e.findBuff('ab:defDecay')?.stacks ?? 0) + 1 >= minStacks;
-      b.addBuff(e, { key: 'ab:defDecay', refresh: 'stack', stacks: 1, maxStacks: max, persist: true,
+      b.addBuff(e, { key: 'ab:defDecay', refresh: 'stack', stacks: 1, maxStacks: Math.min(max, stackCap), persist: true,
         mods: { defFlat: active ? def / max : 0, resFlat: active ? res / max : 0 } });
     },
   };
