@@ -116,12 +116,11 @@ if (ASSETS) {
   await writeFile(join(OUT, 'data/arkpedia-asset-delivery.json'), JSON.stringify({ ...delivery, template: ASSETS }, null, 2) + '\n');
 }
 
-// Cache rules in the _headers form Cloudflare Pages and Netlify read: hashed code and content-addressed stage objects
-// never change; everything else is checked on each visit.
+// Cache rules in the _headers form Cloudflare and Netlify read: hashed code and content-addressed stage objects never
+// change. Everything else keeps those hosts' default, which checks on each visit. The rules must not overlap: Cloudflare
+// joins the values of every rule that matches, so a broad no-cache rule would also undo these.
 await writeFile(join(OUT, '_headers'), [
-  '/arkpedia/*', '  Cache-Control: no-cache',
   '/arkpedia/chunks/*', '  Cache-Control: public, max-age=31536000, immutable',
-  '/data/*', '  Cache-Control: no-cache',
   '/data/arkpedia-stage-library/objects/*', '  Cache-Control: public, max-age=31536000, immutable',
   '/vendor/*', '  Cache-Control: public, max-age=86400', '',
 ].join('\n'));

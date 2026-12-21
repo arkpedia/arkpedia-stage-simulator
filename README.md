@@ -19,6 +19,16 @@ Run the story-player browser check against a running local server with `ARKPEDIA
 
 To run a recorded operator browser review, start a separate loopback preview with `PORT=3183 npm run start:arkpedia -- --operator-review`. Pass `ARKPEDIA_REVIEW_ORIGIN=http://127.0.0.1:3183` and `ARKPEDIA_REVIEW_CHROME` to the operator's review script. This mode opens the roster editor, reads the fixture snapshot, waits for the animation models, and keeps the operator inspector open after skill activation for the recorded checks. The story-player check above exercises the normal controls.
 
+## Publish
+
+The first public version is the [story alpha](docs/STORY-ALPHA.md): main story, side operations and training only.
+
+```bash
+npm run build:story-alpha   # static files in dist/, no server needed
+```
+
+`npm run build:static` builds every stage the library can load.
+
 ## Data
 
 - Stage/source data comes from [`arkpedia/arkpedia-data`](https://github.com/arkpedia/arkpedia-data).

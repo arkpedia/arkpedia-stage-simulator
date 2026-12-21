@@ -10,6 +10,7 @@ export const RELEASES = {
     includes: inStory,
     label: 'Story alpha',
     notice: 'Early version with main story and training stages. Results can differ from the game.',
+    missing: 'This stage is not in the story alpha',
     feedback: { text: 'Report a problem', url: 'https://github.com/arkpedia/arkpedia-stage-simulator/issues' },
   },
 };

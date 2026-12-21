@@ -520,6 +520,7 @@ footer {
   .battle-header { top: max(7px,env(safe-area-inset-top)); left: max(8px,env(safe-area-inset-left)); right: max(8px,env(safe-area-inset-right)); }
   #settings { width: 44px; height: 44px; font-size: 31px; }
   .battle-controls button { width: 54px; height: 44px; min-height: 44px; font-size: 26px; }
+  .battle-controls #damage { width: 60px; font-size: 15px; }
   .battle-status-plate { top: 7px; }
   .blood-debt { top: 64px; width: min(280px, 70vw); font-size: 11px; }
   /* The artillery bar: one line of text over a thin bar, so it hides as little of the field as it can. */
@@ -697,6 +698,7 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 @media (max-width: 720px) {
   .frame { padding: 14px 16px; }
   .topline { padding-bottom: 12px; margin-bottom: 14px; }
+  .release-notice { margin: 0 0 18px; }
   .mission-layout { display: flex; flex-direction: column; gap: 18px; }
   .mission-directory { align-self: stretch; grid-template-columns: minmax(100px,.8fr) minmax(0,1.2fr); }
   .directory-heading, .mission-list, #more-missions { grid-column: 1/-1; }
