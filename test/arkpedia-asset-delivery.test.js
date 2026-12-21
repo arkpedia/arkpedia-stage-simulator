@@ -36,6 +36,10 @@ test('R2 serves a pinned file from the revision that stores its folder; anything
   assert.equal(r2Url(SD, E, 'models/x.json', map), `https://assets.arkpedia.net/${SD}/${E}/models/x.json`);
   assert.equal(r2Url(SD, C, 'stage-art/a.bin', map), null, 'a folder the data does not name');
   assert.equal(r2Url(SD, B, model, map), null, 'a revision R2 does not hold');
+  assert.equal(r2Url(IMG, C, 'stat-icons/fx.ab', map), null, 'a file type R2 does not copy');
+  assert.equal(r2Url(IMG, C, 'stat-icons/fx.bytes', map), null);
+  assert.equal(r2Url(IMG, C, 'stat-icons/xpng', map), null, 'an extension needs its dot');
+  assert.equal(r2Url(IMG, C, 'stat-icons/a.png?v=1', map), `https://assets.arkpedia.net/${IMG}/${C}/stat-icons/a.png?v=1`);
   const github = `https://raw.githubusercontent.com/${SD}/${C}/${model}`;
   assert.equal(deliveredUrl(github, map), `https://assets.arkpedia.net/${SD}/${D}/${model}`);
   assert.equal(deliveredUrl(`https://raw.githubusercontent.com/${SD}/${B}/${model}`, map), `https://raw.githubusercontent.com/${SD}/${B}/${model}`);

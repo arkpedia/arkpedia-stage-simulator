@@ -9,13 +9,16 @@
 //  - leaves data JSON outside the bundle, at the same /data/ paths, and copies only what the browser reads;
 //  - with --assets <template>, points pinned art at another host (data/arkpedia-asset-delivery.json), e.g.
 //    https://assets.arkpedia.net/{repository}/{commit}/{path}.
-// Usage: node tools/arkpedia/build-static.mjs [--out dist] [--assets <template>] [--no-minify] [--code-only]
-// Hosting note: the stage library alone is ~21,500 content-addressed files, over Cloudflare Pages' 20,000-file limit;
-// serve dist/ from R2 (or Workers static assets on a paid plan), which have no such limit.
+//  - with --release story-alpha, ships only that release's stages (shared/arkpedia/release-scope.js) and labels the page.
+// Usage: node tools/arkpedia/build-static.mjs [--out dist] [--release <name>] [--assets <template>] [--no-minify] [--code-only]
+// Hosting note: the full stage library is ~21,500 content-addressed files, over Cloudflare Pages' 20,000-file limit;
+// a release build is far below it. Serve a full dist/ from R2 (or Workers static assets on a paid plan).
 import { build } from 'esbuild';
+import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { libraryObjects, releaseLibrary } from '../../shared/arkpedia/release-scope.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const DATA = join(ROOT, 'data') + sep;
@@ -60,7 +63,7 @@ const paths = shim => ({
 });
 
 /** Builds the site into `out`. `codeOnly` stops after the bundle (tests); warnings fail the build. */
-export async function buildStatic({ out = join(ROOT, 'dist'), assets, minify = true, codeOnly = false, log = console.log } = {}) {
+export async function buildStatic({ out = join(ROOT, 'dist'), assets, release, minify = true, codeOnly = false, log = console.log } = {}) {
 const OUT = resolve(out), ASSETS = assets;
 const copyData = async file => {
   await mkdir(dirname(join(OUT, 'data', file)), { recursive: true });
@@ -93,8 +96,20 @@ for (const s of SCRIPTS) await cp(join(ROOT, 'public/vendor', s), join(OUT, 'ven
 // Data: every JSON the bundle imports, the fetched files, each stage's own file, and the content-addressed stage library.
 const stages = JSON.parse(await readFile(join(DATA, 'arkpedia-stages.json'), 'utf8'));
 const files = new Set([...imported, ...FETCHED, ...(stages.stages ?? stages).map(s => s.data).filter(Boolean)]);
+if (release) {
+  // The per-stage files and their index only serve deployments without a stage library.
+  for (const s of [{ data: 'arkpedia-stages.json' }, ...(stages.stages ?? stages)]) if (s.data && !imported.has(s.data)) files.delete(s.data);
+}
 for (const file of files) await copyData(file);
-await cp(join(DATA, 'arkpedia-stage-library'), join(OUT, 'data/arkpedia-stage-library'), { recursive: true });
+if (release) {
+  const library = releaseLibrary(JSON.parse(await readFile(join(DATA, 'arkpedia-library.json'), 'utf8')), release);
+  const object = hash => join('arkpedia-stage-library/objects', `${hash}.json`);
+  const objects = libraryObjects(library.stages, [await readFile(join(DATA, 'arkpedia-operators.json'), 'utf8')],
+    hash => existsSync(join(DATA, object(hash))), hash => readFileSync(join(DATA, object(hash)), 'utf8'));
+  for (const hash of objects) await copyData(object(hash));
+  await writeFile(join(OUT, 'data/arkpedia-library.json'), JSON.stringify(library) + '\n');
+  log(`${release}: ${library.stages.length} stages, ${objects.size} library objects`);
+} else await cp(join(DATA, 'arkpedia-stage-library'), join(OUT, 'data/arkpedia-stage-library'), { recursive: true });
 if (ASSETS) {
   if (!/^https:\/\/[^/]+\/.*\{repository\}.*\{commit\}.*\{path\}$/.test(ASSETS)) throw Error('--assets must be an https template with {repository}, {commit} and {path}');
   const delivery = JSON.parse(await readFile(join(DATA, 'arkpedia-asset-delivery.json'), 'utf8'));
@@ -117,6 +132,6 @@ return { result, imported, files, out: OUT };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
-  await buildStatic({ out: resolve(ROOT, arg('--out') ?? 'dist'), assets: arg('--assets'), minify: !process.argv.includes('--no-minify'),
+  await buildStatic({ out: resolve(ROOT, arg('--out') ?? 'dist'), assets: arg('--assets'), release: arg('--release'), minify: !process.argv.includes('--no-minify'),
     codeOnly: process.argv.includes('--code-only') });
 }

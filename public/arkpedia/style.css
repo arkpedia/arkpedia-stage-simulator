@@ -606,6 +606,9 @@ footer {
 .topline { justify-content: start; gap: 14px; margin-bottom: 26px; padding-bottom: 16px; border-color: var(--hairline); }
 .wordmark { color: var(--ink); font: 700 23px/1 Rajdhani, system-ui, sans-serif; letter-spacing: .10em; }
 .app-name { color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; font-size: 13px; }
+.release-label { padding: 3px 8px; border-radius: 3px; background: var(--active-surface); color: var(--ink); font-size: 12px; font-weight: 600; }
+.release-notice { margin: -12px 0 22px; color: var(--muted); font-size: 13px; }
+.release-notice a { color: var(--accent); white-space: nowrap; }
 .mission-layout { display: grid; grid-template-columns: minmax(205px, .34fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 52px); }
 .mission-directory { min-width: 0; align-self: start; display: grid; gap: 8px; }
 .directory-heading, .squad-heading, .brief-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
