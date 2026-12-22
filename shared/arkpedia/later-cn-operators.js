@@ -22,6 +22,22 @@ export const LATER_CN_OPERATORS = Object.freeze({
   char_4240_roland: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'roland', secondaryFactions: true,
     skillIds: ["skchr_roland_1", "skchr_roland_2"], talentKeys: ["atk_scale", "cnt"], passiveTalentKeys: [],
     skillIconFiles: {"skchr_roland_1": "Roland - 循心之所向.webp", "skchr_roland_2": "Roland - 行无涯之路.webp"} },
+  char_4247_oxi: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'oxi', secondaryFactions: true,
+    skillIds: ["skchr_oxi_1", "skchr_oxi_2", "skchr_oxi_3"], talentKeys: ["arcane_idle_delay", "arcane_max", "arcane_step", "arcane_step_interval", "ep_damage_ratio", "field_atk_scale", "field_duration", "field_interval", "max_count"], passiveTalentKeys: [],
+    skillIconFiles: {"skchr_oxi_1": "Talulah - 照霎白夜.webp", "skchr_oxi_2": "Talulah - 阂断骤雪.webp", "skchr_oxi_3": "Talulah - 日冕重烈.webp"} },
+  char_4231_clemnt: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'clemnt', secondaryFactions: true,
+    skillIds: ["skchr_clemnt_1", "skchr_clemnt_2", "skchr_clemnt_3"], talentKeys: ["damage_resistance_normal", "damage_resistance_seamonster", "prob_normal", "prob_special", "t1_atk_scale", "tag"], passiveTalentKeys: [],
+    skillIconFiles: {"skchr_clemnt_1": "Clementia - 冲蚀.webp", "skchr_clemnt_2": "Clementia - 风暴潮.webp", "skchr_clemnt_3": "Clementia - 与海为敌.webp"} },
+  char_4246_dminon: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'dminon', secondaryFactions: true,
+    skillIds: ["skchr_dminon_1", "skchr_dminon_2", "skchr_dminon_3"], talentKeys: ["atk_scale", "attack_speed", "stun"], passiveTalentKeys: [],
+    skillIconFiles: {"skchr_dminon_1": "Территория - 停步.webp", "skchr_dminon_2": "Территория - 受戮.webp", "skchr_dminon_3": "Территория - 无人的国度.webp"} },
+  char_4244_tocka: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'tocka', secondaryFactions: true,
+    skillIds: ["skchr_tocka_1", "skchr_tocka_2", "skchr_tocka_3"], talentKeys: ["attack@projectile_range", "attack@t2_atk", "attack@t2_buff_duration", "attack@t2_magic_atk_scale", "heal_scale", "sp"], passiveTalentKeys: [],
+    skillIconFiles: {"skchr_tocka_1": "Тоска - 一无所有之人.webp", "skchr_tocka_2": "Тоска - 意欲呼啸之心.webp", "skchr_tocka_3": "Тоска - 踽踽独行之春.webp"} },
+  char_4152_morphs: { release: '26-12-16', sourceChannel: 'cn', displayNameFrom: 'appellation', mechanic: 'morphs', secondaryFactions: true,
+    skillIds: ["skchr_morphs_1", "skchr_morphs_2", "skchr_morphs_3"], talentKeys: ["block_cnt", "damage_duration", "damage_scale", "interval", "max_token_cnt", "morphs_t_2[penetrate].max_stack_cnt", "pen_per_stack", "range_radius", "spawn_prob", "spawn_prob_morphs"], passiveTalentKeys: [],
+    skillIconFiles: {"skchr_morphs_1": "Morpheus - 群星高高挂.webp", "skchr_morphs_2": "Morpheus - 闹钟静悄悄.webp", "skchr_morphs_3": "Morpheus - 美梦无尽时.webp"} },
 });
 /** Whose summon each token is. */
-export const LATER_CN_TOKENS = Object.freeze({ token_10067_toledo_tldptm: 'char_393_toledo', token_10072_roland_rabbtr: 'char_4240_roland' });
+export const LATER_CN_TOKENS = Object.freeze({ token_10067_toledo_tldptm: 'char_393_toledo', token_10072_roland_rabbtr: 'char_4240_roland',
+  token_10073_morphs_ghost: 'char_4152_morphs' });

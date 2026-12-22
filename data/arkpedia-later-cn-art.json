@@ -1698,6 +1698,1405 @@
       },
       "assetsCommit": "30a871b17aa59928d09703b88b29ad54f2caf635"
     },
+    "operator/char_4247_oxi/default/front": {
+      "kind": "operator",
+      "id": "char_4247_oxi",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4247_oxi.ab",
+          "bytes": 4976026,
+          "md5": "9584af1aad63c38d48726fc5552fa093",
+          "sha256": "c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4247_oxi.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4247_oxi.ab",
+        "extractedSkeleton": "char_4247_oxi.skel",
+        "originalPathIds": {
+          "animatorPathId": "368990611840191870",
+          "skeletonAnimationPathId": "1777212575472307582",
+          "skeletonDataAssetPathId": "2722327574604049066",
+          "textAssetPathId": "1051924765168633503",
+          "atlasAssetPathId": "1100776511315087274",
+          "atlasTextAssetPathId": "5734724175171960754"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4247_oxi/default/front/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.skel",
+        "bytes": 717870,
+        "sha256": "f105864cade5676adf4d4c77d39961695a3561115acf20f3e054893941509b81"
+      },
+      "atlas": {
+        "path": "models/operator/char_4247_oxi/default/front/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.atlas",
+        "bytes": 9730,
+        "sha256": "13d0af96348e3dda9ff921b871c8db83ee2c1705c64a35bd5a63ef753689cff8"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4247_oxi/default/front/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.png",
+          "bytes": 110862,
+          "sha256": "4d9541ec61a44fa3f0e43d5190a50677cad0336f8096248f14f403ae7e40ccfb"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.2,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 4.8,
+        "Skill_1": 1.2,
+        "Skill_2_Attack": 1.4,
+        "Skill_2_Cambat": 1.4,
+        "Skill_3_Begin": 0.6,
+        "Skill_3_End": 0.7,
+        "Skill_3_Loop": 2.4,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill_2_Attack",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Skill_1": [
+          0.333
+        ],
+        "Skill_2_Attack": [
+          0.167
+        ],
+        "Skill_2_Cambat": [
+          0.167
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4247_oxi/default/back": {
+      "kind": "operator",
+      "id": "char_4247_oxi",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4247_oxi.ab",
+          "bytes": 4976026,
+          "md5": "9584af1aad63c38d48726fc5552fa093",
+          "sha256": "c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4247_oxi.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4247_oxi.ab",
+        "extractedSkeleton": "char_4247_oxi.skel",
+        "originalPathIds": {
+          "animatorPathId": "368990611840191870",
+          "skeletonAnimationPathId": "4231222141483568510",
+          "skeletonDataAssetPathId": "7982127261132739632",
+          "textAssetPathId": "-3602322103028235342",
+          "atlasAssetPathId": "-127384613930539259",
+          "atlasTextAssetPathId": "7325718751224121216"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4247_oxi/default/back/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.skel",
+        "bytes": 409403,
+        "sha256": "87356591ed73ca91a6ccdcfd26ab1c14e0e1e039e47dd1099de83b991a3f81e5"
+      },
+      "atlas": {
+        "path": "models/operator/char_4247_oxi/default/back/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.atlas",
+        "bytes": 4008,
+        "sha256": "b5c502f2aa18371ccad916385f1b6451479b5c412623e4847f2c505b6825ed06"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4247_oxi/default/back/c1a9bad164b4e154a94b2cf629f0f537d56163d5cd23fcaee58ce630a3931bc9/char_4247_oxi.png",
+          "bytes": 83872,
+          "sha256": "d3f1ba2a9df3037d4eb0350026013bcbeeb2d16d42ebe2a9f363ad1d7a0a007a"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.2,
+        "Default": 0,
+        "Idle": 4.8,
+        "Skill_1": 1.2,
+        "Skill_2_Attack": 1.4,
+        "Skill_2_Cambat": 1.4,
+        "Skill_3_Begin": 0.6,
+        "Skill_3_End": 0.7,
+        "Skill_3_Loop": 2.4,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill_2_Attack",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Skill_1": [
+          0.333
+        ],
+        "Skill_2_Attack": [
+          0.167
+        ],
+        "Skill_2_Cambat": [
+          0.167
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4231_clemnt/default/front": {
+      "kind": "operator",
+      "id": "char_4231_clemnt",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4231_clemnt.ab",
+          "bytes": 5795179,
+          "md5": "f11f18fe77a5cd49d72ceb6e004a1f3e",
+          "sha256": "1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4231_clemnt.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4231_clemnt.ab",
+        "extractedSkeleton": "char_4231_clemnt.skel",
+        "originalPathIds": {
+          "animatorPathId": "7729053914692093389",
+          "skeletonAnimationPathId": "1286620873847309773",
+          "skeletonDataAssetPathId": "-5424383889961946851",
+          "textAssetPathId": "-3358088756750772323",
+          "atlasAssetPathId": "-1258552190624237285",
+          "atlasTextAssetPathId": "-7393097897320940643"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4231_clemnt/default/front/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.skel",
+        "bytes": 1014317,
+        "sha256": "c4a72d5785a8c7f381e60512be2d2cdc7e8d5a0fa728b545ead4426a9121fcce"
+      },
+      "atlas": {
+        "path": "models/operator/char_4231_clemnt/default/front/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.atlas",
+        "bytes": 11744,
+        "sha256": "52b14c36c94f667f992d4414844edf2bba08fdc30ba33dcacdef0ddceb3e6e74"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4231_clemnt/default/front/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.png",
+          "bytes": 109502,
+          "sha256": "940fdd55e6341fed507fc1fc941ef662b1d4eeb2f5f137b2681eff5c0e692cac"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.2,
+        "Attack_Down": 1.2,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 2.4,
+        "Skill_1": 1.2,
+        "Skill_2_Begin": 0.6,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 2.4,
+        "Skill_2_Loop": 1.2,
+        "Skill_3_Begin": 0.2,
+        "Skill_3_End": 0.2,
+        "Skill_3_Idle": 2.4,
+        "Skill_3_Loop": 1.2,
+        "Skill_Down_2_Begin": 0.6,
+        "Skill_Down_2_End": 0.2,
+        "Skill_Down_2_Idle": 2.4,
+        "Skill_Down_2_Loop": 1.2,
+        "Skill_Down_3_Begin": 0.2,
+        "Skill_Down_3_End": 0.2,
+        "Skill_Down_3_Idle": 2.4,
+        "Skill_Down_3_Loop": 1.2,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": {
+          "begin": null,
+          "loop": "Attack_Down",
+          "end": null
+        },
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Attack_Down": [
+          0.367
+        ],
+        "Skill_1": [
+          0.367
+        ],
+        "Skill_2_Begin": [
+          0.233
+        ],
+        "Skill_2_Loop": [
+          0.4
+        ],
+        "Skill_3_Loop": [
+          0.433
+        ],
+        "Skill_Down_2_Begin": [
+          0.233
+        ],
+        "Skill_Down_2_Loop": [
+          0.4
+        ],
+        "Skill_Down_3_Loop": [
+          0.433
+        ]
+      },
+      "bounds": {
+        "x": -214.712,
+        "y": -12.635,
+        "width": 481.838,
+        "height": 455.018
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4231_clemnt/default/back": {
+      "kind": "operator",
+      "id": "char_4231_clemnt",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4231_clemnt.ab",
+          "bytes": 5795179,
+          "md5": "f11f18fe77a5cd49d72ceb6e004a1f3e",
+          "sha256": "1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4231_clemnt.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4231_clemnt.ab",
+        "extractedSkeleton": "char_4231_clemnt.skel",
+        "originalPathIds": {
+          "animatorPathId": "7729053914692093389",
+          "skeletonAnimationPathId": "-6573913803076500019",
+          "skeletonDataAssetPathId": "5852393846534404906",
+          "textAssetPathId": "-6286967259969379490",
+          "atlasAssetPathId": "3473601774011623519",
+          "atlasTextAssetPathId": "1991316194245562207"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4231_clemnt/default/back/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.skel",
+        "bytes": 510522,
+        "sha256": "5ce8042593c4ed7882a47e5d1d94b204f8dfd6c59a447f8b5899de827194f89b"
+      },
+      "atlas": {
+        "path": "models/operator/char_4231_clemnt/default/back/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.atlas",
+        "bytes": 7381,
+        "sha256": "3b93794fa39bae5fc30c2bc2192f39ecf6d5ee5a2daf79215d86df0bc8dd2c74"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4231_clemnt/default/back/1fd378001e20c252c6778f3aca66396f6ff89200600999e4c46d9d950c05cb7f/char_4231_clemnt.png",
+          "bytes": 93943,
+          "sha256": "8a70da104098971f432b8720a902296ca18efdad5841efc646e7aa5419bcb766"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.2,
+        "Default": 0,
+        "Idle": 2.4,
+        "Skill_1": 1.2,
+        "Skill_2_Begin": 0.6,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 2.4,
+        "Skill_2_Loop": 1.2,
+        "Skill_3_Begin": 0.2,
+        "Skill_3_End": 0.2,
+        "Skill_3_Idle": 2.4,
+        "Skill_3_Loop": 1.2,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Skill_1": [
+          0.367
+        ],
+        "Skill_2_Begin": [
+          0.233
+        ],
+        "Skill_2_Loop": [
+          0.4
+        ],
+        "Skill_3_Loop": [
+          0.433
+        ]
+      },
+      "bounds": {
+        "x": -214.712,
+        "y": -12.635,
+        "width": 481.838,
+        "height": 455.018
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4246_dminon/default/front": {
+      "kind": "operator",
+      "id": "char_4246_dminon",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4246_dminon.ab",
+          "bytes": 3702971,
+          "md5": "efd59b5723ea2db683af5c879c6d8641",
+          "sha256": "23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4246_dminon.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4246_dminon.ab",
+        "extractedSkeleton": "char_4246_dminon.skel",
+        "originalPathIds": {
+          "animatorPathId": "3700573629601296042",
+          "skeletonAnimationPathId": "2895940580777340586",
+          "skeletonDataAssetPathId": "-5011595935811980319",
+          "textAssetPathId": "6716436295459633026",
+          "atlasAssetPathId": "4771214627809486924",
+          "atlasTextAssetPathId": "-3300593326238234960"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4246_dminon/default/front/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.skel",
+        "bytes": 492971,
+        "sha256": "b723565f6f38615718cfa9cf06b1ee18bec893f87028ac6500da601c4aa71a0c"
+      },
+      "atlas": {
+        "path": "models/operator/char_4246_dminon/default/front/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.atlas",
+        "bytes": 7940,
+        "sha256": "d767a8dc1e676e115925f737aafb961d17ad6749bfcab924bf90978ad8bdf06c"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4246_dminon/default/front/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.png",
+          "bytes": 153336,
+          "sha256": "4602aa44b644c8bc953b8bc85e3d16a49eac183047b632365d5ff6e1a70b4bb1"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 3.5,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.667,
+        "Skill_1_Begin": 0.833,
+        "Skill_1_End": 0.433,
+        "Skill_1_Idle": 1.667,
+        "Skill_1_Loop": 3.5,
+        "Skill_2_Begin": 0.833,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 1.467,
+        "Skill_2_Loop": 3.5,
+        "Skill_3_Begin": 0.833,
+        "Skill_3_End": 0.333,
+        "Skill_3_Idle": 1.333,
+        "Skill_3_Loop": 3.5,
+        "Start": 1,
+        "Stun": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_1_Begin",
+          "loop": "Skill_1_Loop",
+          "end": "Skill_1_End",
+          "index": 0,
+          "idle": "Skill_1_Idle"
+        },
+        "die": "Die",
+        "move": null,
+        "stun": {
+          "begin": null,
+          "loop": "Stun",
+          "end": null
+        },
+        "skills": {
+          "0": {
+            "begin": "Skill_1_Begin",
+            "loop": "Skill_1_Loop",
+            "end": "Skill_1_End",
+            "index": 0,
+            "idle": "Skill_1_Idle"
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.633
+        ],
+        "Skill_1_Loop": [
+          0.6
+        ],
+        "Skill_2_Loop": [
+          0.6
+        ],
+        "Skill_3_Loop": [
+          0.6
+        ]
+      },
+      "bounds": {
+        "x": -649.154,
+        "y": -37.53,
+        "width": 1019.712,
+        "height": 790.392
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4246_dminon/default/back": {
+      "kind": "operator",
+      "id": "char_4246_dminon",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4246_dminon.ab",
+          "bytes": 3702971,
+          "md5": "efd59b5723ea2db683af5c879c6d8641",
+          "sha256": "23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4246_dminon.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4246_dminon.ab",
+        "extractedSkeleton": "char_4246_dminon.skel",
+        "originalPathIds": {
+          "animatorPathId": "3700573629601296042",
+          "skeletonAnimationPathId": "255929421381381802",
+          "skeletonDataAssetPathId": "1230898073228309257",
+          "textAssetPathId": "-2453986979193205177",
+          "atlasAssetPathId": "-9015098605524422148",
+          "atlasTextAssetPathId": "6424476891274424299"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4246_dminon/default/back/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.skel",
+        "bytes": 399840,
+        "sha256": "a959a8a72a1220b727cf9e9d82b1245d9ef928fc71203c0eaaa307577b4c8a6a"
+      },
+      "atlas": {
+        "path": "models/operator/char_4246_dminon/default/back/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.atlas",
+        "bytes": 7849,
+        "sha256": "e7c9d8becf7ea4fd3c4a6818875f09f4fadc94ac83e8a859149791ec61760c3e"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4246_dminon/default/back/23e1728612ea149a1cc544dd1aab405612d95f329a50b4b29ef4ffa3f3505a46/char_4246_dminon.png",
+          "bytes": 151384,
+          "sha256": "72ccac28694f43a12603cdb55507e4b54c072042bbd2472104ec82b5360d14c9"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 3.5,
+        "Default": 0,
+        "Idle": 1.667,
+        "Skill_1_Begin": 0.833,
+        "Skill_1_End": 0.433,
+        "Skill_1_Idle": 1.667,
+        "Skill_1_Loop": 3.5,
+        "Skill_2_Begin": 0.833,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 1.467,
+        "Skill_2_Loop": 3.5,
+        "Skill_3_Begin": 0.833,
+        "Skill_3_End": 0.333,
+        "Skill_3_Idle": 1.333,
+        "Skill_3_Loop": 3.5,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_1_Begin",
+          "loop": "Skill_1_Loop",
+          "end": "Skill_1_End",
+          "index": 0,
+          "idle": "Skill_1_Idle"
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": "Skill_1_Begin",
+            "loop": "Skill_1_Loop",
+            "end": "Skill_1_End",
+            "index": 0,
+            "idle": "Skill_1_Idle"
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.633
+        ],
+        "Skill_1_Loop": [
+          0.6
+        ],
+        "Skill_2_Loop": [
+          0.6
+        ],
+        "Skill_3_Loop": [
+          0.6
+        ]
+      },
+      "bounds": {
+        "x": -649.154,
+        "y": -19.48,
+        "width": 1019.712,
+        "height": 772.342
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4244_tocka/default/front": {
+      "kind": "operator",
+      "id": "char_4244_tocka",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4244_tocka.ab",
+          "bytes": 6146679,
+          "md5": "5f6afa8399c28781de63591056ab1ecf",
+          "sha256": "ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4244_tocka.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4244_tocka.ab",
+        "extractedSkeleton": "char_4244_tocka.skel",
+        "originalPathIds": {
+          "animatorPathId": "7266526241793971890",
+          "skeletonAnimationPathId": "-2771897653294852430",
+          "skeletonDataAssetPathId": "-7241069622723512865",
+          "textAssetPathId": "-1601489033387964317",
+          "atlasAssetPathId": "6822537333833617901",
+          "atlasTextAssetPathId": "8049289086122326844"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4244_tocka/default/front/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.skel",
+        "bytes": 737744,
+        "sha256": "0d66d6432060b954972c0173ea8441a5cba825d63148cb64d1ecf444eee899ee"
+      },
+      "atlas": {
+        "path": "models/operator/char_4244_tocka/default/front/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.atlas",
+        "bytes": 13403,
+        "sha256": "99f44a53ec1f3a6d995174f2b461c617640b395691d86560d06a4a7f9cbb7ec4"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4244_tocka/default/front/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.png",
+          "bytes": 156799,
+          "sha256": "09bff3aab49ebad8b12637e1a16de214e3f5cf7c46d831add9aeb526bdeaba53"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack_Begin": 0.167,
+        "Attack_Down_Begin": 0.167,
+        "Attack_Down_End": 0.167,
+        "Attack_Down_Loop": 2.1,
+        "Attack_End": 0.167,
+        "Attack_Loop": 2.1,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 3.333,
+        "Skill_1": 1.167,
+        "Skill_2": 2.167,
+        "Skill_3_Begin": 0.8,
+        "Skill_3_End": 0.5,
+        "Skill_3_Idle": 1.667,
+        "Skill_3_Loop": 2.1,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": "Attack_Begin",
+          "loop": "Attack_Loop",
+          "end": "Attack_End"
+        },
+        "attackDown": {
+          "begin": "Attack_Down_Begin",
+          "loop": "Attack_Down_Loop",
+          "end": "Attack_Down_End"
+        },
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill_2",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack_Down_Loop": [
+          0.033
+        ],
+        "Attack_Loop": [
+          0.033
+        ],
+        "Skill_1": [
+          0.367
+        ],
+        "Skill_2": [
+          0.8
+        ],
+        "Skill_3_Loop": [
+          0.1
+        ]
+      },
+      "bounds": {
+        "x": -502.765,
+        "y": -2.72,
+        "width": 1545.902,
+        "height": 471.164
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4244_tocka/default/back": {
+      "kind": "operator",
+      "id": "char_4244_tocka",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4244_tocka.ab",
+          "bytes": 6146679,
+          "md5": "5f6afa8399c28781de63591056ab1ecf",
+          "sha256": "ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4244_tocka.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4244_tocka.ab",
+        "extractedSkeleton": "char_4244_tocka.skel",
+        "originalPathIds": {
+          "animatorPathId": "7266526241793971890",
+          "skeletonAnimationPathId": "-6819223444666575182",
+          "skeletonDataAssetPathId": "4741216765173736420",
+          "textAssetPathId": "-6613364262917378309",
+          "atlasAssetPathId": "580743720119337379",
+          "atlasTextAssetPathId": "4820863563141592783"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4244_tocka/default/back/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.skel",
+        "bytes": 382497,
+        "sha256": "c2155c5fcb6382698071469e3381a9eeaeb4ed5b9f52552a2f56fa934f985179"
+      },
+      "atlas": {
+        "path": "models/operator/char_4244_tocka/default/back/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.atlas",
+        "bytes": 8791,
+        "sha256": "27ae5b5362b40423c1b4be93641a19cfd9ead06186bbfead39657b7c3757e6ba"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4244_tocka/default/back/ffa29ab886eb415d67b9e1eccea585561b2b51e77613fda84333b61af595e6af/char_4244_tocka.png",
+          "bytes": 127989,
+          "sha256": "b0b4c28bb391da477b2c5933adfc7d07c3d2ea1f60a803e48a7e184e19c16ad9"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack_Begin": 0.167,
+        "Attack_End": 0.167,
+        "Attack_Loop": 2.1,
+        "Default": 0,
+        "Idle": 1.667,
+        "Skill_1": 1.167,
+        "Skill_2": 2.167,
+        "Skill_3_Begin": 0.8,
+        "Skill_3_End": 0.5,
+        "Skill_3_Idle": 1.667,
+        "Skill_3_Loop": 2.1,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": "Attack_Begin",
+          "loop": "Attack_Loop",
+          "end": "Attack_End"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill_2",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack_Loop": [
+          0.033
+        ],
+        "Skill_1": [
+          0.367
+        ],
+        "Skill_2": [
+          0.8
+        ],
+        "Skill_3_Loop": [
+          0.1
+        ]
+      },
+      "bounds": {
+        "x": -502.765,
+        "y": -2.72,
+        "width": 1545.902,
+        "height": 471.164
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4152_morphs/default/front": {
+      "kind": "operator",
+      "id": "char_4152_morphs",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4152_morphs.ab",
+          "bytes": 3365578,
+          "md5": "de9a5800a4c701fe683a7f953eafecb9",
+          "sha256": "86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4152_morphs.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4152_morphs.ab",
+        "extractedSkeleton": "char_4152_morphs.skel",
+        "originalPathIds": {
+          "animatorPathId": "-6724949170498439263",
+          "skeletonAnimationPathId": "-6043725031315474527",
+          "skeletonDataAssetPathId": "7490219503302861863",
+          "textAssetPathId": "-7216602305398880217",
+          "atlasAssetPathId": "-8421374859054276178",
+          "atlasTextAssetPathId": "8940180410343468780"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4152_morphs/default/front/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.skel",
+        "bytes": 553925,
+        "sha256": "11afdd7cb961e6db270acc42b166187d173c3a30e64b16bc7a375d34f02dabbc"
+      },
+      "atlas": {
+        "path": "models/operator/char_4152_morphs/default/front/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.atlas",
+        "bytes": 10324,
+        "sha256": "22785167378ad2adfebc45bbe78682a068701b70512aec9ad54f31f2e46bdd0b"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4152_morphs/default/front/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.png",
+          "bytes": 104889,
+          "sha256": "8a17a27ca5ca5f50b478e255e5af463d7f57f158fc07960b34fbf3330054e173"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.6,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 4.8,
+        "Skill_1": 1.6,
+        "Skill_2_Begin": 0.2,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 1.6,
+        "Skill_2_Loop": 1.6,
+        "Skill_3_Begin": 0.4,
+        "Skill_3_End": 0.2,
+        "Skill_3_Idle": 1.6,
+        "Skill_3_Loop": 1.6,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.533
+        ],
+        "Skill_1": [
+          0.533
+        ],
+        "Skill_2_Loop": [
+          0.5
+        ],
+        "Skill_3_Loop": [
+          0.533
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/char_4152_morphs/default/back": {
+      "kind": "operator",
+      "id": "char_4152_morphs",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "chararts/char_4152_morphs.ab",
+          "bytes": 3365578,
+          "md5": "de9a5800a4c701fe683a7f953eafecb9",
+          "sha256": "86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/chararts_char_4152_morphs.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "chararts/char_4152_morphs.ab",
+        "extractedSkeleton": "char_4152_morphs.skel",
+        "originalPathIds": {
+          "animatorPathId": "-6724949170498439263",
+          "skeletonAnimationPathId": "-5774039811481339999",
+          "skeletonDataAssetPathId": "2708774296179295954",
+          "textAssetPathId": "4398648605509405477",
+          "atlasAssetPathId": "-510953583249343143",
+          "atlasTextAssetPathId": "-5207474093310598743"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/char_4152_morphs/default/back/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.skel",
+        "bytes": 389817,
+        "sha256": "533e1901c4d8fc7655d57b84dc9c0b23ef44860c6be5fd474e8d6e62ca26e315"
+      },
+      "atlas": {
+        "path": "models/operator/char_4152_morphs/default/back/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.atlas",
+        "bytes": 4553,
+        "sha256": "f8575646ee20d1c83a0cce0c31e9a3cc38e2e9d8bb949ce578c2aefda165b262"
+      },
+      "textures": [
+        {
+          "path": "models/operator/char_4152_morphs/default/back/86d4a4003353691aa98ac5ebc6ab8ce8dd96d0d110efa5aa38586a3da905e5ab/char_4152_morphs.png",
+          "bytes": 82632,
+          "sha256": "a9dd48e9e8f3a51e18889542e4553e23a7377e0ec15d39d043e8e2061f551295"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.6,
+        "Default": 0,
+        "Idle": 4.8,
+        "Skill_1": 1.6,
+        "Skill_2_Begin": 0.2,
+        "Skill_2_End": 0.2,
+        "Skill_2_Idle": 1.6,
+        "Skill_2_Loop": 1.6,
+        "Skill_3_Begin": 0.4,
+        "Skill_3_End": 0.2,
+        "Skill_3_Idle": 1.6,
+        "Skill_3_Loop": 1.6,
+        "Start": 1
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": "Skill_2_Begin",
+            "loop": "Skill_2_Loop",
+            "end": "Skill_2_End",
+            "index": 1,
+            "idle": "Skill_2_Idle"
+          },
+          "2": {
+            "begin": "Skill_3_Begin",
+            "loop": "Skill_3_Loop",
+            "end": "Skill_3_End",
+            "index": 2,
+            "idle": "Skill_3_Idle"
+          }
+        }
+      },
+      "hits": {
+        "Attack": [
+          0.533
+        ],
+        "Skill_1": [
+          0.533
+        ],
+        "Skill_2_Loop": [
+          0.5
+        ],
+        "Skill_3_Loop": [
+          0.533
+        ]
+      },
+      "bounds": null,
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
     "operator/token_10067_toledo_tldptm/default/front": {
       "kind": "operator",
       "id": "token_10067_toledo_tldptm",
@@ -2074,11 +3473,228 @@
         "height": 197.576
       },
       "assetsCommit": "30a871b17aa59928d09703b88b29ad54f2caf635"
+    },
+    "operator/token_10073_morphs_ghost/default/front": {
+      "kind": "operator",
+      "id": "token_10073_morphs_ghost",
+      "variant": "default",
+      "facing": "front",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "pkgrps/btl_pfb_tokens_6.440845.ab",
+          "bytes": 2932752,
+          "md5": "7c35bcadb7708f26f0db648d97c38fd4",
+          "sha256": "b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/pkgrps_btl_pfb_tokens_6.440845.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "pkgrps/btl_pfb_tokens_6.440845.ab",
+        "extractedSkeleton": "token_10073_morphs_ghost.skel",
+        "facingAlias": "single-original-model",
+        "originalPathIds": {
+          "animatorPathId": "4475442609626133087",
+          "skeletonAnimationPathId": "-963573867431153057",
+          "skeletonDataAssetPathId": "-4093225542689353388",
+          "textAssetPathId": "4134742459511728510",
+          "atlasAssetPathId": "2380032420496461667",
+          "atlasTextAssetPathId": "-6524422616006366265"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/token_10073_morphs_ghost/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.skel",
+        "bytes": 90357,
+        "sha256": "192dfce37fa598bb9f21b4726459943d0fd004a1d7494cced6ac5679698ed8a0"
+      },
+      "atlas": {
+        "path": "models/operator/token_10073_morphs_ghost/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.atlas",
+        "bytes": 2991,
+        "sha256": "1cdabf47b14401b99cc2242b8938358847bcf43af7bddcdeb24c46fd3a0da83e"
+      },
+      "textures": [
+        {
+          "path": "models/operator/token_10073_morphs_ghost/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.png",
+          "bytes": 11808,
+          "sha256": "24ba8f5c70a7c3b6ff84ba1f7eca12d654daf9ed8fbd00383aea6d91dfe4127b"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.6,
+        "Default": 0,
+        "Die": 1.6,
+        "Idle": 1.6,
+        "Start": 0.8
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "hits": {
+        "Attack": [
+          0.4
+        ]
+      },
+      "bounds": null,
+      "avatar": {
+        "path": "models/operator/token_10073_morphs_ghost/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png",
+        "bytes": 21318,
+        "sha256": "d6fb778ed972f58a2b89599ecc8237e907e1dcdbae674a5b87bae4a6ac73d376",
+        "source": {
+          "kind": "cn-native-sprite",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "bundleSha256": "93ef877ada55afdb3ec13a5a034c59abc9e91aa8ecf1831134bf1ac4cda2b49a",
+          "spritePathId": "2165639711326158611",
+          "texturePathId": "-1687677183714312429",
+          "proof": "source-reviews/morphs-ghost-avatar.json",
+          "proofSha256": "e758872de2e3767bddfbc448c3fc17cd6d100ea5b3c4bfcf71dde000d95aa6e8"
+        }
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
+    },
+    "operator/token_10073_morphs_ghost/default/back": {
+      "kind": "operator",
+      "id": "token_10073_morphs_ghost",
+      "variant": "default",
+      "facing": "back",
+      "source": {
+        "key": "cn-client",
+        "kind": "assetbundle",
+        "bundle": {
+          "client": "cn",
+          "path": "pkgrps/btl_pfb_tokens_6.440845.ab",
+          "bytes": 2932752,
+          "md5": "7c35bcadb7708f26f0db648d97c38fd4",
+          "sha256": "b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "url": "https://ak.hycdn.cn/assetbundle/official/Android/assets/26-12-16-16-43-14-34448931/pkgrps_btl_pfb_tokens_6.440845.dat",
+          "transforms": [
+            "Original skeleton bytes retained",
+            "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+            "Atlas page dimensions and PMA header normalized; native regions retained"
+          ]
+        },
+        "directory": "pkgrps/btl_pfb_tokens_6.440845.ab",
+        "extractedSkeleton": "token_10073_morphs_ghost.skel",
+        "facingAlias": "single-original-model",
+        "originalPathIds": {
+          "animatorPathId": "4475442609626133087",
+          "skeletonAnimationPathId": "-963573867431153057",
+          "skeletonDataAssetPathId": "-4093225542689353388",
+          "textAssetPathId": "4134742459511728510",
+          "atlasAssetPathId": "2380032420496461667",
+          "atlasTextAssetPathId": "-6524422616006366265"
+        },
+        "transforms": [
+          "Original skeleton bytes retained",
+          "Original split or embedded alpha preserved; premultiplied RGB clamped to alpha",
+          "Atlas page dimensions and PMA header normalized; native regions retained"
+        ]
+      },
+      "spineVersion": "3.8.99",
+      "skeleton": {
+        "path": "models/operator/token_10073_morphs_ghost/default/back/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.skel",
+        "bytes": 90357,
+        "sha256": "192dfce37fa598bb9f21b4726459943d0fd004a1d7494cced6ac5679698ed8a0"
+      },
+      "atlas": {
+        "path": "models/operator/token_10073_morphs_ghost/default/back/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.atlas",
+        "bytes": 2991,
+        "sha256": "1cdabf47b14401b99cc2242b8938358847bcf43af7bddcdeb24c46fd3a0da83e"
+      },
+      "textures": [
+        {
+          "path": "models/operator/token_10073_morphs_ghost/default/back/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/token_10073_morphs_ghost.png",
+          "bytes": 11808,
+          "sha256": "24ba8f5c70a7c3b6ff84ba1f7eca12d654daf9ed8fbd00383aea6d91dfe4127b"
+        }
+      ],
+      "premultipliedAlpha": true,
+      "animations": {
+        "Attack": 1.6,
+        "Default": 0,
+        "Die": 1.6,
+        "Idle": 1.6,
+        "Start": 0.8
+      },
+      "animationRoles": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "hits": {
+        "Attack": [
+          0.4
+        ]
+      },
+      "bounds": null,
+      "avatar": {
+        "path": "models/operator/token_10073_morphs_ghost/default/back/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png",
+        "bytes": 21318,
+        "sha256": "d6fb778ed972f58a2b89599ecc8237e907e1dcdbae674a5b87bae4a6ac73d376",
+        "source": {
+          "kind": "cn-native-sprite",
+          "resourceVersion": "26-12-16-16-43-14-34448931",
+          "bundleSha256": "93ef877ada55afdb3ec13a5a034c59abc9e91aa8ecf1831134bf1ac4cda2b49a",
+          "spritePathId": "2165639711326158611",
+          "texturePathId": "-1687677183714312429",
+          "proof": "source-reviews/morphs-ghost-avatar.json",
+          "proofSha256": "e758872de2e3767bddfbc448c3fc17cd6d100ea5b3c4bfcf71dde000d95aa6e8"
+        }
+      },
+      "assetsCommit": "c7e6a33ec28560e9822cbd23144ae9a2802169c1"
     }
   },
   "avatars": {
-    "token_10067_toledo_tldptm": "https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/c2faece95f483b54bba977331e8a70678d710ba1/models/operator/token_10067_toledo_tldptm/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png",
-    "token_10072_roland_rabbtr": "https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/c2faece95f483b54bba977331e8a70678d710ba1/models/operator/token_10072_roland_rabbtr/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png"
+    "token_10067_toledo_tldptm": "https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/c7e6a33ec28560e9822cbd23144ae9a2802169c1/models/operator/token_10067_toledo_tldptm/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png",
+    "token_10072_roland_rabbtr": "https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/c7e6a33ec28560e9822cbd23144ae9a2802169c1/models/operator/token_10072_roland_rabbtr/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png",
+    "token_10073_morphs_ghost": "https://raw.githubusercontent.com/arkpedia/arkpedia-sd-assets/c7e6a33ec28560e9822cbd23144ae9a2802169c1/models/operator/token_10073_morphs_ghost/default/front/b68d67aa2ededfedbfd35a174c848f600e8daead8f4659f2e7d1fd1a82c5a62f/avatar.png"
   },
   "pictures": {
     "arkpedia/arkpedia-image-assets": {
@@ -2117,6 +3733,31 @@
         "bytes": 41908,
         "sha256": "d93a91cfef5aa11f9714b54a2005d454583e4dcccb5c17d4a49d4fc7187382e9"
       },
+      "six-star-icons/Clementia - Base.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 35588,
+        "sha256": "6e64bf0808f2bb1a6d9348698d4aa7d2388344b3548fadc65fb91d0546eb4523"
+      },
+      "six-star-icons/Morpheus - Base.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 38606,
+        "sha256": "cab3d240127af28c4c6bbca48e7292ef4c5c46f89af7da1ad2ab31df56775d67"
+      },
+      "six-star-icons/Talulah - Base.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 40970,
+        "sha256": "849d689ef714c02624e2fc38413793dc2b296cc5c566e3d9ed468a3f16e48471"
+      },
+      "six-star-icons/Территория - Base.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 32878,
+        "sha256": "c3db710495952b43129746987bed61c2b15d2ca12d6dd026274b1bfd7d5286f1"
+      },
+      "six-star-icons/Тоска - Base.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 37486,
+        "sha256": "f43d26a81776c9dd0a8d094699d9027aeba27edfa518907847d92a823615f3ef"
+      },
       "skill-icons/Caleido - “多面镜”.webp": {
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
         "bytes": 16332,
@@ -2126,6 +3767,21 @@
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
         "bytes": 18124,
         "sha256": "b1ed22a5c1f45a9e3d545acdbbe3db6558c7c1d5cbb5110a8be6f0d3bf9c6908"
+      },
+      "skill-icons/Clementia - 与海为敌.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 17706,
+        "sha256": "8e195a31dcd9eb81c1f30a99ff9b7c7dd81609ddc06389b2d4219b25cddc1644"
+      },
+      "skill-icons/Clementia - 冲蚀.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 13556,
+        "sha256": "856adb41f8913684db2e9a1670a36fec35f1ef1adec82d31c9bf7878336368b5"
+      },
+      "skill-icons/Clementia - 风暴潮.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 17166,
+        "sha256": "59ef3af6235b07e12050e630fae04dbffb60287812d226974e323dc0060f2be1"
       },
       "skill-icons/Herdbells - 花椰菜冲击.webp": {
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
@@ -2147,6 +3803,21 @@
         "bytes": 9066,
         "sha256": "9030098d6756885e060ad14bd1787341cb388cc188677980a7bab9057147379f"
       },
+      "skill-icons/Morpheus - 美梦无尽时.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 16628,
+        "sha256": "cc9a2b600e881eb9625d4d1e1da54b41224b8349a7a6c0bc92460659e4e4c420"
+      },
+      "skill-icons/Morpheus - 群星高高挂.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 15702,
+        "sha256": "dbf12f907c5deab9423b7675f02815bd32fd2e1a35beb4ae84b1bb0038635e24"
+      },
+      "skill-icons/Morpheus - 闹钟静悄悄.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 17762,
+        "sha256": "f55567e0f644bed9255b23a8a751c60a879ac01b95a3c3ecb529cf96b46b98d0"
+      },
       "skill-icons/Renature - 无接触救助.webp": {
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
         "bytes": 16484,
@@ -2167,6 +3838,21 @@
         "bytes": 15876,
         "sha256": "481466c1087aa2e00aba894a179d503b83e77235d1bde3246a198065722c98ef"
       },
+      "skill-icons/Talulah - 日冕重烈.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 16626,
+        "sha256": "a794736e5c975f72d9dcc18d2d73e0c4411b958f0cb13e24f9bc31bfa0760715"
+      },
+      "skill-icons/Talulah - 照霎白夜.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 14946,
+        "sha256": "4d0b39d195909a92034546963b9cf971aaa82ceb192c4d6458868dfaf3a8dd59"
+      },
+      "skill-icons/Talulah - 阂断骤雪.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 16386,
+        "sha256": "1acb5f0ad7576d54bfde036a875cbf8f8105edd053d66cfabb3a14d76b730dd3"
+      },
       "skill-icons/de Toledo - 以假乱真.webp": {
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
         "bytes": 11118,
@@ -2186,6 +3872,36 @@
         "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
         "bytes": 16080,
         "sha256": "51d41864223db7fe2c3a20ecb63740b1ae7f829294146a84f9def46fe56b7252"
+      },
+      "skill-icons/Территория - 停步.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 13376,
+        "sha256": "7b140f3bc8b92103c5d52b4729be1ea31a85f615482693b1ba73f960b3a92a21"
+      },
+      "skill-icons/Территория - 受戮.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 15184,
+        "sha256": "7512dd2c850e06a3b40a4d5b26973b7945ace1c25512ba67d460e015e26acec1"
+      },
+      "skill-icons/Территория - 无人的国度.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 15892,
+        "sha256": "28aaec24212e3fe1a85630abd5cc37f5e9d75e774416c25ed60a07b6fe1ede6b"
+      },
+      "skill-icons/Тоска - 一无所有之人.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 18966,
+        "sha256": "30656132ff8166b9bbd50876eebed41d47d21c1713175338a34f07b95474fe26"
+      },
+      "skill-icons/Тоска - 意欲呼啸之心.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 15724,
+        "sha256": "5fb7dab92b7ae2783c79bd910a78541c14e9201eb3d22955363657a4d31456df"
+      },
+      "skill-icons/Тоска - 踽踽独行之春.webp": {
+        "commit": "22a7878b9fa5ce003792018963088e1d4cc9b50c",
+        "bytes": 13014,
+        "sha256": "0ab6081ec01d96f88dc45e760d0c4587f68a568c917a55cc2d0c08661845e422"
       }
     },
     "arkpedia/arkpedia-skin-assets": {
@@ -2223,6 +3939,31 @@
         "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
         "bytes": 143278,
         "sha256": "85b7c3cb0fde1c1bebd87d386481aa1bbb2b6c7bac7eb8bb397e6b688bb870b2"
+      },
+      "six-star-skins/Clementia - Base.webp": {
+        "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
+        "bytes": 211538,
+        "sha256": "9a694f3c82834e10b0af31d07053fbe07c33cc61cfd6c87ff8cade47f55e0c51"
+      },
+      "six-star-skins/Morpheus - Base.webp": {
+        "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
+        "bytes": 163480,
+        "sha256": "0cde5b55a61b4d1f4ef60ca4c88393c2e0f2f59844c650e0e9ebe2a060526a9f"
+      },
+      "six-star-skins/Talulah - Base.webp": {
+        "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
+        "bytes": 193558,
+        "sha256": "aad9c29da6de133a4405968648b5115004481da380923a3a7920640db2dbae94"
+      },
+      "six-star-skins/Территория - Base.webp": {
+        "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
+        "bytes": 155292,
+        "sha256": "0477bc207c26cc8f719a7e7124901442084e65ba164e995f47ce336db136f6ac"
+      },
+      "six-star-skins/Тоска - Base.webp": {
+        "commit": "8f744a4c7c56082f1563dc5787c1c449a1d41770",
+        "bytes": 320946,
+        "sha256": "5ca32b38f139df4c62bd4ebd20fba498bf6f92af3c1d89594ce8466187a2b501"
       }
     }
   }
