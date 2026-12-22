@@ -36,11 +36,12 @@ function clearLocks(u) {
 function explode(b, u, slot, target, talent) {
   const point = { x: target.x, y: target.y }, scale = talent['attack@atk_scale_2'];
   const slow = number(u) === 3 ? u.skill.bb['attack@sluggish'] : 0;
+  b.emit('droneStrike', { owner: u, target, slot: u.mem.gdglowSlots.indexOf(slot), bang: true });
   slot.stack = 1; slot.targetId = null; slot.scale = 0; slot.lock = null;
   // One damaging AoE, not four copies: the four referenced projectiles cycle
   // cosmetic mounts. The native .32s stop-time collider is independent of ASPD.
   b.addProjectile({ from: point, to: point, source: u, flightTime: .3199999928474426,
-    maxAge: 10, visual: 'orb', data: { arkpediaTrackedVisual: true }, onHit: () => {
+    maxAge: 10, visual: 'orb', data: { arkpediaTrackedVisual: true, arkpediaInvisible: true }, onHit: () => {
       for (const e of b.enemiesInRadius(point.x, point.y, 1.100000023841858)) {
         if (!canTargetEnemy(u, e, air)) continue;
         b.dealDamage(u, e, { amount: u.s.atk * u.s.atkScaleMul * scale, type: 'arts',
@@ -56,7 +57,7 @@ function droneHit(b, u, slot) {
   }
   if (talent) slot.stack++;
   const scale = ramp(u, slot, target);
-  b._ev(['atk', u.id, target.id, 'drone']);
+  b._ev(['atk', u.id, target.id, 'drone']); b.emit('droneStrike', { owner: u, target, slot: u.mem.gdglowSlots.indexOf(slot) });
   // The native released Funnel is a persistent projectile whose AdvancedApplyDamage
   // reads live ATK. It continues through disarm and beyond the owner's range.
   b.dealDamage(u, target, { amount: u.s.atk * u.s.atkScaleMul * scale, type: 'arts',

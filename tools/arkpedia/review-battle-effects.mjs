@@ -18,7 +18,7 @@ await mkdir(out, { recursive: true });
 // `set` runs in the page with the battle `b` and returns the seconds after it to photograph. `when` waits for a moment.
 const HOLD = `const hold = (u, flags) => b.addBuff(u, { key: 'review:hold', flags });
   const put = (id, r, c, d) => { b.addDp('arkpedia', 99); const u = b.deployOperator(id, r, c, d); if (!u) throw Error('Cannot place ' + id + ': ' + b.placementError(id, r, c)); return u; };
-  const about = (id, r, c, d) => { const all = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 14; x++) all.push([y, x]);
+  const about = (id, r, c, d) => { b.addDp('arkpedia', 99); const all = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 14; x++) all.push([y, x]);
     const at = all.sort((m, n) => Math.hypot(m[0] - r, m[1] - c) - Math.hypot(n[0] - r, n[1] - c)).find(([y, x]) => !b.placementError(id, y, x)); return put(id, ...at, d); };
   const foe = (id, r, c, flags = { noMove: true }) => { const e = b.spawnEnemy(id, { pos: [r, c], countInTotal: false }); hold(e, flags); return e; };
   const run = s => { for (let t = 0; t < s; t += b.dt) b.step(); };
@@ -40,6 +40,42 @@ const SCENES = {
   caleido: { squad: [['char_4169_caledo', 2], ['char_4245_alga', 2], ['char_4241_renatu', 2]], set: `
     const u = put('char_4169_caledo', 3, 3, 'RIGHT'), o = about('char_4245_alga', 4, 4, 'RIGHT'), r = about('char_4241_renatu', 4, 3, 'RIGHT'); foe('enemy_1045_hammer', 3, 3.8, { noMove: true }); foe('enemy_1045_hammer', 3, 4, { noMove: true });
     window.advance(1); cast(u); cast(o); cast(r); return [['fight', 3], ['fight-later', 4]];` },
+  'talulah-1': { squad: [['char_4247_oxi', 1]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'), n = u.tileC; foe('enemy_1045_hammer', u.tileR, n + 1); foe('enemy_1045_hammer', u.tileR, n + 1.2); window.advance(5.5); u.skill.setSpTotal(u.skill.spCost);
+    until(() => b.enemies.some(e => e.buffs.some(x => (x.status ?? x.key) === 'fear')), 8); return [['blow', .05], ['blow-later', .3]];` },
+  'talulah-2': { squad: [['char_4247_oxi', 2]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', u.tileR, u.tileC + 1); u.skill.setSpTotal(u.skill.spCost * 5); window.advance(1);
+    b.dealDamage(e, u, { amount: 900, type: 'phys', isAttack: true, applyWay: 'melee' }); return [['guard', .15], ['answer', .3], ['answer-later', .3]];` },
+  'talulah-3': { squad: [['char_4247_oxi', 3]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'); const e = foe('enemy_1045_hammer', u.tileR, u.tileC + 5); foe('enemy_1045_hammer', u.tileR + 1, u.tileC + 5); b.dealDamage(u, e, { amount: 1000, type: 'element', element: 'burn' }); cast(u);
+    until(() => b.projectiles.list.some(p => p.source === u)); return [['wave', .5], ['wave-later', 1], ['burst', .8], ['late', 19]];` },
+  'clementia-2': { squad: [['char_4231_clemnt', 2]], set: `
+    const u = put('char_4231_clemnt', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', 3, 4); foe('enemy_1045_hammer', 3, 5.2); window.advance(.5); cast(u);
+    until(() => b.projectiles.list.some(p => p.source === u)); return [['pod', .6], ['pod-later', .6], ['pool', .8], ['fight', 1.5]];` },
+  'clementia-3': { squad: [['char_4231_clemnt', 3]], set: `
+    const u = put('char_4231_clemnt', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', 3, 7); foe('enemy_1045_hammer', 3, 4.2); window.advance(.5); cast(u);
+    b.dealDamage(u, e, { amount: 1000, type: 'element', element: 'erosion' }); return [['sea', .6], ['sea-later', .8], ['sea-last', 1.2]];` },
+  territoria: { squad: [['char_4246_dminon', 1]], set: `
+    const u = put('char_4246_dminon', 3, 3, 'RIGHT'); window.u = u; foe('enemy_1045_hammer', 3, 4); foe('enemy_1045_hammer', 3, 5); window.advance(1.2); cast(u); return [['kingdom', .8], ['kingdom-later', 1]];`, after: `
+    b.retreat(window.u); return [['collapse', .15], ['collapse-later', .3]];` },
+  'territoria-3': { squad: [['char_4246_dminon', 3], ['char_136_hsguma', 1]], set: `
+    const u = put('char_4246_dminon', 3, 3, 'RIGHT'), g = about('char_136_hsguma', 3, 4, 'RIGHT'); foe('enemy_1045_hammer', 3, 5); const far = foe('enemy_1045_hammer', 3, 8); window.advance(1); cast(u); window.advance(.3);
+    b.dealDamage(far, g, { amount: 100, type: 'phys', isAttack: true, applyWay: 'ranged' }); return [['spread', .1], ['spread-later', 1]];` },
+  'toska-1': { squad: [['char_4244_tocka', 1], ['char_136_hsguma', 1]], set: `
+    const g = about('char_136_hsguma', 3, 4, 'RIGHT'), u = about('char_4244_tocka', 3, 3, 'RIGHT'); window.g = g; window.e = foe('enemy_1045_hammer', 3, 5.4); u.skill.setSpTotal(u.skill.spCost); until(() => g.buffs.some(x => x.key === 'tocka:guard'), 8); return [['held', .2], ['snow', .7]];`, after: `
+    if (g.buffs.some(x => x.key === 'tocka:guard')) b.dealDamage(e, g, { amount: 100, type: 'phys', isAttack: true, applyWay: 'melee' }); return [['shield', .15], ['shield-later', .5]];` },
+  'toska-3': { squad: [['char_4244_tocka', 3], ['char_136_hsguma', 1], ['char_103_angel', 3]], set: `
+    const g = about('char_136_hsguma', 3, 4, 'RIGHT'), u = about('char_4244_tocka', 3, 3, 'RIGHT'), a = about('char_103_angel', 4, 4, 'RIGHT'); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 5.3); window.advance(1); cast(u); return [['spring', 1.2]];`, after: `
+    const a = b.allyUnits.find(x => x.defId === 'char_103_angel'); until(() => { if (!a.skill.active) { a.skill.setSpTotal(a.skill.spCost); b.activateOperator(a.defId); } return a.skill.active; }); return [['bloom', .15], ['bloom-later', 1]];` },
+  'morpheus-1': { squad: [['char_4152_morphs', 1]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', u.tileR, u.tileC + 2); foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); u.mem.morphs.rise(null); u.mem.morphs.rise(null); return [['rise', .15], ['kaltons', 1.5]];`, after: `
+    const u = b.allyUnits.find(x => x.defId === 'char_4152_morphs'); u.skill.setSpTotal(u.skill.spCost); b.activateOperator(u.defId); return [['stars', .5], ['stars-later', .4]];` },
+  'morpheus-2': { squad: [['char_4152_morphs', 2]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', u.tileR, u.tileC + 2); window.e = e; foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); window.advance(.5); cast(u); b.applyStatus(e, 'sleep', { source: u, duration: 4 }); return [['nightmare', .5], ['nightmare-later', .6]];`, after: `
+    b.dealDamage(b.allyUnits.find(x => x.defId === 'char_4152_morphs'), e, { amount: e.s.maxHp * .5, type: 'true' }); return [['wake', .12], ['wake-later', .2]];` },
+  'morpheus-3': { squad: [['char_4152_morphs', 3]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', u.tileR, u.tileC + 2); foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); window.advance(.5); cast(u); return [['four', .4], ['four-later', 1.2]];`, after: `
+    const k = b.allyUnits.find(x => x.defId === 'token_10073_morphs_ghost'); b.kill(k, null); return [['bump', .3], ['bump-later', .4]];` },
   faust: { squad: [['char_136_hsguma', 1], ['char_147_shining', 3]], set: `
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'); hold(tank, { invulnerable: false });
     const f = foe('enemy_1508_faust', 3, 7); window.f = f;
@@ -57,6 +93,38 @@ const SCENES = {
     window.advance(.5);
     until(() => [...b.stageTurrets.entries.values()].some(d => d.cast != null)); window.advance(.2);
     return [['charging', .1], ['fired', 1.2], ['flying', .3]];` },
+  'lappland-rest': { squad: [['char_1038_whitw2', 1]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); window.u = u; return [['wolves', .5]];`, after: `
+    foe('enemy_1045_hammer', 3, 5); until(() => b.projectiles.list.some(p => p.visual === 'drone')); return [['leap', .55], ['bite', .2]];` },
+  'lappland-1': { squad: [['char_1038_whitw2', 1]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [5, 9]) foe('enemy_1045_hammer', 3, c); cast(u); until(() => u.mem.lapplandController.slots.some(s => s.lock)); return [['lock', .15], ['lock-later', .3], ['lock-last', 1]];` },
+  'lappland-2': { squad: [['char_1038_whitw2', 2]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [4, 5, 6]) foe('enemy_1045_hammer', 3, c); cast(u); until(() => u.mem.lapplandController.slots.some(s => s.lock)); return [['pack', .15], ['pack-later', .3], ['pack-last', 1]];` },
+  'lappland-3': { squad: [['char_1038_whitw2', 3]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 2, 7); foe('enemy_1045_hammer', 5, 8); cast(u); until(() => u.mem.lapplandController.s3.drones.length); return [['out', .3], ['run', .8], ['chase', .6], ['bite', 1.5]];` },
+  'goldenglow-3': { squad: [['char_377_gdglow', 3]], set: `
+    const u = about('char_377_gdglow', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [6, 9]) foe('enemy_1045_hammer', 3, c); window.advance(.2); cast(u);
+    until(() => u.mem.gdglowSlots.some(s => s.lock)); return [['sent', .7], ['sent-later', .15], ['sent-last', 2]];` },
+  'kjera-2': { squad: [['char_4013_kjera', 2]], set: `
+    const u = about('char_4013_kjera', 4, 3, 'RIGHT'); window.advance(1.5); cast(u); window.advance(.8); window.u = u; return [['home', .3]];`, after: `
+    foe('enemy_1045_hammer', 3, 5); until(() => u.mem.kjeraDrones.some(Boolean)); return [['sent', .8], ['sent-later', .2]];` },
+  'rockrock-2': { squad: [['char_4040_rockr', 2]], set: `
+    const u = about('char_4040_rockr', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.rockDrone); return [['sent', .8], ['overload', 12]];` },
+  'click-2': { squad: [['char_328_cammou', 2]], set: `
+    const u = about('char_328_cammou', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.clickDrone); return [['sent', .15], ['sent-later', .4]];` },
+  'timeslot-2': { squad: [['char_4236_tmslot', 2]], set: `
+    const u = about('char_4236_tmslot', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.tmslot.slots.some(s => s.target)); return [['sent', .75], ['sent-later', .15]];` },
+  'drones-rest': { squad: [['char_377_gdglow', 3], ['char_4013_kjera', 2], ['char_4040_rockr', 2], ['char_328_cammou', 2], ['char_4054_malist', 2]], set: `
+    ['char_377_gdglow', 'char_4013_kjera', 'char_4040_rockr', 'char_328_cammou', 'char_4054_malist'].forEach((id, i) => about(id, 3, 2 + i, 'RIGHT')); window.advance(2); return [['still', .5]];` },
+  'splash-dusk': { squad: [['char_2015_dusk', 1]], set: `
+    const u = about('char_2015_dusk', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'splash-rosmontis': { squad: [['char_391_rosmon', 3]], set: `
+    const u = about('char_391_rosmon', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); cast(u); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'splash-lava': { squad: [['char_1011_lava2', 1]], set: `
+    const u = about('char_1011_lava2', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'haruka-sizes': { squad: [['char_4202_haruka', 3], ['char_017_huang', 1], ['char_1038_whitw2', 1], ['char_136_hsguma', 1]], set: `
+    const all = ['char_017_huang', 'char_136_hsguma', 'char_1038_whitw2'].map((id, i) => about(id, 3, 3 + i, 'RIGHT')), h = about('char_4202_haruka', 4, 4, 'RIGHT'); window.advance(1.5); cast(h);
+    foe('enemy_1508_faust', 3, 8); until(() => all.filter(u => u.buffs.some(x => x.key.startsWith('haruka:bubble'))).length > 1, 60); return [['same', .6], ['same-later', .8]];` },
   haruka: { squad: [['char_4202_haruka', 2], ['char_136_hsguma', 1]], set: `
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), h = put('char_4202_haruka', 4, 3, 'RIGHT'); window.advance(1.5);
     cast(h); window.advance(1);

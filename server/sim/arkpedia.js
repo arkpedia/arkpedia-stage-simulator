@@ -632,7 +632,7 @@ export class StandardBattle extends Battle {
     if (ownerDeny) return ownerDeny;
     if (
       this.allyUnits.some((u) => u.alive && u.tileR === row && u.tileC === col
-        && !(u.mem?.regularHost?.accepts?.({ defId: id, def: this.data.getChess(id), kind: 'op' }) === true))
+        && !u.mem?.yieldsTile?.() && !(u.mem?.regularHost?.accepts?.({ defId: id, def: this.data.getChess(id), kind: 'op' }) === true))
     )
       return "Tile is occupied.";
     if (this.tileReservation(row, col)) return "Tile is reserved for an operator's return.";
@@ -748,6 +748,9 @@ export class StandardBattle extends Battle {
     const entry = this.bench[id],
       def = this.data.getChess(id),
       ps = this.getPlayer("arkpedia");
+    // A summon that yields its tile is knocked out by whoever is placed on it (Morpheus' Kaltons).
+    const yielding = this.allyUnits.find(u => u.alive && u.tileR === row && u.tileC === col && u.mem?.yieldsTile?.());
+    if (yielding) this.kill(yielding);
     const unit = this._makeAlly(ps, def, "op", row, col, { dir });
     unit.deploymentSlotCost = this.deploymentSlotCost(id);
     const kit = genericKit(def.skill?.bb ?? {}, def.raw, def);

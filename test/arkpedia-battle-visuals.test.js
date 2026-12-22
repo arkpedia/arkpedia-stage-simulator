@@ -76,6 +76,7 @@ test('damage from afar without a shot is traced to its source; a lasting wound i
   assert.equal(needsTrace({ source, target, applyWay: 'ranged' }, new Set()), true);
   assert.equal(needsTrace({ source, target, applyWay: 'ranged' }, new Set([1])), false);
   assert.equal(needsTrace({ source, target, tags: ['ines:bleed'] }, new Set()), false);
+  assert.equal(needsTrace({ source, target, applyWay: 'none' }, new Set()), false, 'an aura or a talent is no shot');
   assert.equal(needsTrace({ source, target: unit('enemy', { id: 3, x: 1 }) }, new Set()), false);
 });
 

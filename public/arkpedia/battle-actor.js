@@ -1,8 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { SpineActor } from "../js/render/spine.js";
 
+const GHOST = .88, seen = new WeakSet();
+/**
+ * Morpheus' Kalton moves in every clip while each of its parts is keyed fully transparent, and nothing in its prefab says
+ * how the client shows it. A body that all its clips would hide is shown a little translucent instead.
+ */
+export function revealHidden(data) {
+  if (!data?.animations || !data.slots?.length || seen.has(data)) return; seen.add(data);
+  const colors = data.animations.filter(a => a.name !== 'Default').map(({ timelines }) =>
+    timelines.filter(t => t.slotIndex !== undefined && t.frames?.length === 5 && !t.attachmentNames && !t.frameVertices));
+  if (!colors.length || !colors.every(clip => new Set(clip.map(t => t.slotIndex)).size === data.slots.length && clip.every(t => t.frames[4] === 0))) return;
+  for (const t of colors.flat()) t.frames[4] = GHOST;
+}
+
+const corners = [];
+/** How high above its feet the visible parts of a body reach in its present pose; 0 when that cannot be told. */
+export function visibleHeight(skeleton) {
+  let top = 0;
+  for (const slot of skeleton?.drawOrder ?? []) {
+    const part = slot.getAttachment?.() ?? slot.attachment;
+    if (!part?.computeWorldVertices || !(slot.color.a * (part.color?.a ?? 1) > .1) || slot.data.blendMode === 1) continue;
+    const mesh = part.worldVerticesLength, count = mesh ?? 8;
+    if (mesh) part.computeWorldVertices(slot, 0, count, corners, 0, 2); else part.computeWorldVertices(slot.bone, corners, 0, 2);
+    for (let i = 1; i < count; i += 2) top = Math.min(top, corners[i]);
+  }
+  return Math.abs(top);
+}
+
 export class BattleActor extends SpineActor {
   constructor(skeleton, entry, skillIndex = null, { attackDrivenSkill = false } = {}) {
+    revealHidden(skeleton);
     super(skeleton, entry);
     // Each actor selects its build's skill without changing the shared model.
     if (skillIndex !== null) this.roles = { ...this.roles,
@@ -20,8 +48,10 @@ export class BattleActor extends SpineActor {
     // a stable gauge anchor rather than following attacks or that header box.
     this.spine.update(0);
     const resting = this.spine.getLocalBounds?.();
-    this.gaugeHeight = resting?.height > 0 && Number.isFinite(resting.y) && resting.y < 0
-      ? -resting.y : entry.bounds?.height || 380;
+    const whole = resting?.height > 0 && Number.isFinite(resting.y) && resting.y < 0 ? -resting.y : 0;
+    // That box counts parts the pose hides, such as the faces of a skill parked above the head (Blaze, Nian).
+    const seen = visibleHeight(this.spine.skeleton);
+    this.gaugeHeight = whole && seen ? Math.min(whole, seen) : whole || seen || entry.bounds?.height || 380;
   }
 
   setRegularSkin(name) {

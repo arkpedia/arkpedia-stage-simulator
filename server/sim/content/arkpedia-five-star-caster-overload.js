@@ -179,7 +179,7 @@ function rockLaunch(b, u, p, target, info) {
     if (!live(u) || u.deploySeq !== seq || !u.skill.active || u.skill.activations !== activation || !live(target)) { stop(); return; }
     state.cooldown = Math.max(0, state.cooldown - dt);
     if (state.cooldown > 1e-9 || !canTargetEnemy(u, target, hit)) return;
-    b._ev(['atk', u.id, target.id, 'drone']);
+    b._ev(['atk', u.id, target.id, 'drone']); b.emit('droneStrike', { owner: u, target, slot: 0 });
     resolveHit(b, u, { ...hit, projectile: 'drone', atkScale: droneRamp(u, state, target) }, target, info, target.x, target.y);
     state.cooldown = u.s.interval;
   }, { owner: u });

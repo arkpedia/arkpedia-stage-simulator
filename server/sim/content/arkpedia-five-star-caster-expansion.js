@@ -135,7 +135,7 @@ function kjeraLaunch(b, u, prof, target, info) {
       state.cooldown = Math.max(0, state.cooldown - dt);
       if (state.cooldown > 1e-9 || !canTargetEnemy(u, target, p)) return;
       const hit = { ...p, projectile: 'drone', atkScale: ramp(u, state, target) };
-      b._ev(['atk', u.id, target.id, 'drone']);
+      b._ev(['atk', u.id, target.id, 'drone']); b.emit('droneStrike', { owner: u, target, slot });
       resolveHit(b, u, hit, target, info, target.x, target.y);
       state.cooldown = u.s.interval;
     }, { owner: u });

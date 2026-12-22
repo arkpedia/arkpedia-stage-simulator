@@ -7,7 +7,8 @@ import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { ClientEffect, dataAt, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
 import { carriedEffects, conditionEffect, healEffect, hitEffect } from '../shared/arkpedia/later-cn-effects.js';
-import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
+import { revealHidden } from '../public/arkpedia/battle-actor.js';
+import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, knownTo, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
 
 const pack = values => Buffer.from(values.buffer).toString('base64'), IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], material = { map: 'TX' };
 const spec = (...nodes) => ({ schemaVersion: 1, life: .5, textures: { TX: { path: 'tx.webp', bytes: 1, sha256: 'a'.repeat(64) } },
@@ -100,6 +101,7 @@ test('a shot is that of the skill in use, else the usual one', () => {
   const table = { units: { char_1: { attack: 'a', s2: 'b' }, enemy_1508_faust: { attack: 'a', s1: 'b' }, enemy_2: { attack: 'a', skill: 'b' } }, projectiles: { a: { fly: 'A' }, b: { fly: 'B' } } };
   assert.equal(projectileOf(table, 'char_1', null).fly, 'A'); assert.equal(projectileOf(table, 'char_1', 's2').fly, 'B'); assert.equal(projectileOf(table, 'char_1', 's3').fly, 'A');
   assert.equal(projectileOf(table, 'enemy_1508_faust_2', 'skill').fly, 'B'); assert.equal(projectileOf(table, 'enemy_2', 's1').fly, 'B');
+  assert.ok(knownTo(table, 'enemy_1508_faust_2')); assert.ok(knownTo({ acts: { char_3: {} } }, 'char_3')); assert.ok(!knownTo(table, 'char_9')); assert.ok(!knownTo(table, undefined));
   assert.equal(projectileOf(table, 'char_9', null), null); assert.equal(projectileOf(table, undefined, null), null);
   assert.equal(skillSlot('skchr_amiya2_2'), 's2'); assert.equal(skillSlot('skcom_atk_up[3]'), null); assert.equal(skillSlot(undefined), null);
   assert.equal(strikingSkill({ side: 'enemy', profile: { attackVisual: 'Skill_1' } }, true), 's1'); assert.equal(strikingSkill({ side: 'enemy', profile: {} }, false), null);
@@ -136,6 +138,13 @@ test('what a unit carries, was hit with or healed by names its effect', () => {
   assert.deepEqual(carriedEffects(unit), ['alga_buff', 'hbound_skill2_buff_01']); assert.deepEqual(carriedEffects({}), []);
   assert.equal(conditionEffect(unit, 'bind', 'common'), 'renatu_skill_02_debuff'); assert.equal(conditionEffect({ buffs: [{ key: 'bind', status: 'bind', source: { defId: 'x' } }] }, 'bind', 'common'), 'common');
   assert.equal(hitEffect(['dot', 'hbound:s2']), 'hbound_skill2_hit_01'); assert.equal(hitEffect(undefined), null); assert.equal(healEffect(['incantation', 'renatu:heal']), 'renatu_heal_01');
+  assert.deepEqual(carriedEffects({ buffs: [{ key: 'oxi:arcane', tags: ['oxi:arcane-full'] }] }), ['oxi_buff_02', 'oxi_buff_03']); assert.equal(hitEffect(['dot', 'dminon:kingdom']), 'dminon_talent_hit_01'); assert.equal(healEffect(['tocka:heal']), 'tocka_heal_01_hit_01');
+});
+test('a body that all its clips hide is shown, and one that a single clip hides is not', () => {
+  const color = (slotIndex, alpha) => ({ slotIndex, frames: [0, 1, 1, 1, alpha] }), clip = (name, ...alphas) => ({ name, timelines: [...alphas.map((a, i) => color(i, a)), { slotIndex: 0, frames: [0], attachmentNames: ['x'] }] });
+  const after = (...animations) => { const data = { slots: [{}, {}], animations }; revealHidden(data); return animations.map(a => a.timelines[0].frames[4]); };
+  const [still, idle, attack] = after(clip('Default', 1, 1), clip('Idle', 0, 0), clip('Attack', 0, 0)); assert.equal(still, 1); assert.ok(idle > .5 && attack > .5);
+  assert.deepEqual(after(clip('Idle', 1, 1), clip('Hide', 0, 0)), [1, 0]); assert.deepEqual(after(clip('Idle', 0, 1), clip('Attack', 0, 0)), [0, 0]); revealHidden(null);
 });
 test('a clip moves, shows and repaints a part, and the effect lasts as long as the clip', () => {
   const solid = { solid: { mesh: 'M', material }, move: [[0, ...IDENTITY], [1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, 0]], turns: [1, 0], shown: [[0, 0], [.25, 1]], shows: [1, 0], paint: { tint: [[0, 1, 1, 1, 0], [1, 1, 1, 1, 1]] }, clip: [1, 0] };

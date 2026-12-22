@@ -11,12 +11,16 @@ import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
 import { ClientActs, PROTECTIONS } from './client-acts.js';
-import { healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
+import { droneRow } from '/shared/arkpedia/drones.js';
+import { AREAS, BESIDE, SHOTS, healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const LOCK = 0xff4a3d;
 /** Reported areas the renderer already draws at their exact size. */
+const GROUND = 0xd8455a;
+/** The tiles of a set that the board has. */
+const onBoard = (keys, { rows, cols }) => [...keys].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < rows && c >= 0 && c < cols; });
 const DRAWN = new Set(['zone']);
 
 let bubbleTexture = null;
@@ -84,7 +88,7 @@ export class BattleEffects {
     this.over = new P.Graphics(); this.layers.fxNormal.addChild(this.over);
     this.settings = { quality: 'high', damageNumbers: false };
     this.views = new Map(); this.shots = new Map(); this.shotPool = []; this.bubbles = new Map(); this.icons = new Map();
-    this.hits = []; this.heals = []; this.born = []; this.traces = []; this.time = 0;
+    this.hits = []; this.strikes = []; this.latched = []; this.heals = []; this.born = []; this.traces = []; this.time = 0;
     this.fx = new FxSystem({ P, layers: this.layers, cam: () => stage.projection, view: id => this.views.get(id) ?? null,
       heightAt: (r, c) => stage.heightAt(r, c), settings: this.settings, assets: null, timeScale: () => 1, subProfOf: () => null,
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
@@ -105,7 +109,7 @@ export class BattleEffects {
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
-    this.notes = [battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
+    this.notes = [battle.on('droneStrike', strike => { this.strikes.push(strike); }, { priority: -1e6 }), battle.on('lapplandS3Attach', ({ target }) => { this.latched.push(target); }, { priority: -1e6 }), battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
       battle.on('healed', ({ target, actual, opts }) => { const name = actual >= .5 && healEffect(opts?.tags); if (name) this.heals.push([target.id, name]); }, { priority: -1e6 })];
     // A point-blank shot can be launched and land between two frames: take it down as it is launched.
     const system = battle.projectiles, add = system.add;
@@ -183,7 +187,7 @@ export class BattleEffects {
     const view = this.shots.get(shot);
     view.flight = this.takeOff(shot, view);
     // The client's own effect has its own light at the muzzle.
-    if (view.flight) return;
+    if (view.flight || view.unseen) return;
     if (source && style.strong) {
       const p = this.fx._bodyPt(source, SHOT_HEIGHT.launch);
       this.fx.particle('flare', p.x, p.y, { tint: style.color, life: .28, s0: p.s / 128 * 1.5, s1: p.s / 128 * .5, rot: Math.random() });
@@ -192,7 +196,10 @@ export class BattleEffects {
   }
   /** The client's own effect of a shot's flight, set off at its muzzle; null until it is here. */
   takeOff(shot, view) {
-    const names = this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    const drone = shot.visual === 'drone' && this.art.table?.drones?.[shot.source?.defId] && droneRow(this.art.table, shot.source.defId, strikingSkill(shot.source, view.style.strong))[shot.data?.slot ?? 0];
+    const names = drone ? { fly: drone.roam, hit: drone.hit, straight: 1 } : SHOTS[shot.data?.art] ?? this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    // A drone that leaps at its target shows nothing on the way.
+    view.unseen = !!drone && !drone.roam;
     view.hit = names?.hit ?? [];
     // The client says which shots fly straight; the engine draws some of those in an arc.
     if (names?.straight) view.style = { ...view.style, lob: false };
@@ -227,6 +234,7 @@ export class BattleEffects {
     const left = Math.hypot(shot.tx - shot.x, shot.ty - shot.y), total = Math.max(view.total, left);
     const share = style.falls ? Math.min(1, shot.age / (shot.flightTime || .25)) : Math.min(1, 1 - left / total);
     const at = this.shotPoint(shot, view, share, shot.x, shot.y);
+    if (view.unseen) { root.visible = false; return; }
     if (view.flight) { root.visible = false; view.flight.frame = this.shotFrame(shot, view, share, shot.x, shot.y); return; }
     const back = Math.max(0, share - (style.falls ? .5 : style.lob ? .18 : Math.min(.5, 1.2 / total))), f = share > 1e-6 ? back / share : 0;
     const from = this.shotPoint(shot, view, back, shot.fromX + (shot.x - shot.fromX) * f, shot.fromY + (shot.y - shot.fromY) * f);
@@ -263,8 +271,9 @@ export class BattleEffects {
       if (kind === 'atk') {
         const source = unitOf(a), target = unitOf(b);
         if (!source || !target) continue;
-        this.acts.strike(battle, source, target, d?.windup);
-        if (c === 'chain' || c === 'chainHeal' || c === 'beam') fx.attack(source, target, c);
+        // A drone strikes by itself: its owner does not move.
+        if (c !== 'drone') this.acts.strike(battle, source, target, d?.windup);
+        if (c === 'chain' || c === 'chainHeal' || c === 'beam' && !this.acts.knows(source.unit)) fx.attack(source, target, c);
         // A strong enemy strike shows whom it is aimed at while it winds up.
         if (source.isEnemy && d?.windup > 0 && skillStrike(source.unit) && Math.hypot(source.x - target.x, source.y - target.y) > 1)
           this.traces.push({ target: target.unit, source: source.unit, start: battle.time, end: battle.time + d.windup });
@@ -275,11 +284,15 @@ export class BattleEffects {
       else if (kind === 'fx' && a === 'explode') fx.explosion(b, c, this.stage.heightAt(Math.round(c), Math.round(b)), d?.r ?? 1, BLAST[d?.kind] ?? BLAST.default, { smoke: 0x2e2824 });
       else if (kind === 'fx' && !DRAWN.has(a)) fx.simFx(a, b, c, d);
     }
+    const bitten = new Set();
+    for (const target of this.latched.splice(0)) { const view = unitOf(target.id); if (view) this.acts.play('whitw2_skill_03_token_hit_01', view); }
+    for (const strike of this.strikes.splice(0)) if (this.acts.droneStrike(strike)) bitten.add(`${strike.owner.id}:${strike.target.id}`);
     for (const hit of this.hits) {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
       const own = hitEffect(hit.tags);
-      if (own && this.acts.play(own, v, null, source)) continue;
+      if (source && bitten.has(`${source.id}:${v.id}`)) continue;
+      if (own && this.acts.play(own, v, null, source) && !hit.tags.some(tag => BESIDE.has(tag))) continue;
       if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
         const key = `${source.id}:${v.id}`;
         if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
@@ -287,7 +300,7 @@ export class BattleEffects {
       const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
       if (close) fx._slashAt = source.id;
       fx.damage(v, hit.amount, hit.type, close ? source : null);
-      if (needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
+      if (!hit.tags?.some(tag => AREAS[tag]) && source && !this.acts.knows(source.unit) && needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
         melee.set(`${source.id}:${v.id}`, true);
         const strong = skillStrike(source.unit), color = shotStyle({ source: source.unit, target: v.unit, visual: 'arrow' }).color;
         fx._beam(source, v, color, strong ? .28 : .16, strong ? .25 : 0);
@@ -300,6 +313,7 @@ export class BattleEffects {
     const g = this.marks, o = this.over, cam = this.stage.projection, field = this.stage.data.stage.geometry;
     g.clear(); o.clear();
     for (const zone of this.stage.zones ?? []) if (battle.time < zone.end) zone.drawn = this.acts.area(zone);
+    for (const { alive, mem } of battle.units) if (alive && mem?.tileEffects) this.drawGround(g, onBoard(mem.tileEffects.keys, field), field);
     const ring = (x, y, r, color, alpha, fill = 0, width = 2) => {
       const h = this.stage.heightAt(Math.round(y), Math.round(x)) + .02, points = [];
       for (let i = 0; i < 40; i++) { const p = cam.project(x + Math.cos(i / 20 * Math.PI) * r, y + Math.sin(i / 20 * Math.PI) * r, h, {}); points.push(p.x, p.y); }
@@ -362,7 +376,7 @@ export class BattleEffects {
   }
   /** The tiles an effect covers, with arrows that run the way it faces unless the client's own effect does (`plain`). */
   drawField(g, mark, field, time, plain) {
-    const cam = this.stage.projection, tiles = [...mark.tiles].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < field.rows && c >= 0 && c < field.cols; });
+    const cam = this.stage.projection, tiles = onBoard(mark.tiles, field);
     const [dr, dc] = dirVec(mark.dir);
     for (const key of tiles) {
       const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
@@ -375,7 +389,20 @@ export class BattleEffects {
         g.lineStyle(3.5, 0xd9c8ff, .45 + .5 * Math.max(0, Math.sin(time * 4 - (along + shift) * 2.2))).moveTo(left.x, left.y).lineTo(tip.x, tip.y).lineTo(right.x, right.y).lineStyle(0);
       }
     }
-    g.lineStyle(2.5, 0xb79bff, .95);
+    this.drawEdge(g, tiles, field, 0xb79bff);
+  }
+  /** The ground an operator holds: a tint and a line around it, beside the client's effect on each tile. */
+  drawGround(g, tiles, field) {
+    const cam = this.stage.projection; g.beginFill(GROUND, .16);
+    for (const key of tiles) {
+      const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
+      g.drawPolygon([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].flatMap(([x, y]) => { const p = cam.project(c + x, r + y, h, {}); return [p.x, p.y]; }));
+    }
+    g.endFill(); this.drawEdge(g, tiles, field, GROUND);
+  }
+  /** A line around tiles, wherever they end. */
+  drawEdge(g, tiles, field, color) {
+    const cam = this.stage.projection; g.lineStyle(2.5, color, .95);
     for (const edge of regionEdges(tiles, field.rows, field.cols)) {
       const h = this.stage.heightAt(edge.row, edge.col) + .024, a = cam.project(...edge.a, h, {}), b = cam.project(...edge.b, h, {});
       g.moveTo(a.x, a.y).lineTo(b.x, b.y);
@@ -432,7 +459,7 @@ export class BattleEffects {
       mark.amount = state.amount; mark.hits = state.hits;
       // A bubble about to burst trembles, faster towards the end.
       const left = state.burst == null ? null : Math.max(0, state.burst - battle.time), shake = left == null ? 0 : .05 * Math.sin(battle.time * (16 + 20 / (left + .4)));
-      const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * Math.max(.95, view._headTiles * 1.2) * grow;
+      const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * (view.isEnemy ? Math.max(.95, view._headTiles * 1.2) : 1.2) * grow;
       if (state.kind !== 'cloak') mark.sprite.position.set(p.x, p.y);
       if (state.kind === 'cloak') this.drawCloak(mark, view, battle.time);
       else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
@@ -480,7 +507,7 @@ export class BattleEffects {
   clear() {
     if (this.battle && this.handle) for (const handle of [this.handle, ...this.notes]) this.battle.off(handle);
     this.restore?.(); this.restore = this.handle = this.battle = null;
-    this.hits.length = this.heals.length = this.born.length = this.traces.length = 0;
+    this.hits.length = this.strikes.length = this.latched.length = this.heals.length = this.born.length = this.traces.length = 0;
     for (const { root } of this.shots.values()) { root.visible = false; this.shotPool.push(root); }
     this.shots.clear();
     for (const mark of this.bubbles.values()) mark.sprite.destroy({ children: true });

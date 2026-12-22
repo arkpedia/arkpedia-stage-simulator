@@ -2,7 +2,7 @@
 // Draws the client's own shot and impact effects (shared/arkpedia/client-effect.js) on the battle overlay. Every frame
 // the triangles of all running effects are gathered by picture and drawn together, in the client's sorting order.
 import { ClientEffect } from '/shared/arkpedia/client-effect.js';
-import { actEffects, fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
+import { again, actEffects, fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
 const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4;
 
 // The client's particle shaders: picture times colour times two (the two is in the colour already). An added pixel
@@ -120,7 +120,7 @@ export class ClientShots {
     this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.formedBatches = []; this.time = 0; this.parts = 0; this.asked = new Set();
     this.waiting = []; this.wanted = []; this.ready = [];
-    fetchShotTable(sd).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
+    again(() => fetchShotTable(sd)).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
   }
   /** The effects of a unit's shot, or null. `skill` is `s1` to `s3`, or `skill` for an enemy's. */
   shot(unitId, skill) { return this.table && projectileOf(this.table, unitId, skill); }
@@ -148,7 +148,7 @@ export class ClientShots {
   pump() {
     while (this.loading < LOADS && this.queue.length) {
       const [name, entry] = this.queue.shift(); this.loading++;
-      this.load(name).then(spec => { if (!this.closed) entry.spec = spec; }, error => console.warn(`Could not load the original effect ${name}`, error))
+      again(() => this.load(name)).then(spec => { if (!this.closed) entry.spec = spec; }, error => console.warn(`Could not load the original effect ${name}`, error))
         .finally(() => { this.loading--; this.pump(); });
     }
   }
@@ -158,7 +158,7 @@ export class ClientShots {
       if (!this.textures.has(path)) this.textures.set(path, texture(key).then(async bytes => {
         const image = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { premultiplyAlpha: 'none' });
         return new P.Texture(new P.BaseTexture(image, { wrapMode: stops === 3 ? P.WRAP_MODES.CLAMP : P.WRAP_MODES.REPEAT, alphaMode: P.ALPHA_MODES.NPM, mipmap: P.MIPMAP_MODES.OFF }));
-      }));
+      }).catch(error => { this.textures.delete(path); throw error; }));
       pictures.set(key, { path, stops, texture: await this.textures.get(path) });
     }));
     const known = Object.fromEntries(pictures);

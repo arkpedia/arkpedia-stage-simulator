@@ -133,9 +133,12 @@ export function deviceCharge(battle, unit) {
   return skill?.spCost > 0 && !skill.noSkill ? skill.active ? 1 : Math.max(0, Math.min(1, skill.sp / skill.spCost)) : null;
 }
 
-/** Whether damage needs a line back to whoever dealt it: it came from afar and no shot of theirs arrived with it. */
+/**
+ * Whether damage needs a line back to whoever dealt it: an attack from afar, and no shot of theirs `arrived` with it.
+ * Auras, talents and areas (`applyWay` none) are no attacks.
+ */
 export function needsTrace({ source, target, tags = [], applyWay }, arrived) {
   if (!source || !target || source === target || source.side === target.side || source.kind === 'device') return false;
-  if (tags.some(tag => /(^|:)(dot|bleed|burn|poison)/i.test(tag)) || applyWay === 'melee' || arrived.has(source.id)) return false;
+  if (tags.some(tag => /(^|:)(dot|bleed|burn|poison)/i.test(tag)) || applyWay === 'melee' || applyWay === 'none' || arrived.has(source.id)) return false;
   return Math.hypot(source.x - target.x, source.y - target.y) > 1.6;
 }

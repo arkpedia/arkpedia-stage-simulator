@@ -14,10 +14,10 @@ import { writeJSONAtomic } from './write-json.mjs';
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
 
 const numbers = text => [...text.replace(/（[^）]*）|\([^)]*\)/g, '').matchAll(/\d+(?:\.\d+)?/g)].map(match => Number(match[0])).filter(n => n > 3);
-/** Whether every larger number of the original is in the translation: a line paired with the wrong rank or skill is not. */
+/** Whether every larger number of the original, which rounds, is in the translation: a line paired with the wrong rank or skill is not. */
 export function sameNumbers(original, english) {
   const own = numbers(english);
-  return numbers(skillDescriptionText(original)).every(n => own.some(other => Math.abs(other - n) < .11 || Math.abs(other - n / 100) < .011));
+  return numbers(skillDescriptionText(original)).every(n => own.some(other => Math.abs(other - n) < (Number.isInteger(other) ? .11 : .51) || Math.abs(other - n / 100) < .011));
 }
 const RANK = /[·\s]*(VI|IV|V|I{1,3})$/;
 

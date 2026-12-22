@@ -1518,7 +1518,8 @@ function drawHud() {
         if (dragging?.id !== e.pointerId) return;
         dragging.moved ||=
           Math.hypot(e.clientX - dragging.x, e.clientY - dragging.y) > 6;
-        if (!dragging.moved) return;
+        // The operator may have been placed or put down while the pointer was still held.
+        if (!dragging.moved || !selectedEntry()) return;
         const tile = renderer.pickAt(e.clientX, e.clientY);
         dragging.over =
           tile && !placementError(selected, tile.row, tile.col)

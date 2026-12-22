@@ -4,9 +4,10 @@
 // whether it played something, so the caller can draw its own effect where the client's is not here.
 import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
-import { actOf, chosenSkill, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
+import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
-import { AREAS, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
+import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
+import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -21,12 +22,13 @@ const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5
 export class ClientActs {
   constructor(effects, art) {
     this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
-    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map();
+    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map(); this.away = new Map(); this.turns = new Map();
     this.art.ask([...Object.values(COMMON), ...Object.values(CONDITIONS), PROTECTIONS.shield, PROTECTIONS.invulnerable]);
   }
   /** Asks for what an operator's skills put on the board. */
   prepare(id) {
     if (this.board[id]) { this.art.ask(this.board[id]); delete this.board[id]; }
+    this.art.whenReady(table => { if (table.drones?.[id]) this.art.ask([...new Set([...effectsOf(table, id), ...droneEffects(table, id)])]); });
     if (LATER_CN_OPERATORS[id]) this.art.whenReady(table => this.art.ask(effectsOf(table, id)));
   }
   /** The skill a strike that is over by now belonged to: one that only changes the next attack has ended with it. */
@@ -67,11 +69,15 @@ export class ClientActs {
       else this.play(name, source, target);
     }
   }
+  /** Whether the client has effects for the strikes of a unit. One it has none for gets our line. */
+  knows(unit) { return !!this.art.table && knownTo(this.art.table, unit.defId); }
+  /** What a shot without a flight shows on whom it strikes: the kits deal such damage without sending a shot. */
+  impact(unit, slot) { const shot = this.art.table && projectileOf(this.art.table, unit.defId, slot); return shot && !shot.fly && shot.hit || []; }
   /** A blow lands that no shot carried. */
   hit(battle, source, target) {
     const act = this.act(source.unit, this.slot(battle, source.unit));
     const instant = battle.time - (source.skillAt ?? -9) < STRIKE_AFTER && this.own(source.unit)?.strike;
-    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || [];
+    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || this.impact(source.unit, this.slot(battle, source.unit));
     return names.map(name => this.play(name, target, null, source)).some(Boolean);
   }
   /** A skill starts. Whether the client shows something for it. */
@@ -79,10 +85,10 @@ export class ClientActs {
     view.skillAt = battle.time;
     const act = this.own(view.unit);
     const played = (act?.start ?? []).map(entry => this.play(this.named(entry, view.unit), view)).some(Boolean);
-    return played || !!act?.buff?.some(name => this.art.spec(name));
+    return played || !!act?.buff?.some(name => this.art.spec(this.named(name, view.unit)));
   }
-  deploy(view) { return this.play(COMMON.deploy, view); }
-  die(view) { return this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
+  deploy(view) { return this.play(ARRIVES[view.unit.defId] ?? COMMON.deploy, view) || this.play(COMMON.deploy, view); }
+  die(view) { return view.unit.defId?.startsWith('token_') && this.play(ARRIVES[view.unit.defId], view) || this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
   heal(battle, view) {
     const key = `${view.id}:heal`, before = this.last.get(key) ?? -9;
     if (battle.time - before < HEAL_GAP) return true;
@@ -112,6 +118,38 @@ export class ClientActs {
   }
   /** What lies on the ground for a time. */
   area(zone) { return !!zone.effect && this.keep(`zone:${zone.effect}:${zone.x}:${zone.y}:${zone.start}`, AREAS[zone.effect], () => this.spot(zone.x, zone.y)); }
+  /** What lies on every tile of an area that follows its operator. */
+  tiles({ id, mem: { tileEffects: { name, keys } } }) {
+    const { rows, cols } = this.effects.stage.data.stage.geometry;
+    for (const key of keys) { const r = Math.floor(key / 21), c = key % 21; if (r >= 0 && r < rows && c >= 0 && c < cols) this.keep(`tile:${id}:${key}`, TILES[name], () => this.spot(c, r)); }
+  }
+  /** A drone strikes: the client's next effect in turn, or its last when it blows itself up. */
+  droneStrike({ owner, target, slot, bang }) {
+    const view = this.effects.views.get(target.id), key = `${owner.id}:${slot}:turn`, turn = this.turns.get(key) ?? 0;
+    const drone = this.art.table && droneRow(this.art.table, owner.defId, chosenSkill(owner))[slot], strikes = owner.mem?.rockOverload && drone?.overHit || drone?.hit;
+    if (!view || !strikes?.length) return false;
+    this.turns.set(key, turn + 1);
+    if (bang && BANGS[owner.defId]) return BANGS[owner.defId][turn % 4].map(name => this.play(name, view)).some(Boolean);
+    return this.play(strikes[turn % strikes.length], view);
+  }
+  /** The drones of a unit: beside it, or roaming. One at a target shows in its strikes. And what the unit wears all the time. */
+  drones(battle, unit, view) {
+    const { table } = this.art;
+    if (!table?.drones?.[unit.defId]) return;
+    const { slot, drones } = dronesOf(unit, battle), row = droneRow(table, unit.defId, slot);
+    for (const name of table.wears?.[unit.defId]?.[slot] ?? []) {
+      if (BEGINS[name] && !this.lasting.has(`${view.id}:wear:${name}`)) this.play(BEGINS[name], view);
+      this.keepOn(`wear:${name}`, name, view);
+    }
+    for (const [i, drone] of drones.entries()) {
+      const effects = row[i], key = `${unit.id}:${unit.deploySeq}:${slot}:${i}`, before = this.away.get(key);
+      if (!effects) continue;
+      if (drone.at === 'way') this.keep(`drone:${key}`, effects.roam, () => ({ x: drone.x, y: drone.y, h: this.effects.stage.heightAt(Math.round(drone.y), Math.round(drone.x)), angle: drone.angle }));
+      if (drone.at === 'home') this.keepOn(`drone:${i}`, drone.over && effects.over || unit.dir === 'UP' && effects.back || effects.idle, view);
+      if (before && before !== drone.at) { if (before === 'home') this.play(effects.hide, view); else if (drone.at === 'home') this.play(effects.show, view); }
+      this.away.set(key, drone.at);
+    }
+  }
   condition(unit, status) { return conditionEffect(unit, status, CONDITIONS[status]); }
   /** A bubble of Haruka's that bursts. */
   burst(unit, owner) {
@@ -127,15 +165,20 @@ export class ClientActs {
     });
     for (const unit of battle.units) {
       const view = this.effects.views.get(unit.id), { skill } = unit;
-      if (unit.alive && view) for (const name of carriedEffects(unit)) this.keepOn(name, name, view);
+      if (unit.alive && view) for (const name of carriedEffects(unit)) {
+        if (BEGINS[name] && !this.lasting.has(`${view.id}:${name}`)) this.play(BEGINS[name], view);
+        this.keepOn(name, name, view);
+      }
+      if (unit.alive && view) this.drones(battle, unit, view);
+      if (unit.alive && unit.mem?.tileEffects) this.tiles(unit);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
-      for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, name, view);
+      for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, this.named(name, unit), view);
     }
   }
   /** Every frame, last: what nothing asked for fades out. */
   sweep() {
     for (const [key, entry] of this.lasting) { if (!entry.kept) { entry.effect.stop(); entry.effect.held = false; this.lasting.delete(key); } entry.kept = false; }
   }
-  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); }
+  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); }
 }
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;

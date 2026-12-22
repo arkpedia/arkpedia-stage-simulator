@@ -226,7 +226,7 @@ export class LapplandAttackController {
     if(this.b.time+1e-9<s.nextAt)return;
     s.nextAt=this.b.time+this.u.s.interval;
     const seq=t.deploySeq,scale=this.scale(s,t);
-    this.b.emit('lapplandDroneStrike',{owner:this.u,target:t,slot:i,scale});
+    this.b.emit('lapplandDroneStrike',{owner:this.u,target:t,slot:i,scale});this.b.emit('droneStrike',{owner:this.u,target:t,slot:i});
     if(this.valid()&&this.u.skill.active&&mode===this.modeEpoch&&s.lock===t
       &&seq===t.deploySeq&&this.locked(t))this.receipt(t,scale,info,'remote-drone');
   }
