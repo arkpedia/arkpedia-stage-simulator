@@ -12,7 +12,7 @@ import { stageCardRespawnTime } from './arkpedia-stage-card-cost.js';
 import { acquireTargets, resolveHit } from '../ai.js';
 import { absoluteRangeKeys, canTargetEnemy } from '../targeting.js';
 import { bodyInKeys } from '../body.js';
-import { attack, cast, facing, form, inRange, live, model, next, rate, slot, talent, timed } from './arkpedia-later-cn-shared.js';
+import { attack, cast, facing, form, freeGround, injure, inRange, live, model, next, rate, slot, talent, timed, tokenRecord } from './arkpedia-later-cn-shared.js';
 import { SIX_STAR_KITS } from './arkpedia-later-cn-six.js';
 import { COLS } from '../constants.js';
 
@@ -92,20 +92,20 @@ const renature = {
 };
 
 // --- Caleido (Primal Protector) ---------------------------------------------------------------------------------------
-const injure = (b, source, target, amount) => { if (live(target)) b.dealDamage(source, target, { amount, type: 'element', element: 'rampage', canDodge: false, isSkill: true, applyWay: 'none', tags: ['caledo:rampage'] }); };
+const rampage = (b, source, target, amount) => injure(b, source, target, amount, 'rampage', 'caledo:rampage');
 const caleido = {
   customize({ b, u, kit }) {
     const s = u.def.skill, first = s.id.endsWith('_1');
     kit.trait = attack(b, { clip: 'Attack', fly: false });
     if (first) {
       kit.skill = next(u, { atkScale: s.bb.atk_scale, maxTargetsByBlock: true, attackVisual: 'Skill_1', windup: (_b, a) => model(a).hits.Skill_1[0] / rate(a),
-        onEachHit: ({ target }) => injure(b, u, target, u.s.atk * s.bb.ep_damage_ratio) });
+        onEachHit: ({ target }) => rampage(b, u, target, u.s.atk * s.bb.ep_damage_ratio) });
       return;
     }
     const pose = form(b, u, 'Skill_2', 'Skill_2_Loop'), kept = 1 - s.bb.damage_resistance;
     kit.skill = timed(u, { mods: { atkPct: s.bb.atk, hpPct: s.bb.max_hp, physTakenMul: kept, artsTakenMul: kept }, onStart: pose.start, onEnd: pose.end,
       attack: { maxTargetsByBlock: true, attackVisual: 'Skill_2_Loop', windup: (_b, a) => model(a).hits.Skill_2_Loop[0] / rate(a),
-        onEachHit: ({ target }) => injure(b, u, target, u.s.atk * s.bb['attack@ep_damage_ratio']) } });
+        onEachHit: ({ target }) => rampage(b, u, target, u.s.atk * s.bb['attack@ep_damage_ratio']) } });
   },
   install({ b, u }) {
     const t = talent(u, 'hp_ratio_1'), key = 'caledo:recovery';
@@ -114,7 +114,7 @@ const caleido = {
     b.on('calculatedDamage', c => {
       if (c.target !== u || slot(u) !== 2 || !['phys', 'arts'].includes(c.dmg.type) || !(c.amount > 0)) return;
       const bb = u.skill.bb, amount = c.amount / (1 - bb.damage_resistance) * bb.ep_damage_ratio;
-      b.after(0, () => injure(b, u, u, amount), { owner: u });
+      b.after(0, () => rampage(b, u, u, amount), { owner: u });
     }, { owner: u });
     if (t) b.on('tick', () => {
       const burst = live(u) && u.s.flags.burstLock, value = burst ? u.findBuff('rampageBurst') ? t.hp_ratio_2 : t.hp_ratio_1 : 0, has = u.findBuff(key);
@@ -169,23 +169,10 @@ const homebound = {
 
 // --- de Toledo (Hexer) ------------------------------------------------------------------------------------------------
 const LEGEND = 'token_10067_toledo_tldptm';
-function legendRecord(b, u) {
-  const token = b.data.rawToken(LEGEND); if (!token) throw Error('Missing the Legend of the Conquerors record');
-  const { elite, level } = u.def.raw.arkpedia, phase = token.phases[elite], frames = phase.attributesKeyFrames, [lo, hi] = [frames[0], frames.at(-1)];
-  const part = hi.level === lo.level ? 0 : (level - lo.level) / (hi.level - lo.level);
-  const stats = Object.fromEntries(Object.entries(lo.data).filter(([, v]) => typeof v === 'number').map(([k, v]) => [k, v + (hi.data[k] - v) * part]));
-  for (const key of ['maxHp', 'atk', 'def']) stats[key] = Math.round(stats[key]);
-  const bb = Object.fromEntries(token.talents.flatMap(t => t.candidates ?? []).flatMap(c => c.blackboard).map(x => [x.key, x.value]));
-  return { duration: bb.duration, record: { id: LEGEND, name: token.name, rarity: 5, profession: 'TOKEN', subProfessionId: token.subProfessionId, position: token.position,
-    stats, rangeGrid: phase.rangeGrid, dmgType: 'phys', attackKind: 'melee', canHitFly: false, talents: [] } };
-}
 function summonLegend(b, u) {
-  const free = u.rangeKeys.filter(k => {
-    const r = Math.floor(k / COLS), c = k % COLS, tile = b.grid.inRect(r, c) && b.grid.tile(r, c);
-    return tile && ['MELEE', 'ALL'].includes(tile.build) && tile.pass !== 'NONE' && !b.grid.isObstacle(r, c) && !b.downOn(r, c) && !b.unitAt(r, c)?.deployed;
-  });
+  const free = freeGround(b, u.rangeKeys);
   if (!free.length) return null;
-  const key = b.rng.pick(free), r = Math.floor(key / COLS), c = key % COLS, { record, duration } = legendRecord(b, u);
+  const key = b.rng.pick(free), r = Math.floor(key / COLS), c = key % COLS, { record, bb: { duration } } = tokenRecord(b, u, LEGEND);
   const token = b.spawnToken(u, LEGEND, r, c, { def: record, dir: 'RIGHT', duration,
     kit: { skill: null, talents: [], trait: { attack: 'melee', dmgType: 'phys', projectile: 'none', noAttack: true, canAttack: () => false },
       install: (_b, t) => b.addBuff(t, { key: 'toledo:legend', flags: { healFree: true }, persist: true, allowDead: true }) } });

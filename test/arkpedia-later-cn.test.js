@@ -9,29 +9,13 @@ import { defaultBuild, recordFor } from '../shared/arkpedia/loadout.js';
 import { LATER_CN_OPERATORS } from '../shared/arkpedia/later-cn-operators.js';
 import { deployRegularSummon } from '../server/sim/content/arkpedia-summon-deck.js';
 import { near, advance } from './helpers/mon3tr-fixture.js';
+import { GUARD, MELEE, cast, enemy, make, plain, until } from './helpers/later-cn-fixture.js';
 
-const GUARD = 'char_122_beagle', MELEE = 'char_208_melan', IDS = Object.keys(LATER_CN_OPERATORS);
+const IDS = Object.keys(LATER_CN_OPERATORS);
 const HERD = 'char_4170_hdbell', OLGA = 'char_4245_alga', RENA = 'char_4241_renatu', CALE = 'char_4169_caledo', HOME = 'char_4232_hbound', TOLE = 'char_393_toledo', ROLA = 'char_4240_roland';
-function make(id, skill = 1, { rank = 10, at, elite = 2 } = {}) {
-  const d = structuredClone(data); d.stage.geometry.waves[0].spawns = []; d.stage.battle.dp_per_second = 0;
-  const op = d.operators[id], high = op.position === 'RANGED', build = { ...defaultBuild(op), elite, level: elite === 2 ? op.phases[2].maxLevel : 1, skillId: op.skills[skill - 1].id, skillRank: rank };
-  const b = new StandardBattle(d, { operators: [build, defaultBuild(d.operators[GUARD]), defaultBuild(d.operators[MELEE])] });
-  b.autoFinish = false; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99; b.timeLimit = 1000;
-  const [row, col, dir] = at ?? (high ? [2, 4, 'UP'] : [3, 4, 'RIGHT']), dp = b.dp, u = b.deployOperator(id, row, col, dir); assert.ok(u, `${id} deploys`);
-  const hits = []; b.on('damaged', h => { if (h.source === u || h.credit === u) hits.push({ time: b.time, target: h.target, amount: h.amount, type: h.dmg?.type, tags: h.dmg?.tags ?? [] }); });
-  return { b, u, hits, cost: dp - b.dp, build, id };
-}
-function enemy(f, row, col, { key = 'enemy_1007_slime', hp = 1e9 } = {}) {
-  const e = f.b.spawnEnemy(key, { pos: [row, col] }); Object.assign(e.base, { maxHp: hp, atk: 0, def: 0, res: 0, moveSpeed: 0 }); e.markDirty(); void e.s; e.hp = hp;
-  f.b.addBuff(e, { key: 'fixture:pin', flags: { noMove: true, disarm: true } }); f.b._buildEnemyIndex(); return e;
-}
-const cast = f => { f.u.skill.setSpTotal(f.u.skill.spCost); assert.equal(f.b.activateOperator(f.id), true); };
-const until = (b, p, s = 30) => { const end = b.time + s; while (!p() && b.time < end) b.step(); assert.ok(p(), `Condition not reached at ${b.time}`); assert.deepEqual(b.errors, []); };
-const plain = f => f.hits.filter(h => !h.tags.length);
-
 for (const id of IDS) test(`${data.operators[id].name}: stats, cost and SP follow the client at every rank`, () => {
   const c = release.tables.characters[id], last = c.phases[2].attributesKeyFrames.at(-1).data;
-  for (const skill of [1, 2]) for (const rank of [1, 7, 10]) {
+  for (const skill of c.skills.map((_, i) => i + 1)) for (const rank of [1, 7, 10]) {
     const f = make(id, skill, { rank }), stats = recordFor(f.build, data).stats, level = release.tables.skills[c.skills[skill - 1].skillId].levels[rank - 1];
     near(f.cost, stats.cost); assert.equal(f.u.skill.spCost, level.spData.spCost); assert.ok(stats.maxHp >= last.maxHp && stats.atk >= last.atk && stats.def >= last.def);
     for (const { key, value } of level.blackboard) near(f.u.def.skill.bb[key], value);
@@ -116,14 +100,14 @@ test('Herdbells: stronger while blocking nobody; the beast strikes a line once e
   const two = make(HERD, 2), n = enemy(two, 3, 5), w = enemy(two, 3, 7); cast(two); until(two.b, () => two.hits.some(h => h.target === w && h.tags.includes('hdbell:beast')), 10);
   const at = x => two.hits.find(h => h.target === x && h.tags.includes('hdbell:beast')).amount; assert.ok(at(w) > at(n) * 1.1);
 });
-for (const id of IDS) test(`${data.operators[id].name} helps clear 0-1 with either skill`, () => {
+for (const id of IDS) test(`${data.operators[id].name} helps clear 0-1 with every skill`, () => {
   for (const skill of data.operators[id].skills) {
     const b = new StandardBattle(data, { operators: [{ ...defaultBuild(data.operators[id]), skillId: skill.id }, defaultBuild(data.operators[MELEE]), defaultBuild(data.operators[GUARD])] }); b.setViewport('fullscreen-workspace');
     const high = data.operators[id].position === 'RANGED'; let u, m, g;
     for (let n = 0; n < 9001 && !b.finished; n++) {
       if (!m && b.dp >= b.cost(MELEE)) m = b.deployOperator(MELEE, 3, 1, 'RIGHT');
       if (m && !u && b.dp >= b.cost(id)) u = high ? b.deployOperator(id, 2, 4, 'UP') : b.deployOperator(id, 3, 4, 'RIGHT');
-      if (high && u && !g && b.dp >= b.cost(GUARD)) g = b.deployOperator(GUARD, 3, 4, 'RIGHT');
+      if (high && u && !g && !b.unitAt(3, 4) && b.dp >= b.cost(GUARD)) g = b.deployOperator(GUARD, 3, 4, 'RIGHT');
       if (u?.alive && u.skill.ready && !u.skill.active) b.activateOperator(id);
       b.step();
     }
