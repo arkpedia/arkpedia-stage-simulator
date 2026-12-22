@@ -30,6 +30,7 @@ Three steps, kept in the address so Back and links work: episodes (`#episodes`),
 - **Account import** reads Arkpedia's "Export everything" ZIP or a backup's text in the browser (`shared/arkpedia/account-roster.js`). The page keeps operator ids, levels, skill ranks, potential and trust, plus names it could not match. It keeps no Doctor name, id or wallet, and sends nothing. **Modules are not applied:** battles on the page run without them.
 
 - **Replay** (`server/sim/arkpedia-replay.js`, `public/arkpedia/replay-bar.js`): a run is its seed, squad and commands with the tick each was given at. Skipping and going back build a fresh battle and give it the commands again, so the battle must stay deterministic, and the page may give a battle a command only through `battleRun.give` (`test/arkpedia-replay.test.js` checks both). The last run is kept in the browser. After a simulator change an old run can go differently; the page then says so.
+- **Stage devices** (`shared/arkpedia/device-art.js`, `public/arkpedia/device-models.js`) stand as the client's own models from arkpedia-sd-assets, pinned in `data/arkpedia-device-art.json`. To take in a newer client, run `tools/arkpedia/export-device-models.py`, publish its folder there, then run `node tools/arkpedia/device-art-pin.mjs <checkout>` and `node tools/arkpedia/asset-pins.mjs --write`. A device without a model keeps the shape in `device-shapes.js`.
 
 ## What "available" means
 
