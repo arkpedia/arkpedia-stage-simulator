@@ -705,3 +705,29 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 .artillery-hud-row small { color:#c9b3af; }
 .artillery-hud-row.warning { border-color:#ff3b30; animation:artillery-warn .5s ease-in-out infinite alternate; }
 @keyframes artillery-warn { from { box-shadow:0 0 0 #ff3b3000; } to { box-shadow:0 0 12px #ff3b30aa; } }
+
+/* The replay's timeline sits on the operator cards, which stay usable: the first command the player gives ends the replay. */
+.replay-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 4px 2px 6px; background: #141b20f2; color: #e9eff2; }
+.replay-bar[hidden] { display: none; }
+.replay-bar button { flex: none; min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: #e9eff2; font: 600 20px Rajdhani, sans-serif; }
+.replay-bar button:hover:not(:disabled) { background: #ffffff1c; }
+.replay-bar button:disabled { opacity: .35; }
+.replay-bar .replay-play { padding: 0 16px; height: 36px; border-radius: 3px; background: var(--accent); color: #102522; font-size: 16px; }
+.replay-bar .replay-play:hover:not(:disabled) { background: var(--accent); filter: brightness(1.12); }
+.replay-track { position: relative; flex: 1; min-width: 60px; height: 44px; }
+.replay-track::before, .replay-track::after { content: ""; position: absolute; left: 0; right: 0; top: 27px; height: 4px; background: #ffffff38; }
+.replay-track::after { background: var(--accent); transform-origin: left; transform: scaleX(var(--played, 0)); }
+.replay-track input { position: absolute; z-index: 2; inset: 0 -8px; width: calc(100% + 16px); height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; appearance: none; cursor: pointer; }
+.replay-track input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.replay-track input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: 21px; border: 0; border-radius: 50%; background: #fff; }
+.replay-track input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; transform: translateY(7px); }
+.replay-track input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.replay-marks i { position: absolute; top: 11px; width: 3px; height: 11px; margin-left: -1px; background: #8fd6ef; }
+.replay-marks i[data-do^="retreat"] { background: #f08a7c; }
+.replay-marks i:is([data-do="skill"], [data-do="secondary"], [data-do="copy"]) { background: #f3c46b; }
+.replay-time { flex: none; min-width: 88px; font: 600 16px Rajdhani, sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+.replay-bar.skipping .replay-time { color: var(--accent); }
+.workspace.replaying .status-note, .workspace.replaying .battle-resources { margin-bottom: 53px; }
+#replay { font-size: 34px; }
+#replay:disabled { opacity: .4; }
+@media (max-height: 500px) { #replay { font-size: 26px; } .replay-bar { gap: 4px; min-height: 44px; } .replay-bar .replay-play { padding: 0 10px; font-size: 14px; } .replay-time { min-width: 78px; font-size: 14px; } .workspace.replaying .status-note, .workspace.replaying .battle-resources { margin-bottom: 48px; } }

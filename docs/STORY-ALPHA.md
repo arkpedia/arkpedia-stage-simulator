@@ -29,12 +29,14 @@ Three steps, kept in the address so Back and links work: episodes (`#episodes`),
 - **Episode art, stage previews and class branches** come from `data/arkpedia-episodes.json`. Rebuild it with `node tools/arkpedia/stage-select-data.mjs --images <arkpedia-image-assets> --data <arkpedia-data>` when an episode or branch is added.
 - **Account import** reads Arkpedia's "Export everything" ZIP or a backup's text in the browser (`shared/arkpedia/account-roster.js`). The page keeps operator ids, levels, skill ranks, potential and trust, plus names it could not match. It keeps no Doctor name, id or wallet, and sends nothing. **Modules are not applied:** battles on the page run without them.
 
+- **Replay** (`server/sim/arkpedia-replay.js`, `public/arkpedia/replay-bar.js`): a run is its seed, squad and commands with the tick each was given at. Skipping and going back build a fresh battle and give it the commands again, so the battle must stay deterministic, and the page may give a battle a command only through `battleRun.give` (`test/arkpedia-replay.test.js` checks both). The last run is kept in the browser. After a simulator change an old run can go differently; the page then says so.
+
 ## What "available" means
 
 Every mechanic a stage needs is built and the stage starts. It is not a promise that a squad which clears it here clears it in the game.
 
 - **Smoke test:** all 1,553 stages in the library run ten seconds without an error (`npm run content:library:check`).
-- **Player check:** `tools/arkpedia/review-story-player.mjs` plays the built page like a reader, on a phone and a computer.
+- **Player check:** `tools/arkpedia/review-story-player.mjs` plays the built page like a reader, on a phone and a computer. `review-battle-replay.mjs` plays a stage by hand, then replays it and takes over.
 - **Auto-play sweep (2026-12-22):** a program with invented, maxed rosters tried all 650 stages. It cleared 532. No attempt crashed, and no stage's best attempt reported an engine error. Two rosters and several search settings were mixed, so the number is not comparable with earlier sweeps.
 
 | Stages | Cleared |

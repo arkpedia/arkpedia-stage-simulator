@@ -32,6 +32,7 @@ import { excludedStageOperators, stageSquadLimit, stageUsesFixedSquad } from '/s
 import { stageCardDeploymentBlocked, PROFESSION_BITS } from '/shared/arkpedia/stage-card-rules.js';
 import { createBattleMetrics } from '/shared/arkpedia/battle-metrics.js';
 import { createDamagePanel } from './damage-panel.js';
+import { TEXT as REPLAY, clock, createReplayBar } from './replay-bar.js';
 import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/shared/arkpedia/stage-mode-rules.js';
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
@@ -43,17 +44,18 @@ import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkp
 const app = document.querySelector("#app");
 const orientationGate = document.querySelector("#orientation-gate");
 let StandardBattle, prepareRegularOperatorRuntime, operatorRuntime, prepareRegularEnemyRuntime, enemyRuntime, prepareRegularDeviceRuntime, deviceRuntime, regularSummonCards, selectedRegularSummon,
-  summonPlacementError, deployRegularSummon, retreatRegularSummon;
+  summonPlacementError, BattleRun, parseRun;
 async function loadBattleRuntime() {
-  const [engine, summons, runtime, enemies, devices] = await Promise.all([
+  const [engine, summons, runtime, enemies, devices, replay] = await Promise.all([
     import('/sim/arkpedia.js'), import('/sim/content/arkpedia-summon-deck.js'),
-    import('/sim/content/arkpedia-operator-runtime.js'), import('/sim/content/arkpedia-enemy-runtime.js'), import('/sim/content/arkpedia-device-runtime.js'),
+    import('/sim/content/arkpedia-operator-runtime.js'), import('/sim/content/arkpedia-enemy-runtime.js'), import('/sim/content/arkpedia-device-runtime.js'), import('/sim/arkpedia-replay.js'),
   ]);
+  ({ BattleRun, parseRun } = replay);
   ({ StandardBattle } = engine);
   ({ prepareRegularOperatorRuntime } = runtime);
   ({ prepareRegularEnemyRuntime } = enemies);
   ({ prepareRegularDeviceRuntime } = devices);
-  ({ regularSummonCards, selectedRegularSummon, summonPlacementError, deployRegularSummon, retreatRegularSummon } = summons);
+  ({ regularSummonCards, selectedRegularSummon, summonPlacementError } = summons);
 }
 let renderer,
   battle,
@@ -78,6 +80,8 @@ let loading = false,
   landscapeRequired = false;
 let operatorTab = "skill";
 let copyFlow = null;
+// The battle on screen is `battleRun`'s: every command goes through `battleRun.give`, which records it for the replay.
+let battleRun = null, replayBar = null, seeking = null, earlierRun = null, replayNotice = null;
 let metrics, damagePanel;
 const query = new URLSearchParams(location.search);
 const operatorReview = document.documentElement.hasAttribute('data-operator-review');
@@ -450,7 +454,12 @@ function prep() {
   rosterOrdered = '';
   flow = stageFlow(app, { directory: missions, active: activeStage, href: stageHref, state: flowState, loadStage: previewStage, everything: !release,
     memberCount: () => hasFixedSquad ? TEXT.stageSquad : TEXT.count(chosen.size, operatorSlots) + (supportId ? ' ' + TEXT.withSupport : '') });
-  document.querySelector("#start").addEventListener("click", start);
+  document.querySelector("#start").addEventListener("click", () => start());
+  const replaySaved = document.createElement('button');
+  replaySaved.id = 'replay-saved'; replaySaved.className = 'flow-replay'; replaySaved.textContent = REPLAY.saved;
+  replaySaved.onclick = () => { const saved = savedRun(); if (saved) void start(saved); };
+  (document.querySelector('.squad-actions') ?? document.querySelector('.squad-heading')).append(replaySaved);
+  replaySaved.hidden = !savedRun();
   if (data.stage.mode) {
     const defaults = stageModeDefaults(data.stage), controls = document.createElement('fieldset');
     controls.id = 'mode-rules';
@@ -734,7 +743,28 @@ async function loadRenderer() {
 function needsRotation() {
   return requiresLandscape({ width: window.innerWidth, height: window.innerHeight });
 }
-async function start() {
+// The last run of a stage stays in this browser, with the squad it was played with. Contracts and optional conditions
+// change the stage, so each choice has its own.
+const RUN_KEY = 'arkpedia.simulator.run';
+const runStage = () => [activeStage.id, data.stage.contractsChosen?.ids ?? [], data.stage.strategicChosen ?? []];
+function savedRun() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RUN_KEY));
+    return JSON.stringify(saved?.stage) === JSON.stringify(runStage()) && saved.selection?.operators?.every(build => data.operators[build.id]) ? saved : null;
+  } catch { return null; }
+}
+/** Keeps the run on screen for later; one without a command, or one still being replayed, is not worth it. */
+function keepRun() {
+  if (!battleRun?.log.length || battleRun.following) return;
+  const run = battleRun.record();
+  // A replay left without doing anything new is only the beginning of the run it came from, which is worth more.
+  if (earlierRun?.seed === run.seed && run.end <= earlierRun.end && run.log.every((entry, i) => JSON.stringify(entry) === JSON.stringify(earlierRun.log[i]))) return;
+  earlierRun = { ...run, result: runResult() };
+  try { localStorage.setItem(RUN_KEY, JSON.stringify({ stage: runStage(), selection, run: earlierRun })); } catch { /* It can still be replayed in this visit. */ }
+}
+const runResult = () => [battle.killed, battle.leakedCount, battle.life];
+/** Enters the battle; `saved` is an earlier run to play again. */
+async function start(saved = null) {
   if (loading) return;
   if (needsRotation()) {
     app.inert = true;
@@ -753,20 +783,23 @@ async function start() {
   status.textContent = "Preparing battlefield…";
   try {
     const [StageRenderer] = await Promise.all([loadRenderer(), loadBattleRuntime()]);
-    selection = {
+    selection = saved ? saved.selection : {
       operators: [...chosen].map((id) => builds[id]),
       support: supportId
         ? { id: supportId, skillId: supportSkills[supportId] }
         : null,
     };
-    if (data.stage.mode) selection.modeRules = validateStageModeRules(data.stage, Object.fromEntries(
+    if (data.stage.mode && !saved) selection.modeRules = validateStageModeRules(data.stage, Object.fromEntries(
       [...document.querySelectorAll('[data-mode-rule]')].map(input => [input.dataset.modeRule, input.value === '' ? NaN : Number(input.value)])));
     const battleIds = await operatorLibrary.prepareBattle(selection);
     const [operators, enemies, devices] = await Promise.all([prepareRegularOperatorRuntime(battleIds), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
     operatorRuntime = operators; enemyRuntime = enemies.runtime; deviceRuntime = devices;
     data.enemies = enemies.records;
-    battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
-    metrics = createBattleMetrics(battle);
+    const follow = saved && parseRun(saved.run);
+    if (saved && !follow) throw Error(REPLAY.unreadable);
+    earlierRun = follow && { ...follow, result: saved.run.result };
+    openRun({ seed: follow?.seed ?? Date.now(), follow: earlierRun });
+    seeking = replayNotice = null;
     selected = null;
     selectedToken = null;
     pending = null;
@@ -779,8 +812,8 @@ async function start() {
     workspace.innerHTML = `<div class="battle-content"><div class="board battle-board" id="battle-board">
       <header class="battle-header">
         <button id="settings" aria-label="Battle settings" aria-expanded="false" aria-controls="battle-settings">⚙</button>
-        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="exit">Back to squad</button></div>
-        <div class="battle-controls"><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
+        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="replay-earlier" hidden>${REPLAY.earlier}</button><button id="exit">Back to squad</button></div>
+        <div class="battle-controls"><button id="replay" aria-label="${REPLAY.open}" title="${REPLAY.open}"><span aria-hidden="true">↺</span></button><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
       </header>
       ${battleReadouts()}<span class="simulation-label">${escape(data.stage.code)} · <span id="battle-time" aria-label="Battle time"></span><span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
       <aside class="command" id="command" aria-label="Selected operator" hidden></aside>
@@ -916,6 +949,20 @@ async function start() {
       speed = speed === 1 ? 2 : 1;
       drawHud();
     };
+    replayBar = createReplayBar({ names: id => data.operators[id]?.name, dt: battle.dt, seek: seekTo,
+      play: () => { if (!seeking && !battle.finished) { paused = true; leaveReplay(); drawHud(); workspace.querySelector('#pause').focus(); } },
+      close: () => { if (!seeking) seekTo(battleRun.follow.end, false, true); } });
+    workspace.querySelector('.deployment-wrap').prepend(replayBar.element);
+    workspace.querySelector('#replay').onclick = () => { if (replayBar.element.hidden) openReplay(); };
+    workspace.querySelector('#replay-earlier').onclick = () => {
+      closeBattleSettings();
+      cancelPlacement();
+      openRun({ seed: earlierRun.seed, follow: earlierRun });
+      showRebuilt();
+      replayBar.show(earlierRun);
+      drawHud();
+    };
+    if (battleRun.following) replayBar.show(battleRun.follow);
     workspace.querySelector("#restart").onclick = restart;
     workspace.querySelector("#exit").onclick = exit;
     workspace.querySelector("#shelf-left").onclick = () =>
@@ -953,7 +1000,7 @@ async function start() {
       landscapeRequired = false;
       workspace.remove(); workspace = null;
       app.hidden = false; app.inert = false;
-      battle = null; metrics?.dispose(); metrics = null; damagePanel = null;
+      battle = battleRun = replayBar = null; metrics?.dispose(); metrics = null; damagePanel = null;
     }
     status.textContent = "Could not start: " + error.message;
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -974,19 +1021,12 @@ async function requestBattleFullscreen(openedWorkspace, openedBattle) {
   syncOrientation(); renderer.resize(); drawHud();
 }
 function restart() {
-  workspace.querySelector("#deployment").innerHTML = "";
   damagePanel.close();
-  metrics.dispose();
-  battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
-  metrics = createBattleMetrics(battle);
-  battle.setViewport(landscapeRequired ? "preview" : viewport);
-  paused = true;
-  accumulator = 0;
   cancelPlacement();
-  inspectingDeployed = false;
-  battleError = "";
-  renderer.clear();
-  workspace.querySelector(".result")?.remove();
+  replayBar.hide();
+  keepRun();
+  openRun({ seed: Date.now() });
+  showRebuilt();
   workspace.querySelector("#battle-settings").hidden = true;
   workspace.querySelector("#settings").setAttribute('aria-expanded', 'false');
   drawHud();
@@ -996,6 +1036,8 @@ async function exit() {
   cancelAnimationFrame(animationFrame);
   paused = true;
   metrics?.dispose();
+  if (!battle.finished) keepRun();
+  seeking = null;
   battle?.setViewport("preview");
   viewport = "preview";
   if (document.fullscreenElement)
@@ -1011,7 +1053,7 @@ async function exit() {
   metrics = null;
   damagePanel = null;
   landscapeRequired = false;
-  battle = null;
+  battle = battleRun = replayBar = null;
   selected = null;
   selectedToken = null;
   pending = null;
@@ -1019,12 +1061,105 @@ async function exit() {
   prep();
   document.querySelector("#start").focus();
 }
+/** Puts a new battle on screen, following a recorded run when there is one. */
+function openRun(options) {
+  metrics?.dispose();
+  battleRun = new BattleRun(seed => new StandardBattle(data, selection, { nativeCombat: true, seed, operatorRuntime, enemyRuntime, deviceRuntime }), options);
+  battle = battleRun.battle;
+  metrics = createBattleMetrics(battle);
+}
+/** Clears what was drawn of the battle that a new one replaces, which waits for the player. */
+function showRebuilt(underWay) {
+  battle.setViewport(landscapeRequired ? "preview" : viewport);
+  seeking = null;
+  paused = true;
+  accumulator = 0;
+  selected = selectedToken = pending = null;
+  inspectingDeployed = false;
+  battleError = "";
+  workspace.querySelector("#deployment").innerHTML = "";
+  workspace.querySelector(".result")?.remove();
+  renderer.clear(underWay);
+}
+/** Opens the timeline of the run so far, paused where it stands. */
+function openReplay() {
+  if (landscapeRequired || seeking) return;
+  cancelPlacement();
+  if (!battle.finished) keepRun();
+  replayBar.show(battleRun.review());
+  battleRun.follow.result = runResult();
+  paused = true;
+  workspace.querySelector('.result')?.remove();
+  drawHud();
+}
+/** Skips to a moment of the replayed run. Going back plays it again from the start, without drawing it. */
+function seekTo(target, play = !paused, close = false) {
+  if (!battleRun.following) return;
+  cancelPlacement();
+  let zones = seeking?.zones ?? renderer.zones;
+  if (target < battleRun.tick) {
+    openRun({ seed: battleRun.seed, follow: battleRun.follow });
+    battle.setViewport(landscapeRequired ? 'preview' : viewport);
+    zones = [];
+  }
+  paused = true;
+  seeking = { target, play: play || seeking?.play, close, zones: [...zones ?? []] };
+}
+/** A slice of a skip: the ticks that fit in a frame. */
+function continueSeek() {
+  const until = performance.now() + 12, { target, play, close, zones } = seeking;
+  const there = () => !battleRun.following || battleRun.tick >= target || battle.finished || battleRun.atEnd;
+  while (!there() && performance.now() < until) {
+    battleRun.step();
+    // Only an area on the ground outlives its moment; the picture shows everything else as the battle stands.
+    for (const event of battle.drainEvents()) { const zone = renderer.zoneOf(event, battle.time); if (zone) zones.push(zone); }
+  }
+  if (!there()) return replayBar.update(battleRun.tick, target);
+  battleRun.catchUp();
+  const broken = battleRun.broken;
+  showRebuilt({ standing: true, zones: zones.filter(zone => zone.end > battle.time) });
+  paused = !play || !!broken;
+  followReplay();
+  if (close && battleRun.following) leaveReplay('');
+  drawHud();
+}
+/** Notices that the replay has come to its end, or could not go on. */
+function followReplay() {
+  if (replayBar.element.hidden) return;
+  if (battleRun.broken) {
+    const { tick, command, reason } = battleRun.broken;
+    battleRun.broken = null;
+    paused = true;
+    leaveReplay(REPLAY.broken(clock(tick * battle.dt), replayBar.what([tick, 0, command]), reason));
+  } else if (!battleRun.following) leaveReplay();
+  else if (battleRun.atEnd) {
+    paused = true;
+    const { result } = battleRun.follow;
+    if (result && String(result) !== String(runResult())) battleError = REPLAY.changed;
+    else if (!battle.finished) battleError = REPLAY.ended;
+  }
+}
+/** The player continues from what is on screen. The longer run it came from can still be opened again. */
+function leaveReplay(message = REPLAY.from(clock(battle.time))) {
+  battleRun.takeOver();
+  replayBar.hide();
+  // A replay can stop while Muelsyse's copy is being chosen: the player makes that choice.
+  const copying = regularSummonCards(battle).find(card => flowingShapeDeck(card)?.copying && card.unit);
+  if (copying && !copyFlow) {
+    copyFlow = FlowingShapeCopyInteraction.resume(selectedRegularSummon(battle, copying.key), copyCommands(summonUnitId(copying.unit)));
+    selected = summonUnitId(copying.unit);
+  }
+  battleError = message;
+  replayNotice = { message, until: battle.time + 6 };
+}
+const copyCommands = id => command => battleRun.give({ ...command, id });
 // During play, run accepted inputs at the controller's operation phase.
 function submitBattleInput(operation) {
+  if (seeking) return;
   const current = battle;
   const run = () => {
     if (battle !== current || current.finished) return;
-    try { operation(current); }
+    try { operation(battleRun); }
     catch (error) { battleError = error.message; }
     drawHud();
   };
@@ -1032,7 +1167,7 @@ function submitBattleInput(operation) {
   if (paused) current.drainPlayerOperations();
 }
 function pick(row, col) {
-  if (!battle || battle.finished || landscapeRequired) return;
+  if (!battle || battle.finished || landscapeRequired || seeking) return;
   if (copyFlow?.active) return;
   if (selectedToken) {
     const card = battle.stage.raw.tokens.find(t => t.unitId === selectedToken);
@@ -1043,8 +1178,8 @@ function pick(row, col) {
       drawHud(); return;
     }
     const token = selectedToken;
-    submitBattleInput(current => {
-      current.deployToken(token, row, col);
+    submitBattleInput(run => {
+      run.give({ do: 'supply', id: token, row, col });
       if (selectedToken === token) { selected = null; selectedToken = null; pending = null; }
       battleError = '';
     });
@@ -1067,7 +1202,7 @@ function pick(row, col) {
     const error = placementError(selected, row, col);
     if (error) battleError = error;
     else try {
-      deployRegularSummon(battle, selected, row, col);
+      battleRun.give({ do: 'summon', id: selected, row, col });
       selected = null;
     } catch (e) { battleError = e.message; }
     pending = null;
@@ -1093,7 +1228,7 @@ function pick(row, col) {
     if (error) battleError = error;
     else if (entry.kind === 'summon' && !entry.config.chooseFacing) {
       try {
-        deployRegularSummon(battle, selected, row, col);
+        battleRun.give({ do: 'summon', id: selected, row, col });
         selected = null;
       }
       catch (e) { battleError = e.message; }
@@ -1218,6 +1353,14 @@ function drawHud() {
     cancelPlacement();
     if (selectedEntry(old)?.unit) selected = old;
   }
+  // A command of the player's ends the replay it was given in.
+  if (!seeking && !replayBar.element.hidden && !battleRun.following && !battleRun.broken) { const chosen = selected; leaveReplay(); selected = chosen; }
+  if (replayNotice && battle.time > replayNotice.until) { if (battleError === replayNotice.message) battleError = ''; replayNotice = null; }
+  replayBar.update(battleRun.tick);
+  workspace.querySelector('#replay').disabled = !battleRun.log.length || !replayBar.element.hidden;
+  workspace.querySelector('#replay-earlier').hidden = !earlierRun;
+  workspace.querySelector('.replay-play').disabled = battle.finished;
+  workspace.classList.toggle('replaying', !replayBar.element.hidden);
   const reading = battleHud(battle, paused);
   const objectiveClock = workspace.querySelector('#objective-clock');
   objectiveClock.hidden = reading.deadline == null;
@@ -1517,17 +1660,10 @@ function drawHud() {
       command.dataset.selection = selected; delete command.dataset.alive;
       command.querySelector('.inspector-close').onclick = () => { cancelPlacement(); drawHud(); };
       command.querySelector('#device-activate').onclick = () => {
+        if (seeking) return;
         try {
-          if (selectedEntry()?.kind === 'stage-supply') battle.retreatStageToken(selected);
-          else if (selectedEntry()?.spec.kind === 'flow-generator') battle.stageFlowGenerators.retreat(selected);
-          else if (selectedEntry()?.spec.kind === 'loader') battle.stageBombLoaders.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'core-amplifier') battle.stageRevenant.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'weakening-node') battle.stageWeakeningNodes.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'hidden-tunnel') battle.stageMainline16.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'firewall') battle.stageMainline17.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'sword-bearer') battle.stageSwordBearer.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'cart-launchpoint') battle.stageCarts.activate(selected);
-          else battle.manualStageDevices.activate(selected);
+          const { kind, spec } = selectedEntry();
+          battleRun.give(kind === 'stage-supply' ? { do: 'retreatSupply', id: selected } : { do: 'device', id: selected, kind: spec.kind });
           selected = null;
           pending = null;
           battleError = '';
@@ -1604,32 +1740,32 @@ function drawHud() {
       field.innerHTML = unit ? `<svg class="field-frame" aria-hidden="true" viewBox="-100 -100 200 200"><path d="M0 -95L95 0L0 95L-95 0Z"/></svg><button id="retreat" aria-label="Retreat ${escape(b.name)}" title="${unit.s.flags.noRetreat ? 'Cannot retreat' : 'Retreat'}"${unit.s.flags.noRetreat ? ' disabled' : ''}><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="19" cy="5" r="3"/><path d="M7 12l6-3 5 3 5 3h6M18 12l-5 7 7 3 3 7M13 19l-5 9M4 5h7M4 5l3-3M4 5l3 3"/></svg></button>${!skillUnit.skill.noSkill && skillUnit.skill.kind !== "passive" ? `<button id="skill" aria-label="Activate skill"><img src="${skillIcon(b.kind === 'operator' ? b.build : battle.bench[b.ownerId].build)}" alt=""><span class="field-sp"></span></button>` : ''}${unit.mem?.regularSecondaryAction ? `<button id="secondary" aria-label="${escape(unit.mem.regularSecondaryAction.label)}"><span class="secondary-label">${escape(unit.mem.regularSecondaryAction.label)}</span><span class="field-sp"></span></button>` : ''}` : '';
       field.querySelector('#retreat')?.addEventListener('click', () => {
         const id = selected, life = unit.deploySeq;
-        submitBattleInput(current => {
+        submitBattleInput(run => {
           if (!unit.alive || unit.deploySeq !== life) return;
-          if (b.kind === 'token') retreatRegularSummon(current, id);
-          else current.retreatOperator(id);
+          run.give({ do: b.kind === 'token' ? 'retreatSummon' : 'retreat', id });
           if (selected === id) { copyFlow?.cancel(); copyFlow = null; selected = pending = null; }
           battleError = '';
         });
       });
       field.querySelector('#secondary')?.addEventListener('click', () => {
         const id = selected, life = unit.deploySeq;
-        submitBattleInput(current => {
-          if (unit.alive && unit.deploySeq === life && current.secondaryActionOperator(id) && selected === id) {
+        submitBattleInput(run => {
+          if (unit.alive && unit.deploySeq === life && run.give({ do: 'secondary', id }) && selected === id) {
             selected = pending = null; battleError = '';
           }
         });
       });
       field.querySelector('#skill')?.addEventListener('click', () => {
         if (flowingShapeDeck(b) && skillUnit === unit) {
+          if (seeking) return;
           if (copyFlow?.active) cancelPlacement();
-          else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
+          else { copyFlow = FlowingShapeCopyInteraction.open(b, copyCommands(summonUnitId(unit))); pending = null; }
           drawHud(); return;
         }
         const id = selected, life = skillUnit.deploySeq;
         const target = skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId;
-        submitBattleInput(current => {
-          if (skillUnit.alive && skillUnit.deploySeq === life && current.activateOperator(target) && selected === id) {
+        submitBattleInput(run => {
+          if (skillUnit.alive && skillUnit.deploySeq === life && run.give({ do: 'skill', id: target }) && selected === id) {
             if (!operatorReview) selected = null;
             pending = null;
             battleError = '';
@@ -1699,8 +1835,10 @@ function drawHud() {
       : selected && !unit ? 'Choose a highlighted tile.'
       : paused && battle.time === 0 ? 'Choose an operator or press Play to start.'
       : '');
-  if (battle.finished && !workspace.querySelector(".result")) {
-    paused = true;
+  if (battle.finished) paused = true;
+  // Looking back at a finished battle, the result waits until the replay is closed.
+  if (battle.finished && replayBar.element.hidden && !workspace.querySelector(".result")) {
+    keepRun();
     const result = document.createElement("div");
     result.className = "result";
     result.innerHTML = `<div class="panel"><p class="eyebrow">Operation ${battle.reason === "cleared" ? "complete" : "ended"}</p><h2>${battle.reason === "cleared" ? "Stage cleared" : battle.reason === "defeated" ? "Defence breached" : battle.reason === "deadline" ? "Time expired" : "Simulation stopped"}</h2><p class="help">${battle.killed} enemies defeated · ${battle.leakedCount} escaped${battle.reason === "deadline" ? ` · ${Math.max(0, battle.total - battle.killed - battle.leakedCount)} remaining` : ""}</p><button class="primary" id="again">Try again</button><button id="back">Back to squad</button></div>`;
@@ -1727,6 +1865,11 @@ function drawHud() {
     }
     result.querySelector("#again").onclick = restart;
     result.querySelector("#back").onclick = exit;
+    const again = document.createElement('button');
+    again.id = 'replay-result'; again.textContent = REPLAY.result;
+    again.disabled = !battleRun.log.length;
+    again.onclick = () => { openReplay(); seekTo(0, true); };
+    result.querySelector('.panel').append(again);
     const damage = document.createElement('button');
     damage.textContent = 'View damage';
     damage.setAttribute('aria-expanded', 'false');
@@ -1774,17 +1917,12 @@ function showDragGhost(x, y) {
 function confirmFacing(dir) {
   if (!pending || landscapeRequired) return;
   const placement = pending, id = selected, flow = copyFlow, summon = selectedEntry()?.kind === 'summon';
-  submitBattleInput(current => {
+  submitBattleInput(run => {
     if (placement.kind === 'copy') {
       if (!flow?.confirm(dir)) throw Error('Copy selection was interrupted.');
       if (copyFlow === flow) copyFlow = null;
-    } else if (placement.kind === 'stage-supply') {
-      current.deployToken(placement.tokenId, placement.row, placement.col, dir);
-    } else if (summon) {
-      deployRegularSummon(current, id, placement.row, placement.col, dir);
-    } else {
-      current.deployOperator(id, placement.row, placement.col, dir);
-    }
+    } else run.give({ do: placement.kind === 'stage-supply' ? 'supply' : summon ? 'summon' : 'deploy',
+      id: placement.kind === 'stage-supply' ? placement.tokenId : id, row: placement.row, col: placement.col, dir });
     if (pending === placement) { selected = null; selectedToken = null; pending = null; }
     battleError = '';
   });
@@ -1972,14 +2110,22 @@ function tick(now) {
   last = now;
   let dt = 0,
     events = [];
+  // A skip keeps the picture it started from until it is there.
+  if (seeking) {
+    continueSeek();
+    animationFrame = requestAnimationFrame(tick);
+    return;
+  }
   if (battle && !paused && !landscapeRequired && !battle.finished) {
     const rate = effectiveBattleSpeed({ baseSpeed: speed, paused: false, focused: isFocusActive() });
     accumulator += real * rate;
     while (accumulator >= battle.dt && !battle.finished) {
-      battle.step();
+      battleRun.step();
       accumulator -= battle.dt;
       dt += battle.dt;
+      if (battleRun.atEnd) break;
     }
+    if (dt > 0) followReplay();
     if (dt > 0 && inspectingDeployed && selected) {
       const b = selectedEntry();
       if (!b?.unit?.alive || b.state === 'spent') {

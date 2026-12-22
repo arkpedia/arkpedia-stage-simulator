@@ -48,6 +48,13 @@ const models = createAssets({
     return asset.spineData;
   },
 });
+/** A lasting area: drawn on the ground for its whole life (`dur` / `duration` battle seconds). Null for other events. */
+export function lastingZone(ev, time) {
+  if (ev[0] !== "fx" || ev[1] !== "zone") return null;
+  const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
+  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life,
+    color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default } : null;
+}
 export class StageRenderer {
   constructor(host, data, onPick, {nativeEffects = null} = {}) {
     this.host = host;
@@ -623,7 +630,10 @@ export class StageRenderer {
     spine.alpha = 0.7;
     spine.zIndex = 2000;
   }
-  clear() {
+  zoneOf = lastingZone;
+  /** `standing`: the next battle drawn is one already under way, whose units have made their entrance. */
+  clear({ standing = false, zones = [] } = {}) {
+    this.standing = standing;
     this.currentBattle = null;
     this.highlight();
     this.preview?.actor.destroy();
@@ -634,7 +644,7 @@ export class StageRenderer {
     }
     this.views.clear();
     this.blasts = [];
-    this.zones = [];
+    this.zones = zones;
     this.deviceMarkers = [];
     for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
     this.deviceViews?.clear();
@@ -696,7 +706,7 @@ export class StageRenderer {
             : new FallbackActor(u, { modelled: !!deviceShape(u.defId), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
           const hp = new P.Graphics();
           this.pixi.stage.addChild(actor.spine, hp);
-          if (!sameLife) actor.deploy();
+          if (!sameLife && !this.standing) actor.deploy();
           view = { actor, hp, key, unit:u, life:u.deploySeq };
           this.views.set(u.id, view);
         }
@@ -705,6 +715,8 @@ export class StageRenderer {
         view.actor.setSide?.(gramophone?.control ?? u.side);
         const capture = battle.capturableStageDevices?.entries.get(u.mem?.stageDeviceId);
         if (capture) view.actor.spine.alpha = capture.state === 'rebooting' ? .45 : 1;
+        // A unit that cannot be aimed at for its stealth is see-through, as in the game.
+        else if (!view.actor.device) view.actor.spine.alpha = u.s.flags.stealth || u.s.flags.camou ? .55 : 1;
         // An owner may take its unit off the field visually without ending its life (Ch'en the Dawnstreak S2).
         view.actor.spine.visible = view.hp.visible = !u.mem?.regularHidden;
         if(u.mem?.stageSurfaceOnly)view.hp.visible=false;
@@ -866,12 +878,8 @@ export class StageRenderer {
         // off): without it the damage lands with nothing on the board to explain it.
         if (ev[0] === "fx" && ev[1] === "explode")
           (this.blasts ??= []).push({ x: ev[2], y: ev[3], r: ev[4]?.r ?? 1, color: BLAST_COLORS[ev[4]?.kind] ?? BLAST_COLORS.default, age: 0 });
-        // A lasting area: drawn on the ground for its whole life (`dur` / `duration` battle seconds).
-        if (ev[0] === "fx" && ev[1] === "zone") {
-          const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
-          if (life > 0 && r > 0) (this.zones ??= []).push({ x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: battle.time, end: battle.time + life,
-            color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default });
-        }
+        const zone = lastingZone(ev, battle.time);
+        if (zone) (this.zones ??= []).push(zone);
         if (ev[0] !== "atk") continue;
         const v = this.views.get(ev[1]);
         const u = battle.units.find((u) => u.id === ev[1]);
@@ -1033,6 +1041,7 @@ export class StageRenderer {
     for(const pass of nativePasses)if(pass.updateAfterActors===true)pass.update(battle);
     if (this.syncDevices(battle)) this.boardDirty = true;
     this.battleEffects.update(battle, dt, events, realDt);
+    if (battle) this.standing = false;
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
     // The underlying map and camera are static. Gate animation uses the battle
     // clock; unit animation, selection and placement live on the Pixi canvas.
