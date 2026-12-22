@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isChinese } from '../../shared/arkpedia/operator-text.js';
 import { skillDescriptionText } from '../../shared/arkpedia/battle-ui.js';
+import { createStageLibraryLoader } from '../../shared/arkpedia/stage-library.js';
 import { writeJSONAtomic } from './write-json.mjs';
 
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
@@ -60,6 +61,10 @@ export function operatorText(record, site, strings = {}) {
   return { text: { skills, phrases }, missing };
 }
 
+/** The site lists modules without potential bonuses; 16-13's Mantra has one. */
+const MODULE_LINES = { 场上敌人触发: 'Enemies on the field that trigger Paralysis immediately take Elemental damage equal to 170% (+10%) of Mantra’s ATK, and Paralysis has an 18% (+3%) chance not to consume a stack when triggered' };
+/** Enemies that exist in one stage only and are in no English table. */
+const ENEMY_NAMES = { enemy_1000_gopro_x: 'Hound (Weak)', enemy_1424_lrboom_3: 'Small Caustic Originium Slug' };
 /** Summon skills that are not on the Global server yet, in Arkpedia's own wording. */
 const SUMMON_SKILLS = {
   sktok_mcgraf_1: [{ name: 'Structural Principle', description: '' }],
@@ -96,8 +101,31 @@ export async function buildOperatorText(root, data, game = null) {
     if (Object.keys(skills).length) operators[id] = { skills, phrases: {} };
     if (left.length) missing[`${record.name} (${id})`] = left;
   }
+  // Enemy names: Global's enemy table, by the enemy's own id or by another enemy of the same original name.
+  const enemyTable = await read(join(source, 'simulator/raw/enemy_database.json')), names = {}, enemies = {};
+  const officialName = id => { const name = enemyTable[id]?.[0].enemyData.name.m_value; return name && !isChinese(name) ? name : null; };
+  const library = await read(join(root, 'data/arkpedia-library.json')), loader = createStageLibraryLoader(async url => new Response(await readFile(join(root, String(url)))));
+  for (const entry of library.stages.filter(stage => stage.mode === 'main' && stage.availability === 'available'))
+  {
+    const stage = await loader.load(entry);
+    for (const [id, enemy] of Object.entries(stage.enemies ?? {})) if (isChinese(enemy.name)) (names[enemy.name] ??= new Set()).add(id);
+    // A stage's own operator may wear a module, whose trait and talent then replace the operator's.
+    for (const { build, module } of stage.waveProgram?.predefined?.entries ?? []) if (module && isChinese(module.name)) {
+      const stages = site.get(build.id)?.modules.find(own => own.moduleId === module.id)?.stages ?? [], top = stages[module.stage - 1];
+      const { phrases } = operators[build.id] ??= { skills: {}, phrases: {} };
+      for (const [original, text] of [[module.trait, stages[0]?.effectText], [module.talent?.name, top?.effectLabel.replace(/ improved$/, '')], [module.talent?.description, top?.effectText]]) {
+        if (!isChinese(original)) continue;
+        const line = [text, MODULE_LINES[original.slice(0, 6)]].find(line => line && !isChinese(line) && sameNumbers({ description: original }, line));
+        if (line) phrases[original] = line; else missing[`${module.name} (${entry.id})`] = [original.slice(0, 60)];
+      }
+    }
+  }
+  for (const [name, ids] of Object.entries(names)) for (const id of ids) {
+    const english = officialName(id) ?? officialName(id.replace(/_a$/, '')) ?? [...ids].map(officialName).find(Boolean) ?? ENEMY_NAMES[id];
+    if (english) enemies[id] = english; else missing[`${name} (${id})`] = ['name'];
+  }
   const commit = execFileSync('git', ['-C', data, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  return { file: { schemaVersion: 1, source: { repository: 'arkpedia/arkpedia-data', commit }, operators }, missing };
+  return { file: { schemaVersion: 1, source: { repository: 'arkpedia/arkpedia-data', commit }, operators, enemies }, missing };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -105,7 +133,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!process.argv.includes('--data') || !process.argv.includes('--game')) throw Error('Pass --data <arkpedia-data checkout> and --game <English gamedata/excel folder>');
   const { file, missing } = await buildOperatorText(root, resolve(value('--data')), resolve(value('--game'))), path = join(root, 'data/arkpedia-operator-text.json');
   if (process.argv.includes('--check')) {
-    if (JSON.stringify((await read(path)).operators) !== JSON.stringify(file.operators)) throw Error('Operator text is stale; run npm run content:operator-text');
+    const saved = await read(path);
+    if (JSON.stringify([saved.operators, saved.enemies]) !== JSON.stringify([file.operators, file.enemies])) throw Error('Operator text is stale; run npm run content:operator-text');
   } else await writeJSONAtomic(path, file, { space: 0 });
   console.log(JSON.stringify({ operators: Object.keys(file.operators).length, bytes: JSON.stringify(file).length, missing }, null, 1));
 }

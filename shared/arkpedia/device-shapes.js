@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Simple solid shapes for stage devices that have no model in the client's device files (the game builds a turret, an
 // altar or a pillar into the stage's scenery). They are the simulator's own drawings: they show what stands on a tile
-// and which way it faces. public/arkpedia/device-models.js builds them on the board.
+// and which way it faces. A few enemies are such objects too: bombs, flames, a storm. public/arkpedia/device-models.js builds them on the board.
 //
 // A part is [shape, size, position, options]: x is forward (the way the device faces), y is to its left, z is up, one
 // tile is 1. Shapes: box [x, y, z], cylinder [top radius, bottom radius, height, sides], gem [radius, height].
@@ -30,6 +30,11 @@ const SHAPES = {
   facility: [base(DARK, .42, .1), ['cylinder', [.2, .28, .6, 10], [-.08, 0, .38], { color: 0x6d7466 }], ['cylinder', [.09, .09, .8, 8], [.22, .14, .46], { color: STEEL }], ['gem', [.1, .2], [-.08, 0, .76], { color: 0x9bd538, glow: true }]],
   node: [base(DARK, .38, .08), ['cylinder', [.05, .3, .26, 6], [0, 0, .2], { color: 0x54486b }], ['gem', [.17, .46], [0, 0, .56], { color: 0xb36bff, glow: true }]],
   cannon: [base(DARK, .42, .14), box([.42, .5, .26], [-.06, 0, .27], 0x6a4d4d), ['cylinder', [.09, .13, .74, 10], [.24, 0, .42], { color: STEEL, forward: true, tilt: .3 }], ['gem', [.09, .18], [-.12, 0, .5], { color: RED, glow: true }]],
+  bomb: [base(DARK, .34, .08), ['cylinder', [.2, .24, .4, 10], [0, 0, .28], { color: RED }], ['cylinder', [.25, .25, .07, 10], [0, 0, .28], { color: BRASS }], ['gem', [.11, .26], [0, 0, .58], { color: 0xffc45a, glow: true }]],
+  flame: [['cylinder', [.3, .36, .06, 10], [0, 0, .03], { color: 0x3a2420 }], ['gem', [.26, .9], [0, 0, .5], { color: 0xff7a2e, glow: true }], ['gem', [.15, .56], [.2, .14, .32], { color: 0xffb547, glow: true }], ['gem', [.14, .5], [-.2, -.12, .3], { color: 0xffb547, glow: true }], ['gem', [.12, .42], [.06, -.24, .26], { color: 0xffd98a, glow: true }]],
+  storm: [['cylinder', [.42, .3, .05, 14], [0, 0, .03], { color: 0x4a3526 }], ...[[.26, .06, .3], [-.1, .26, .46], [-.24, -.12, .62], [.1, -.24, .78], [.12, .14, .92], [-.06, -.02, 1.08]].map(([x, y, z]) => ['gem', [.11, .24], [x, y, z], { color: ORE, glow: true }])],
+  cocoon: [base(DARK, .38, .08), ['gem', [.32, 1], [0, 0, .54], { color: 0xd9d2e6 }], ['cylinder', [.33, .33, .05, 10], [0, 0, .54], { color: 0x7d6a9c }], ['gem', [.09, .2], [0, 0, 1.08], { color: 0xb36bff, glow: true }]],
+  leak: [['cylinder', [.4, .46, .08, 12], [0, 0, .04], { color: STONE }], ['cylinder', [.3, .3, .02, 12], [0, 0, .09], { color: 0x160d1f }], ['gem', [.15, .56], [0, 0, .36], { color: 0xb36bff, glow: true }], ['gem', [.09, .32], [.18, .1, .24], { color: 0xb36bff, glow: true }], ['gem', [.08, .28], [-.16, -.12, .22], { color: 0xb36bff, glow: true }]],
 };
 const OF_DEVICE = {
   trap_007_ballis: 'ballista', trap_011_ore: 'altar', trap_023_ore_friend: 'altar', trap_010_frosts: 'crystal', trap_022_frosts_friend: 'crystal', trap_002_emp: 'coil', trap_005_sensor: 'sensor',
@@ -37,6 +42,9 @@ const OF_DEVICE = {
   trap_125_bonore: 'bloodAltar', trap_127_bldore: 'bloodAltar', trap_161_lrcage: 'bloodAltar', trap_126_outset: 'bombs', trap_270_spawnp: 'tunnel', trap_271_fowstn: 'facility',
   trap_227_mpweak: 'node', trap_233_mpmage: 'node', trap_234_mpmageb: 'node', trap_159_lrcore: 'node', trap_021_flame: 'node',
   trap_229_mpcata: 'machine', trap_230_mpcatab: 'machine', trap_160_lrlgun: 'cannon', trap_164_lrsiege: 'cannon',
+  // Enemies the client draws as an effect or an object, without a body.
+  enemy_1370_bmbcar2: 'bomb', enemy_1177_dufrbl: 'flame', enemy_1177_dufrbl_2: 'flame', enemy_1553_lrdead_2: 'flame', enemy_1420_lrmm: 'storm',
+  enemy_1432_lrccon: 'cocoon', enemy_1432_lrccon_2: 'cocoon', enemy_10082_mpweak: 'node', enemy_10211_murad: 'leak',
 };
 /** The device's own id in any of the forms a stage or a unit uses (`device:trap_…`, `trap_…#2`). */
 export const deviceKey = id => String(id ?? '').replace(/^device:/, '').replace(/#\d+$/, '');

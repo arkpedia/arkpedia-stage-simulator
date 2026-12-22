@@ -800,6 +800,7 @@ async function start() {
       damagePanel.update(metrics.read());
     };
     renderer = new StageRenderer(board, data, pick);
+    renderer.enemyName = operatorText.enemyName;
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
     const loadingRenderer = renderer;
     const modelsReady = operatorLibrary.ensureModels(battleIds).then(() => {

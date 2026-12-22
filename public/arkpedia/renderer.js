@@ -83,9 +83,6 @@ export class StageRenderer {
     this.controls.className = "tile-controls";
     this.controls.inert = true;
     host.append(this.controls);
-    this.candleStatus = document.createElement('div');
-    this.candleStatus.className = 'stage-art-status heart-candle-status';
-    host.append(this.candleStatus);
     // The Londinium artillery is a BossHudTrap: a boss-style bar (name, SP slider) at the top of the field.
     this.artilleryHud = document.createElement('div');
     this.artilleryHud.className = 'artillery-hud';
@@ -553,8 +550,8 @@ export class StageRenderer {
     }
     for (const [id, view] of this.views) {
       const u = view.unit;
-      if (!u.alive || !(view.actor instanceof FallbackActor) || !view.actor.device || u.mem?.regularHidden) continue;
-      devices.push({ id, key: u.defId, x: u.x, y: u.y, dir: u.dir, charge: deviceCharge(battle, u), dim: view.actor.spine.alpha < 1 });
+      if (!u.alive || !(view.actor instanceof FallbackActor) || !view.actor.modelled || u.mem?.regularHidden) continue;
+      devices.push({ id, key: u.defId, x: u.x, y: u.y, dir: u.side === 'enemy' && !view.actor.device ? 'LEFT' : u.dir, charge: deviceCharge(battle, u), dim: view.actor.spine.alpha < 1 });
     }
     for (const device of devices) device.z = this.heightAt(Math.round(device.y), Math.round(device.x));
     return this.deviceModels.sync(devices);
@@ -660,12 +657,6 @@ export class StageRenderer {
     this.drawPreview();
     this.onLayout?.();
     const operatorLabels = new Map();
-    this.candleStatus.textContent = [
-      battle?.enemies.some(e => e.alive && e.mem?.entelechiaHost) ? 'Heart Candle artwork: temporary marker' : '',
-      battle?.projectiles.list.some(p => p.data?.enemyTileTrigger) ? 'Enemy trap artwork: temporary markers' : '',
-      battle?.stageEpoch?.tiles.size ? 'Mark of Epoch artwork: temporary tile overlay' : '',
-      battle?.stageRevenant?.rows ? 'Beam artwork: temporary tile overlay' : '',
-    ].filter(Boolean).join(' · ');
     if (battle) {
       const live = new Set();
       for (const u of battle.units) {
@@ -702,7 +693,7 @@ export class StageRenderer {
             : loaded ? new BattleActor(loaded.skeleton, loaded.entry,
               skillIndex >= 0 ? skillIndex : null,
               { attackDrivenSkill: u.profile?.attackDrivenSkill === true })
-            : new FallbackActor(u, { modelled: !!deviceShape(u.defId) });
+            : new FallbackActor(u, { modelled: !!deviceShape(u.defId), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
           const hp = new P.Graphics();
           this.pixi.stage.addChild(actor.spine, hp);
           if (!sameLife) actor.deploy();

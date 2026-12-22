@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createOperatorText, isChinese, loadOperatorText } from '../shared/arkpedia/operator-text.js';
+import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { operatorText, sameNumbers } from '../tools/arkpedia/operator-text.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL(`../data/${path}`, import.meta.url)));
@@ -22,6 +23,19 @@ test('no operator or summon shows Chinese skill, trait or talent text', async ()
   }
   assert.deepEqual(chinese, [], 'run npm run content:operator-text');
   assert.ok(seen > 10000);
+});
+
+test('no story enemy and no operator a stage brings along keeps a Chinese name or text', async () => {
+  const { stages } = await read('arkpedia-library.json'), chinese = new Set();
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`../${String(url).replace(/^\//, '')}`, import.meta.url))));
+  for (const entry of stages.filter(stage => stage.mode === 'main' && stage.availability === 'available')) {
+    const stage = await loader.load(entry);
+    for (const [id, enemy] of Object.entries(stage.enemies ?? {})) if (isChinese(text.enemyName(id, enemy.name))) chinese.add(id);
+    for (const { build, module } of stage.waveProgram?.predefined?.entries ?? []) if (module)
+      for (const shown of [text.passage(build.id, { description: module.trait }), text.passage(build.id, module.talent ?? {})])
+        if (isChinese(shown.name) || isChinese(shown.description)) chinese.add(`${build.id} in ${entry.id}`);
+  }
+  assert.deepEqual([...chinese], [], 'run npm run content:operator-text');
 });
 
 test("Haruka's skills are named in English in the picker and at every rank", async () => {

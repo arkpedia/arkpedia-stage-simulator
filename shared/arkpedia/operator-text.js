@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// English skill, trait and talent text for operators whose records come from the Chinese server. It is only shown: the
+// English skill, trait and talent text for operators, and names for enemies, whose records come from the Chinese server. It is only shown: the
 // battle keeps reading the original records, so a wording change never touches a result. tools/arkpedia/operator-text.mjs
 // writes the file from Arkpedia's own operator records.
 import { SITE_BASE } from './site-paths.js';
@@ -10,6 +10,7 @@ export const isChinese = text => CHINESE.test(text ?? '');
 
 export function createOperatorText(file = null) {
   const operators = file?.schemaVersion === 1 ? file.operators ?? {} : {};
+  const enemies = file?.schemaVersion === 1 ? file.enemies ?? {} : {};
   const skill = (id, skillId) => operators[id]?.skills?.[skillId]; // an operator's id, or a summon's
   const phrase = (id, text) => operators[id]?.phrases?.[text] ?? text;
   return {
@@ -22,6 +23,7 @@ export function createOperatorText(file = null) {
     },
     /** A talent or trait as the reader sees it. */
     passage: (id, entry) => ({ ...entry, name: phrase(id, entry.name), description: phrase(id, entry.description) }),
+    enemyName: (id, original) => enemies[id] ?? original,
     has: id => id in operators,
   };
 }

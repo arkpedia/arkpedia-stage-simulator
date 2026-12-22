@@ -10,8 +10,8 @@ const DEVICE_ID = /^(device:)?trap_/;
 const COLORS = { neutral: [0xd1c58c, 0x655d3c], enemy: [0xd16a6a, 0x6e2d2d], ally: [0x63c7ef, 0x235c73] };
 
 export class FallbackActor {
-  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does); `modelled`: its body is on the board. */
-  constructor(unit, { tone = null, modelled = false } = {}) {
+  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does); `modelled`: its body is on the board; `name` replaces the record's. */
+  constructor(unit, { tone = null, modelled = false, name = null } = {}) {
     this.modelled = modelled;
     this.spine = new P.Container();
     this.spine.sortableChildren = true;
@@ -19,7 +19,7 @@ export class FallbackActor {
     this.ring = new P.Graphics();
     this.device = DEVICE_ID.test(String(unit.defId ?? ''));
     this.tone = tone;
-    this.label = new P.Text(String(unit.name ?? unit.def?.name ?? ''), {
+    this.label = new P.Text(String(name ?? unit.name ?? unit.def?.name ?? ''), {
       fontFamily: 'system-ui, sans-serif', fontSize: modelled ? 76 : 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
       stroke: 0x10181c, strokeThickness: 22, lineJoin: 'round', wordWrap: true, wordWrapWidth: 900, lineHeight: 112,
     });

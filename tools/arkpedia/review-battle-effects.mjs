@@ -54,10 +54,19 @@ const SCENES = {
     window.advance(4); cast(u);
     for (const e of b.enemies) e.hp = e.s.maxHp;
     until(() => u.mem.lemuenController.aiming?.state, 60); return [['aiming', .3], ['aiming-later', .6]];` },
+  shield: { squad: [['char_4230_mcnist', 2], ['char_136_hsguma', 1]], set: `
+    const near = id => { for (const c of [4, 5, 6, 2, 1]) for (const r of [3, 4, 5, 2]) if (!b.placementError(id, r, c)) return put(id, r, c, 'RIGHT'); };
+    const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), u = near('char_4230_mcnist'); window.advance(1); cast(u);
+    b.addBuff(tank, { key: 'review:hits', shieldHits: 3 }); foe('enemy_1508_faust', 3, 7);
+    if (!(u.s.shield > 0)) throw Error('No barrier on Mechanist'); return [['up', .3], ['later', 3]];` },
 };
 // One stage for each kind of device the story places.
 for (const id of ['7-10', '6-12', '1-7', '3-6', '9-10', '13-10', '15-3', '16-15', '12-10', '14-18'])
   SCENES[`devices-${id}`] = { stage: id, squad: [['char_123_fang', 1]], set: 'window.advance(6); return [["board", 0]];' };
+// Enemies that are objects, which the client draws without a body.
+for (const [id, enemy] of [['13-10', 'enemy_1370_bmbcar2'], ['9-15', 'enemy_1177_dufrbl'], ['14-2', 'enemy_1420_lrmm'], ['14-21', 'enemy_1432_lrccon'], ['15-10', 'enemy_10082_mpweak'], ['17-10', 'enemy_10211_murad']])
+  SCENES[`object-${id}`] = { stage: id, squad: [['char_123_fang', 1]], set: `window.advance(1); const g = stage.data.stage.geometry;
+    foe('${enemy}', Math.floor(g.rows / 2), Math.floor(g.cols / 2)); window.advance(.5); return [['board', .1]];` };
 const library = JSON.parse(await readFile(new URL('../../data/arkpedia-operators.json', import.meta.url)));
 /** The operator at its highest level with skill `n` at mastery 3, as the squad screen would store it. */
 async function build([id, n]) {
@@ -96,7 +105,7 @@ async function shoot(name) {
   for (const step of [scene.set, scene.after]) {
     if (!step) continue;
     const moments = await page.evaluate((hold, code) => new Function('b', hold + code)(b), HOLD, step);
-    await page.waitForFunction(() => b.units.filter(u => u.alive).every(u => u.kind === 'device' || stage.views.get(u.id)?.actor.constructor.name !== 'FallbackActor'), { timeout: 15000 }).catch(() => name.startsWith('devices-') || errors.push('a body is still a placeholder'));
+    await page.waitForFunction(() => b.units.filter(u => u.alive).every(u => u.kind === 'device' || stage.views.get(u.id)?.actor.constructor.name !== 'FallbackActor' || stage.views.get(u.id).actor.modelled), { timeout: 15000 }).catch(async () => errors.push('still a placeholder: ' + await page.evaluate(() => [...new Set(b.units.filter(u => u.alive && u.kind !== 'device' && stage.views.get(u.id)?.actor.constructor.name === 'FallbackActor' && !stage.views.get(u.id).actor.modelled).map(u => u.kind + ' ' + u.defId + ' ' + u.def?.name))].join(', '))));
     for (const [label, seconds] of moments) {
       await page.evaluate(s => window.advance(s), seconds);
       await page.screenshot({ path: `${out}/${name}-${label}${phone ? '-phone' : ''}.png` });

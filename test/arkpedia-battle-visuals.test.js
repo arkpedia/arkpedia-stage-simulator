@@ -83,6 +83,14 @@ const NAMED_ONLY = {
   trap_158_lrsteam: 'a character (Charles Lynch), who needs a body and not a shape',
   trap_329_rift: 'the Leak Marker is a mark on the ground',
 };
+test('an enemy without a body in the client is drawn as an object, not as a plain marker', async () => {
+  const { enemies } = await read('data/arkpedia-enemy-artwork-gaps.json'), { stages } = await read('data/arkpedia-library.json');
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(String(url).replace(/^\//, ''), root)))), story = new Set();
+  for (const entry of stages.filter(stage => stage.mode === 'main' && stage.availability === 'available'))
+    for (const id of Object.keys((await loader.load(entry)).enemies ?? {})) story.add(id);
+  const plain = Object.keys(enemies).filter(id => story.has(id) && !deviceShape(id));
+  assert.deepEqual(plain.filter(id => enemies[id] !== 'not-yet-published'), []);
+});
 test('a story device has a model, a shape on the board, or a reason to stay a named diamond', async () => {
   const library = await read('data/arkpedia-library.json'), { models } = await read('data/arkpedia-operators.json');
   const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(String(url).replace(/^\//, ''), root))));
