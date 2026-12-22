@@ -2017,7 +2017,7 @@ export class Battle {
     const ext = (tg && tg.noRangeExtend ? 0 : u.s.rangeExtend) + ((tg && tg.rangeExtend) || 0);
     u._rangeExtend = u.s.rangeExtend;
     u._baseExtend = u.s.baseRangeExtend;
-    const keys = absoluteRangeKeys(grid, u.tileR, u.tileC, u.dir, ext);
+    const keys = u.borrowedRangeKeys ? [...u.borrowedRangeKeys] : absoluteRangeKeys(grid, u.tileR, u.tileC, u.dir, ext);
     const set = new Set(keys);
     const extra = u.extraRangeKeys;
     if (extra) for (const k of extra) if (!set.has(k)) { set.add(k); keys.push(k); }
@@ -2040,6 +2040,12 @@ export class Battle {
     if (!unit || unit.side !== 'ally' || !unit.alive || !unit.deployed) return false;
     this._refreshRange(unit);
     return true;
+  }
+
+  /** The unit attacks inside these absolute tiles instead of its own range (Roland: his mechanism's range); null ends it. */
+  setBorrowedRange(unit, keys) {
+    unit.borrowedRangeKeys = keys?.length ? [...keys] : null;
+    return this.refreshRange(unit);
   }
 
   /**

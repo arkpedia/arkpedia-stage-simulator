@@ -139,6 +139,7 @@ import { customizeOblvnsKit, installOblvns } from './arkpedia-oblvns.js';
 import { customizeMakiriKit, installMakiri } from './arkpedia-makiri.js';
 import { customizeFlwr2Kit, installFlwr2 } from './arkpedia-flwr2.js';
 import { customizeHeadb2Kit, installHeadb2 } from './arkpedia-headb2.js';
+import { customizeLaterCNKit, installLaterCN } from './arkpedia-later-cn.js';
 import { customizeTitiKit, installTiti } from './arkpedia-titi.js';
 import { customizeHalo2Kit, installHalo2 } from './arkpedia-halo2.js';
 import { customizeCatap2Kit, installCatap2 } from './arkpedia-catap2.js';
@@ -386,6 +387,7 @@ export const REGULAR_OPERATOR_ADAPTERS = Object.freeze([
   Object.freeze({ key: 'arkpedia-makiri', customize: customizeMakiriKit, install: installMakiri }),
   Object.freeze({ key: 'arkpedia-flwr2', customize: customizeFlwr2Kit, install: installFlwr2 }),
   Object.freeze({ key: 'arkpedia-headb2', customize: customizeHeadb2Kit, install: installHeadb2 }),
+  Object.freeze({ key: 'arkpedia-later-cn', customize: customizeLaterCNKit, install: installLaterCN }),
   Object.freeze({ key: 'arkpedia-titi', customize: customizeTitiKit, install: installTiti }),
   Object.freeze({ key: 'arkpedia-halo2', customize: customizeHalo2Kit, install: installHalo2 }),
   Object.freeze({ key: 'arkpedia-catap2', customize: customizeCatap2Kit, install: installCatap2 }),

@@ -735,6 +735,14 @@ function resolveBurst(battle, source, target, el) {
     lock(c.duration);
     battle.addBuff(target, { key: 'erosionDown', refresh: 'stack', stacks: 1, maxStacks: 1e6, mods: { defFlat: -c.defDown }, visible: true });
     if (enemy) hit(c.elemDamage, 'elemental'); else hit(c.damage, c.type);
+  } else if (el === 'rampage') {
+    let second = 0, dps = c.dps, counted = null;
+    const lockBuff = lock(c.duration, { mods: { aspd: c.aspd }, interval: 1,
+      onTick: () => { second++; hit(enemy ? c.elemDpsBase + c.elemDpsStep * second : dps, enemy ? 'elemental' : c.dpsType); } });
+    if (!enemy && lockBuff) {
+      counted = battle.on('attack', ({ attacker }) => { if (attacker === target) dps = Math.min(c.dpsMax, dps + c.dpsStep); }, { owner: target });
+      battle.after(c.duration, () => battle.off(counted), { owner: target });
+    }
   }
 }
 

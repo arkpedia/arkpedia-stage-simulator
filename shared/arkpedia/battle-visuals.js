@@ -42,6 +42,19 @@ const live = u => !!u?.alive && u.deployed !== false && !u.hidden;
 const CLOAKS = new Set(['faust_t_invi']);
 
 /** A unit's barriers. `amount` is a share of its maximum HP, `hits` the number of whole hits still blocked. */
+/** Bar colours of elemental injury. */
+export const ELEMENT_COLOUR = Object.freeze({ neural: 0x1fc4a4, erosion: 0x4a9ce0, burn: 0xf0702c, apoptosis: 0xa98fd0, necrosis: 0xa98fd0, rampage: 0xe8405f });
+/** The elemental injury to show over a unit: a burst that runs (its time left), else the fullest gauge. */
+export function elementGauge(u) {
+  let best = null;
+  for (const [element, value] of Object.entries(u.elem ?? {})) {
+    const burst = u.buffs?.find(b => b.key === `${element}Burst`);
+    if (burst) return { element, burst: true, fraction: Number.isFinite(burst.duration) && burst.duration > 0 ? Math.max(0, Math.min(1, burst.timeLeft / burst.duration)) : 1 };
+    const fraction = Math.min(1, value / (u.gaugeMax || 1000));
+    if (value > 0 && fraction > (best?.fraction ?? 0)) best = { element, burst: false, fraction };
+  }
+  return best;
+}
 export function protection(unit) {
   const max = unit.s?.maxHp > 0 ? unit.s.maxHp : 1;
   let hits = 0, sanctuary = null, cloaked = false;

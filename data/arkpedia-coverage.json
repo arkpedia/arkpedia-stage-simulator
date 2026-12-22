@@ -21,31 +21,37 @@
     "skillsWithStrongholdCandidates": 265,
     "enemies": 1552,
     "regularEnemies": 2,
-    "enemiesWithStrongholdCandidates": 210
+    "enemiesWithStrongholdCandidates": 213
   },
   "fullRosterTarget": {
-    "operators": 429,
-    "operatorForms": 431,
+    "operators": 441,
+    "operatorForms": 443,
     "additionalAmiyaForms": 2,
     "source": {
       "repository": "Kengxxiao/ArknightsGameData",
-      "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+      "commit": "a4a8be6de10f69f96490c0d3e7282759b8b0941c",
       "tables": [
         {
           "path": "zh_CN/gamedata/excel/character_table.json",
-          "sha256": "68e3a3b5ee0d407ce234afaa5867c6fda6379a6843c7d5317a7bbda4779f8697"
+          "sha256": "2da6efabc403692b2d1275071323b5e3c96173a24df42de6ff3da38a36f099af"
         },
         {
           "path": "zh_CN/gamedata/excel/char_patch_table.json",
-          "sha256": "d1850d5aeec1a9246a0531e88c167e66745644957662c8272fc764f54904c57e"
+          "sha256": "b8454423d19a149aa11f91adc51e701fb741e4b22c8f3b475adccac9595ffa22"
         }
       ]
     },
-    "playableOperatorForms": 431,
-    "remainingOperatorForms": 0,
-    "remainingOutsideGlobalSnapshot": 0,
-    "remainingOutsideOrdinaryGlobalTable": 0,
-    "missingForms": []
+    "playableOperatorForms": 438,
+    "remainingOperatorForms": 5,
+    "remainingOutsideGlobalSnapshot": 5,
+    "remainingOutsideOrdinaryGlobalTable": 5,
+    "missingForms": [
+      "char_4152_morphs",
+      "char_4231_clemnt",
+      "char_4244_tocka",
+      "char_4246_dminon",
+      "char_4247_oxi"
+    ]
   },
   "globalAlternateForms": {
     "source": {
@@ -17483,7 +17489,7 @@
         0
       ],
       "regularAdapter": "not-integrated",
-      "strongholdCandidate": null,
+      "strongholdCandidate": "ability-kit",
       "candidateNotes": null,
       "gameFidelityVerified": false
     },
@@ -18286,7 +18292,7 @@
         0
       ],
       "regularAdapter": "not-integrated",
-      "strongholdCandidate": null,
+      "strongholdCandidate": "ability-kit",
       "candidateNotes": null,
       "gameFidelityVerified": false
     },
@@ -18306,7 +18312,7 @@
         0
       ],
       "regularAdapter": "not-integrated",
-      "strongholdCandidate": null,
+      "strongholdCandidate": "ability-kit",
       "candidateNotes": null,
       "gameFidelityVerified": false
     },

@@ -22,7 +22,7 @@ import { FallbackActor } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
 import { DeviceModels } from "./device-models.js";
 import { deviceShape } from "/shared/arkpedia/device-shapes.js";
-import { deviceCharge, protection } from "/shared/arkpedia/battle-visuals.js";
+import { deviceCharge, elementGauge, ELEMENT_COLOUR, protection } from "/shared/arkpedia/battle-visuals.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
 import { artilleryTiles } from '/shared/arkpedia/stage-device-geometry.js';
@@ -773,6 +773,13 @@ export class StageRenderer {
             .beginFill(0xf4f8ff).drawRect(x, y - 4, Math.max(2, w * Math.min(1, guard.amount)), 3).endFill();
           for (let i = 0; i < Math.min(8, guard.hits); i++) view.hp.lineStyle(1, 0x10191d, .9).beginFill(0xffd97a)
             .drawRect(x + i * 7, y - (guard.amount > 0 ? 11 : 7), 5, 5).endFill().lineStyle(0);
+        }
+        // Elemental injury: a coloured bar over the health, which empties again while its burst runs.
+        const element = u.mem?.regularHideHp ? null : elementGauge(u);
+        if (element) {
+          const guarded = protection(u), top = y - 5 - (guarded.amount > 0 ? 4 : 0) - (guarded.hits > 0 ? 7 : 0), colour = ELEMENT_COLOUR[element.element] ?? 0xffffff;
+          view.hp.beginFill(element.burst ? colour : 0x10191d, element.burst ? .45 : .9).drawRect(x - 1, top, w + 2, 4).endFill()
+            .beginFill(colour).drawRect(x, top + .5, Math.max(1, w * element.fraction), 3).endFill();
         }
         const skill = u.side === "ally" || u.mem?.regularModelFacing ? skillHud(skillSourceFor(u)?.skill) : null;
         const ammo = u.side === 'enemy' ? u.mem?.enemyAmmo ?? u.mem?.hudPips : null;

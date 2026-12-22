@@ -125,6 +125,7 @@ import { MAKIRI_OPERATORS } from './makiri-operators.js';
 import { FLWR2_OPERATORS } from './flwr2-operators.js';
 import { TURDUS_OPERATORS } from './turdus-operators.js';
 import { HEADB2_OPERATORS } from './headb2-operators.js';
+import { LATER_CN_OPERATORS } from './later-cn-operators.js';
 import { TITI_OPERATORS } from './titi-operators.js';
 import { HALO2_OPERATORS } from './halo2-operators.js';
 import { CATAP2_OPERATORS } from './catap2-operators.js';
@@ -510,6 +511,7 @@ export const REGULAR_OPERATORS = Object.freeze({
   ...SVASH2_OPERATORS,
   ...NASTI_OPERATORS,
   ...BRANCH_OPERATORS,
+  ...LATER_CN_OPERATORS,
 });
 
 export function assertRegularOperator(op) {
