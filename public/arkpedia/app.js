@@ -1068,7 +1068,7 @@ function openRun(options) {
   metrics = createBattleMetrics(battle);
 }
 /** Clears what was drawn of the battle that a new one replaces, which waits for the player. */
-function showRebuilt({ standing = false } = {}) {
+function showRebuilt(underWay) {
   battle.setViewport(landscapeRequired ? "preview" : viewport);
   seeking = null;
   paused = true;
@@ -1078,7 +1078,7 @@ function showRebuilt({ standing = false } = {}) {
   battleError = "";
   workspace.querySelector("#deployment").innerHTML = "";
   workspace.querySelector(".result")?.remove();
-  renderer.clear({ standing });
+  renderer.clear(underWay);
 }
 /** Opens the timeline of the run so far, paused where it stands. */
 function openReplay() {
@@ -1095,23 +1095,28 @@ function openReplay() {
 function seekTo(target, play = !paused, close = false) {
   if (!battleRun.following) return;
   cancelPlacement();
+  let zones = seeking?.zones ?? renderer.zones;
   if (target < battleRun.tick) {
     openRun({ seed: battleRun.seed, follow: battleRun.follow });
     battle.setViewport(landscapeRequired ? 'preview' : viewport);
+    zones = [];
   }
   paused = true;
-  seeking = { target, play: play || seeking?.play, close };
+  seeking = { target, play: play || seeking?.play, close, zones: [...zones ?? []] };
 }
 /** A slice of a skip: the ticks that fit in a frame. */
 function continueSeek() {
-  const until = performance.now() + 12, { target, play, close } = seeking;
+  const until = performance.now() + 12, { target, play, close, zones } = seeking;
   const there = () => !battleRun.following || battleRun.tick >= target || battle.finished || battleRun.atEnd;
-  while (!there() && performance.now() < until) battleRun.step();
-  battle.drainEvents();
+  while (!there() && performance.now() < until) {
+    battleRun.step();
+    // Only an area on the ground outlives its moment; the picture shows everything else as the battle stands.
+    for (const event of battle.drainEvents()) { const zone = renderer.zoneOf(event, battle.time); if (zone) zones.push(zone); }
+  }
   if (!there()) return replayBar.update(battleRun.tick, target);
   battleRun.catchUp();
   const broken = battleRun.broken;
-  showRebuilt({ standing: true });
+  showRebuilt({ standing: true, zones: zones.filter(zone => zone.end > battle.time) });
   paused = !play || !!broken;
   followReplay();
   if (close && battleRun.following) leaveReplay('');

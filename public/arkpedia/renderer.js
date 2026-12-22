@@ -48,6 +48,13 @@ const models = createAssets({
     return asset.spineData;
   },
 });
+/** A lasting area: drawn on the ground for its whole life (`dur` / `duration` battle seconds). Null for other events. */
+export function lastingZone(ev, time) {
+  if (ev[0] !== "fx" || ev[1] !== "zone") return null;
+  const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
+  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life,
+    color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default } : null;
+}
 export class StageRenderer {
   constructor(host, data, onPick, {nativeEffects = null} = {}) {
     this.host = host;
@@ -623,8 +630,9 @@ export class StageRenderer {
     spine.alpha = 0.7;
     spine.zIndex = 2000;
   }
+  zoneOf = lastingZone;
   /** `standing`: the next battle drawn is one already under way, whose units have made their entrance. */
-  clear({ standing = false } = {}) {
+  clear({ standing = false, zones = [] } = {}) {
     this.standing = standing;
     this.currentBattle = null;
     this.highlight();
@@ -636,7 +644,7 @@ export class StageRenderer {
     }
     this.views.clear();
     this.blasts = [];
-    this.zones = [];
+    this.zones = zones;
     this.deviceMarkers = [];
     for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
     this.deviceViews?.clear();
@@ -869,12 +877,8 @@ export class StageRenderer {
         // off): without it the damage lands with nothing on the board to explain it.
         if (ev[0] === "fx" && ev[1] === "explode")
           (this.blasts ??= []).push({ x: ev[2], y: ev[3], r: ev[4]?.r ?? 1, color: BLAST_COLORS[ev[4]?.kind] ?? BLAST_COLORS.default, age: 0 });
-        // A lasting area: drawn on the ground for its whole life (`dur` / `duration` battle seconds).
-        if (ev[0] === "fx" && ev[1] === "zone") {
-          const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
-          if (life > 0 && r > 0) (this.zones ??= []).push({ x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: battle.time, end: battle.time + life,
-            color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default });
-        }
+        const zone = lastingZone(ev, battle.time);
+        if (zone) (this.zones ??= []).push(zone);
         if (ev[0] !== "atk") continue;
         const v = this.views.get(ev[1]);
         const u = battle.units.find((u) => u.id === ev[1]);
