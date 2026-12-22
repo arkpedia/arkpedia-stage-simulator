@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Stages the skills whose effects matter most on 5-10 and photographs them. Diagnostic placements, not a playable clear.
 // With --sweep every operator is deployed instead, each skill cast among enemies, and nothing drawn may throw.
-// Usage: ARKPEDIA_REVIEW_CHROME=<chrome> node tools/arkpedia/review-battle-effects.mjs [--out <dir>] [--only faust,ines] [--phone] [--sweep [--skill 3]]
+// Usage: ARKPEDIA_REVIEW_CHROME=<chrome> node tools/arkpedia/review-battle-effects.mjs [--out <dir>] [--only faust,ines] [--phone] [--skip] [--sweep [--skill 3]]
+// --skip starts the picture over at each moment, as the replay does when it has skipped there.
 import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -11,7 +12,7 @@ import { defaultBuild } from '../../shared/arkpedia/loadout.js';
 const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const origin = process.env.ARKPEDIA_REVIEW_ORIGIN ?? 'http://127.0.0.1:3187', executablePath = process.env.ARKPEDIA_REVIEW_CHROME;
 if (!executablePath) throw Error('Set ARKPEDIA_REVIEW_CHROME to the Chrome executable.');
-const out = resolve(arg('--out') ?? '.cache/arkpedia/battle-effects'), phone = process.argv.includes('--phone');
+const out = resolve(arg('--out') ?? '.cache/arkpedia/battle-effects'), phone = process.argv.includes('--phone'), skip = process.argv.includes('--skip');
 await mkdir(out, { recursive: true });
 
 // `set` runs in the page with the battle `b` and returns the seconds after it to photograph. `when` waits for a moment.
@@ -94,6 +95,8 @@ async function open(squad, stage = '5-10') {
     const { StageRenderer } = await import('/arkpedia/renderer.js'), render = StageRenderer.prototype.render;
     window.stage = await new Promise(done => { StageRenderer.prototype.render = function (...a) { StageRenderer.prototype.render = render; done(this); return render.apply(this, a); }; });
     // The app stays paused; the script advances battle and picture together, as its own frame loop does.
+    // What the replay does when it has skipped to a moment: the picture starts over from the battle as it stands.
+    window.arrive = () => { stage.clear({ standing: true, zones: stage.zones }); stage.render(b, 0, [], 0); };
     window.advance = seconds => { for (let t = 0; t < seconds - 1e-9; t += b.dt) { b.step(); stage.render(b, b.dt, b.drainEvents(), b.dt); } };
   });
   return { context, page, errors };
@@ -109,6 +112,9 @@ async function shoot(name) {
     for (const [label, seconds] of moments) {
       await page.evaluate(s => window.advance(s), seconds);
       await page.screenshot({ path: `${out}/${name}-${label}${phone ? '-phone' : ''}.png` });
+      if (!skip) continue;
+      await page.evaluate(() => window.arrive());
+      await page.screenshot({ path: `${out}/${name}-${label}-skipped${phone ? '-phone' : ''}.png` });
     }
   }
   errors.push(...await battleErrors(page));
@@ -118,7 +124,7 @@ async function shoot(name) {
 /** Twenty battle seconds of a group of operators among enemies. Returns what its effects did, for the summary. */
 async function sweep(ids) {
   const { context, page, errors } = await open(ids.map(id => [id, Number(arg('--skill') ?? 3)]));
-  const seen = await page.evaluate((hold, ids) => {
+  const seen = await page.evaluate((hold, ids, skip) => {
     const { foe, until } = new Function('b', `${hold} return { foe, until };`)(b), g = stage.data.stage.geometry, tiles = [];
     const effects = stage.battleEffects, launch = effects.launch, seen = { placed: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
     // Only the drawing calls are left out: every effect is still computed.
@@ -136,9 +142,10 @@ async function sweep(ids) {
     for (let t = 0; t < 20; t += .5) {
       for (const id of ids) { const u = b.bench[id]?.unit; if (u?.alive && !u.skill.active && t % 6 === 3) { u.skill.sp = u.skill.spCost; if (b.activateOperator(id)) seen.cast++; } }
       window.advance(.5);
+      if (skip && t % 5 === 2) window.arrive();
     }
     return seen;
-  }, HOLD, ids);
+  }, HOLD, ids, skip);
   errors.push(...await battleErrors(page));
   await context.close();
   return { errors, seen };
@@ -162,4 +169,9 @@ try {
   await Promise.all([0, 1].map(async () => { for (let name; (name = queue.shift());) { const e = await shoot(name).catch(error => [error.message]); if (e.length) failed[name] = e; } }));
   assert.deepEqual(failed, {});
   if (!process.argv.includes('--sweep')) console.log(`Photographed ${wanted.join(', ')} in ${out}`);
-} finally { await browser.close(); }
+} finally {
+  // Chrome sometimes keeps its connection open after the last battle; the review is done either way.
+  await Promise.race([browser.close(), new Promise(done => setTimeout(done, 3000))]);
+  browser.process()?.kill();
+}
+process.exit();

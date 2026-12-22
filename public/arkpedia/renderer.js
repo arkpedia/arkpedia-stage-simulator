@@ -848,7 +848,6 @@ export class StageRenderer {
             `${u.name}, row ${u.tileR + 1}, column ${u.tileC + 1}. ${skill?.text || (u.skill?.noSkill ? "No skills" : "Passive skill")}${ammunition ? `. ${ammunition.text}` : ''}`,
           );
       }
-      this.standing = false;
       for (const [id, v] of this.views)
         if (!live.has(id)) {
           if (v.dying === undefined) {
@@ -1040,6 +1039,7 @@ export class StageRenderer {
     for(const pass of nativePasses)if(pass.updateAfterActors===true)pass.update(battle);
     if (this.syncDevices(battle)) this.boardDirty = true;
     this.battleEffects.update(battle, dt, events, realDt);
+    if (battle) this.standing = false;
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
     // The underlying map and camera are static. Gate animation uses the battle
     // clock; unit animation, selection and placement live on the Pixi canvas.

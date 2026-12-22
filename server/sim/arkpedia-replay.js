@@ -19,16 +19,17 @@ const copyDeck = (battle, id) => {
   if (!state?.unit || !state.deck?.copyFrom) throw Error('Nothing can copy an operator here.');
   return state;
 };
+// A command that changes the battle must report true, or it would be missing from the log: those that refuse by throwing do.
 const COMMANDS = {
   deploy: (b, { id, row, col, dir }) => b.deployOperator(id, row, col, dir),
-  summon: (b, { id, row, col, dir }) => deployRegularSummon(b, id, row, col, dir),
-  supply: (b, { id, row, col, dir }) => b.deployToken(id, row, col, dir),
+  summon: (b, { id, row, col, dir }) => (deployRegularSummon(b, id, row, col, dir), true),
+  supply: (b, { id, row, col, dir }) => (b.deployToken(id, row, col, dir), true),
   retreat: (b, { id }) => (b.retreatOperator(id), true),
   retreatSummon: (b, { id }) => (retreatRegularSummon(b, id), true),
   retreatSupply: (b, { id }) => (b.retreatStageToken(id), true),
   skill: (b, { id }) => b.activateOperator(id),
   secondary: (b, { id }) => b.secondaryActionOperator(id),
-  device: (b, { id, kind }) => (DEVICE_ACTIONS[kind] ?? ((battle, key) => battle.manualStageDevices.activate(key)))(b, id) !== false,
+  device: (b, { id, kind }) => ((DEVICE_ACTIONS[kind] ?? ((battle, key) => battle.manualStageDevices.activate(key)))(b, id), true),
   // Muelsyse's Flowing Shape: choosing an operator to copy opens the skill, and closing the choice ends it.
   copyOpen: (b, { id }) => { const { deck, unit } = copyDeck(b, id); return deck.beginCopy(unit); },
   copy: (b, { id, donor, dir }) => { const { deck, unit } = copyDeck(b, id); return deck.copyFrom(unit, donor, dir); },

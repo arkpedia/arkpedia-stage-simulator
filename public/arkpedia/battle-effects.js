@@ -312,7 +312,7 @@ export class BattleEffects {
         mark?.sprite.destroy();
         const sprite = new P.Sprite(bubble()); sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind];
         this.stage.pixi.stage.addChild(sprite);
-        this.bubbles.set(unit.id, mark = { sprite, kind: state.kind, unit, age: 0, flash: 0, amount: state.amount, hits: state.hits });
+        this.bubbles.set(unit.id, mark = { sprite, kind: state.kind, unit, age: this.stage.standing ? 1 : 0, flash: 0, amount: state.amount, hits: state.hits });
       }
       mark.age += dt; mark.flash = Math.max(0, mark.flash - dt * 4);
       if (state.amount < mark.amount - 1e-6 || state.hits < mark.hits) mark.flash = 1;

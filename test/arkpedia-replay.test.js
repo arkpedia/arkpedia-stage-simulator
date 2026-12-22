@@ -19,7 +19,7 @@ const fetchLocal = async url => new Response(await readFile(new URL(String(url).
 const [library, index] = [await read('data/arkpedia-library.json'), await read('data/arkpedia-operators.json')];
 
 /** A builder of battles on one stage, as the page prepares them. */
-async function stageBattles(id, squad) {
+async function stageBattles(id, squad, prepare = () => {}) {
   const operators = createOperatorLibrary(index, fetchLocal), { data } = operators;
   data.stage = await createStageLibraryLoader(fetchLocal).load(library.stages.find(entry => entry.id === id));
   await operators.ensureOperators(squad);
@@ -31,16 +31,19 @@ async function stageBattles(id, squad) {
     const battle = new StandardBattle(data, selection, { nativeCombat: true, seed, operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
     battle.setViewport('fullscreen-workspace');
     battle.life = 1e6; battle.flags.dpPerSec = 4; // The squad may play badly for as long as the test needs.
+    prepare(battle);
     return battle;
   };
 }
 /** Everything a player could tell two battles apart by. */
 const state = b => JSON.stringify([b.tickCount, b.dp ?? b.players[0].dp, b.life, b.killed, b.finished, b.reason, b.rng.state ?? b.rng.s ?? null,
   b.units.map(u => [u.id, u.defId, u.alive, u.x, u.y, u.hp, u.skill?.sp, u.skill?.active, u.buffs.map(x => x.key)])]);
+// The systems whose devices the page can activate (the flow generators and carts only stand in event stages).
+const DEVICE_SYSTEMS = ['manualStageDevices', 'stageBombLoaders', 'stageRevenant', 'stageWeakeningNodes', 'stageMainline16', 'stageMainline17', 'stageSwordBearer', 'stageFlowGenerators', 'stageCarts'];
 const DIRS = ['LEFT', 'RIGHT', 'UP', 'DOWN'];
 /** Plays a stage by trying whatever is possible at uneven moments, half of it while the clock runs. */
 function improvise(run, ticks, checkpoints) {
-  const { battle } = run, g = battle.stage.raw.geometry ?? { rows: 9, cols: 13 };
+  const { battle } = run, g = { rows: battle.grid.rows, cols: battle.grid.cols };
   let n = 7;
   const pick = max => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % max; };
   const attempt = (command, during) => {
@@ -50,42 +53,73 @@ function improvise(run, ticks, checkpoints) {
   while (run.tick < ticks && !battle.finished) {
     if (pick(10) === 0) {
       const during = pick(2) === 1, bench = Object.keys(battle.bench), id = bench[pick(bench.length)], unit = battle.bench[id].unit;
-      const at = { row: pick(g.rows ?? 9), col: pick(g.cols ?? 13), dir: DIRS[pick(4)] }, summons = regularSummonCards(battle);
-      if (!unit?.alive) for (let i = 0; i < 40 && battle.placementError(id, at.row, at.col); i++) { at.row = pick(g.rows ?? 9); at.col = pick(g.cols ?? 13); }
+      const at = { row: pick(g.rows), col: pick(g.cols), dir: DIRS[pick(4)] }, summons = regularSummonCards(battle);
+      if (!unit?.alive) for (let i = 0; i < 40 && battle.placementError(id, at.row, at.col); i++) { at.row = pick(g.rows); at.col = pick(g.cols); }
       attempt(!unit?.alive ? { do: 'deploy', id, ...at } : pick(25) === 0 ? { do: 'retreat', id } : { do: 'skill', id }, during);
+      const placed = battle.units.find(u => u.alive && u.mem.regularSummonCard);
+      if (placed && pick(8) === 0) attempt({ do: 'retreatSummon', id: summonUnitId(placed) }, during);
       if (summons.length) {
         const card = summons[pick(summons.length)];
-        attempt(!card.unit ? { do: 'summon', id: card.key, ...at } : { do: 'skill', id: card.key }, during);
+        for (let i = 0; !card.unit && i < 40 && summonPlacementError(battle, card.key, at.row, at.col); i++) { at.row = pick(g.rows); at.col = pick(g.cols); }
+        attempt(!card.unit ? { do: 'summon', id: card.key, ...at } : { do: 'skill', id: summonUnitId(card.unit) }, during);
         if (card.unit && card.deck?.copyFrom) {
           const donor = card.deck.donorIds()[0];
-          attempt({ do: 'copyOpen', id: card.key }, during);
-          attempt(donor && pick(3) ? { do: 'copy', id: card.key, donor, dir: at.dir } : { do: 'copyCancel', id: card.key }, during);
+          attempt({ do: 'copyOpen', id: summonUnitId(card.unit) }, during);
+          attempt(donor && pick(3) ? { do: 'copy', id: summonUnitId(card.unit), donor, dir: at.dir } : { do: 'copyCancel', id: summonUnitId(card.unit) }, during);
         }
       }
-      for (const [key, device] of battle.manualStageDevices?.entries ?? []) if (pick(6) === 0) attempt({ do: 'device', id: key, kind: device.spec.kind }, during);
-      for (const token of battle.stage.raw?.tokens ?? []) if (pick(4) === 0) attempt({ do: 'supply', id: token.unitId, ...at }, during);
+      for (const system of DEVICE_SYSTEMS) for (const [key, device] of battle[system]?.entries ?? [])
+        if (pick(4) === 0) attempt({ do: 'device', id: key, kind: device.spec.kind }, during);
+      for (const [unitId] of battle.mvpStageTokens) if (pick(3) === 0) {
+        const tiles = [];
+        for (let row = 0; row < g.rows; row++) for (let col = 0; col < g.cols; col++) if (!battle.tokenPlacementError(unitId, row, col)) tiles.push([row, col]);
+        if (tiles.length) { const [row, col] = tiles[pick(tiles.length)]; attempt({ do: 'supply', id: unitId, row, col, dir: at.dir }, during); }
+      }
+      const supplied = battle.units.find(u => u.alive && u.mem.stageSupplyId);
+      if (supplied && pick(6) === 0) attempt({ do: 'retreatSupply', id: supplied.mem.stageSupplyId }, during);
+      if (unit?.alive) attempt({ do: 'secondary', id }, during);
     }
-    run.step();
     if (run.tick % 150 === 0) checkpoints.set(run.tick, state(battle));
+    run.step();
   }
 }
 
 const SQUAD = ['char_123_fang', 'char_136_hsguma', 'char_103_angel', 'char_010_chen', 'char_147_shining', 'char_112_siege', 'char_249_mlyss', 'char_4087_ines', 'char_4193_lemuen'];
-for (const stage of ['5-10', '7-10', '1-7', '10-7', '16-10']) test(`a run of ${stage} plays again tick for tick`, async () => {
-  const make = await stageBattles(stage, SQUAD), first = new BattleRun(make, { seed: 1234 }), checkpoints = new Map();
-  improvise(first, 3000, checkpoints);
+const ADAPTERS = ['char_4202_haruka', 'char_394_hadiya', 'char_110_deepcl', 'char_4123_ela', 'char_250_phatom', 'char_1034_jesca2'];
+const given = new Set();
+// Main-story stages that between them have every device and supply a player can use there.
+const RUNS = [['5-10', SQUAD], ['7-10', SQUAD], ['1-7', ADAPTERS], ['10-7', SQUAD], ['16-10', SQUAD], ['3-6', ADAPTERS], ['13-10', ADAPTERS], ['14-18', SQUAD], ['15-14', SQUAD],
+  ['15-2', ADAPTERS], ['h17-4', SQUAD], ['1-6', ADAPTERS], ['5-6', ADAPTERS], ['7-18', SQUAD], ['9-10', ADAPTERS], ['11-11', SQUAD], ['14-3', ADAPTERS]];
+for (const [stage, squad] of RUNS) test(`a run of ${stage} plays again tick for tick`, async () => {
+  const make = await stageBattles(stage, squad, battle => {
+    // The cores of 14-18 open late in its last fight.
+    if (battle.stageRevenant) { battle.stageRevenant.beams.on = true; for (const core of battle.stageRevenant.cores) { core.second = true; core.sp = core.spec.spCost; } }
+    // Theresis's skill on 15-2 charges by the hits taken.
+    if (battle.stageSwordBearer) battle.on('tick', () => { for (const { unit } of battle.stageSwordBearer.entries.values()) if (unit.mem.swordBearer) unit.mem.swordBearer.sp = 99; });
+  }), first = new BattleRun(make, { seed: 1234 }), checkpoints = new Map();
+  improvise(first, stage === '15-2' ? 6000 : 3000, checkpoints);
   const saved = JSON.parse(JSON.stringify(first.record()));
-  assert.ok(new Set(saved.log.map(([, during]) => during)).size === 2, 'commands both during and between ticks');
+  if (process.env.REPLAY_VERBOSE === '2') console.log(stage, first.battle.reason, JSON.stringify(saved.log), Object.keys(first.battle.bench));
   if (process.env.REPLAY_VERBOSE) console.log(stage, saved.end, Object.entries(Object.groupBy(saved.log, ([, , c]) => c.do)).map(([k, v]) => k + ':' + v.length).join(' '));
   assert.ok(saved.log.length > 12, `${saved.log.length} commands`);
+  assert.ok(new Set(saved.log.map(([, during]) => during)).size === 2, 'commands both during and between ticks');
+  for (const [, , command] of saved.log) given.add(command.do === 'device' ? command.kind : command.do === 'supply' ? 'supply ' + command.id : command.do);
   const again = new BattleRun(make, { seed: saved.seed, follow: saved });
   while (!again.atEnd) {
-    again.step();
+    // Before a step, every command given since the last one is in.
     if (checkpoints.has(again.tick)) assert.equal(state(again.battle), checkpoints.get(again.tick), `tick ${again.tick}`);
+    again.step();
   }
   assert.equal(again.broken, null);
   assert.equal(state(again.battle), state(first.battle));
   assert.deepEqual(again.record(), first.record());
+});
+
+test('those runs gave every kind of command', () => {
+  if (process.env.REPLAY_VERBOSE) console.log([...given].join(', '));
+  const wanted = ['deploy', 'summon', 'retreat', 'retreatSummon', 'retreatSupply', 'skill', 'secondary', 'blast', 'reveal', 'loader', 'core-amplifier', 'weakening-node', 'hidden-tunnel', 'firewall', 'sword-bearer'];
+  assert.deepEqual(wanted.filter(kind => !given.has(kind)), []);
+  assert.ok([...given].filter(kind => kind.startsWith('supply ')).length >= 6, 'every kind of supply');
 });
 
 test('leaving a replay keeps what has happened, drops the rest, and the new run plays again too', async () => {

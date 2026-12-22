@@ -956,6 +956,7 @@ async function start(saved = null) {
     workspace.querySelector('#replay').onclick = () => { if (replayBar.element.hidden) openReplay(); };
     workspace.querySelector('#replay-earlier').onclick = () => {
       closeBattleSettings();
+      cancelPlacement();
       openRun({ seed: earlierRun.seed, follow: earlierRun });
       showRebuilt();
       replayBar.show(earlierRun);
