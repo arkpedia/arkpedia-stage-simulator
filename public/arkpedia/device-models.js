@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Builds shared/arkpedia/device-shapes.js on the board. The board is drawn only when something on it changes, so
-// `sync` says whether it did.
+// Stands stage devices on the board: the client's own model where there is one, the shape of
+// shared/arkpedia/device-shapes.js otherwise and until the model has arrived. The board is drawn only when something on
+// it changes, so `sync` says whether it did.
 import * as THREE from '/vendor/three.module.js';
-import { deviceShape } from '/shared/arkpedia/device-shapes.js';
+import { deviceKey, deviceShape } from '/shared/arkpedia/device-shapes.js';
+import { fetchDeviceModel, hasDeviceArt } from '/shared/arkpedia/device-art.js';
 import { dirVec } from '/shared/direction.js';
 
 function part([shape, size, [x, y, z], { color, glow, turn = 0, tilt = 0, forward }]) {
@@ -19,8 +21,44 @@ function part([shape, size, [x, y, z], { color, glow, turn = 0, tilt = 0, forwar
   return mesh;
 }
 
+/** The client's model as geometries and materials, shared by every device of its kind. */
+async function buildArt(id, sd) {
+  const { model, texture } = await fetchDeviceModel(id, sd), textures = new Map(), loader = new THREE.TextureLoader();
+  for (const name of Object.keys(model.textures)) {
+    const url = URL.createObjectURL(new Blob([await texture(name)], { type: 'image/webp' }));
+    try { const map = await loader.loadAsync(url); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; textures.set(name, map); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  const pieces = model.meshes.map(mesh => {
+    const geometry = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) geometry.setAttribute(name, new THREE.BufferAttribute(mesh[name], size));
+    geometry.setIndex(new THREE.BufferAttribute(mesh.index, 1));
+    return { geometry, map: textures.get(mesh.map) ?? null, emissiveMap: textures.get(mesh.emissiveMap) ?? null };
+  });
+  return { pieces, dispose() { for (const { geometry } of pieces) geometry.dispose(); for (const map of textures.values()) map.dispose(); } };
+}
+const artMesh = ({ geometry, map, emissiveMap }) => {
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0x8b979c, roughness: .8, metalness: .1,
+    ...(emissiveMap ? { emissive: 0xffffff, emissiveMap } : {}) }));
+  mesh.userData = { glow: !!emissiveMap, art: true };
+  return mesh;
+};
+
 export class DeviceModels {
-  constructor(scene) { this.scene = scene; this.models = new Map(); }
+  /** `ready` is called when a model has arrived and the board should be drawn again. */
+  constructor(scene, { sd = null, ready = () => {} } = {}) { this.scene = scene; this.models = new Map(); this.art = new Map(); this.sd = sd; this.ready = ready; }
+  /** The client's model of a device once it is here. It is asked for once; a failure leaves the drawn shape. */
+  artOf(id) {
+    const key = deviceKey(id);
+    if (!hasDeviceArt(key)) return null;
+    let entry = this.art.get(key);
+    if (!entry) {
+      this.art.set(key, entry = { art: null });
+      buildArt(key, this.sd).then(art => { if (this.closed) art.dispose(); else { entry.art = art; this.ready(); } },
+        error => console.warn(`Could not load the original model of ${key}`, error));
+    }
+    return entry.art;
+  }
   /** `devices`: { id, key, x, y, z, dir, charge (0 to 1, or null), dim }. Returns whether the board changed. */
   sync(devices) {
     let changed = false;
@@ -29,11 +67,15 @@ export class DeviceModels {
       const parts = deviceShape(device.key);
       if (!parts) continue;
       live.add(device.id);
+      const art = this.artOf(device.key);
       let model = this.models.get(device.id);
+      if (model && model.art !== art) { this.drop(device.id, model); model = null; }
       if (!model) {
         const group = new THREE.Group();
-        const pieces = parts.map(spec => { const mesh = part(spec); mesh.userData = spec[3]; group.add(mesh); return mesh; });
-        this.models.set(device.id, model = { group, pieces });
+        // The parts that show a loaded weapon stay on the client's model: they tell when it fires.
+        const pieces = [...(art ? art.pieces.map(artMesh) : []), ...parts.filter(spec => !art || spec[3].loaded).map(spec => { const mesh = part(spec); mesh.userData = spec[3]; return mesh; })];
+        group.add(...pieces);
+        this.models.set(device.id, model = { group, pieces, art });
         this.scene.add(group);
       }
       // Twenty steps of charge are as fine as the glow shows, and keep the board from being redrawn every frame.
@@ -55,8 +97,9 @@ export class DeviceModels {
   }
   drop(id, { group, pieces }) {
     group.removeFromParent();
-    for (const mesh of pieces) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    for (const mesh of pieces) { if (!mesh.userData.art) mesh.geometry.dispose(); mesh.material.dispose(); }
     this.models.delete(id);
   }
   clear() { for (const [id, model] of this.models) this.drop(id, model); }
+  destroy() { this.closed = true; this.clear(); for (const { art } of this.art.values()) art?.dispose(); this.art.clear(); }
 }
