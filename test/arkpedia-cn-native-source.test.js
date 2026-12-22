@@ -4,9 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import cn from '../data/arkpedia-cn-source.json' with { type: 'json' };
-import roster from '../data/arkpedia-roster-target.json' with { type: 'json' };
+import target from '../data/arkpedia-roster-target.json' with { type: 'json' };
 import receipt from '../data/arkpedia-cn-native-source.json' with { type: 'json' };
+import { earlierRoster } from '../tools/arkpedia/roster-target.mjs';
 import { CN_NATIVE_PIN, parsePinnedCNManifest, prepareCNNativePlan, verifyCNNativeBundle } from '../tools/arkpedia/cn-native-source.mjs';
+// The first CN candidate is pinned to the client before the later release.
+const roster = earlierRoster(target);
 const hash = (type, bytes) => createHash(type).update(bytes).digest('hex');
 const fixture = () => ({ cn: structuredClone(cn), roster: structuredClone(roster),
   globalForms: structuredClone(receipt.source.globalAlternateForms),

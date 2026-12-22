@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import cn from '../data/arkpedia-cn-source.json' with { type: 'json' };
-import roster from '../data/arkpedia-roster-target.json' with { type: 'json' };
+import target from '../data/arkpedia-roster-target.json' with { type: 'json' };
 import coverage from '../data/arkpedia-coverage.json' with { type: 'json' };
 import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { compileOperatorRecord, compileReviewedOperators, operatorChannel } from '../tools/arkpedia/operator-source.mjs';
@@ -10,6 +10,8 @@ import { REGULAR_OPERATORS } from '../shared/arkpedia/operators.js';
 import { prepareCNSource, gitBlob } from '../tools/arkpedia/cn-source.mjs';
 import prior from '../data/arkpedia-entelechia-prefabs.json' with { type: 'json' };
 import { coverageFor } from '../tools/arkpedia/coverage.mjs';
+import { earlierRoster } from '../tools/arkpedia/roster-target.mjs';
+const roster = earlierRoster(target);
 
 test('CN candidate pin matches the full roster and only separately reviewed kits increase playable coverage', () => {
   assert.equal(cn.source.repository, roster.source.repository);
@@ -22,7 +24,7 @@ test('CN candidate pin matches the full roster and only separately reviewed kits
   // Guard and Medic Amiya also exist in Global; do not label them CN-only.
   const globalForms = new Set(data.globalAlternateFormSource?.formIds ?? []);
   assert.equal(Object.keys(cn.tables.characters).filter(id => !globalForms.has(id) && !data.operators[id]).length,
-    coverage.fullRosterTarget.remainingOutsideGlobalSnapshot);
+    coverage.fullRosterTarget.remainingOutsideGlobalSnapshot - target.earlier.added.filter(id => !data.operators[id]).length);
   for (const id of Object.keys(cn.tables.characters)) {
     if (data.operators[id] && globalForms.has(id)) {
       assert.ok(globalForms.has(id));

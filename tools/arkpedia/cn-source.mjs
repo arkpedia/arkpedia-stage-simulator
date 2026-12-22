@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { compileOperatorRecord } from './operator-source.mjs';
 import { writeJSONAtomic } from './write-json.mjs';
+import { earlierRoster } from './roster-target.mjs';
 const cache = new URL('../../.cache/arkpedia/cn-coverage/', import.meta.url);
 const output = new URL('../../data/arkpedia-cn-source.json', import.meta.url);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -52,7 +53,7 @@ export function prepareCNSource({ roster, globalCharacters, characters, patchCha
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const roster = JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8'));
+  const roster = earlierRoster(JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8')));
   const { repository, commit } = roster.source;
   if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('Missing immutable CN target revision');
   await mkdir(cache, { recursive: true });

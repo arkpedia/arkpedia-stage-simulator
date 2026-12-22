@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { REGULAR_OPERATORS as ALL_OPERATORS, assertRegularOperator } from "../../shared/arkpedia/operators.js";
 import { LATER_CN_OPERATORS } from "../../shared/arkpedia/later-cn-operators.js";
 import { addLaterOperators, laterSources } from "./later-cn-operators.mjs";
+import { earlierRoster } from "./roster-target.mjs";
 import { assertRegularEnemies } from "../../shared/arkpedia/enemies.js";
 import { compileEnemy, indexEnemyDatabase } from "../../shared/arkpedia/enemy-records.js";
 import { compileReviewedOperators, operatorChannel } from "./operator-source.mjs";
@@ -986,7 +987,7 @@ if (ids.includes('char_4051_akkord')) {
     throw Error('Akkord lacks matching pinned CN source review');
 }
 if (cnEvidence) {
-  const roster = JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8'));
+  const roster = earlierRoster(JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8')));
   if (cnEvidence.source.repository !== roster.source.repository || cnEvidence.source.commit !== roster.source.commit
     || cnEvidence.globalSource.commit !== pins[paths.character_table[0]]
     || cnEvidence.globalSource.characterTableSha256 !== createHash('sha256').update(await readFile(new URL('character_table.json', cache))).digest('hex'))

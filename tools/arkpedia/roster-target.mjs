@@ -22,6 +22,18 @@ export function rosterTargetFor({ characters, patchCharacters, source }) {
     source, summary: { operators: rows.filter(r => !r.alternateFormOf).length,
       operatorForms: rows.length, additionalAmiyaForms: rows.filter(r => r.alternateFormOf).length }, operators: rows };
 }
+/**
+ * The roster as it stood at the client revision of the first CN candidate tables (`arkpedia-cn-source.json`). A later
+ * client only added operators; `earlier` keeps that revision and names them, so the candidate stays checked in full.
+ */
+export function earlierRoster({ earlier, operators, ...roster }) {
+  const added = new Set(earlier?.added);
+  if (!earlier?.source || added.size !== earlier.added.length || earlier.added.some(id => !operators.some(row => row.id === id)))
+    throw Error('The roster does not record its earlier revision');
+  const rows = operators.filter(row => !added.has(row.id));
+  return { ...roster, source: earlier.source, summary: { operators: rows.filter(r => !r.alternateFormOf).length,
+    operatorForms: rows.length, additionalAmiyaForms: rows.filter(r => r.alternateFormOf).length }, operators: rows };
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await mkdir(cache, { recursive: true });
   let source;
@@ -42,7 +54,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   texts.forEach((text, i) => {
     if (createHash('sha256').update(text).digest('hex') !== source.tables[i].sha256) throw Error('CN source cache hash mismatch');
   });
-  const target = rosterTargetFor({ characters: JSON.parse(texts[0]), patchCharacters: JSON.parse(texts[1]).patchChars, source });
-  await writeFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), JSON.stringify(target, null, 2) + '\n');
+  const file = new URL('../../data/arkpedia-roster-target.json', import.meta.url), before = JSON.parse(await readFile(file, 'utf8'));
+  const { operators, ...head } = rosterTargetFor({ characters: JSON.parse(texts[0]), patchCharacters: JSON.parse(texts[1]).patchChars, source });
+  const known = new Set(earlierRoster(before).operators.map(row => row.id));
+  const target = { ...head, earlier: { source: before.earlier.source, added: operators.map(row => row.id).filter(id => !known.has(id)) }, operators };
+  await writeFile(file, JSON.stringify(target, null, 2) + '\n');
   console.log(JSON.stringify(target.summary));
 }

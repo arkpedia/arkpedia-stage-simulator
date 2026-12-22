@@ -20,6 +20,36 @@
     "operatorForms": 443,
     "additionalAmiyaForms": 2
   },
+  "earlier": {
+    "source": {
+      "repository": "Kengxxiao/ArknightsGameData",
+      "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+      "tables": [
+        {
+          "path": "zh_CN/gamedata/excel/character_table.json",
+          "sha256": "68e3a3b5ee0d407ce234afaa5867c6fda6379a6843c7d5317a7bbda4779f8697"
+        },
+        {
+          "path": "zh_CN/gamedata/excel/char_patch_table.json",
+          "sha256": "d1850d5aeec1a9246a0531e88c167e66745644957662c8272fc764f54904c57e"
+        }
+      ]
+    },
+    "added": [
+      "char_393_toledo",
+      "char_4152_morphs",
+      "char_4169_caledo",
+      "char_4170_hdbell",
+      "char_4231_clemnt",
+      "char_4232_hbound",
+      "char_4240_roland",
+      "char_4241_renatu",
+      "char_4244_tocka",
+      "char_4245_alga",
+      "char_4246_dminon",
+      "char_4247_oxi"
+    ]
+  },
   "operators": [
     {
       "id": "char_002_amiya",

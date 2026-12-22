@@ -4,15 +4,15 @@
   "sources": {
     "operatorTarget": {
       "repository": "Kengxxiao/ArknightsGameData",
-      "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+      "commit": "a4a8be6de10f69f96490c0d3e7282759b8b0941c",
       "tables": [
         {
           "path": "zh_CN/gamedata/excel/character_table.json",
-          "sha256": "68e3a3b5ee0d407ce234afaa5867c6fda6379a6843c7d5317a7bbda4779f8697"
+          "sha256": "2da6efabc403692b2d1275071323b5e3c96173a24df42de6ff3da38a36f099af"
         },
         {
           "path": "zh_CN/gamedata/excel/char_patch_table.json",
-          "sha256": "d1850d5aeec1a9246a0531e88c167e66745644957662c8272fc764f54904c57e"
+          "sha256": "b8454423d19a149aa11f91adc51e701fb741e4b22c8f3b475adccac9595ffa22"
         }
       ]
     },
@@ -721,10 +721,10 @@
   },
   "summary": {
     "operators": {
-      "total": 431,
-      "registered": 431,
-      "skills": 949,
-      "missingSkills": 0
+      "total": 443,
+      "registered": 438,
+      "skills": 978,
+      "missingSkills": 15
     },
     "enemies": {
       "enemies": 2163,
@@ -3383,6 +3383,17 @@
       "status": "registered"
     },
     {
+      "id": "char_393_toledo",
+      "name": "de Toledo",
+      "imported": true,
+      "skills": [
+        "skchr_toledo_1",
+        "skchr_toledo_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
       "id": "char_394_hadiya",
       "name": "Hadiya",
       "imported": true,
@@ -4490,6 +4501,22 @@
       "status": "registered"
     },
     {
+      "id": "char_4152_morphs",
+      "name": "莫菲丝",
+      "imported": false,
+      "skills": [
+        "skchr_morphs_1",
+        "skchr_morphs_2",
+        "skchr_morphs_3"
+      ],
+      "missingSkills": [
+        "skchr_morphs_1",
+        "skchr_morphs_2",
+        "skchr_morphs_3"
+      ],
+      "status": "blocked"
+    },
+    {
       "id": "char_4155_talr",
       "name": "Figurino",
       "imported": true,
@@ -4563,6 +4590,28 @@
       "skills": [
         "skchr_varkis_1",
         "skchr_varkis_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
+      "id": "char_4169_caledo",
+      "name": "Caleido",
+      "imported": true,
+      "skills": [
+        "skchr_caledo_1",
+        "skchr_caledo_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
+      "id": "char_4170_hdbell",
+      "name": "Herdbells",
+      "imported": true,
+      "skills": [
+        "skchr_hdbell_1",
+        "skchr_hdbell_2"
       ],
       "missingSkills": [],
       "status": "registered"
@@ -5099,6 +5148,33 @@
       "status": "registered"
     },
     {
+      "id": "char_4231_clemnt",
+      "name": "克莱门莎",
+      "imported": false,
+      "skills": [
+        "skchr_clemnt_1",
+        "skchr_clemnt_2",
+        "skchr_clemnt_3"
+      ],
+      "missingSkills": [
+        "skchr_clemnt_1",
+        "skchr_clemnt_2",
+        "skchr_clemnt_3"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "char_4232_hbound",
+      "name": "Homebound",
+      "imported": true,
+      "skills": [
+        "skchr_hbound_1",
+        "skchr_hbound_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
       "id": "char_4234_pedro",
       "name": "Pedro",
       "imported": true,
@@ -5142,6 +5218,87 @@
       ],
       "missingSkills": [],
       "status": "registered"
+    },
+    {
+      "id": "char_4240_roland",
+      "name": "Roland",
+      "imported": true,
+      "skills": [
+        "skchr_roland_1",
+        "skchr_roland_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
+      "id": "char_4241_renatu",
+      "name": "Renature",
+      "imported": true,
+      "skills": [
+        "skchr_renatu_1",
+        "skchr_renatu_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
+      "id": "char_4244_tocka",
+      "name": "冻河",
+      "imported": false,
+      "skills": [
+        "skchr_tocka_1",
+        "skchr_tocka_2",
+        "skchr_tocka_3"
+      ],
+      "missingSkills": [
+        "skchr_tocka_1",
+        "skchr_tocka_2",
+        "skchr_tocka_3"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "char_4245_alga",
+      "name": "Ольга",
+      "imported": true,
+      "skills": [
+        "skchr_alga_1",
+        "skchr_alga_2"
+      ],
+      "missingSkills": [],
+      "status": "registered"
+    },
+    {
+      "id": "char_4246_dminon",
+      "name": "国度",
+      "imported": false,
+      "skills": [
+        "skchr_dminon_1",
+        "skchr_dminon_2",
+        "skchr_dminon_3"
+      ],
+      "missingSkills": [
+        "skchr_dminon_1",
+        "skchr_dminon_2",
+        "skchr_dminon_3"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "char_4247_oxi",
+      "name": "塔露拉",
+      "imported": false,
+      "skills": [
+        "skchr_oxi_1",
+        "skchr_oxi_2",
+        "skchr_oxi_3"
+      ],
+      "missingSkills": [
+        "skchr_oxi_1",
+        "skchr_oxi_2",
+        "skchr_oxi_3"
+      ],
+      "status": "blocked"
     },
     {
       "id": "char_426_billro",
