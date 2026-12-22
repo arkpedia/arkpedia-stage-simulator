@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { BattleRun, execute } from '../server/sim/arkpedia-replay.js';
+import { BattleRun, execute, parseRun } from '../server/sim/arkpedia-replay.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
-import { regularSummonCards } from '../server/sim/content/arkpedia-summon-deck.js';
+import { regularSummonCards, summonPlacementError } from '../server/sim/content/arkpedia-summon-deck.js';
+import { summonUnitId } from '../shared/arkpedia/summons.js';
 import { prepareRegularEnemyRuntime } from '../server/sim/content/arkpedia-enemy-runtime.js';
 import { prepareRegularOperatorRuntime } from '../server/sim/content/arkpedia-operator-runtime.js';
 import { prepareRegularDeviceRuntime } from '../server/sim/content/arkpedia-device-runtime.js';
@@ -44,7 +45,7 @@ function improvise(run, ticks, checkpoints) {
   const pick = max => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % max; };
   const attempt = (command, during) => {
     if (!during) { try { run.give(command); } catch { /* Refused: a player sees the reason and nothing is recorded. */ } return; }
-    battle.queuePlayerOperation(() => { try { run.give(command, true); } catch { /* As above. */ } });
+    battle.queuePlayerOperation(() => { try { run.give(command); } catch { /* As above. */ } });
   };
   while (run.tick < ticks && !battle.finished) {
     if (pick(10) === 0) {
@@ -78,7 +79,7 @@ for (const stage of ['5-10', '7-10', '1-7', '10-7', '16-10']) test(`a run of ${s
   if (process.env.REPLAY_VERBOSE) console.log(stage, saved.end, Object.entries(Object.groupBy(saved.log, ([, , c]) => c.do)).map(([k, v]) => k + ':' + v.length).join(' '));
   assert.ok(saved.log.length > 12, `${saved.log.length} commands`);
   const again = new BattleRun(make, { seed: saved.seed, follow: saved });
-  while (again.following && !again.battle.finished) {
+  while (!again.atEnd) {
     again.step();
     if (checkpoints.has(again.tick)) assert.equal(state(again.battle), checkpoints.get(again.tick), `tick ${again.tick}`);
   }
@@ -92,26 +93,76 @@ test('leaving a replay keeps what has happened, drops the rest, and the new run 
   improvise(first, 1500, new Map());
   const saved = first.record(), middle = saved.log[Math.floor(saved.log.length / 2)][0], run = new BattleRun(make, { seed: saved.seed, follow: saved });
   while (run.tick < middle) run.step();
-  run.takeOver();
   const kept = run.log.length, free = Object.keys(run.battle.bench).find(id => run.battle.bench[id].unit?.alive);
   assert.ok(kept > 0 && kept < saved.log.length);
+  assert.throws(() => run.give({ do: 'retreat', id: 'nobody' })); // A refused command leaves the replay going.
+  assert.equal(run.following, true);
   run.give({ do: 'retreat', id: free });
+  assert.equal(run.following, false);
   for (let i = 0; i < 300; i++) run.step();
   assert.equal(run.log.length, kept + 1);
   const second = new BattleRun(make, { seed: saved.seed, follow: run.record() });
-  while (second.following) second.step();
+  while (!second.atEnd) second.step();
   assert.equal(state(second.battle), state(run.battle));
+});
+
+test('a run can be looked back at, and going past its end continues it', async () => {
+  const make = await stageBattles('5-10', SQUAD), run = new BattleRun(make, { seed: 5 });
+  improvise(run, 900, new Map());
+  const before = run.record(), follow = run.review();
+  assert.deepEqual([follow, run.atEnd, run.tick], [before, true, 900]);
+  const back = new BattleRun(make, { seed: run.seed, follow });
+  while (back.tick < 400) back.step();
+  assert.ok(back.following && !back.atEnd);
+  while (!back.atEnd) back.step();
+  assert.equal(state(back.battle), state(run.battle));
+  back.step(); run.step();
+  assert.deepEqual([back.following, run.following], [false, false]);
+  assert.equal(state(back.battle), state(run.battle));
+});
+
+test("Muelsyse's copies are part of a run", async () => {
+  const make = await stageBattles('5-10', ['char_249_mlyss', 'char_208_melan', 'char_103_angel']);
+  const play = donor => {
+    const run = new BattleRun(make, { seed: 3 }), { battle } = run, id = 'char_249_mlyss';
+    const place = (command, error) => {
+      for (let row = 0; row < 9; row++) for (let col = 0; col < 13; col++) for (const dir of ['RIGHT']) if (!error(row, col)) return run.give({ ...command, row, col, dir });
+      throw Error('No tile for ' + command.id);
+    };
+    while (battle.placementError(id, 0, 0) === 'Not enough DP.' || battle.dp < 60) run.step();
+    place({ do: 'deploy', id }, (row, col) => battle.placementError(id, row, col));
+    const card = regularSummonCards(battle).find(summon => summon.deck?.copyFrom);
+    place({ do: 'summon', id: card.key }, (row, col) => summonPlacementError(battle, card.key, row, col));
+    const shape = summonUnitId(regularSummonCards(battle).find(summon => summon.deck?.copyFrom).unit ?? battle.allyUnits.find(unit => unit.kind === 'token'));
+    for (let i = 0; i < 6000; i++) { try { if (run.give({ do: 'copyOpen', id: shape })) break; } catch { /* Not ready. */ } run.step(); }
+    assert.equal(run.give(donor ? { do: 'copy', id: shape, donor, dir: 'UP' } : { do: 'copyCancel', id: shape }), true);
+    for (let i = 0; i < 200; i++) run.step();
+    return run;
+  };
+  for (const donor of ['char_208_melan', null]) {
+    const run = play(donor), again = new BattleRun(make, { seed: 3, follow: JSON.parse(JSON.stringify(run.record())) });
+    while (!again.atEnd) again.step();
+    assert.equal(again.broken, null);
+    assert.equal(state(again.battle), state(run.battle));
+  }
+});
+
+test('only a whole recorded run is read back from storage', () => {
+  const run = { seed: 4, log: [[0, 0, { do: 'skill', id: 'a' }], [9, 1, { do: 'retreat', id: 'a' }]], end: 20 };
+  assert.deepEqual(parseRun(run), run);
+  for (const bad of [null, {}, { ...run, seed: 'x' }, { ...run, end: 5 }, { ...run, log: [[0, 0, { do: 'toString' }]] }, { ...run, log: [[0, 2, { do: 'skill' }]] }, { ...run, log: [null] }])
+    assert.equal(parseRun(bad), null);
 });
 
 test('a recorded command the battle no longer accepts hands the battle to the player', async () => {
   const make = await stageBattles('5-10', SQUAD), run = new BattleRun(make, { seed: 1, follow: { log: [[30, 0, { do: 'retreat', id: SQUAD[0] }], [60, 1, { do: 'skill', id: SQUAD[0] }]], end: 90 } });
-  while (run.following) run.step();
+  while (run.following && !run.atEnd) run.step();
   assert.deepEqual([run.tick, run.broken.tick, run.broken.reason, run.log], [30, 30, 'Operator is not deployed.', []]);
   assert.throws(() => execute(run.battle, { do: 'constructor' }), /Unknown command/);
 });
 
 test('the page gives a battle no command except through the run', async () => {
   const app = await readFile(new URL('public/arkpedia/app.js', root), 'utf8');
-  const direct = app.match(/\b(?:battle|current)\.(?:deploy\w*|retreat\w*|activate\w*|secondaryAction\w*|(?:stage|manual)\w+\.(?:activate|retreat)|step)\(|\b(?:deploy|retreat)RegularSummon\(|FlowingShapeCopyInteraction\.open\(/g) ?? [];
+  const direct = app.match(/\b(?:battle|current)\.(?:deploy(?:Operator|Token)|retreat\w*|activate\w*|secondaryAction\w*|(?:stage|manual)\w+\.(?:activate|retreat)|step)\(|\b(?:deploy|retreat)RegularSummon\(|FlowingShapeCopyInteraction\.open\(\w+\)/g) ?? [];
   assert.deepEqual(direct, []);
 });

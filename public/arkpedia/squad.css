@@ -195,3 +195,6 @@
   .squad-section button.filter-chip { padding: 4px 9px; }
   .squad-actions button { padding-inline: 10px; }
 }
+.frame .flow-replay { min-height: 40px; margin-left: auto; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.frame .flow-replay:hover { background: var(--active-surface); }
+.frame .flow-replay[hidden] { display: none; }

@@ -41,53 +41,66 @@ export function execute(battle, command) {
   return !!run(battle, command);
 }
 
-/** One battle and its log, and what is left of the recorded run it is following, if any. */
+/** One battle and its log, and the recorded run it is following, if any. */
 export class BattleRun {
   /** `make(seed)` builds the battle; `follow` is a recorded run (`{ log, end }`) to play again. */
   constructor(make, { seed, follow = null }) {
     this.seed = seed; this.battle = make(seed); this.log = [];
-    this.follow = follow; this.at = 0; this.broken = null;
+    this.follow = follow; this.at = 0; this.broken = null; this.stepping = false;
   }
   get following() { return !!this.follow; }
   get tick() { return this.battle.tickCount; }
-  /** The recorded run ends where the player stopped it. */
-  get end() { return this.follow?.end ?? this.tick; }
-  give(command, during = false) {
-    const tick = this.tick, accepted = execute(this.battle, command);
-    if (accepted) this.log.push([tick, during ? 1 : 0, command]);
-    return accepted;
+  /** Everything recorded has been played again. The run stays there until the next step or command. */
+  get atEnd() { return !!this.follow && this.at >= this.follow.log.length && (this.tick >= this.follow.end || this.battle.finished); }
+  /** Gives a command of the player's. One that is accepted during a replay ends it: the player continues from here. */
+  give(command) {
+    const tick = this.tick, during = this.stepping ? 1 : 0;
+    if (!execute(this.battle, command)) return false;
+    this.takeOver();
+    this.log.push([tick, during, command]);
+    return true;
   }
   /** Runs one tick, giving the recorded commands that belong to it. */
   step() {
     this.catchUp();
-    const { battle } = this, next = this.tick + 1;
-    if (this.follow) for (let i = this.at; i < this.follow.log.length && this.follow.log[i][0] === next && this.follow.log[i][1]; i++) {
-      this.at = i + 1;
-      battle.queuePlayerOperation(() => this.repeat(this.follow?.log[i][2], true));
-    }
-    battle.step();
+    if (this.atEnd) this.takeOver();
+    const { battle, follow } = this, next = this.tick + 1;
+    for (let i = this.at; i < follow?.log.length && follow.log[i][0] === next && follow.log[i][1]; i++)
+      battle.queuePlayerOperation(() => { if (this.follow === follow) this.repeat(i); });
+    this.stepping = true;
+    try { battle.step(); } finally { this.stepping = false; }
     this.catchUp();
   }
   /** Commands given between ticks take effect as soon as the clock reaches them, so a paused replay shows them. */
   catchUp() {
-    while (this.follow) {
-      const entry = this.follow.log[this.at];
-      if (!entry || entry[1] || entry[0] > this.tick) break;
-      this.at++;
-      this.repeat(entry[2], false);
-    }
-    if (this.follow && this.at >= this.follow.log.length && this.tick >= this.end) this.takeOver();
+    while (this.follow && this.at < this.follow.log.length && !this.follow.log[this.at][1] && this.follow.log[this.at][0] <= this.tick) this.repeat(this.at);
   }
-  repeat(command, during) {
-    if (!command || !this.follow) return;
+  repeat(at) {
+    const [tick, during, command] = this.follow.log[at];
+    this.at = at + 1;
     let reason = 'It was not accepted.';
-    try { if (this.give(command, during)) return; } catch (error) { reason = error.message; }
+    try { if (execute(this.battle, command)) { this.log.push([tick, during, command]); return; } } catch (error) { reason = error.message; }
     // The simulator changed since the run was recorded: what follows would no longer be the player's run.
     this.broken = { tick: this.tick, command, reason };
     this.takeOver();
   }
   /** The player continues from here: what was recorded for later is dropped, what has happened stays in the log. */
   takeOver() { this.follow = null; }
+  /** Looks back at the run played so far, from where it stands. */
+  review() { this.follow ??= this.record(); this.at = this.log.length; return this.follow; }
   /** The run so far, to be followed later. */
   record() { return { seed: this.seed, log: this.log.map(entry => [...entry]), end: this.tick }; }
+}
+
+/** A saved run, or null when it is not one: it comes from the reader's own storage and may be from another version. */
+export function parseRun(value) {
+  const { seed, log, end } = value ?? {};
+  if (!Number.isSafeInteger(seed) || !Number.isSafeInteger(end) || end < 0 || !Array.isArray(log)) return null;
+  let last = 0;
+  for (const entry of log) {
+    const [tick, during, command] = Array.isArray(entry) ? entry : [];
+    if (!Number.isSafeInteger(tick) || tick < last || tick > end || ![0, 1].includes(during) || !Object.hasOwn(COMMANDS, command?.do)) return null;
+    last = tick;
+  }
+  return { seed, log, end };
 }

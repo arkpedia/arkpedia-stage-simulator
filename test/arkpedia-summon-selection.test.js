@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
+import { BattleRun } from '../server/sim/arkpedia-replay.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { skillHud, skillSourceFor, ammunitionHud } from '../shared/arkpedia/skill-hud.js';
 import { flowingShapeDeck } from '../public/arkpedia/muelsyse-copy.js';
@@ -22,7 +23,7 @@ function make(id) {
   const battle = new StandardBattle(source, { operators: [defaultBuild(source.operators[id])] });
   battle.autoFinish = false; battle.setViewport('fullscreen-workspace'); battle.addDp('arkpedia', 99);
   battle.deployOperator(id, id === 'char_484_robrta' ? 2 : 3, id === 'char_484_robrta' ? 7 : id === 'char_1034_jesca2' ? 5 : 2, 'RIGHT');
-  const context = createContext({ battle, data: source, selected: summonCardId(id), selectedToken: null, pending: null,
+  const context = createContext({ battle, battleRun: new BattleRun(() => battle, { seed: 1 }), seeking: null, data: source, selected: summonCardId(id), selectedToken: null, pending: null,
     battleError: '', landscapeRequired: false, paused: true, copyFlow: null, flowingShapeDeck, drawHud: () => {},
     icon: () => '', artwork: () => '', summonIcon: () => '',
     summonUnitId, selectedRegularSummon, summonPlacementError, deployRegularSummon });
