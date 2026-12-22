@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// A recorded run plays again exactly, can be left at any point, and the page sends every command through it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { BattleRun, execute } from '../server/sim/arkpedia-replay.js';
+import { StandardBattle } from '../server/sim/arkpedia.js';
+import { regularSummonCards } from '../server/sim/content/arkpedia-summon-deck.js';
+import { prepareRegularEnemyRuntime } from '../server/sim/content/arkpedia-enemy-runtime.js';
+import { prepareRegularOperatorRuntime } from '../server/sim/content/arkpedia-operator-runtime.js';
+import { prepareRegularDeviceRuntime } from '../server/sim/content/arkpedia-device-runtime.js';
+import { createOperatorLibrary } from '../shared/arkpedia/operator-library.js';
+import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
+
+const root = new URL('../', import.meta.url), read = async path => JSON.parse(await readFile(new URL(path, root)));
+const fetchLocal = async url => new Response(await readFile(new URL(String(url).replace(/^\//, ''), root)));
+const [library, index] = [await read('data/arkpedia-library.json'), await read('data/arkpedia-operators.json')];
+
+/** A builder of battles on one stage, as the page prepares them. */
+async function stageBattles(id, squad) {
+  const operators = createOperatorLibrary(index, fetchLocal), { data } = operators;
+  data.stage = await createStageLibraryLoader(fetchLocal).load(library.stages.find(entry => entry.id === id));
+  await operators.ensureOperators(squad);
+  const selection = { operators: squad.map(op => ({ ...defaultBuild(data.operators[op]) })), support: null };
+  const ids = await operators.prepareBattle(selection), enemies = await prepareRegularEnemyRuntime(data.stage.enemies);
+  data.enemies = enemies.records;
+  const [operatorRuntime, deviceRuntime] = [await prepareRegularOperatorRuntime(ids), await prepareRegularDeviceRuntime(data.stage)];
+  return seed => {
+    const battle = new StandardBattle(data, selection, { nativeCombat: true, seed, operatorRuntime, enemyRuntime: enemies.runtime, deviceRuntime });
+    battle.setViewport('fullscreen-workspace');
+    battle.life = 1e6; battle.flags.dpPerSec = 4; // The squad may play badly for as long as the test needs.
+    return battle;
+  };
+}
+/** Everything a player could tell two battles apart by. */
+const state = b => JSON.stringify([b.tickCount, b.dp ?? b.players[0].dp, b.life, b.killed, b.finished, b.reason, b.rng.state ?? b.rng.s ?? null,
+  b.units.map(u => [u.id, u.defId, u.alive, u.x, u.y, u.hp, u.skill?.sp, u.skill?.active, u.buffs.map(x => x.key)])]);
+const DIRS = ['LEFT', 'RIGHT', 'UP', 'DOWN'];
+/** Plays a stage by trying whatever is possible at uneven moments, half of it while the clock runs. */
+function improvise(run, ticks, checkpoints) {
+  const { battle } = run, g = battle.stage.raw.geometry ?? { rows: 9, cols: 13 };
+  let n = 7;
+  const pick = max => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % max; };
+  const attempt = (command, during) => {
+    if (!during) { try { run.give(command); } catch { /* Refused: a player sees the reason and nothing is recorded. */ } return; }
+    battle.queuePlayerOperation(() => { try { run.give(command, true); } catch { /* As above. */ } });
+  };
+  while (run.tick < ticks && !battle.finished) {
+    if (pick(10) === 0) {
+      const during = pick(2) === 1, bench = Object.keys(battle.bench), id = bench[pick(bench.length)], unit = battle.bench[id].unit;
+      const at = { row: pick(g.rows ?? 9), col: pick(g.cols ?? 13), dir: DIRS[pick(4)] }, summons = regularSummonCards(battle);
+      if (!unit?.alive) for (let i = 0; i < 40 && battle.placementError(id, at.row, at.col); i++) { at.row = pick(g.rows ?? 9); at.col = pick(g.cols ?? 13); }
+      attempt(!unit?.alive ? { do: 'deploy', id, ...at } : pick(25) === 0 ? { do: 'retreat', id } : { do: 'skill', id }, during);
+      if (summons.length) {
+        const card = summons[pick(summons.length)];
+        attempt(!card.unit ? { do: 'summon', id: card.key, ...at } : { do: 'skill', id: card.key }, during);
+        if (card.unit && card.deck?.copyFrom) {
+          const donor = card.deck.donorIds()[0];
+          attempt({ do: 'copyOpen', id: card.key }, during);
+          attempt(donor && pick(3) ? { do: 'copy', id: card.key, donor, dir: at.dir } : { do: 'copyCancel', id: card.key }, during);
+        }
+      }
+      for (const [key, device] of battle.manualStageDevices?.entries ?? []) if (pick(6) === 0) attempt({ do: 'device', id: key, kind: device.spec.kind }, during);
+      for (const token of battle.stage.raw?.tokens ?? []) if (pick(4) === 0) attempt({ do: 'supply', id: token.unitId, ...at }, during);
+    }
+    run.step();
+    if (run.tick % 150 === 0) checkpoints.set(run.tick, state(battle));
+  }
+}
+
+const SQUAD = ['char_123_fang', 'char_136_hsguma', 'char_103_angel', 'char_010_chen', 'char_147_shining', 'char_112_siege', 'char_249_mlyss', 'char_4087_ines', 'char_4193_lemuen'];
+for (const stage of ['5-10', '7-10', '1-7', '10-7', '16-10']) test(`a run of ${stage} plays again tick for tick`, async () => {
+  const make = await stageBattles(stage, SQUAD), first = new BattleRun(make, { seed: 1234 }), checkpoints = new Map();
+  improvise(first, 3000, checkpoints);
+  const saved = JSON.parse(JSON.stringify(first.record()));
+  assert.ok(new Set(saved.log.map(([, during]) => during)).size === 2, 'commands both during and between ticks');
+  if (process.env.REPLAY_VERBOSE) console.log(stage, saved.end, Object.entries(Object.groupBy(saved.log, ([, , c]) => c.do)).map(([k, v]) => k + ':' + v.length).join(' '));
+  assert.ok(saved.log.length > 12, `${saved.log.length} commands`);
+  const again = new BattleRun(make, { seed: saved.seed, follow: saved });
+  while (again.following && !again.battle.finished) {
+    again.step();
+    if (checkpoints.has(again.tick)) assert.equal(state(again.battle), checkpoints.get(again.tick), `tick ${again.tick}`);
+  }
+  assert.equal(again.broken, null);
+  assert.equal(state(again.battle), state(first.battle));
+  assert.deepEqual(again.record(), first.record());
+});
+
+test('leaving a replay keeps what has happened, drops the rest, and the new run plays again too', async () => {
+  const make = await stageBattles('5-10', SQUAD), first = new BattleRun(make, { seed: 5 });
+  improvise(first, 1500, new Map());
+  const saved = first.record(), middle = saved.log[Math.floor(saved.log.length / 2)][0], run = new BattleRun(make, { seed: saved.seed, follow: saved });
+  while (run.tick < middle) run.step();
+  run.takeOver();
+  const kept = run.log.length, free = Object.keys(run.battle.bench).find(id => run.battle.bench[id].unit?.alive);
+  assert.ok(kept > 0 && kept < saved.log.length);
+  run.give({ do: 'retreat', id: free });
+  for (let i = 0; i < 300; i++) run.step();
+  assert.equal(run.log.length, kept + 1);
+  const second = new BattleRun(make, { seed: saved.seed, follow: run.record() });
+  while (second.following) second.step();
+  assert.equal(state(second.battle), state(run.battle));
+});
+
+test('a recorded command the battle no longer accepts hands the battle to the player', async () => {
+  const make = await stageBattles('5-10', SQUAD), run = new BattleRun(make, { seed: 1, follow: { log: [[30, 0, { do: 'retreat', id: SQUAD[0] }], [60, 1, { do: 'skill', id: SQUAD[0] }]], end: 90 } });
+  while (run.following) run.step();
+  assert.deepEqual([run.tick, run.broken.tick, run.broken.reason, run.log], [30, 30, 'Operator is not deployed.', []]);
+  assert.throws(() => execute(run.battle, { do: 'constructor' }), /Unknown command/);
+});
+
+test('the page gives a battle no command except through the run', async () => {
+  const app = await readFile(new URL('public/arkpedia/app.js', root), 'utf8');
+  const direct = app.match(/\b(?:battle|current)\.(?:deploy\w*|retreat\w*|activate\w*|secondaryAction\w*|(?:stage|manual)\w+\.(?:activate|retreat)|step)\(|\b(?:deploy|retreat)RegularSummon\(|FlowingShapeCopyInteraction\.open\(/g) ?? [];
+  assert.deepEqual(direct, []);
+});
