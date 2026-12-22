@@ -12,8 +12,9 @@ and a particle the numbers that drive them over its life (`data`). An animator's
 --operators exports only those, from a client that has them before Global: all the effects of their own bundles, beside
 the table of their shots, strikes and skills. That client's bundles carry a short hash in their names, and every bundle
 in the folder counts as needed, so it takes no --index.
-Usage: export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --index <.idx> --out <dir> [--only <effect,...>]
+Usage: export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --index <.idx> --out <dir> [--only <effect,...>|drones]
        export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --operators <char_...,...> --out <dir>
+--only exports a part, listed in part.json beside it.
 """
 import argparse, base64, hashlib, json, math, os, re, struct, sys, zlib
 from concurrent.futures import ProcessPoolExecutor
@@ -35,7 +36,8 @@ EXTRA = ['buff_ fragile_01', *(f'buff_{n}' for n in 'stun frozen frozen_to_enemy
          *(f'common_{n}' for n in 'root_01 levitate_01 buff_fear shield_01 invincible_01 invisible disarm_01 locked_01 char_birth_01 char_die_01 enemy_die_01 heal_hit_01 hit_01 magic_hit_01 ranger_hit_01 enemy_hit_01 slow_01 trap_broken'.split()),
          *(f'haruka_{n}' for n in 'talent_01_buff talent_01_buff_hit talent_02_hit skill_02_hit skill_02_hit_range skill_03_hit skill_03_hit_buff skill_03_range'.split()),
          *(f'ines_{n}' for n in 'range_01 range_02 label_01 label_start_01 skill_01_debuff_01 skill_03_buff_01 skill_03_getlabel_range_01 imprison_01'.split()),
-         *(f'lemuen_{n}' for n in 'skill_02_crosshair_01 skill_02_crosshair_02 skill_03_crosshair_01 skill_03_crosshair_02 skill_03_crosshair_range talent_buff_01'.split()), 'faust_t_invincible']
+         *(f'lemuen_{n}' for n in 'skill_02_crosshair_01 skill_02_crosshair_02 skill_03_crosshair_01 skill_03_crosshair_02 skill_03_crosshair_range talent_buff_01'.split()), 'faust_t_invincible',
+         *(f'whitw2_{n}' for n in 'birth_01 skill_03_buff_start skill_03_mark_01 skill_03_mark_02 skill_03_token_hit_01'.split())]
 # The same, for conditions that only the operators of another client bring along.
 EXTRA_OWN = ['common_nightmare_debuff']
 # A few prefabs hold values that are not numbers; the client treats those as nothing.
@@ -492,6 +494,40 @@ def unit_acts(path):
                 else: continue
                 rows.append([unit[:-7], slot, '/Combat' in here, acts])
     return rows
+def names_in(*lists): return [n.lower() for values in lists for n in values or [] if n not in EMPTY]
+def unit_drones(path):
+    """[unit, mode, drone]: the drones a unit sends out, in the client's order. `idle` (or `back`, seen from behind) hovers beside
+    its owner, `show` and `hide` play as it returns and leaves; `key` is the projectile that stands for it at its target."""
+    rows = []
+    for key, asset in UnityPy.load(path).container.items():
+        unit = key.split('/')[-1]
+        if not re.fullmatch(r'char_[a-z0-9_]+\.prefab', unit) or asset.type.name != 'GameObject': continue
+        for here, found in behaviours(asset.read()):
+            mode = re.match(r'/Modes/([^/]+)', here); number = mode and re.match(r'S(\d)', mode[1]); slot = f's{number[1]}' if number else 'attack'
+            keys = [k for t in found for k in [t.get('_projectileKey'), *(t.get('_funnelProjectileKeys') or [])] if k not in EMPTY and 'funnel' in k]
+            body = next((t for t in found if '_idleEffect' in t), {})
+            parts = {'idle': names_in(body.get('_idleEffect')), 'back': names_in(body.get('_useIdleBackEffect') and body.get('_idleBackEffect')), 'show': names_in(body.get('_appearEffect')),
+                     'hide': names_in(body.get('_disappearEffect')), 'over': names_in(body.get('_useOverloadEffect') and body.get('_overloadIdleEffect'))}
+            for k in keys: rows.append([unit[:-7], slot, {'key': k, **{a: b[0] for a, b in parts.items() if b}}])
+    return rows
+def unit_wears(path):
+    """[unit, mode or None, effect]: what a unit wears all the time, from the parts of its prefab that do nothing else."""
+    rows = []
+    for key, asset in UnityPy.load(path).container.items():
+        unit = key.split('/')[-1]
+        if not re.fullmatch(r'char_[a-z0-9_]+\.prefab', unit) or asset.type.name != 'GameObject': continue
+        for here, found in behaviours(asset.read()):
+            if not re.search(r'/(effect|vfx)$', here, re.I): continue
+            mode = re.match(r'/Modes/([^/]+)', here); number = mode and re.match(r'S(\d)', mode[1])
+            for t in found:
+                if '_selectTargetSource' in t or '_maxTarget' in t: continue
+                rows += [[unit[:-7], f's{number[1]}' if number else 'attack' if mode and mode[1] == 'Default' else mode and mode[1], b['overrideEffectKey'].lower()] for b in t.get('_buffs') or []
+                         if isinstance(b, dict) and b.get('overrideEffectKey') not in (*EMPTY, None) and b.get('lifeTimeType') == 2]
+    return rows
+def drone_shot(t):
+    """What the projectile of a drone plays: `roam` while it flies, `hit` at each strike (one after the other), `over` in place of those in overload."""
+    groups = lambda slot: names_in(*(g['effectsWhenHit'] for g in t.get(slot) or []))
+    return {k: v for k, v in (('roam', names_in([t.get('_mainEffect')])), ('hit', groups('_effectGroups') or names_in(t.get('_effectsWhenHit'))), ('overHit', groups('_overloadGroups')), ('start', names_in(t.get('_effectsToTargetWhenStart')))) if v}
 def skill_acts(path):
     """[skill, the mode it puts its operator in, acts] of each skill: `cast` as it starts, `hit` on whom it strikes, `buff` for as long as it lasts."""
     rows = []
@@ -563,17 +599,20 @@ def main():
     with ProcessPoolExecutor(JOBS) as pool: shots = [s for part in pool.map(unit_shots, units, chunksize=8) for s in part] + ([] if own else NAMED)
     with ProcessPoolExecutor(JOBS) as pool:
         skills = pool.submit(skill_acts, one('[uc]skills')); strikes = [s for part in pool.map(unit_acts, units, chunksize=8) for s in part]; skills = skills.result()
+        ours_only = [u for u in units if 'charpack/char_' in u]
+        sent = [s for part in pool.map(unit_drones, ours_only, chunksize=8) for s in part]; worn = [s for part in pool.map(unit_wears, ours_only, chunksize=8) for s in part]
     if own:
         names = {i.split('_', 2)[2] for i in own}; ours = lambda unit: unit in own or unit.startswith('token_') and unit.split('_')[2] in names
         shots = [s for s in shots if ours(s[0])]; strikes = [s for s in strikes if ours(s[0])]
-        skills = [s for s in skills if (n := re.fullmatch(r'sk(?:chr|tok)_([a-z0-9]+)(?:_.+)?', s[0])) and n[1] in names]
-    projectiles = {}
+        sent = [s for s in sent if ours(s[0])]; worn = [s for s in worn if ours(s[0])]; skills = [s for s in skills if (n := re.fullmatch(r'sk(?:chr|tok)_([a-z0-9]+)(?:_.+)?', s[0])) and n[1] in names]
+    projectiles = {}; drone_shots = {}
     for key, asset in UnityPy.load(one('[uc]projectiles')).container.items():
         entry = projectiles.setdefault(key.split('/')[-1][:-7], {'fly': None, 'hit': [], 'mark': []})
         for c in asset.read().m_Component:
             c = component(c).deref()
             if c.type.name != 'MonoBehaviour': continue
             t = c.read_typetree()
+            if 'funnel' in key: drone_shots.setdefault(key.split('/')[-1][:-7], {}).update(drone_shot(t))
             if t.get('_mainEffect') not in EMPTY: entry['fly'] = t['_mainEffect'].lower()
             named = lambda *slots: [h.lower() for slot in slots for h in t.get(slot) or [] if h not in EMPTY]
             entry['hit'] += [h for h in named('_effectsWhenHit', '_effectsWhenReached', '_effectsWhenStop') if h not in entry['hit']]
@@ -611,7 +650,22 @@ def main():
     for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
     names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
     wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA_OWN if own else EXTRA)
-    if args.only: wanted &= set(args.only.split(','))
+    drones = {}
+    for unit, slot, drone in sent:
+        # A drone that attaches itself roams as another projectile until then.
+        roam = drone_shots.get(re.sub(r'_attach$', '', drone['key']), {}).get('roam')
+        entry = {**drone, **drone_shots.get(drone['key'], {}), **({'roam': roam} if roam else {})}; row = drones.setdefault(unit, {}).setdefault(slot, [])
+        if all(entry['key'] != other['key'] for other in row): row.append({k: v[0] if k == 'roam' else v for k, v in entry.items()})
+    for rows in drones.values():
+        for row in rows.values(): row.sort(key=lambda drone: drone['key'])
+    # So far only the operators with drones: their hovering drone is one of these.
+    wears = {}
+    for unit, slot, name in worn:
+        if unit in drones and slot and name not in (row := wears.setdefault(unit, {}).setdefault(slot, [])): row.append(name)
+    # The bangs of a drone in overload are projectiles that only a buff names.
+    drone_names = {n for shot in drone_shots.values() for v in shot.values() for n in v} | {n for rows in drones.values() for row in rows.values() for drone in row for k, v in drone.items() if k != 'key' for n in ([v] if isinstance(v, str) else v)} | {n for rows in wears.values() for row in rows.values() for n in row}
+    wanted |= {n for n in drone_names if not own or n.split('_')[0] in names}
+    if args.only: wanted &= drone_names if args.only == 'drones' else set(args.only.split(','))
     files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = {} if own else dependencies(args.index)
     if own:
         # What a skill's logic plays is named nowhere else: every effect these operators brought along is exported.
@@ -634,8 +688,8 @@ def main():
         kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
         kept = {slot: {k: v for k, v in entry.items() if v} for slot, entry in kept.items()}
         if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
-    manifest['skills'] = manifest['acts'].pop('skills', {})
-    if not args.only: (args.out / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
+    manifest['skills'] = manifest['acts'].pop('skills', {}); manifest['drones'] = dict(sorted(drones.items())); manifest['wears'] = dict(sorted(wears.items()))
+    (args.out / ('part.json' if args.only else 'manifest.json')).write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i['bytes'] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])
     for name, why in sorted(failed.items())[:40]: print('  not exported:', name, why)

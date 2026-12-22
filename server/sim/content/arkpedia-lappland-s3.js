@@ -219,7 +219,7 @@ export class LapplandS3Drones{
     d.x=t.x;d.y=t.y;d.lastTargetX=t.x;d.lastTargetY=t.y;
     if(this.b.time+1e-9<d.nextAt)return;
     d.nextAt=this.b.time+this.u.s.interval;
-    const scale=this.owner.scale(d.ramp,t);this.b.emit('lapplandS3DroneStrike',{owner:this.u,target:t,drone:d,scale});
+    const scale=this.owner.scale(d.ramp,t);this.b.emit('lapplandS3DroneStrike',{owner:this.u,target:t,drone:d,scale});this.b.emit('droneStrike',{owner:this.u,target:t,slot:d.slot});
     if(this.valid(d)&&d.targetSeq===t.deploySeq&&this.owner.eligible(t))
       this.owner.receipt(t,scale,{isAttack:false,isSkill:false,applyWay:'none'},'s3-drone');
   }

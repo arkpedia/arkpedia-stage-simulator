@@ -11,9 +11,12 @@ import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
 import { ClientActs, PROTECTIONS } from './client-acts.js';
+import { droneRow } from '/shared/arkpedia/drones.js';
 import { AREAS, BESIDE, SHOTS, healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
+/** Seconds after a shot in which its blast and what follows it need no line. */
+const SHOOTING = 3;
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const LOCK = 0xff4a3d;
 /** Reported areas the renderer already draws at their exact size. */
@@ -87,7 +90,7 @@ export class BattleEffects {
     this.over = new P.Graphics(); this.layers.fxNormal.addChild(this.over);
     this.settings = { quality: 'high', damageNumbers: false };
     this.views = new Map(); this.shots = new Map(); this.shotPool = []; this.bubbles = new Map(); this.icons = new Map();
-    this.hits = []; this.heals = []; this.born = []; this.traces = []; this.time = 0;
+    this.hits = []; this.strikes = []; this.latched = []; this.shooters = new Map(); this.heals = []; this.born = []; this.traces = []; this.time = 0;
     this.fx = new FxSystem({ P, layers: this.layers, cam: () => stage.projection, view: id => this.views.get(id) ?? null,
       heightAt: (r, c) => stage.heightAt(r, c), settings: this.settings, assets: null, timeScale: () => 1, subProfOf: () => null,
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
@@ -108,7 +111,7 @@ export class BattleEffects {
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
-    this.notes = [battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
+    this.notes = [battle.on('droneStrike', strike => { this.strikes.push(strike); }, { priority: -1e6 }), battle.on('lapplandS3Attach', ({ target }) => { this.latched.push(target); }, { priority: -1e6 }), battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
       battle.on('healed', ({ target, actual, opts }) => { const name = actual >= .5 && healEffect(opts?.tags); if (name) this.heals.push([target.id, name]); }, { priority: -1e6 })];
     // A point-blank shot can be launched and land between two frames: take it down as it is launched.
     const system = battle.projectiles, add = system.add;
@@ -145,14 +148,15 @@ export class BattleEffects {
   // --- shots ---------------------------------------------------------------------------------------------------------
   updateShots(battle, dt) {
     this.arrived = new Set(); this.healed = new Set();
-    for (const [shot, style] of this.born) if (style) this.launch(shot, style);
+    for (const [shot, style] of this.born) if (style) { this.launch(shot, style); this.shooters.set(shot.source?.id, battle.time); }
+    for (const [id, at] of this.shooters) if (Math.abs(battle.time - at) > SHOOTING) this.shooters.delete(id);
     this.born.length = 0;
     const flying = new Set(battle.projectiles.list);
     for (const [shot, view] of this.shots) {
       if (flying.has(shot) && !shot.removed) { this.placeShot(shot, view); continue; }
       if (view.landed === undefined) {
         view.landed = 0;
-        this.arrived.add(shot.source?.id);
+        this.arrived.add(shot.source?.id); this.shooters.set(shot.source?.id, battle.time);
         view.flight?.stop();
         this.land(shot, view);
       }
@@ -186,7 +190,7 @@ export class BattleEffects {
     const view = this.shots.get(shot);
     view.flight = this.takeOff(shot, view);
     // The client's own effect has its own light at the muzzle.
-    if (view.flight) return;
+    if (view.flight || view.unseen) return;
     if (source && style.strong) {
       const p = this.fx._bodyPt(source, SHOT_HEIGHT.launch);
       this.fx.particle('flare', p.x, p.y, { tint: style.color, life: .28, s0: p.s / 128 * 1.5, s1: p.s / 128 * .5, rot: Math.random() });
@@ -195,7 +199,10 @@ export class BattleEffects {
   }
   /** The client's own effect of a shot's flight, set off at its muzzle; null until it is here. */
   takeOff(shot, view) {
-    const names = SHOTS[shot.data?.art] ?? this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    const drone = shot.visual === 'drone' && this.art.table?.drones?.[shot.source?.defId] && droneRow(this.art.table, shot.source.defId, strikingSkill(shot.source, view.style.strong))[shot.data?.slot ?? 0];
+    const names = drone ? { fly: drone.roam, hit: drone.hit, straight: 1 } : SHOTS[shot.data?.art] ?? this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    // A drone that leaps at its target shows nothing on the way.
+    view.unseen = !!drone && !drone.roam;
     view.hit = names?.hit ?? [];
     // The client says which shots fly straight; the engine draws some of those in an arc.
     if (names?.straight) view.style = { ...view.style, lob: false };
@@ -230,6 +237,7 @@ export class BattleEffects {
     const left = Math.hypot(shot.tx - shot.x, shot.ty - shot.y), total = Math.max(view.total, left);
     const share = style.falls ? Math.min(1, shot.age / (shot.flightTime || .25)) : Math.min(1, 1 - left / total);
     const at = this.shotPoint(shot, view, share, shot.x, shot.y);
+    if (view.unseen) { root.visible = false; return; }
     if (view.flight) { root.visible = false; view.flight.frame = this.shotFrame(shot, view, share, shot.x, shot.y); return; }
     const back = Math.max(0, share - (style.falls ? .5 : style.lob ? .18 : Math.min(.5, 1.2 / total))), f = share > 1e-6 ? back / share : 0;
     const from = this.shotPoint(shot, view, back, shot.fromX + (shot.x - shot.fromX) * f, shot.fromY + (shot.y - shot.fromY) * f);
@@ -266,8 +274,9 @@ export class BattleEffects {
       if (kind === 'atk') {
         const source = unitOf(a), target = unitOf(b);
         if (!source || !target) continue;
-        this.acts.strike(battle, source, target, d?.windup);
-        if (c === 'chain' || c === 'chainHeal' || c === 'beam') fx.attack(source, target, c);
+        // A drone strikes by itself: its owner does not move.
+        if (c !== 'drone') this.acts.strike(battle, source, target, d?.windup);
+        if (c === 'chain' || c === 'chainHeal' || c === 'beam' && !this.acts.shows(source.unit)) fx.attack(source, target, c);
         // A strong enemy strike shows whom it is aimed at while it winds up.
         if (source.isEnemy && d?.windup > 0 && skillStrike(source.unit) && Math.hypot(source.x - target.x, source.y - target.y) > 1)
           this.traces.push({ target: target.unit, source: source.unit, start: battle.time, end: battle.time + d.windup });
@@ -278,10 +287,14 @@ export class BattleEffects {
       else if (kind === 'fx' && a === 'explode') fx.explosion(b, c, this.stage.heightAt(Math.round(c), Math.round(b)), d?.r ?? 1, BLAST[d?.kind] ?? BLAST.default, { smoke: 0x2e2824 });
       else if (kind === 'fx' && !DRAWN.has(a)) fx.simFx(a, b, c, d);
     }
+    const bitten = new Set();
+    for (const target of this.latched.splice(0)) { const view = unitOf(target.id); if (view) this.acts.play('whitw2_skill_03_token_hit_01', view); }
+    for (const strike of this.strikes.splice(0)) if (this.acts.droneStrike(strike)) bitten.add(`${strike.owner.id}:${strike.target.id}`);
     for (const hit of this.hits) {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
       const own = hitEffect(hit.tags);
+      if (source && bitten.has(`${source.id}:${v.id}`)) continue;
       if (own && this.acts.play(own, v, null, source) && !hit.tags.some(tag => BESIDE.has(tag))) continue;
       if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
         const key = `${source.id}:${v.id}`;
@@ -290,7 +303,7 @@ export class BattleEffects {
       const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
       if (close) fx._slashAt = source.id;
       fx.damage(v, hit.amount, hit.type, close ? source : null);
-      if (!hit.tags?.some(tag => AREAS[tag]) && needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
+      if (!hit.tags?.some(tag => AREAS[tag]) && needsTrace(hit, this.shooters) && !melee.has(`${source.id}:${v.id}`)) {
         melee.set(`${source.id}:${v.id}`, true);
         const strong = skillStrike(source.unit), color = shotStyle({ source: source.unit, target: v.unit, visual: 'arrow' }).color;
         fx._beam(source, v, color, strong ? .28 : .16, strong ? .25 : 0);
@@ -449,7 +462,7 @@ export class BattleEffects {
       mark.amount = state.amount; mark.hits = state.hits;
       // A bubble about to burst trembles, faster towards the end.
       const left = state.burst == null ? null : Math.max(0, state.burst - battle.time), shake = left == null ? 0 : .05 * Math.sin(battle.time * (16 + 20 / (left + .4)));
-      const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * Math.max(.95, view._headTiles * 1.2) * grow;
+      const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * (view.isEnemy ? Math.max(.95, view._headTiles * 1.2) : 1.2) * grow;
       if (state.kind !== 'cloak') mark.sprite.position.set(p.x, p.y);
       if (state.kind === 'cloak') this.drawCloak(mark, view, battle.time);
       else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
@@ -497,9 +510,9 @@ export class BattleEffects {
   clear() {
     if (this.battle && this.handle) for (const handle of [this.handle, ...this.notes]) this.battle.off(handle);
     this.restore?.(); this.restore = this.handle = this.battle = null;
-    this.hits.length = this.heals.length = this.born.length = this.traces.length = 0;
+    this.hits.length = this.strikes.length = this.latched.length = this.heals.length = this.born.length = this.traces.length = 0;
     for (const { root } of this.shots.values()) { root.visible = false; this.shotPool.push(root); }
-    this.shots.clear();
+    this.shots.clear(); this.shooters.clear();
     for (const mark of this.bubbles.values()) mark.sprite.destroy({ children: true });
     for (const row of this.icons.values()) row.root.destroy({ children: true });
     this.bubbles.clear(); this.icons.clear(); this.views.clear();

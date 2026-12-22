@@ -14,6 +14,20 @@ export function revealHidden(data) {
   for (const t of colors.flat()) t.frames[4] = GHOST;
 }
 
+const corners = [];
+/** How high above its feet the visible parts of a body reach in its present pose; 0 when that cannot be told. */
+export function visibleHeight(skeleton) {
+  let top = 0;
+  for (const slot of skeleton?.drawOrder ?? []) {
+    const part = slot.getAttachment?.() ?? slot.attachment;
+    if (!part?.computeWorldVertices || !(slot.color.a * (part.color?.a ?? 1) > .1) || slot.data.blendMode === 1) continue;
+    const mesh = part.worldVerticesLength, count = mesh ?? 8;
+    if (mesh) part.computeWorldVertices(slot, 0, count, corners, 0, 2); else part.computeWorldVertices(slot.bone, corners, 0, 2);
+    for (let i = 1; i < count; i += 2) top = Math.min(top, corners[i]);
+  }
+  return Math.abs(top);
+}
+
 export class BattleActor extends SpineActor {
   constructor(skeleton, entry, skillIndex = null, { attackDrivenSkill = false } = {}) {
     revealHidden(skeleton);
@@ -34,8 +48,10 @@ export class BattleActor extends SpineActor {
     // a stable gauge anchor rather than following attacks or that header box.
     this.spine.update(0);
     const resting = this.spine.getLocalBounds?.();
-    this.gaugeHeight = resting?.height > 0 && Number.isFinite(resting.y) && resting.y < 0
-      ? -resting.y : entry.bounds?.height || 380;
+    const whole = resting?.height > 0 && Number.isFinite(resting.y) && resting.y < 0 ? -resting.y : 0;
+    // That box counts parts the pose hides, such as the faces of a skill parked above the head (Blaze, Nian).
+    const seen = visibleHeight(this.spine.skeleton);
+    this.gaugeHeight = whole && seen ? Math.min(whole, seen) : whole || seen || entry.bounds?.height || 380;
   }
 
   setRegularSkin(name) {

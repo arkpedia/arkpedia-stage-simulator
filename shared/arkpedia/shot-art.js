@@ -5,6 +5,7 @@ import { artBase, fetchArtFile, withLocalArtBase } from './stage-art.js';
 import { parseClientEffect } from './client-effect.js';
 import { clipOf } from './battle-visuals.js';
 import { LINKS } from './later-cn-effects.js';
+import { DRONES } from './drones.js';
 
 // The Global client's set first, then those of clients that have operators before it does.
 const SETS = [art, ...art.more ?? []];
@@ -17,12 +18,12 @@ export async function fetchShotTable(sd, fetcher) {
     for (const entry of Object.values(table.effects)) entry.set = i;
     return table;
   }));
-  return joinTables(tables, LINKS);
+  return joinTables(tables, { ...LINKS, drones: DRONES });
 }
 /** One table of several: an earlier one wins, and `links` adds to what they say of a unit or a skill. */
 export function joinTables(tables, links = {}) {
-  const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'effects'];
-  for (const part of parts) joined[part] = Object.assign({}, ...tables.map(table => table[part]).reverse());
+  const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'drones', 'wears', 'effects'];
+  for (const part of parts) joined[part] = Object.assign({}, ...tables.map(table => table[part] ?? {}).reverse());
   for (const part of parts) for (const [key, value] of Object.entries(links[part] ?? {})) joined[part][key] = { ...value, ...joined[part][key], ...(part === 'acts' ? value : {}) };
   return joined;
 }
@@ -72,3 +73,5 @@ export function strikingSkill(unit, strikes) {
   const number = /skill_?(\d)/i.exec(String(clipOf(unit.profile?.attackVisual) ?? ''))?.[1];
   return number ? `s${number}` : 'skill';
 }
+/** A download that failed is tried twice more: without the table every effect of a battle would be a stand-in. */
+export const again = (load, wait = 1500, tries = 3) => load().catch(error => { if (tries <= 1) throw error; return new Promise(done => setTimeout(done, wait)).then(() => again(load, wait * 2, tries - 1)); });

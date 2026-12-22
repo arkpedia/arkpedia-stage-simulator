@@ -93,6 +93,32 @@ const SCENES = {
     window.advance(.5);
     until(() => [...b.stageTurrets.entries.values()].some(d => d.cast != null)); window.advance(.2);
     return [['charging', .1], ['fired', 1.2], ['flying', .3]];` },
+  'lappland-rest': { squad: [['char_1038_whitw2', 1]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); window.u = u; return [['wolves', .5]];`, after: `
+    foe('enemy_1045_hammer', 3, 5); until(() => b.projectiles.list.some(p => p.visual === 'drone')); return [['leap', .55], ['bite', .2]];` },
+  'lappland-1': { squad: [['char_1038_whitw2', 1]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [5, 9]) foe('enemy_1045_hammer', 3, c); cast(u); until(() => u.mem.lapplandController.slots.some(s => s.lock)); return [['lock', .15], ['lock-later', .3], ['lock-last', 1]];` },
+  'lappland-2': { squad: [['char_1038_whitw2', 2]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [4, 5, 6]) foe('enemy_1045_hammer', 3, c); cast(u); until(() => u.mem.lapplandController.slots.some(s => s.lock)); return [['pack', .15], ['pack-later', .3], ['pack-last', 1]];` },
+  'lappland-3': { squad: [['char_1038_whitw2', 3]], set: `
+    const u = about('char_1038_whitw2', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 2, 7); foe('enemy_1045_hammer', 5, 8); cast(u); until(() => u.mem.lapplandController.s3.drones.length); return [['out', .3], ['run', .8], ['chase', .6], ['bite', 1.5]];` },
+  'goldenglow-3': { squad: [['char_377_gdglow', 3]], set: `
+    const u = about('char_377_gdglow', 4, 3, 'RIGHT'); window.advance(1.5); for (const c of [6, 9]) foe('enemy_1045_hammer', 3, c); window.advance(.2); cast(u);
+    until(() => u.mem.gdglowSlots.some(s => s.lock)); return [['sent', .7], ['sent-later', .15], ['sent-last', 2]];` },
+  'kjera-2': { squad: [['char_4013_kjera', 2]], set: `
+    const u = about('char_4013_kjera', 4, 3, 'RIGHT'); window.advance(1.5); cast(u); window.advance(.8); window.u = u; return [['home', .3]];`, after: `
+    foe('enemy_1045_hammer', 3, 5); until(() => u.mem.kjeraDrones.some(Boolean)); return [['sent', .8], ['sent-later', .2]];` },
+  'rockrock-2': { squad: [['char_4040_rockr', 2]], set: `
+    const u = about('char_4040_rockr', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.rockDrone); return [['sent', .8], ['overload', 12]];` },
+  'click-2': { squad: [['char_328_cammou', 2]], set: `
+    const u = about('char_328_cammou', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.clickDrone); return [['sent', .15], ['sent-later', .4]];` },
+  'timeslot-2': { squad: [['char_4236_tmslot', 2]], set: `
+    const u = about('char_4236_tmslot', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.tmslot.slots.some(s => s.target)); return [['sent', .75], ['sent-later', .15]];` },
+  'drones-rest': { squad: [['char_377_gdglow', 3], ['char_4013_kjera', 2], ['char_4040_rockr', 2], ['char_328_cammou', 2], ['char_4054_malist', 2]], set: `
+    ['char_377_gdglow', 'char_4013_kjera', 'char_4040_rockr', 'char_328_cammou', 'char_4054_malist'].forEach((id, i) => about(id, 3, 2 + i, 'RIGHT')); window.advance(2); return [['still', .5]];` },
+  'haruka-sizes': { squad: [['char_4202_haruka', 3], ['char_017_huang', 1], ['char_1038_whitw2', 1], ['char_136_hsguma', 1]], set: `
+    const all = ['char_017_huang', 'char_136_hsguma', 'char_1038_whitw2'].map((id, i) => about(id, 3, 3 + i, 'RIGHT')), h = about('char_4202_haruka', 4, 4, 'RIGHT'); window.advance(1.5); cast(h);
+    foe('enemy_1508_faust', 3, 8); until(() => all.filter(u => u.buffs.some(x => x.key.startsWith('haruka:bubble'))).length > 1, 60); return [['same', .6], ['same-later', .8]];` },
   haruka: { squad: [['char_4202_haruka', 2], ['char_136_hsguma', 1]], set: `
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), h = put('char_4202_haruka', 4, 3, 'RIGHT'); window.advance(1.5);
     cast(h); window.advance(1);

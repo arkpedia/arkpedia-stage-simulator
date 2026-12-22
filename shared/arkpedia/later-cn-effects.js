@@ -31,11 +31,11 @@ export const SHOTS = {
 export const CARRIED = { 'alga:atk': 'alga_buff', 'alga:taunt': 'alga_skill_02_debuff', 'roland:turned': 'roland_buff', 'roland:def': 'roland_skill_02_debuff', 'hbound:heavy': 'hbound_skill2_buff_01',
   'oxi:arcane': 'oxi_buff_02', 'oxi:arcane-full': 'oxi_buff_03', 'oxi:stack': 'oxi_skill_02_buff_01', 'clemnt:carried': 'clemnt_skill_02_mark_enemy',
   'tocka:guard': 'tocka_skill_01_buff_02', 'tocka:shield': 'tocka_skill_01_buff_01', 'tocka:urge': 'tocka_skill_02_buff_02', 'tocka:haste': 'tocka_skill_02_buff_01', 'tocka:bloom': 'tocka_skill_03_buff_04',
-  'morphs:nightmare': 'common_nightmare_debuff' };
+  'morphs:nightmare': 'common_nightmare_debuff', 'lappland:s3-attach': 'whitw2_skill_03_mark_02' };
 /** Played once as one of those begins. */
-export const BEGINS = { tocka_skill_01_buff_01: 'tocka_skill_01_buff_02_start_01', tocka_skill_02_buff_01: 'tocka_skill_02_buff_02_start_01', tocka_skill_03_buff_04: 'tocka_skill_03_buff_start_02' };
+export const BEGINS = { tocka_skill_01_buff_01: 'tocka_skill_01_buff_02_start_01', tocka_skill_02_buff_01: 'tocka_skill_02_buff_02_start_01', tocka_skill_03_buff_04: 'tocka_skill_03_buff_start_02', whitw2_skill_03_buff_01: 'whitw2_skill_03_buff_start' };
 /** Played as such a unit arrives and, for a summon, as it is gone. */
-export const ARRIVES = { char_4247_oxi: 'oxi_birth_01', token_10073_morphs_ghost: 'morphs_ghost_start_01' };
+export const ARRIVES = { char_4247_oxi: 'oxi_birth_01', char_1038_whitw2: 'whitw2_birth_01', token_10073_morphs_ghost: 'morphs_ghost_start_01' };
 /** The effects of what a unit carries. */
 export const carriedEffects = unit => [...new Set((unit.buffs ?? []).flatMap(buff => [buff.key, ...buff.tags ?? []]).map(key => CARRIED[key]).filter(Boolean))];
 /** In place of the usual effect of a condition, when this operator caused it. */
