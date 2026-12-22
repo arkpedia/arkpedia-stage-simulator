@@ -8,10 +8,13 @@ import {
   skillUnlockFor,
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
-import { SAVED_SQUAD_KEY, joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, serializeSquad, squadSlots } from "/shared/arkpedia/squad-setup.js";
-import { CLASS_ORDER, TEXT, boardHtml, buildHeadingHtml, editorHtml, rosterHtml, rosterState, skillPickerHtml } from "./squad-view.js";
+import { SAVED_SQUAD_KEY, joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, searchScore, searchText, serializeSquad, sortRoster, squadSlots } from "/shared/arkpedia/squad-setup.js";
+import { CLASS_ORDER, TEXT, accountHtml, boardHtml, branchChipsHtml, buildHeadingHtml, editorHtml, rosterHtml, rosterState, skillPickerHtml } from "./squad-view.js";
 import { fitStorySquad, queueStorySquad, readStorySquad } from "./story-squad.js";
-import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
+import { ACCOUNT_KEY, accountBuild, accountRecord, accountSkillRank, parseAccountRecord, parseExport, readExport, siteAccount } from "/shared/arkpedia/account-roster.js";
+import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory } from "./mission-picker.js";
+import { branchIcon, branches, groupName, neighbour, parseStep, stageFlow, stagePicture, stageSelectHtml, stepBarHtml } from "./stage-select.js";
+import { createStageLibraryLoader } from "/shared/arkpedia/stage-library.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
 import { swipeFacing } from "/shared/arkpedia/placement.js";
@@ -222,7 +225,16 @@ function battleReadouts() {
 function skillDescription(level) {
   return escape(skillDescriptionText(level));
 }
-const builds = Object.fromEntries(ops.map((o) => [o.id, defaultBuild(o)]));
+// The reader's own operators, once imported: owned ids and their levels. `levels` says which build an operator starts from.
+let account = operatorSnapshot ? null : (() => {
+  try { const saved = parseAccountRecord(localStorage.getItem(ACCOUNT_KEY)); if (saved) return saved; } catch { /* Storage is unavailable. */ }
+  const own = (() => { try { return siteAccount(localStorage, data.operators); } catch { return null; } })();
+  return own && { ...own, levels: 'account' };
+})();
+let accountUnsaved = false;
+const owned = id => !account || id in account.operators;
+const startBuild = op => account?.levels === 'account' && account.operators[op.id] ? accountBuild(op, account.operators[op.id]) : defaultBuild(op);
+const builds = Object.fromEntries(ops.map((o) => [o.id, startBuild(o)]));
 const supportSkills = Object.fromEntries(ops.map((o) => [o.id, defaultBuild(o).skillId]));
 const rankLabel = (rank) => rank > 7 ? `M${rank - 7}` : `Rank ${rank}`;
 const hasFixedSquad = stageUsesFixedSquad(data.stage);
@@ -249,7 +261,10 @@ let editing = ops[0].id,
   rosterQuery = "",
   editorOpen = false,
   pickingSupport = false;
-const rosterFilter = { professions: new Set(), rarities: new Set(), inSquad: false };
+const rosterFilter = { professions: new Set(), branches: new Set(), rarities: new Set(), positions: new Set(), inSquad: false, owned: !!account };
+let rosterSort = 'rarity', rosterOrdered = '';
+const branchName = op => branches[op.subProfessionId]?.name ?? '';
+const levelLabel = b => `E${b.elite} ${b.level}`;
 function memberCard(id) {
   const op = data.operators[id], support = id === supportId;
   const b = hasFixedSquad ? null : support ? maxedSupport({ id, skillId: supportSkills[id] }, catalogue) : builds[id];
@@ -304,6 +319,8 @@ function setEditor(open, focus) {
   editor.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.textContent = open ? TEXT.done : TEXT.edit;
+  // The picker takes the briefing's place, so the squad stays in view above it.
+  document.querySelector('.step-squad').classList.toggle('editing-squad', open);
   const revision = prepRevision + 1;
   // The selected operator may still be loading; focus its controls once drawn.
   void renderPrep().then(() => {
@@ -312,6 +329,58 @@ function setEditor(open, focus) {
     target?.focus({ preventScroll: true });
     (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
+}
+const saveAccount = () => {
+  try { if (account) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account)); else localStorage.removeItem(ACCOUNT_KEY); accountUnsaved = false; }
+  catch { accountUnsaved = !!account; }
+};
+/** An account came in, left, or changed its level choice: every operator starts again from its new build. */
+function accountChanged(next) {
+  account = next;
+  saveAccount();
+  for (const op of ops) {
+    const skillId = builds[op.id].skillId, build = startBuild(op);
+    // A skill already chosen for the squad stays chosen where the new level has it.
+    if (chosen.has(op.id) && skillId !== build.skillId && availableSkills(op, build.elite, build.level).some(s => s.id === skillId)) {
+      build.skillId = skillId;
+      build.skillRank = account?.levels === 'account' && account.operators[op.id] ? accountSkillRank(op, account.operators[op.id], skillId) : skillRankCap(op, skillId, build.elite);
+    }
+    builds[op.id] = build;
+  }
+  squadChanged();
+}
+function drawAccount(error) {
+  const dialog = document.querySelector('#account-dialog'), focus = document.activeElement?.id || document.activeElement?.dataset?.levels;
+  dialog.innerHTML = accountHtml({ account, total: ops.length, error, unsaved: accountUnsaved });
+  document.querySelector('#account-open').textContent = account ? TEXT.account.opened(Object.keys(account.operators).length) : TEXT.account.open;
+  if (dialog.open && focus) (document.getElementById(focus) ?? dialog.querySelector(`[data-levels="${CSS.escape(focus)}"]`) ?? dialog.querySelector('#account-choose')).focus();
+}
+async function importAccount(read) {
+  try {
+    const record = accountRecord(await read(), data.operators);
+    // Owned operators are what an account is imported for, so the list opens on them.
+    rosterFilter.owned = true;
+    accountChanged({ ...record, levels: account?.levels ?? 'account' });
+    drawAccount();
+  } catch (error) { drawAccount(error.code ?? 'damaged'); }
+}
+function bindAccount() {
+  const dialog = document.querySelector('#account-dialog');
+  document.querySelector('#account-open').onclick = () => { drawAccount(); dialog.showModal(); };
+  dialog.onclick = event => {
+    const button = event.target.closest('button');
+    if (event.target === dialog || button?.id === 'account-close') return dialog.close();
+    if (button?.id === 'account-choose') dialog.querySelector('#account-file').click();
+    if (button?.id === 'account-read') void importAccount(async () => parseExport(dialog.querySelector('#account-text').value));
+    if (button?.id === 'account-remove') { rosterFilter.owned = false; accountChanged(null); drawAccount(); }
+    if (button?.dataset.levels) { accountChanged({ ...account, levels: button.dataset.levels }); drawAccount(); }
+  };
+  const take = file => file && importAccount(async () => readExport(new Uint8Array(await file.arrayBuffer())));
+  dialog.onchange = event => { if (event.target.id === 'account-file') void take(event.target.files[0]); };
+  dialog.ondragover = event => { event.preventDefault(); dialog.classList.add('dropping'); };
+  dialog.ondragleave = () => dialog.classList.remove('dropping');
+  dialog.ondrop = event => { event.preventDefault(); dialog.classList.remove('dropping'); void take(event.dataTransfer.files[0]); };
+  drawAccount();
 }
 /** Links between a stage and its harder modes (Normal, Challenge, Adverse, Strategic Simulation), like the toggle on the game's stage
  * page. Nothing when the stage has no other mode. */
@@ -344,28 +413,39 @@ function strategicPicker() {
   ${[1, 2].map(level => `<div class="strategic-level" role="group" aria-label="Optional condition, level ${level}"><span class="strategic-level-name">Lv. ${level}</span>${row(level)}</div>`).join('')}
   <p class="help">Optional conditions: at most one per level.</p></section>`;
 }
+const flowState = { home: parseStep(location.hash) ?? { step: requested || operatorSnapshot ? 'squad' : 'episode' } };
+let flow;
+addEventListener('hashchange', () => flow?.route());
+const previewLibrary = createStageLibraryLoader(fetch), previewed = new Map();
+/** A stage's data for the operation step; reading it early also warms the cache for opening the stage. */
+function previewStage(entry) {
+  if (entry === activeStage && !chosenStrategic.length) return Promise.resolve(data.stage);
+  if (!entry.bundle) return Promise.resolve(null);
+  if (!previewed.has(entry.id)) previewed.set(entry.id, previewLibrary.load(entry).catch(error => { previewed.delete(entry.id); throw error; }));
+  return previewed.get(entry.id);
+}
 function prep() {
-  const stage = data.stage, group = missions.group(activeStage);
-  const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
-  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span>${release ? `<span class="release-label">${escape(release.label)}</span>` : ''}</header>
-  ${release ? `<p class="release-notice">${escape(release.notice)} <a href="${escape(release.feedback.url)}" target="_blank" rel="noreferrer">${escape(release.feedback.text)}</a></p>` : ''}
-  <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
-  <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
-  <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
-  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
-  <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
-  ${strategicPicker()}<div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
+  const stage = data.stage, picture = stagePicture(missions, activeStage);
+  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span>${release ? `<span class="release-label">${escape(release.label)}</span>
+  <p class="release-notice">${escape(release.notice)} <a href="${escape(release.feedback.url)}" target="_blank" rel="noreferrer">${escape(release.feedback.text)}</a></p>` : ''}</header>
+  <div class="mission-layout">${stepBarHtml()}${stageSelectHtml()}<div class="step-squad" hidden>
+  <section class="mission-brief"><div class="brief-hero"${picture ? ` style="--picture:url('${escape(picture)}')"` : ''}><div class="brief-title"><p class="eyebrow">${escape(groupName(missions.group(activeStage)))}</p><h1 tabindex="-1"><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div>
+  <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div></div>
+  <div class="brief-map"><div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div></div>
+  <div class="brief-notes">${strategicPicker()}${fieldNotes(stage)}
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
-  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section>
+  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></div></section>
   <section class="squad-section" aria-label="${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}"><div class="squad-heading"><h2>${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}</h2><span class="squad-count" id="squad-count"></span>${hasFixedSquad ? '' : `<div class="squad-actions"><button type="button" id="clear-squad">${TEXT.clear}</button><button type="button" id="edit-squad" aria-expanded="false" aria-controls="squad-editor">${TEXT.edit}</button></div>`}</div>
   ${!hasFixedSquad && squadLimit < 13 ? `<p class="help">${escape(TEXT.limitNote(squadLimit))}</p>` : ''}
   <div id="squad-strip" class="squad-board"></div>
   <p class="error" id="prep-error" role="status" aria-live="polite"></p>
   ${hasFixedSquad ? '' : `<section class="squad-editor" id="squad-editor" aria-label="${TEXT.edit}" hidden>${editorHtml({ query: rosterQuery, classNames,
-    classIcons: Object.fromEntries(CLASS_ORDER.map(profession => [profession, imageAsset(`class-icons/${classNames[profession]}.webp`)])) })}</section>`}</section></div>
+    classIcons: Object.fromEntries(CLASS_ORDER.map(profession => [profession, imageAsset(`class-icons/${classNames[profession]}.webp`)])) })}</section>`}</section></div></div>
   <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later. Unofficial fan simulator.<div class="links"><a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets &amp; credits</a></div></footer></div>`;
-  missionPicker(app, missions, activeStage, stageHref);
+  rosterOrdered = '';
+  flow = stageFlow(app, { directory: missions, active: activeStage, href: stageHref, state: flowState, loadStage: previewStage, everything: !release,
+    memberCount: () => hasFixedSquad ? TEXT.stageSquad : TEXT.count(chosen.size, operatorSlots) + (supportId ? ' ' + TEXT.withSupport : '') });
   document.querySelector("#start").addEventListener("click", start);
   if (data.stage.mode) {
     const defaults = stageModeDefaults(data.stage), controls = document.createElement('fieldset');
@@ -392,10 +472,17 @@ function prep() {
       if (pickingSupport) setSupport(supportId === id ? "" : id);
       else if (chosen.has(id) || supportId === id) removeMember(id);
       else addOperator(id);
-    } else if (item) { editing = item.dataset.id; renderPrep(); }
+    } else if (item) {
+      editing = item.dataset.id;
+      renderPrep();
+      // In one column the operator's panel is below the list, so go to it.
+      if (matchMedia('(max-width: 860px)').matches) setEditor(true, '#toggle');
+    }
+    else if (event.target.closest('#show-unowned')) { rosterFilter.owned = false; filterRoster(); document.querySelector('#roster-search').focus(); }
     else if (event.target.closest('#reset-filters')) {
       rosterQuery = document.querySelector('#roster-search').value = '';
-      rosterFilter.professions.clear(); rosterFilter.rarities.clear(); rosterFilter.inSquad = false;
+      for (const set of [rosterFilter.professions, rosterFilter.branches, rosterFilter.rarities, rosterFilter.positions]) set.clear();
+      rosterFilter.inSquad = rosterFilter.owned = false;
       filterRoster();
     }
   };
@@ -403,9 +490,18 @@ function prep() {
     const chip = event.target.closest('.filter-chip');
     if (!chip) return;
     const toggle = (set, value) => set.has(value) ? set.delete(value) : set.add(value);
-    if (chip.dataset.profession) toggle(rosterFilter.professions, chip.dataset.profession);
+    if ('allClasses' in chip.dataset) rosterFilter.professions.clear();
+    else if (chip.dataset.profession) toggle(rosterFilter.professions, chip.dataset.profession);
+    else if (chip.dataset.branch) toggle(rosterFilter.branches, chip.dataset.branch);
     else if (chip.dataset.rarity) toggle(rosterFilter.rarities, Number(chip.dataset.rarity));
-    else rosterFilter.inSquad = !rosterFilter.inSquad;
+    else if (chip.dataset.position) toggle(rosterFilter.positions, chip.dataset.position);
+    else if ('owned' in chip.dataset) {
+      // Without an account there is nothing to show, so the filter offers the import instead.
+      if (!account) return document.querySelector('#account-open').click();
+      rosterFilter.owned = !rosterFilter.owned;
+    } else rosterFilter.inSquad = !rosterFilter.inSquad;
+    // A branch filter goes when its class does.
+    for (const id of rosterFilter.branches) if (!rosterFilter.professions.has(branches[id]?.profession)) rosterFilter.branches.delete(id);
     filterRoster();
   };
   section.querySelector('.detail-panel').onclick = (event) => {
@@ -418,27 +514,96 @@ function prep() {
   document.querySelector('#pick-cancel').onclick = () => { pickingSupport = false; renderPrep(); };
   section.onkeydown = (event) => { if (event.key === 'Escape' && pickingSupport) { pickingSupport = false; renderPrep(); } };
   document.querySelector("#support").addEventListener("change", e => setSupport(e.target.value));
-  document.querySelector("#roster-search").addEventListener("input", (e) => {
+  const search = document.querySelector("#roster-search");
+  search.addEventListener("input", (e) => {
     rosterQuery = e.target.value;
     filterRoster();
+    roster.scrollTop = 0;
   });
+  const sort = document.querySelector('#roster-sort');
+  sort.value = rosterSort;
+  sort.onchange = () => { rosterSort = sort.value; filterRoster(); roster.scrollTop = 0; };
+  search.onkeydown = event => {
+    const first = roster.querySelector('.roster-cell:not([hidden])');
+    if (event.key === 'Enter' && rosterQuery.trim() && first) {
+      event.preventDefault();
+      const id = editing = first.dataset.cell;
+      if (pickingSupport) setSupport(id); else if (chosen.has(id) || supportId === id) renderPrep(); else addOperator(id);
+      // The next name can be typed straight away.
+      search.select();
+    } else if (event.key === 'Escape' && rosterQuery) { event.stopPropagation(); search.value = rosterQuery = ''; filterRoster(); }
+    else if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.firstElementChild.focus(); }
+  };
+  // Arrow keys walk the roster; a letter typed on it goes to the search.
+  roster.onkeydown = event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key], item = event.target.closest('.roster-item, .roster-quick');
+    if (move && item) {
+      event.preventDefault();
+      const items = [...roster.querySelectorAll('.roster-item:not([hidden])')], to = neighbour(items, item.parentElement.firstElementChild, move);
+      (to ?? (event.key === 'ArrowUp' ? search : null))?.focus();
+    } else if (event.key.length === 1 && /[\p{L}\p{N}]/u.test(event.key)) { search.focus(); search.select(); }
+  };
+  bindAccount();
   // Operator review snapshots open directly on the supplied roster.
   setEditor(editorOpen || operatorSnapshot);
 }
 function filterRoster() {
-  const filter = { text: rosterQuery, professions: [...rosterFilter.professions], rarities: [...rosterFilter.rarities] };
-  let matched = false;
-  for (const cell of document.querySelectorAll('#roster .roster-cell')) {
-    const op = data.operators[cell.dataset.cell];
-    const shown = (!rosterFilter.inSquad || chosen.has(op.id) || supportId === op.id)
-      && rosterMatches(op, { ...filter, className: classNames[op.profession] ?? op.profession });
-    cell.hidden = cell.firstElementChild.hidden = !shown;
-    matched ||= shown;
+  const list = document.querySelector('#roster');
+  if (!list.firstChild) return;
+  const filter = { text: rosterQuery, professions: [...rosterFilter.professions], branches: [...rosterFilter.branches], rarities: [...rosterFilter.rarities], positions: [...rosterFilter.positions] };
+  const labels = op => `${classNames[op.profession] ?? op.profession} ${branchName(op)}`;
+  const cells = new Map([...list.querySelectorAll('.roster-cell')].map(cell => [cell.dataset.cell, cell]));
+  // Cells move only when the order itself changes, so adding someone never reshuffles the list.
+  const ordered = sortRoster(ops, { sort: rosterSort, score: searchText(rosterQuery) ? op => searchScore(op, rosterQuery, labels(op)) : undefined, build: op => builds[op.id] });
+  const key = ordered.map(op => op.id).join();
+  if (key !== rosterOrdered) {
+    const focused = list.contains(document.activeElement) ? document.activeElement : null, top = list.scrollTop;
+    list.prepend(...ordered.map(op => cells.get(op.id)));
+    rosterOrdered = key; list.scrollTop = top; focused?.focus({ preventScroll: true });
   }
-  document.querySelector('#roster .roster-empty').hidden = matched;
-  for (const chip of document.querySelectorAll('.roster-tools .filter-chip'))
-    chip.setAttribute('aria-pressed', String(chip.dataset.profession ? rosterFilter.professions.has(chip.dataset.profession)
-      : chip.dataset.rarity ? rosterFilter.rarities.has(Number(chip.dataset.rarity)) : rosterFilter.inSquad));
+  let count = 0, unowned = 0;
+  for (const op of ordered) {
+    const cell = cells.get(op.id);
+    const matches = (!rosterFilter.inSquad || chosen.has(op.id) || supportId === op.id) && rosterMatches(op, { ...filter, className: labels(op) });
+    const shown = matches && (!rosterFilter.owned || owned(op.id) || pickingSupport);
+    if (matches && !shown) unowned++;
+    cell.hidden = cell.firstElementChild.hidden = !shown;
+    cell.classList.toggle('first-match', shown && !count && !!searchText(rosterQuery));
+    if (shown) count++;
+  }
+  const empty = list.querySelector('.roster-empty');
+  empty.hidden = !!count;
+  empty.firstElementChild.textContent = unowned ? TEXT.noOwned(unowned) : TEXT.noMatches;
+  empty.querySelector('#show-unowned').hidden = !unowned;
+  document.querySelector('#roster-count').innerHTML = TEXT.shown(count);
+  drawBranches();
+  const on = { profession: rosterFilter.professions, branch: rosterFilter.branches, position: rosterFilter.positions };
+  for (const chip of document.querySelectorAll('.roster-tools .filter-chip')) {
+    const [kind, value] = Object.entries(chip.dataset)[0];
+    chip.setAttribute('aria-pressed', String(kind === 'allClasses' ? !rosterFilter.professions.size : kind === 'rarity' ? rosterFilter.rarities.has(Number(value))
+      : kind === 'owned' ? rosterFilter.owned : kind === 'inSquad' ? rosterFilter.inSquad : on[kind].has(value)));
+  }
+}
+/** The branches of the chosen classes. Redrawn only when the classes change, so a pressed chip keeps its focus. */
+function drawBranches() {
+  const row = document.querySelector('#branch-row'), key = [...rosterFilter.professions].sort().join();
+  if (row.dataset.classes === key) return;
+  row.dataset.classes = key;
+  const present = new Set(ops.map(op => op.subProfessionId));
+  row.innerHTML = branchChipsHtml(Object.entries(branches).filter(([id, b]) => rosterFilter.professions.has(b.profession) && present.has(id))
+    .sort((a, b) => a[1].name < b[1].name ? -1 : 1).map(([id, b]) => ({ id, name: b.name, icon: branchIcon(id) })));
+  row.hidden = !rosterFilter.professions.size;
+}
+const sameLevels = (a, b) => ['elite', 'level', 'potential', 'trust', 'skillRank'].every(key => a[key] === b[key]);
+/** The two builds an operator can jump to, with the skill now chosen where the level has it. Owned operators only: anyone else already starts at the highest level. */
+function levelPresets(op, skillId) {
+  const entry = account?.operators[op.id];
+  if (!entry) return null;
+  const mine = accountBuild(op, entry), max = defaultBuild(op);
+  if (skillId && availableSkills(op, mine.elite, mine.level).some(s => s.id === skillId)) Object.assign(mine, { skillId, skillRank: accountSkillRank(op, entry, skillId) });
+  if (skillId) Object.assign(max, { skillId, skillRank: skillRankCap(op, skillId, max.elite) });
+  return { account: mine, max };
 }
 let prepRevision = 0;
 async function renderPrep() {
@@ -458,11 +623,12 @@ async function renderPrep() {
   else if (prepError.textContent === limitError) prepError.textContent = '';
   startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
   if (!hasFixedSquad) document.querySelector('#clear-squad').disabled = !ids.length;
+  flow.refresh();
   if (!document.querySelector('#squad-editor') || document.querySelector('#squad-editor').hidden) return;
   const focusId = document.activeElement?.id;
   for (const cell of document.querySelectorAll('#roster .roster-cell')) {
     const id = cell.dataset.cell;
-    rosterState(cell, { name: data.operators[id].name, chosen: chosen.has(id), support: supportId === id, editing: editing === id, picking: pickingSupport });
+    rosterState(cell, { name: data.operators[id].name, chosen: chosen.has(id), support: supportId === id, editing: editing === id, picking: pickingSupport, build: levelLabel(builds[id]), owned: owned(id) });
   }
   filterRoster();
   document.querySelector('#squad-editor').classList.toggle('picking-support', pickingSupport);
@@ -504,9 +670,10 @@ async function renderPrep() {
   }
   const op = data.operators[editing], b = builds[editing], isSupport = supportId === editing,
     available = availableSkills(op, b.elite, b.level),
-    skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1];
+    skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1],
+    mine = account?.operators[op.id], presets = levelPresets(op, b.skillId);
   document.querySelector("#build").innerHTML =
-    `${buildHeadingHtml(op, { icon: icon(op), className: classNames[op.profession], chosen: chosen.has(editing), support: isSupport, canSupport: true })}${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
+    `${buildHeadingHtml(op, { icon: icon(op), art: artwork(op), className: classNames[op.profession], branch: branchName(op), chosen: chosen.has(editing), support: isSupport, canSupport: true, owned: owned(op.id), presets: presets && Object.fromEntries(Object.entries(presets).map(([id, build]) => [id, sameLevels(build, b)])) })}${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
  <label>Elite<select id="elite" ${op.phases.length === 1 ? "disabled" : ""}>${op.phases.map((p, elite) => `<option value="${elite}" ${b.elite === elite ? "selected" : ""}>E${elite}</option>`).join("")}</select></label>
  <label>Level<input id="level" type="number" min="1" max="${op.phases[b.elite].maxLevel}" value="${b.level}"></label>
  <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(entry.levels[0].name)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
@@ -515,6 +682,7 @@ async function renderPrep() {
  <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(skill.name)} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
   document.querySelector("#toggle").onclick = () => chosen.has(editing) ? removeMember(editing) : addOperator(editing);
   document.querySelector("#as-support").onclick = () => setSupport(isSupport ? "" : editing);
+  for (const button of document.querySelectorAll('#build [data-preset]')) button.onclick = () => { builds[op.id] = presets[button.dataset.preset]; squadChanged(); };
   for (const field of isSupport ? [] : ["elite", "level", "skillId", "skillRank", "potential", "trust"])
     document.querySelector("#" + field).onchange = (e) => {
       const previous = { ...b },
@@ -526,7 +694,9 @@ async function renderPrep() {
       if (["elite", "level", "skillId"].includes(field) && op.skills.length) {
         const unlocked = availableSkills(op, b.elite, b.level);
         if (!unlocked.some((entry) => entry.id === b.skillId)) b.skillId = unlocked[0]?.id ?? null;
-        b.skillRank = b.skillId ? Math.min(b.skillRank ?? 1, skillRankCap(op, b.skillId, b.elite)) : null;
+        // Another skill of an owned operator has its own rank, not the last one's.
+        const rank = field === "skillId" && mine && sameLevels(presets.account, previous) ? accountSkillRank(op, mine, b.skillId, b.elite) : b.skillRank ?? 1;
+        b.skillRank = b.skillId ? Math.min(rank, skillRankCap(op, b.skillId, b.elite)) : null;
       }
       try {
         recordFor(b, data);
@@ -1729,8 +1899,9 @@ document.addEventListener("visibilitychange", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (!workspace && orientationGate.hidden && e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "")) {
-    const search = document.querySelector("#stage-search");
-    if (search) { e.preventDefault(); search.focus(); }
+    // The search of the step on screen; on the squad step that opens the picker.
+    if (flowState.step === 'squad' && !hasFixedSquad) { e.preventDefault(); setEditor(true, '#roster-search'); }
+    else if (flowState.step !== 'squad') { e.preventDefault(); document.querySelector("#stage-search")?.focus(); }
   }
 
   if (

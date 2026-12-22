@@ -17,7 +17,17 @@ try {
   await page.setViewport(portrait);
   await page.goto(new URL('/arkpedia/', origin).href, { waitUntil: 'domcontentloaded' });
   const tap = async selector => { await page.waitForSelector(selector, { visible: true }); await page.tap(selector); };
-  await page.waitForSelector('#start:not(:disabled)');
+  // Without a stage in the address the page opens on the episodes: episode, operation, squad.
+  await tap('.ep-tile[href="#ep-3"]');
+  await tap('.op-card[data-stage="3-6"]');
+  await page.waitForFunction(() => document.querySelector('#op-detail h3')?.textContent === 'Decision');
+  await tap('.flow-step[data-step="episode"]');
+  await tap('.ep-tile[href="#ep-0"]');
+  await page.waitForFunction(() => document.querySelector('#op-detail h3')?.textContent === 'Collapse');
+  // A press on the chosen operation goes on to its squad, as the button in the step bar does.
+  assert.ok(await page.$eval('#flow-next', link => !link.hidden && link.hash === '#squad'));
+  await tap('.op-card[data-stage="0-1"]');
+  await page.waitForSelector('#start:not(:disabled)', { visible: true });
   assert.equal(await page.$eval('h1', e => e.textContent), '0-1 Collapse');
   assert.ok(!requests.some(path => path.startsWith('/vendor/') || path.endsWith('/renderer.js')));
   assert.equal(await page.$('#roster button'), null);
@@ -26,6 +36,29 @@ try {
     await page.waitForSelector('#toggle');
   }
   await tap('#edit-squad');
+  // A synthetic export: one owned operator at its own level, and only that one listed.
+  await tap('#account-open');
+  await page.click('.account-paste summary');
+  const build = (elite, level) => ({ elite, level, skillLevel: 4, masteries: {}, potential: 2, trust: 60 });
+  await page.$eval('#account-text', (box, text) => { box.value = text; }, JSON.stringify({ kind: 'arkpedia-backup', version: 1,
+    stores: { arkpediaAccount: { doctor: 'Synthetic', operatorBuilds: { Exusiai: build(1, 40) } } } }));
+  await tap('#account-read');
+  await page.waitForSelector('.account-owned');
+  await tap('#account-close');
+  assert.deepEqual(await page.$$eval('.roster-cell:not([hidden])', cells => cells.map(c => [c.dataset.cell, c.querySelector('.roster-build').textContent])),
+    [['char_103_angel', 'E1 40']]);
+  assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage }))).includes('Synthetic'));
+  await tap('#account-open');
+  await tap('#account-remove');
+  await tap('#account-close');
+  // Typing: the first match joins on Enter, and the box is ready for the next name.
+  await tap('#roster-search');
+  await page.keyboard.type('exu');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#squad-strip').textContent.includes('Exusiai'));
+  assert.equal(await page.evaluate(() => getSelection().toString() || document.activeElement.value.slice(document.activeElement.selectionStart, document.activeElement.selectionEnd)), 'exu');
+  await page.keyboard.press('Backspace');
+  await tap('.roster-quick[data-quick="char_103_angel"]');
   await editOperator('char_210_stward');
   await tap('#toggle');
   await editOperator('char_122_beagle');

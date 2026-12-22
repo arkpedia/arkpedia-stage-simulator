@@ -47,15 +47,56 @@ export function rosterOrder(operators) {
   return [...operators].sort((a, b) => b.rarity - a.rarity || order.compare(a.name, b.name));
 }
 
+/** Search text without case, accents or punctuation: "mlynar" finds Młynar, "kaltsit" Kal'tsit. */
+export function searchText(value) {
+  return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+    .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ı/g, 'i').replace(/[’'`.]/g, '').replace(/[^\p{L}\p{N}★*]+/gu, ' ').trim();
+}
+
+const words = text => searchText(text).split(' ').filter(Boolean);
+const starts = (label, word) => (' ' + label).includes(' ' + word);
+
+/**
+ * How well an operator answers a typed search: 0 for no match, more for a better one. Every word has to match. A word
+ * matches anywhere in the name, or the start of a word in the class, branch, position or faction; "6*" and "6★" ask for
+ * a rarity.
+ */
+export function searchScore(operator, text, labels = '') {
+  const typed = words(text);
+  if (!typed.length) return 1;
+  const name = searchText([operator.name, operator.sourceName, operator.sourceAppellation].filter(Boolean).join(' '));
+  const about = searchText([labels, operator.position, operator.nationId, operator.groupId, operator.teamId].filter(Boolean).join(' '));
+  let score = 1;
+  for (const word of typed) {
+    const stars = /^([1-6])[*★]+$/.exec(word);
+    if (stars) { if (operator.rarity !== Number(stars[1])) return 0; }
+    else if (starts(name, word)) score += 3;
+    else if (name.includes(word)) score += 2;
+    else if (!starts(about, word)) return 0;
+  }
+  const whole = searchText(text);
+  return score + (searchText(operator.name) === whole ? 8 : name.startsWith(whole) ? 4 : 0);
+}
+
 /** `rarities` holds star counts; three stands for every operator of three stars or fewer. */
-export function rosterMatches(operator, { text = '', professions = [], rarities = [], className = '' } = {}) {
+export function rosterMatches(operator, { text = '', professions = [], branches = [], rarities = [], positions = [], className = '' } = {}) {
   if (professions.length && !professions.includes(operator.profession)) return false;
+  if (branches.length && !branches.includes(operator.subProfessionId)) return false;
+  if (positions.length && !positions.includes(operator.position)) return false;
   if (rarities.length && !rarities.includes(Math.max(3, operator.rarity))) return false;
-  const words = text.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const label = [operator.name, operator.sourceName, operator.sourceAppellation, className]
-    .filter(Boolean).join(' ').toLocaleLowerCase();
-  return words.every(word => label.includes(word));
+  return searchScore(operator, text, className) > 0;
+}
+
+export const ROSTER_SORTS = ['rarity', 'level', 'name'];
+/**
+ * The picker's order: a typed search puts the closest names first, otherwise the chosen sort. `score` and `build`
+ * describe an operator; the squad never moves anyone.
+ */
+export function sortRoster(operators, { sort = 'rarity', score = () => 1, build = () => null } = {}) {
+  const base = rosterOrder(operators), place = new Map(base.map((op, i) => [op, i])), points = new Map(base.map(op => [op, score(op)]));
+  const level = op => { const b = build(op); return b ? b.elite * 100 + b.level : -1; };
+  return base.sort((a, b) => points.get(b) - points.get(a)
+    || (sort === 'level' ? level(b) - level(a) : sort === 'name' ? order.compare(a.name, b.name) : 0) || place.get(a) - place.get(b));
 }
 
 export function serializeSquad({ chosen, builds, supportId, supportSkills }) {
