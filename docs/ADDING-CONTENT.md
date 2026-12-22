@@ -467,6 +467,12 @@ tags in the generated roster summary, and combat stats in the full record.
 Do not add an eager full-snapshot import to a browser runtime module. See
 [OPERATOR-LOADER-REVIEW.md](OPERATOR-LOADER-REVIEW.md).
 
+An operator whose record comes from the Chinese server is shown in English through
+`data/arkpedia-operator-text.json`; the record itself stays as it is, because the
+battle reads it. After adding one, run `npm run content:operator-text -- --data
+<arkpedia-data checkout> --game <English gamedata/excel folder>`. It leaves out any
+line whose numbers differ from the original and lists what is missing.
+
 Read level enemy attributes from the verified original `enemyDbRefs`, together
 with talent and skill blackboards. Preserve every defined field so unsupported
 fields fail validation; do not repair corrupt viewer values with guessed

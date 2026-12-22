@@ -27,7 +27,7 @@ const DATA = join(ROOT, 'data') + sep;
 const ALIASES = { '/sim/': 'server/sim/', '/shared/': 'shared/', '/js/': 'public/js/', '/vendor/': 'public/vendor/' };
 /** Data the browser fetches by URL rather than imports (the imported files come from the bundle's metafile). */
 // (arkpedia-mvp.json is only operator-library.js's fallback for snapshot QA and older deployments: not shipped.)
-const FETCHED = ['arkpedia-library.json', 'arkpedia-stages.json', 'arkpedia-stage-art.json', 'arkpedia-operators.json',
+const FETCHED = ['arkpedia-library.json', 'arkpedia-stages.json', 'arkpedia-stage-art.json', 'arkpedia-operators.json', 'arkpedia-operator-text.json',
   'arkpedia-lappland-alter-prefabs.json', 'arkpedia-asset-delivery.json'];
 /** Loaded as classic scripts (app.js script()), not imported. */
 const SCRIPTS = ['pixi.min.js', 'pixi-spine.js'];

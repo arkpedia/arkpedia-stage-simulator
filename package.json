@@ -54,6 +54,7 @@
     "content:library:check": "node tools/arkpedia/check-stage-library.mjs",
     "content:library:review": "node tools/arkpedia/review-stage-library.mjs",
     "content:operators": "node tools/arkpedia/operator-library.mjs",
+    "content:operator-text": "node tools/arkpedia/operator-text.mjs",
     "content:operators:check": "node tools/arkpedia/operator-library.mjs --check",
     "content:runtime": "node tools/arkpedia/operator-runtime-index.mjs",
     "content:runtime:check": "node tools/arkpedia/operator-runtime-index.mjs --check",
