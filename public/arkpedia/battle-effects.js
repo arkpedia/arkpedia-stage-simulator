@@ -1,0 +1,377 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Draws what shared/arkpedia/battle-visuals.js reads from a battle: shots in flight, hits, barriers, conditions and the
+// marks of skills. Shots follow the engine's own projectiles, so an arrow lands when its damage does. Everything runs on
+// battle time: it stands still in a pause and keeps pace at 2x. Bursts, rings and numbers come from /js/render/fx.js.
+import { FxSystem, bodyZ, SHOT_HEIGHT } from '/js/render/fx.js';
+import { statusTexture } from '/js/render/textures.js';
+import { regionEdges } from '/shared/arkpedia/placement.js';
+import { dirVec } from '/shared/direction.js';
+import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons } from '/shared/arkpedia/battle-visuals.js';
+import { BattleActor } from './battle-actor.js';
+const P = globalThis.PIXI;
+const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff };
+const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
+const LOCK = 0xff4a3d;
+/** Reported areas the renderer already draws at their exact size. */
+const DRAWN = new Set(['zone']);
+
+let bubbleTexture = null;
+/** A soap bubble: a thin bright rim, a faint fill and two highlights. White, so a tint gives its kind. */
+function bubble() {
+  if (bubbleTexture) return bubbleTexture;
+  const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), n = canvas.width = canvas.height = 256, m = n / 2;
+  const fill = c.createRadialGradient(m, m, m * .35, m, m, m * .96);
+  for (const [at, alpha] of [[0, .04], [.62, .1], [.88, .42], [.965, .95], [1, 0]]) fill.addColorStop(at, `rgba(255,255,255,${alpha})`);
+  c.fillStyle = fill; c.beginPath(); c.arc(m, m, m * .96, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineCap = 'round'; c.lineWidth = n * .035;
+  c.beginPath(); c.arc(m, m, m * .72, Math.PI * 1.08, Math.PI * 1.38); c.stroke();
+  c.lineWidth = n * .025; c.beginPath(); c.arc(m, m, m * .72, Math.PI * .18, Math.PI * .3); c.stroke();
+  return bubbleTexture = P.Texture.from(canvas);
+}
+
+export class BattleEffects {
+  /** `stage` is the StageRenderer: its projection, tile heights and preloaded bodies are used, never changed. */
+  constructor(stage) {
+    this.stage = stage;
+    const layer = zIndex => { const c = new P.Container(); c.zIndex = zIndex; stage.pixi.stage.addChild(c); return c; };
+    // Ground effects lie under the bodies (1000 and up), shots over them, icons over the bars (3000).
+    this.layers = { groundFx: layer(500), fxNormal: layer(2600), fxAdd: layer(2700), text: layer(3600), screen: layer(4900) };
+    this.marks = new P.Graphics(); this.layers.groundFx.addChild(this.marks);
+    this.over = new P.Graphics(); this.layers.fxNormal.addChild(this.over);
+    this.settings = { quality: 'high', damageNumbers: false };
+    this.views = new Map(); this.shots = new Map(); this.shotPool = []; this.bubbles = new Map(); this.icons = new Map();
+    this.hits = []; this.born = []; this.traces = []; this.time = 0;
+    this.fx = new FxSystem({ P, layers: this.layers, cam: () => stage.projection, view: id => this.views.get(id) ?? null,
+      heightAt: (r, c) => stage.heightAt(r, c), settings: this.settings, assets: null, timeScale: () => 1, subProfOf: () => null,
+      screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
+      fieldRect: () => stage.rect });
+    this.tex = this.fx.tex;
+  }
+  /** Listens to one battle. The handlers only take notes; the fight runs the same without them. */
+  observe(battle) {
+    if (this.battle === battle) return;
+    this.clear();
+    this.battle = battle;
+    if (!battle) return;
+    this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
+      if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
+    }, { priority: -1e6 });
+    // A point-blank shot can be launched and land between two frames: take it down as it is launched.
+    const system = battle.projectiles, add = system.add;
+    this.restore = () => { system.add = add; };
+    system.add = p => { const shot = add.call(system, p); this.born.push([shot, shotStyle(shot)]); return shot; };
+  }
+  /** A unit the way /js/render/fx.js sees one. */
+  view(unit) {
+    let v = this.views.get(unit.id);
+    if (!v) this.views.set(unit.id, v = { id: unit.id, info: { defId: unit.defId }, isEnemy: unit.side === 'enemy', hover: 0 });
+    v.unit = unit; v.alive = unit.alive; v.x = unit.x; v.y = unit.y; v.maxHp = unit.s.maxHp; v.facing = this.stage.views.get(unit.id)?.facing ?? 1;
+    v.z = this.stage.heightAt(Math.round(unit.y), Math.round(unit.x));
+    v._headTiles = Math.max(.5, Math.min(3, (this.stage.views.get(unit.id)?.actor.gaugeHeight ?? 380) / 400));
+    return v;
+  }
+  update(battle, dt, events, realDt) {
+    this.observe(battle);
+    if (!battle) return;
+    // After the last blow nothing advances the battle clock, but its effects still finish.
+    const step = battle.finished ? realDt : dt;
+    this.time += step;
+    for (const unit of battle.units) if (unit.alive) this.view(unit);
+    this.updateShots(battle, step);
+    this.handle && this.report(battle, events);
+    this.fx.update(step);
+    this.drawMarks(battle);
+    this.drawProtection(battle, step);
+    this.drawIcons(battle);
+    for (const [id, v] of this.views) if (!v.unit.alive && (v.gone = (v.gone ?? 0) + step) > 2) this.views.delete(id);
+  }
+  // --- shots ---------------------------------------------------------------------------------------------------------
+  updateShots(battle, dt) {
+    this.arrived = new Set();
+    for (const [shot, style] of this.born) if (style) this.launch(shot, style);
+    this.born.length = 0;
+    const flying = new Set(battle.projectiles.list);
+    for (const [shot, view] of this.shots) {
+      if (flying.has(shot) && !shot.removed) { this.placeShot(shot, view); continue; }
+      if (view.landed === undefined) {
+        view.landed = 0;
+        this.arrived.add(shot.source?.id);
+        this.land(shot, view);
+      }
+      // One more moment on screen, so a very short flight is still seen.
+      view.landed += dt;
+      view.root.alpha = Math.max(0, 1 - view.landed / .1);
+      if (view.landed >= .1) { view.root.visible = false; this.shotPool.push(view.root); this.shots.delete(shot); }
+      else if (view.frames < 2) this.placeShot(shot, view);
+    }
+  }
+  launch(shot, style) {
+    let root = this.shotPool.pop();
+    if (!root) {
+      root = new P.Container();
+      for (const [name, ax] of [['trail', 1], ['halo', .5], ['core', .5]]) {
+        const sprite = new P.Sprite(this.tex.glow); sprite.anchor.set(ax, .5); sprite.blendMode = P.BLEND_MODES.ADD;
+        root[name] = sprite; root.addChild(sprite);
+      }
+      this.layers.fxAdd.addChild(root);
+    }
+    root.visible = false; root.alpha = 1;
+    const normal = style.look === 'shadow' ? P.BLEND_MODES.NORMAL : P.BLEND_MODES.ADD;
+    for (const part of [root.trail, root.halo, root.core]) part.blendMode = normal;
+    root.trail.texture = this.tex[style.look === 'orb' ? 'streak' : 'tracer']; root.trail.tint = style.color;
+    root.halo.texture = this.tex.glow; root.halo.tint = style.color;
+    root.core.texture = this.tex[style.look === 'arrow' ? 'dot' : 'orb']; root.core.tint = style.look === 'shadow' ? 0x20142e : 0xfffaf0;
+    const source = shot.source && this.views.get(shot.source.id);
+    const total = Math.max(.01, Math.hypot(shot.tx - shot.fromX, shot.ty - shot.fromY));
+    this.shots.set(shot, { root, style, source, total, frames: 0, z0: source ? this.bodyHeight(source, SHOT_HEIGHT.launch) : this.stage.heightAt(Math.round(shot.fromY), Math.round(shot.fromX)) + .5 });
+    if (source && style.strong) {
+      const p = this.fx._bodyPt(source, SHOT_HEIGHT.launch);
+      this.fx.particle('flare', p.x, p.y, { tint: style.color, life: .28, s0: p.s / 128 * 1.5, s1: p.s / 128 * .5, rot: Math.random() });
+      this.fx.particle('glow', p.x, p.y, { tint: style.color, life: .3, s0: p.s / 128 * .8, s1: p.s / 128 * 1.9, a0: .9 });
+    }
+  }
+  bodyHeight(view, share) { return bodyZ(this.stage.projection, view, share); }
+  /** Where a shot is on screen, and where it was a moment earlier along its path. */
+  shotPoint(shot, view, share, x, y) {
+    const target = shot.target && this.views.get(shot.target.id), ground = this.stage.heightAt(Math.round(shot.ty), Math.round(shot.tx));
+    const z1 = target ? this.bodyHeight(target, SHOT_HEIGHT.aim) : ground + (view.style.lob ? 0 : .5);
+    const z = view.style.falls ? ground + 4.5 * (1 - share) ** 1.4
+      : view.z0 + (z1 - view.z0) * share + (view.style.lob ? 4 * share * (1 - share) * Math.min(1.8, .5 + view.total * .2) : 0);
+    return { ...this.stage.projection.project(x, y, z, {}) };
+  }
+  placeShot(shot, view) {
+    const { root, style } = view;
+    view.frames++;
+    if (shot.startDelay != null && shot.age < shot.startDelay) { root.visible = false; return; }
+    const left = Math.hypot(shot.tx - shot.x, shot.ty - shot.y), total = Math.max(view.total, left);
+    const share = style.falls ? Math.min(1, shot.age / (shot.flightTime || .25)) : Math.min(1, 1 - left / total);
+    const at = this.shotPoint(shot, view, share, shot.x, shot.y);
+    const back = Math.max(0, share - (style.falls ? .5 : style.lob ? .18 : Math.min(.5, 1.2 / total))), f = share > 1e-6 ? back / share : 0;
+    const from = this.shotPoint(shot, view, back, shot.fromX + (shot.x - shot.fromX) * f, shot.fromY + (shot.y - shot.fromY) * f);
+    const dx = at.x - from.x, dy = at.y - from.y, length = Math.hypot(dx, dy), s = at.s, k = style.falls ? 2.6 : style.strong ? 1.9 : 1;
+    root.visible = true;
+    root.trail.position.set(at.x, at.y); root.trail.rotation = Math.atan2(dy, dx);
+    root.trail.scale.set(Math.max(.01, Math.min(length, s * (style.falls ? 3 : style.strong ? 1.7 : 1.1))) / 128, s * .2 * k / (style.look === 'orb' ? 20 : 16));
+    root.halo.position.set(at.x, at.y); root.halo.scale.set(s * .42 * k / 128); root.halo.alpha = style.look === 'shadow' ? .55 : .9;
+    root.core.position.set(at.x, at.y); root.core.scale.set(s * (style.look === 'arrow' ? .15 * k / 32 : .28 * k / 64));
+    if (style.strong && this.fx._room()) this.fx.particle('dot', at.x, at.y, { tint: style.color, life: .28, s0: s / 32 * .2, s1: 0, vx: (Math.random() - .5) * s * .5, vy: (Math.random() - .5) * s * .5 });
+  }
+  land(shot, view) {
+    const { style } = view, target = shot.target && this.views.get(shot.target.id);
+    const at = this.shotPoint(shot, view, 1, shot.x, shot.y);
+    if (style.falls) {
+      const r = shot.source?.skill?.bb?.['attack@dist_2'] ?? 1.2;
+      this.fx.explosion(shot.x, shot.y, this.stage.heightAt(Math.round(shot.y), Math.round(shot.x)), r, 0xffa04a, { heavy: true, smoke: 0x2e2824 });
+    } else if (style.lob) this.fx.explosion(shot.x, shot.y, this.stage.heightAt(Math.round(shot.y), Math.round(shot.x)), .7, style.color, { small: true });
+    else if (style.strong && (target || shot.data?.stageTurret)) {
+      this.fx.particle('flare', at.x, at.y, { tint: style.color, life: .3, s0: at.s / 128 * 1.7, s1: at.s / 128 * .4, rot: Math.random() });
+      this.fx.burst(at.x, at.y, at.s, 12, style.color, { speed: 3.2, life: .4, size: .6 });
+    } else this.fx.burst(at.x, at.y, at.s, 4, style.color, { speed: 1.8, life: .25 });
+  }
+  // --- hits, skills and reported effects -------------------------------------------------------------------------------
+  report(battle, events) {
+    const { fx } = this, unitOf = id => this.views.get(id);
+    const melee = new Map();
+    for (const event of events) {
+      const [kind, a, b, c, d] = event;
+      if (kind === 'atk') {
+        const source = unitOf(a), target = unitOf(b);
+        if (!source || !target) continue;
+        if (c === 'chain' || c === 'chainHeal' || c === 'beam') fx.attack(source, target, c);
+        // A strong enemy strike shows whom it is aimed at while it winds up.
+        if (source.isEnemy && d?.windup > 0 && skillStrike(source.unit) && Math.hypot(source.x - target.x, source.y - target.y) > 1)
+          this.traces.push({ target: target.unit, source: source.unit, start: battle.time, end: battle.time + d.windup });
+      } else if (kind === 'heal') { const v = unitOf(a); if (v) fx.heal(v, b); }
+      else if (kind === 'skill') { const v = unitOf(a); if (v) fx.skill(v, !!b); }
+      else if (kind === 'deploy') { const v = unitOf(a); if (v) fx.deploy(v); }
+      else if (kind === 'die') { const v = unitOf(a); if (v) fx.death(v); }
+      else if (kind === 'fx' && a === 'explode') fx.explosion(b, c, this.stage.heightAt(Math.round(c), Math.round(b)), d?.r ?? 1, BLAST[d?.kind] ?? BLAST.default, { smoke: 0x2e2824 });
+      else if (kind === 'fx' && !DRAWN.has(a)) fx.simFx(a, b, c, d);
+    }
+    for (const hit of this.hits) {
+      const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
+      if (!v) continue;
+      const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
+      if (close) fx._slashAt = source.id;
+      fx.damage(v, hit.amount, hit.type, close ? source : null);
+      if (needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
+        melee.set(`${source.id}:${v.id}`, true);
+        const strong = skillStrike(source.unit), color = shotStyle({ source: source.unit, target: v.unit, visual: 'arrow' }).color;
+        fx._beam(source, v, color, strong ? .28 : .16, strong ? .25 : 0);
+      }
+    }
+    this.hits.length = 0;
+  }
+  // --- marks and areas -------------------------------------------------------------------------------------------------
+  drawMarks(battle) {
+    const g = this.marks, o = this.over, cam = this.stage.projection, field = this.stage.data.stage.geometry;
+    g.clear(); o.clear();
+    const ring = (x, y, r, color, alpha, fill = 0, width = 2) => {
+      const h = this.stage.heightAt(Math.round(y), Math.round(x)) + .02, points = [];
+      for (let i = 0; i < 40; i++) { const p = cam.project(x + Math.cos(i / 20 * Math.PI) * r, y + Math.sin(i / 20 * Math.PI) * r, h, {}); points.push(p.x, p.y); }
+      g.lineStyle(width, color, alpha).beginFill(color, fill).drawPolygon(points).endFill().lineStyle(0);
+    };
+    const reticle = (p, r, color, turn) => {
+      o.lineStyle(5, 0x14080a, .5).drawCircle(p.x, p.y, r).lineStyle(2.5, color, .95).drawCircle(p.x, p.y, r).drawCircle(p.x, p.y, r * .22);
+      for (let i = 0; i < 4; i++) { const a = turn + i * Math.PI / 2; o.moveTo(p.x + Math.cos(a) * r * .62, p.y + Math.sin(a) * r * .62).lineTo(p.x + Math.cos(a) * r * 1.3, p.y + Math.sin(a) * r * 1.3); }
+      o.lineStyle(0);
+    };
+    const chest = view => { const p = this.fx._bodyPt(view, SHOT_HEIGHT.aim, {}); return p; };
+    let body = null, impacts = 0;
+    const locked = new Map();
+    for (const mark of skillMarks(battle)) {
+      if (mark.kind === 'lock') {
+        const view = mark.target && this.views.get(mark.target.id);
+        const p = view ? chest(view) : cam.project(mark.x, mark.y, this.stage.heightAt(Math.round(mark.y), Math.round(mark.x)) + .4, {});
+        const r = p.s * (.26 + .34 * (1 - mark.progress));
+        if (mark.progress < 1 && this.views.get(mark.source.id)) {
+          const a = this.fx._bodyPt(this.views.get(mark.source.id), SHOT_HEIGHT.launch, {});
+          o.lineStyle(1.5, LOCK, .35 + .5 * mark.progress).moveTo(a.x, a.y).lineTo(p.x, p.y).lineStyle(0);
+        }
+        // Several locks on one enemy nest, so their number can be counted.
+        const key = mark.target?.id ?? `${mark.x},${mark.y}`, nth = locked.get(key) ?? 0;
+        locked.set(key, nth + 1);
+        if (nth) o.lineStyle(2.5, LOCK, .9).drawCircle(p.x, p.y, r * (1.3 + nth * .24)).lineStyle(0);
+        else reticle(p, r, LOCK, battle.time * 1.2);
+      } else if (mark.kind === 'impact') {
+        // A volley lands shell by shell: only the next ones are filled, or their areas would cover the board.
+        const next = impacts++ < 2;
+        ring(mark.x, mark.y, mark.r, LOCK, next ? .9 : .35, next ? .08 + .12 * mark.progress : 0);
+        if (!next) continue;
+        ring(mark.x, mark.y, mark.r * Math.max(.08, 1 - mark.progress), 0xffb35c, .95, 0, 3);
+      } else if (mark.kind === 'lane') this.drawLane(g, mark, field);
+      else if (mark.kind === 'field') { this.drawField(g, mark, field, battle.time); body = mark; }
+    }
+    this.drawShadow(body);
+    this.traces = this.traces.filter(t => t.target.alive && t.source.alive && battle.time < t.end);
+    for (const t of this.traces) {
+      const view = this.views.get(t.target.id), from = this.views.get(t.source.id);
+      if (!view || !from) continue;
+      const p = chest(view), a = this.fx._bodyPt(from, SHOT_HEIGHT.launch, {}), k = (battle.time - t.start) / (t.end - t.start);
+      o.lineStyle(2, LOCK, .25 + .55 * k).moveTo(a.x, a.y).lineTo(p.x, p.y).lineStyle(0);
+      reticle(p, p.s * (.55 - .25 * k), LOCK, k * 2);
+    }
+  }
+  /** A turret's line of fire: arrowheads that fill towards the shot as it charges, all lit while it aims. */
+  drawLane(g, { x, y, dir, reach, charge, progress }, field) {
+    const cam = this.stage.projection, [dr, dc] = dirVec(dir), aiming = progress != null;
+    const steps = Math.floor(Math.min(reach, dc > 0 ? field.cols - 1 - x : dc < 0 ? x : dr > 0 ? field.rows - 1 - y : y));
+    for (let i = 1; i <= steps; i++) {
+      const cx = x + dc * i, cy = y + dr * i, h = this.stage.heightAt(Math.round(cy), Math.round(cx)) + .02;
+      const at = (along, side) => cam.project(cx + dc * along - dr * side, cy + dr * along + dc * side, h, {});
+      const lit = aiming || (charge ?? 0) * steps >= i, tip = at(.14, 0), left = at(-.12, .16), right = at(-.12, -.16);
+      if (aiming) { const p = [at(-.5, -.12), at(.5, -.12), at(.5, .12), at(-.5, .12)].flatMap(q => [q.x, q.y]); g.beginFill(LOCK, .18 + .3 * progress).drawPolygon(p).endFill(); }
+      g.lineStyle(aiming ? 4 : 2.5, LOCK, aiming ? .95 : lit ? .7 : .22).moveTo(left.x, left.y).lineTo(tip.x, tip.y).lineTo(right.x, right.y).lineStyle(0);
+    }
+  }
+  /** The tiles an effect covers, with arrows that run the way it faces. */
+  drawField(g, mark, field, time) {
+    const cam = this.stage.projection, tiles = [...mark.tiles].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < field.rows && c >= 0 && c < field.cols; });
+    const [dr, dc] = dirVec(mark.dir);
+    for (const key of tiles) {
+      const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
+      const at = (along, side) => cam.project(c + dc * along - dr * side, r + dr * along + dc * side, h, {});
+      g.beginFill(mark.color, .26).drawPolygon([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].flatMap(([x, y]) => { const p = cam.project(c + x, r + y, h, {}); return [p.x, p.y]; })).endFill();
+      const along = (r - Math.round(mark.y)) * dr + (c - Math.round(mark.x)) * dc;
+      for (const shift of [-.2, .14]) {
+        const tip = at(shift + .14, 0), left = at(shift - .08, .22), right = at(shift - .08, -.22);
+        g.lineStyle(3.5, 0xd9c8ff, .45 + .5 * Math.max(0, Math.sin(time * 4 - (along + shift) * 2.2))).moveTo(left.x, left.y).lineTo(tip.x, tip.y).lineTo(right.x, right.y).lineStyle(0);
+      }
+    }
+    g.lineStyle(2.5, 0xb79bff, .95);
+    for (const edge of regionEdges(tiles, field.rows, field.cols)) {
+      const h = this.stage.heightAt(edge.row, edge.col) + .024, a = cam.project(...edge.a, h, {}), b = cam.project(...edge.b, h, {});
+      g.moveTo(a.x, a.y).lineTo(b.x, b.y);
+    }
+    g.lineStyle(0);
+  }
+  /** A body an effect leaves on the board: the operator's own model as a dark shape. */
+  drawShadow(mark) {
+    const key = mark && `operator/${mark.body}/default/${mark.dir === 'UP' ? 'back' : 'front'}`, loaded = key && this.stage.preloaded.get(key);
+    if (this.shadow && this.shadow.key !== key) { this.shadow.actor.destroy(); this.shadow = null; }
+    if (!loaded) return;
+    if (!this.shadow) {
+      const actor = new BattleActor(loaded.skeleton, loaded.entry);
+      actor.spine.tint = 0x2a1a48; actor.spine.alpha = .72; actor.update(.001);
+      this.stage.pixi.stage.addChild(actor.spine);
+      this.shadow = { key, actor };
+    }
+    const p = this.stage.projection.project(mark.x, mark.y, this.stage.heightAt(Math.round(mark.y), Math.round(mark.x)), {}), spine = this.shadow.actor.spine;
+    spine.scale.set((mark.dir === 'LEFT' ? -1 : 1) * p.s / 400, p.s / 400); spine.position.set(p.x, p.y); spine.zIndex = 1000 + p.y - .5;
+  }
+  // --- barriers and conditions -----------------------------------------------------------------------------------------
+  drawProtection(battle, dt) {
+    const seen = new Set();
+    for (const unit of battle.units) {
+      if (!unit.alive || unit.mem?.regularHidden) continue;
+      const state = protection(unit), view = this.views.get(unit.id);
+      if (!state.kind || !view) continue;
+      seen.add(unit.id);
+      let mark = this.bubbles.get(unit.id);
+      if (!mark || mark.kind !== state.kind) {
+        mark?.sprite.destroy();
+        const sprite = new P.Sprite(bubble()); sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind];
+        this.stage.pixi.stage.addChild(sprite);
+        this.bubbles.set(unit.id, mark = { sprite, kind: state.kind, unit, age: 0, flash: 0, amount: state.amount, hits: state.hits });
+      }
+      mark.age += dt; mark.flash = Math.max(0, mark.flash - dt * 4);
+      if (state.amount < mark.amount - 1e-6 || state.hits < mark.hits) mark.flash = 1;
+      mark.amount = state.amount; mark.hits = state.hits;
+      // A bubble about to burst trembles, faster towards the end.
+      const left = state.burst == null ? null : Math.max(0, state.burst - battle.time), shake = left == null ? 0 : .05 * Math.sin(battle.time * (16 + 20 / (left + .4)));
+      const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * Math.max(.95, view._headTiles * 1.2) * grow;
+      mark.sprite.position.set(p.x, p.y);
+      mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
+      mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : .72) + mark.flash * .4);
+      mark.sprite.zIndex = 1000 + this.stage.projection.project(unit.x, unit.y, view.z, {}).y + .5;
+      mark.bubble = state.kind === 'bubble';
+    }
+    for (const [id, mark] of this.bubbles) if (!seen.has(id)) {
+      if (mark.unit.alive) this.burst(mark);
+      mark.sprite.destroy(); this.bubbles.delete(id);
+    }
+  }
+  /** A barrier that broke or a bubble that burst. */
+  burst({ unit, kind, sprite }) {
+    const { x, y } = sprite.position, z = this.stage.heightAt(Math.round(unit.y), Math.round(unit.x)), color = BUBBLES[kind], s = this.stage.projection.project(unit.x, unit.y, z, {}).s;
+    this.fx.particle('ring', x, y, { tint: color, life: .35, s0: s / 128 * 1.1, s1: s / 128 * 2.1, a0: 1 });
+    this.fx.burst(x, y, s, kind === 'bubble' ? 16 : 10, color, { speed: 2.6, life: .5, tex: kind === 'bubble' ? 'dot' : 'shard', size: .4, g: 1.5 });
+    if (kind !== 'bubble') return;
+    this.fx.particle('flare', x, y, { tint: 0xffe0f2, life: .3, s0: s / 128 * 1.6, s1: s / 128 * .5 });
+    this.fx.ring(unit.x, unit.y, z, .2, 1.3, color, .45, 'shock');
+  }
+  drawIcons(battle) {
+    const seen = new Set();
+    for (const unit of battle.units) {
+      const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly ? statusIcons(unit) : [];
+      if (!keys.length) continue;
+      seen.add(unit.id);
+      const wanted = keys.join();
+      let row = this.icons.get(unit.id);
+      if (row?.wanted !== wanted) {
+        row?.root.destroy({ children: true });
+        row = { wanted, root: new P.Container() };
+        keys.forEach((key, i) => { const texture = statusTexture(key); if (!texture) return; const sprite = new P.Sprite(texture); sprite.anchor.set(.5); sprite.x = (i - (keys.length - 1) / 2) * 34; row.root.addChild(sprite); });
+        this.layers.text.addChild(row.root); this.icons.set(unit.id, row);
+      }
+      const p = this.stage.projection.project(unit.x, unit.y, view.z, {});
+      row.root.position.set(p.x, p.y - view._headTiles * p.s - 14); row.root.scale.set(Math.max(14, Math.min(20, p.s * .2)) / 32);
+      row.root.x += unit.skill && unit.side === 'ally' && unit.skill.ready ? p.s * .34 : 0;
+    }
+    for (const [id, row] of this.icons) if (!seen.has(id)) { row.root.destroy({ children: true }); this.icons.delete(id); }
+  }
+  clear() {
+    if (this.battle && this.handle) this.battle.off(this.handle);
+    this.restore?.(); this.restore = this.handle = this.battle = null;
+    this.hits.length = this.born.length = this.traces.length = 0;
+    for (const { root } of this.shots.values()) { root.visible = false; this.shotPool.push(root); }
+    this.shots.clear();
+    for (const mark of this.bubbles.values()) mark.sprite.destroy();
+    for (const row of this.icons.values()) row.root.destroy({ children: true });
+    this.bubbles.clear(); this.icons.clear(); this.views.clear();
+    this.shadow?.actor.destroy(); this.shadow = null;
+    this.marks.clear(); this.over.clear();
+    this.fx.clear();
+  }
+  destroy() { this.clear(); this.fx.destroy(); }
+}

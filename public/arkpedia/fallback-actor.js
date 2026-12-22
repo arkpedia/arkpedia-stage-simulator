@@ -2,15 +2,17 @@
 // Minimal battlefield marker for records whose chibi skeleton is absent from the SD snapshot.
 // Keeps the simulation playable while the original artwork streams in (or stays unavailable).
 // The marker carries the record's name, so a device or an enemy without artwork is still told apart:
-// a round marker is a unit, a diamond is a stage device.
+// a round marker is a unit, a diamond is a stage device. A device with a solid shape on the board (device-models.js) keeps
+// only its name and its charge.
 const P = globalThis.PIXI;
 
 const DEVICE_ID = /^(device:)?trap_/;
 const COLORS = { neutral: [0xd1c58c, 0x655d3c], enemy: [0xd16a6a, 0x6e2d2d], ally: [0x63c7ef, 0x235c73] };
 
 export class FallbackActor {
-  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does). */
-  constructor(unit, { tone = null } = {}) {
+  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does); `modelled`: its body is on the board. */
+  constructor(unit, { tone = null, modelled = false } = {}) {
+    this.modelled = modelled;
     this.spine = new P.Container();
     this.spine.sortableChildren = true;
     this.body = new P.Graphics();
@@ -18,15 +20,16 @@ export class FallbackActor {
     this.device = DEVICE_ID.test(String(unit.defId ?? ''));
     this.tone = tone;
     this.label = new P.Text(String(unit.name ?? unit.def?.name ?? ''), {
-      fontFamily: 'system-ui, sans-serif', fontSize: 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
+      fontFamily: 'system-ui, sans-serif', fontSize: modelled ? 76 : 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
       stroke: 0x10181c, strokeThickness: 22, lineJoin: 'round', wordWrap: true, wordWrapWidth: 900, lineHeight: 112,
     });
     this.label.anchor.set(.5, 0);
-    this.label.position.set(0, this.device ? 205 : 285);
+    this.label.position.set(0, modelled ? 110 : this.device ? 205 : 285);
+    if (modelled) this.label.alpha = .8;
     this.label.visible = !!this.label.text;
     this.spine.addChild(this.body, this.ring, this.label);
     this.setSide(unit.side);
-    this.gaugeHeight = 38;
+    this.gaugeHeight = modelled ? 300 : 38; // over a solid shape, across a flat marker
     this.mode = 'idle';
   }
   setSide(side) {
@@ -36,6 +39,7 @@ export class FallbackActor {
     const [light, shade] = COLORS[side] ?? COLORS.ally;
     const color = this.tone ?? light, dark = this.tone ? 0x1d282d : shade;
     body.clear();
+    if (this.modelled) return;
     if (this.device) {
       // A device is a diamond, smaller than a unit so it does not hide the tile it stands on.
       const diamond = r => [0, -r, r, 0, 0, r, -r, 0];

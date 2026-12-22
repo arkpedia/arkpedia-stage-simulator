@@ -19,6 +19,10 @@ import { withLocalArtBase } from "/shared/arkpedia/stage-art.js";
 import { loadGates } from "./gates.js";
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
+import { BattleEffects } from "./battle-effects.js";
+import { DeviceModels } from "./device-models.js";
+import { deviceShape } from "/shared/arkpedia/device-shapes.js";
+import { deviceCharge, protection } from "/shared/arkpedia/battle-visuals.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
 import { artilleryTiles } from '/shared/arkpedia/stage-device-geometry.js';
@@ -51,7 +55,6 @@ export class StageRenderer {
     this.views = new Map();
     this.currentBattle = null;
     this.preloaded = new Map();
-    this.effects = [];
     this.nativeEffects = nativeEffects;
     this.externalNativeEffects = nativeEffects !== null;
     // Further owner-loaded passes beside the legacy Tragodia slot above; an
@@ -137,6 +140,8 @@ export class StageRenderer {
     this.surface.zIndex = 0;
     this.pixi.stage.addChild(this.surface);
     this.overlay = {};
+    this.battleEffects = new BattleEffects(this);
+    this.deviceModels = new DeviceModels(this.scene);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
     this.resize();
@@ -524,7 +529,7 @@ export class StageRenderer {
       live.add(marker.id);
       let mark = this.deviceViews.get(marker.id);
       if (!mark) {
-        mark = new FallbackActor({ defId: marker.key, name: marker.name, side: 'neutral' }, { tone: DEVICE_MARKER_TONES[marker.tone] });
+        mark = new FallbackActor({ defId: marker.key, name: marker.name, side: 'neutral' }, { tone: DEVICE_MARKER_TONES[marker.tone], modelled: !!deviceShape(marker.key) });
         this.pixi.stage.addChild(mark.spine);
         this.deviceViews.set(marker.id, mark);
       }
@@ -536,6 +541,23 @@ export class StageRenderer {
       mark.setCharge(marker.charge);
     }
     for (const [id, mark] of this.deviceViews) if (!live.has(id)) { mark.destroy(); this.deviceViews.delete(id); }
+  }
+  /** Solid shapes for the devices without a model of their own: units and tile-bound ones alike. Returns whether one changed. */
+  syncDevices(battle) {
+    const devices = this.deviceMarkers.map(({ id, key, row, col, charge }) => ({ id, key, x: col, y: row, dir: 'RIGHT', charge }));
+    // Devices of one name have one shape: naming the first of them is enough.
+    const named = new Set();
+    for (const actor of [...this.deviceViews?.values() ?? [], ...[...this.views.values()].map(view => view.actor)]) {
+      if (!(actor instanceof FallbackActor) || !actor.modelled) continue;
+      actor.label.visible = !named.has(actor.label.text); named.add(actor.label.text);
+    }
+    for (const [id, view] of this.views) {
+      const u = view.unit;
+      if (!u.alive || !(view.actor instanceof FallbackActor) || !view.actor.device || u.mem?.regularHidden) continue;
+      devices.push({ id, key: u.defId, x: u.x, y: u.y, dir: u.dir, charge: deviceCharge(battle, u), dim: view.actor.spine.alpha < 1 });
+    }
+    for (const device of devices) device.z = this.heightAt(Math.round(device.y), Math.round(device.x));
+    return this.deviceModels.sync(devices);
   }
   /** The artillery HUD and the reticle over the operator its `gunctrl_mark` holds (the next shot's target). */
   drawArtillery(battle) {
@@ -619,7 +641,9 @@ export class StageRenderer {
     this.deviceMarkers = [];
     for (const actor of this.deviceViews?.values() ?? []) actor.destroy();
     this.deviceViews?.clear();
-    this.effects = [];
+    this.battleEffects.clear();
+    if (this.deviceModels.models.size) this.boardDirty = true;
+    this.deviceModels.clear();
     this.skillParticles?.clear();
     for (const pass of this.nativeEffectPasses()) pass.clear();
   }
@@ -638,7 +662,6 @@ export class StageRenderer {
     const operatorLabels = new Map();
     this.candleStatus.textContent = [
       battle?.enemies.some(e => e.alive && e.mem?.entelechiaHost) ? 'Heart Candle artwork: temporary marker' : '',
-      battle?.inesState?.sentry ? 'Shadow Sentry artwork: temporary marker' : '',
       battle?.projectiles.list.some(p => p.data?.enemyTileTrigger) ? 'Enemy trap artwork: temporary markers' : '',
       battle?.stageEpoch?.tiles.size ? 'Mark of Epoch artwork: temporary tile overlay' : '',
       battle?.stageRevenant?.rows ? 'Beam artwork: temporary tile overlay' : '',
@@ -679,7 +702,7 @@ export class StageRenderer {
             : loaded ? new BattleActor(loaded.skeleton, loaded.entry,
               skillIndex >= 0 ? skillIndex : null,
               { attackDrivenSkill: u.profile?.attackDrivenSkill === true })
-            : new FallbackActor(u);
+            : new FallbackActor(u, { modelled: !!deviceShape(u.defId) });
           const hp = new P.Graphics();
           this.pixi.stage.addChild(actor.spine, hp);
           if (!sameLife) actor.deploy();
@@ -694,6 +717,8 @@ export class StageRenderer {
         // An owner may take its unit off the field visually without ending its life (Ch'en the Dawnstreak S2).
         view.actor.spine.visible = view.hp.visible = !u.mem?.regularHidden;
         if(u.mem?.stageSurfaceOnly)view.hp.visible=false;
+        // A device nothing can damage has no health to show.
+        if (view.actor.device && u.s.flags.invulnerable && u.s.flags.untargetable) view.hp.visible = false;
         const point = this.projection.project(
           u.x,
           u.y,
@@ -739,6 +764,12 @@ export class StageRenderer {
             .beginFill(u.side === "ally" || u.mem?.regularModelFacing ? 0x64d5ae : 0xe27c66)
             .drawRect(x, y, w * Math.max(0, Math.min(1, u.hp / u.s.maxHp)), 4)
             .endFill();
+          // A barrier lies over the HP bar in white, as long as it is large; a barrier of hits has one mark for each.
+          const guard = protection(u);
+          if (guard.amount > 0) view.hp.beginFill(0x10191d, .9).drawRect(x - 1, y - 5, w + 2, 4).endFill()
+            .beginFill(0xf4f8ff).drawRect(x, y - 4, Math.max(2, w * Math.min(1, guard.amount)), 3).endFill();
+          for (let i = 0; i < Math.min(8, guard.hits); i++) view.hp.lineStyle(1, 0x10191d, .9).beginFill(0xffd97a)
+            .drawRect(x + i * 7, y - (guard.amount > 0 ? 11 : 7), 5, 5).endFill().lineStyle(0);
         }
         const skill = u.side === "ally" || u.mem?.regularModelFacing ? skillHud(skillSourceFor(u)?.skill) : null;
         const ammo = u.side === 'enemy' ? u.mem?.enemyAmmo ?? u.mem?.hudPips : null;
@@ -852,16 +883,8 @@ export class StageRenderer {
         }
         if (ev[0] !== "atk") continue;
         const v = this.views.get(ev[1]);
-        const u = battle.units.find((u) => u.id === ev[1]),
-          target = battle.units.find((u) => u.id === ev[2]);
+        const u = battle.units.find((u) => u.id === ev[1]);
         v?.actor.attack?.(u?.s.interval || 1, false, ev[4]);
-        if (u && target && u.def.position === "RANGED" && !ev[4]?.projectile)
-          this.effects.push({
-            source: u,
-            target,
-            age: 0,
-            heal: u.def.dmgType === "heal",
-          });
       }
     }
     for (const t of this.tiles) {
@@ -992,31 +1015,6 @@ export class StageRenderer {
       this.fx.lineStyle(7, 0x65dce8, .25).moveTo(a.x, a.y).lineTo(z.x, z.y)
         .lineStyle(2, 0xc2faff, .95).moveTo(a.x, a.y).lineTo(z.x, z.y).lineStyle(0);
     }
-    const sentry = battle?.inesState?.sentry;
-    if (sentry) {
-      const p = this.projection.project(sentry.x, sentry.y,
-        this.heightAt(Math.round(sentry.y), Math.round(sentry.x)) + .12);
-      const r = Math.max(5, Math.min(11, p.s * .13));
-      // Keep the persistent managed projectile visible without fabricating a
-      // summon, HP/SP bar, deployment card or original Unity particle artwork.
-      this.fx.lineStyle(1.5, 0xe9caa2, .95).beginFill(0x20212d, .9)
-        .drawPolygon([p.x, p.y-r*1.7, p.x+r*.6, p.y, p.x, p.y+r*.5, p.x-r*.6, p.y])
-        .endFill().lineStyle(0);
-    }
-    this.effects = this.effects.filter((e) => (e.age += dt) < 0.22);
-    for (const e of this.effects) {
-      const a = this.projection.project(
-          e.source.x,
-          e.source.y,
-          this.heightAt(e.source.tileR, e.source.tileC) + 0.6,
-        ),
-        b = this.projection.project(e.target.x, e.target.y, 0.5);
-      const t = Math.min(1, e.age / 0.22);
-      this.fx
-        .beginFill(e.heal ? 0x80e4b2 : 0xfbd29a, 0.85)
-        .drawCircle(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 3)
-        .endFill();
-    }
     // Source-timed projectile markers use the authoritative combat position and
     // remain visible through the actual dwell window, including after retreat.
     for (const projectile of (battle?.projectiles.list ?? []).filter(p => p.data?.enemyTileTrigger)) {
@@ -1026,7 +1024,7 @@ export class StageRenderer {
         .drawEllipse(point.x,point.y,radius,radius*.5).endFill().lineStyle(0);
     }
     for (const projectile of [
-      ...(battle?.projectiles.list ?? []).filter(p => p.data?.arkpediaTrackedVisual),
+      ...(battle?.projectiles.list ?? []).filter(p => p.data?.stageCart != null),
       ...(battle?.regularVisualProjectiles ?? []),
       ...(battle?.civilightParticles ?? []),
       ...(battle?.reedFireballs ?? []),
@@ -1042,6 +1040,8 @@ export class StageRenderer {
       this.fx.beginFill(projectile.color ?? 0xfbd29a, 0.85).drawCircle(point.x, point.y, 3).endFill();
     }
     for(const pass of nativePasses)if(pass.updateAfterActors===true)pass.update(battle);
+    if (this.syncDevices(battle)) this.boardDirty = true;
+    this.battleEffects.update(battle, dt, events, realDt);
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
     // The underlying map and camera are static. Gate animation uses the battle
     // clock; unit animation, selection and placement live on the Pixi canvas.
@@ -1065,6 +1065,8 @@ export class StageRenderer {
     this.artStatus.remove();
     this.observer.disconnect();
     this.clear();
+    this.battleEffects.destroy();
+    this.deviceModels.clear();
     for (const pass of this.nativeEffectPasses()) pass.dispose();
     this.skillParticles?.dispose();
     for (const v of this.preloaded.values()) models.spine.release(v.entry);
