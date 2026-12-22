@@ -8,7 +8,7 @@ import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { ClientEffect, dataAt, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
 import { carriedEffects, conditionEffect, healEffect, hitEffect } from '../shared/arkpedia/later-cn-effects.js';
 import { revealHidden } from '../public/arkpedia/battle-actor.js';
-import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
+import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, knownTo, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
 
 const pack = values => Buffer.from(values.buffer).toString('base64'), IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], material = { map: 'TX' };
 const spec = (...nodes) => ({ schemaVersion: 1, life: .5, textures: { TX: { path: 'tx.webp', bytes: 1, sha256: 'a'.repeat(64) } },
@@ -101,6 +101,7 @@ test('a shot is that of the skill in use, else the usual one', () => {
   const table = { units: { char_1: { attack: 'a', s2: 'b' }, enemy_1508_faust: { attack: 'a', s1: 'b' }, enemy_2: { attack: 'a', skill: 'b' } }, projectiles: { a: { fly: 'A' }, b: { fly: 'B' } } };
   assert.equal(projectileOf(table, 'char_1', null).fly, 'A'); assert.equal(projectileOf(table, 'char_1', 's2').fly, 'B'); assert.equal(projectileOf(table, 'char_1', 's3').fly, 'A');
   assert.equal(projectileOf(table, 'enemy_1508_faust_2', 'skill').fly, 'B'); assert.equal(projectileOf(table, 'enemy_2', 's1').fly, 'B');
+  assert.ok(knownTo(table, 'enemy_1508_faust_2')); assert.ok(knownTo({ acts: { char_3: {} } }, 'char_3')); assert.ok(!knownTo(table, 'char_9')); assert.ok(!knownTo(table, undefined));
   assert.equal(projectileOf(table, 'char_9', null), null); assert.equal(projectileOf(table, undefined, null), null);
   assert.equal(skillSlot('skchr_amiya2_2'), 's2'); assert.equal(skillSlot('skcom_atk_up[3]'), null); assert.equal(skillSlot(undefined), null);
   assert.equal(strikingSkill({ side: 'enemy', profile: { attackVisual: 'Skill_1' } }, true), 's1'); assert.equal(strikingSkill({ side: 'enemy', profile: {} }, false), null);

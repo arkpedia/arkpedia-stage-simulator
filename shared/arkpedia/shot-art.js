@@ -32,6 +32,8 @@ export async function fetchShotEffect(table, name, sd, fetcher) {
   const at = base(sd, SETS[table.effects[name].set ?? 0]), spec = parseClientEffect(json(await fetchArtFile(at, table.effects[name], fetcher)));
   return { spec, texture: key => fetchArtFile(at, spec.textures[key], fetcher) };
 }
+/** Whether the client's table has a unit at all. */
+export const knownTo = (table, unitId) => [unitId, unitId?.replace(/_\d$/, '')].some(id => !!(table.units?.[id] ?? table.acts?.[id]));
 /**
  * What a unit's shot looks like: `fly` on its way, `hit` where it lands, `mark` on its target as it leaves, and whether
  * it keeps to a `straight` line. For a skill (`s1` to `s3`, or `skill` for an enemy's), or for its usual attack.

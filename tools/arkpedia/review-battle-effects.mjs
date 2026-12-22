@@ -116,6 +116,12 @@ const SCENES = {
     const u = about('char_4236_tmslot', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); cast(u); until(() => u.mem.tmslot.slots.some(s => s.target)); return [['sent', .75], ['sent-later', .15]];` },
   'drones-rest': { squad: [['char_377_gdglow', 3], ['char_4013_kjera', 2], ['char_4040_rockr', 2], ['char_328_cammou', 2], ['char_4054_malist', 2]], set: `
     ['char_377_gdglow', 'char_4013_kjera', 'char_4040_rockr', 'char_328_cammou', 'char_4054_malist'].forEach((id, i) => about(id, 3, 2 + i, 'RIGHT')); window.advance(2); return [['still', .5]];` },
+  'splash-dusk': { squad: [['char_2015_dusk', 1]], set: `
+    const u = about('char_2015_dusk', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'splash-rosmontis': { squad: [['char_391_rosmon', 3]], set: `
+    const u = about('char_391_rosmon', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); cast(u); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'splash-lava': { squad: [['char_1011_lava2', 1]], set: `
+    const u = about('char_1011_lava2', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
   'haruka-sizes': { squad: [['char_4202_haruka', 3], ['char_017_huang', 1], ['char_1038_whitw2', 1], ['char_136_hsguma', 1]], set: `
     const all = ['char_017_huang', 'char_136_hsguma', 'char_1038_whitw2'].map((id, i) => about(id, 3, 3 + i, 'RIGHT')), h = about('char_4202_haruka', 4, 4, 'RIGHT'); window.advance(1.5); cast(h);
     foe('enemy_1508_faust', 3, 8); until(() => all.filter(u => u.buffs.some(x => x.key.startsWith('haruka:bubble'))).length > 1, 60); return [['same', .6], ['same-later', .8]];` },

@@ -4,7 +4,7 @@
 // whether it played something, so the caller can draw its own effect where the client's is not here.
 import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
-import { actOf, chosenSkill, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
+import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
 import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
@@ -69,13 +69,15 @@ export class ClientActs {
       else this.play(name, source, target);
     }
   }
-  /** Whether the client shows the blows of a unit on whom they strike. */
-  shows(unit) { const act = this.act(unit, strikingSkill(unit, skillStrike(unit))); return !!(act?.hit ?? act?.nearHit); }
+  /** Whether the client has effects for the strikes of a unit. One it has none for gets our line. */
+  knows(unit) { return !!this.art.table && knownTo(this.art.table, unit.defId); }
+  /** What a shot without a flight shows on whom it strikes: the kits deal such damage without sending a shot. */
+  impact(unit, slot) { const shot = this.art.table && projectileOf(this.art.table, unit.defId, slot); return shot && !shot.fly && shot.hit || []; }
   /** A blow lands that no shot carried. */
   hit(battle, source, target) {
     const act = this.act(source.unit, this.slot(battle, source.unit));
     const instant = battle.time - (source.skillAt ?? -9) < STRIKE_AFTER && this.own(source.unit)?.strike;
-    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || [];
+    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || this.impact(source.unit, this.slot(battle, source.unit));
     return names.map(name => this.play(name, target, null, source)).some(Boolean);
   }
   /** A skill starts. Whether the client shows something for it. */
