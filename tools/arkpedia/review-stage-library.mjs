@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { isStageFile } from './stage-index.mjs';
 import { createPublicReviewServer } from './public-review-server.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const origin = process.env.ARKPEDIA_REVIEW_ORIGIN ?? 'http://127.0.0.1:3182';
@@ -115,15 +116,16 @@ try {
       assert.ok(requested.includes('/data/arkpedia-library.json'));
       assert.ok(requested.some(path => path.includes('/objects/')));
       assert.equal(requested.includes('/data/arkpedia-stages.json'), false);
-      assert.equal(requested.some(path => /^\/data\/arkpedia-stage-[^/]+\.json$/.test(path)), false);
-      results.push({ id, mobile, options, componentRequests: new Set(requested.filter(path => path.includes('/objects/'))).size, ...state });
+      assert.equal(requested.some(path => /^\/data\/[^/]+$/.test(path) && isStageFile(path.slice(6))), false);
+      results.push({ id, mobile, componentRequests: new Set(requested.filter(path => path.includes('/objects/'))).size, ...state });
       if (id === '0-4_challenge_mode') await page.screenshot({ path: `${directory}${mobile ? 'touch' : 'desktop'}.png` });
     }
     errors = []; requested = [];
-    await page.goto(`${origin}/arkpedia/?stage=4-10_challenge_mode`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => document.body.innerText.includes('Still needed: Stage modifiers.'));
+    const blocked = manifest.stages.find(stage => stage.availability === 'blocked').id;
+    await page.goto(`${origin}/arkpedia/?stage=${encodeURIComponent(blocked)}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.body.innerText.includes('Still needed: '));
     assert.equal(await page.$('#start'), null); assert.equal(requested.some(path => path.includes('/objects/')), false);
-    results.push({ id: '4-10_challenge_mode', mobile, blockedBeforeComponentFetch: true });
+    results.push({ id: blocked, mobile, blockedBeforeComponentFetch: true });
     await page.close();
   }
   // Existing controlled operator reviews intentionally replace the embedded

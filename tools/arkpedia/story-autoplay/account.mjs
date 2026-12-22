@@ -5,6 +5,7 @@
 // first slot.
 import { readFileSync } from 'node:fs';
 import { moduleCatalogue, moduleForSlot } from '../../../shared/arkpedia/player-modules.js';
+import { rosterNameIndex } from '../../../shared/arkpedia/account-roster.js';
 
 const normal = s => String(s).normalize('NFKC').toLowerCase().replace(/[’'`]/g, "'").trim();
 
@@ -13,16 +14,6 @@ export function readAccount(path) {
   const account = backup.stores?.arkpediaAccount;
   if (!account?.operatorBuilds) throw Error('Backup has no arkpediaAccount.operatorBuilds');
   return account;
-}
-
-/** Map roster display names to ids. Alternate forms carry their form name, e.g. "Amiya (Guard)". */
-export function rosterNameIndex(roster) {
-  const byName = new Map();
-  for (const op of Object.values(roster)) {
-    const names = [op.name, op.appellation, op.formName && `${op.name} (${op.formName})`].filter(Boolean);
-    for (const n of names) if (!byName.has(normal(n))) byName.set(normal(n), op.id);
-  }
-  return byName;
 }
 
 const rankCaps = [4, 7, 10];

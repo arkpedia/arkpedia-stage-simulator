@@ -18,6 +18,13 @@ npx wrangler deploy --config wrangler.story-alpha.jsonc
 
 After the first deploy, open one stage from an early and a late episode on a phone and a computer, and check that files under `data/arkpedia-stage-library/objects/` are served with the long cache time from `_headers`. That header has only been checked in the build, not on a host.
 
+## The page
+
+Three steps, kept in the address so Back and links work: episodes (`#episodes`), operations (`#ep-7`, `#training`), squad (`#squad`). A link with `?stage=` opens on the squad. Choosing an operation only previews it; going to the squad loads its page.
+
+- **Episode art, stage previews and class branches** come from `data/arkpedia-episodes.json`. Rebuild it with `node tools/arkpedia/stage-select-data.mjs --images <arkpedia-image-assets> --data <arkpedia-data>` when an episode or branch is added.
+- **Account import** reads Arkpedia's "Export everything" ZIP or a backup's text in the browser (`shared/arkpedia/account-roster.js`). The page keeps operator ids, levels, skill ranks, potential and trust, plus names it could not match. It keeps no Doctor name, id or wallet, and sends nothing. **Modules are not applied:** battles on the page run without them.
+
 ## What "available" means
 
 Every mechanic a stage needs is built and the stage starts. It is not a promise that a squad which clears it here clears it in the game.
