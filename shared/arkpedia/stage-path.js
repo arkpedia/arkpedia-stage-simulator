@@ -31,6 +31,20 @@ export function syntheticRoutePath(route) {
   return { points, distances: points.map((_, at) => at), breaks, holds };
 }
 
+/** Which points of a viewer path only fill in the way between two source checkpoints: true = the level does not
+ * name the tile. All false when a checkpoint cannot be matched in order, so such a route is never shortened. */
+export function pathFillers(route, path) {
+  const filler = path.points.map((_, at) => at > 0 && at < path.points.length - 1);
+  let cursor = 0;
+  for (const cp of route.checkpoints ?? []) {
+    if (!cp.position) continue;
+    const at = path.points.findIndex(([col, row], i) => i >= cursor && col === cp.position.col && row === cp.position.row);
+    if (at < 0) return filler.fill(false);
+    filler[at] = false; cursor = at;
+  }
+  return filler;
+}
+
 /** Viewer holds describe arrival-relative pauses only. Clock checkpoints come
  * from original geometry and retain their position in the ordered route. */
 export function stageRouteClockWaits(route, path) {

@@ -4,7 +4,9 @@
 // catalogue; the page only reads `index.release` to say what the build is.
 import { validateStageLibrary } from './stage-library.js';
 
-const inStory = stage => ['main', 'sub'].includes(stage.mode) && stage.availability === 'available';
+// TR-14 cannot be won yet: its Metal Crabs walk across the holes that Shaw should push them into (docs/STORY-ALPHA.md).
+const HELD_BACK = new Set(['tr-14']);
+const inStory = stage => ['main', 'sub'].includes(stage.mode) && stage.availability === 'available' && !HELD_BACK.has(stage.id);
 export const RELEASES = {
   'story-alpha': {
     includes: inStory,

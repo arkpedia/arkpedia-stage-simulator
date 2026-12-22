@@ -1,0 +1,50 @@
+# Story alpha
+
+The first public version of the simulator: the main story (episodes 0 to 17 with training and harder modes) and the side operations, 649 stages. Everything else in the library is left out of the build. The page carries a "Story alpha" label, says results can differ from the game, and links to this repository's issues.
+
+## Build and publish
+
+```bash
+npm run build:story-alpha   # writes dist/: static files, no server
+```
+
+`shared/arkpedia/release-scope.js` decides what the build contains. `dist/` has about 10,200 files (about 200 MB); Cloudflare's static hosting takes 20,000.
+
+`wrangler.story-alpha.jsonc` describes a Cloudflare Worker that only serves `dist/`. It has no address yet: the owner chooses the host name and adds it as a route. Then:
+
+```bash
+npx wrangler deploy --config wrangler.story-alpha.jsonc
+```
+
+After the first deploy, open one stage from an early and a late episode on a phone and a computer, and check that files under `data/arkpedia-stage-library/objects/` are served with the long cache time from `_headers`. That header has only been checked in the build, not on a host.
+
+## What "available" means
+
+Every mechanic a stage needs is built and the stage starts. It is not a promise that a squad which clears it here clears it in the game.
+
+- **Smoke test:** all 1,553 stages in the library run ten seconds without an error (`npm run content:library:check`).
+- **Player check:** `tools/arkpedia/review-story-player.mjs` plays the built page like a reader, on a phone and a computer.
+- **Auto-play sweep (2026-12-22):** a program with invented, maxed rosters tried all 650 stages. It cleared 532. No attempt crashed, and no stage's best attempt reported an engine error. Two rosters and several search settings were mixed, so the number is not comparable with earlier sweeps.
+
+| Stages | Cleared |
+| --- | --- |
+| Normal | 241 of 268 |
+| S | 46 of 48 |
+| Challenge | 100 of 121 |
+| H | 20 of 34 |
+| Adverse | 71 of 104 |
+| Six-star | 31 of 45 |
+| Training | 23 of 30 |
+
+A stage the program lost is not known to be broken. It plays badly where a stage starts with little DP and one life, needs its own devices, or wants an exact order. The losses that looked odd were traced and followed the game's rules, except the two faults below.
+
+## Known gaps
+
+- **Holes.** The game sends ground enemies around a hole and kills any that enter one ([PRTS, 作战机制](https://prts.wiki/w/作战机制)). Here a hole costs nothing to cross and only some pushes drop an enemy into it. TR-14 cannot be won because of this, so it is **not in the alpha**. In 14-9 and its adverse mode one lane cuts across a hole. The fix has three parts that must land together: the path cost, the two stored paths, and the fall. The Dublinn Flying Soldiers of 9-11 have checkpoints on holes and must survive.
+- **Walking speed.** 587 of the 650 stages walk stored paths at the preview's speed (0.65). The other 63 use the level's own checkpoints and speed (0.5), which matched recordings of the game where they were compared. Moving the rest over changes the timing of every one of them.
+- **Training stages without a known clear here:** TR-9, TR-S-1 and TR-S-2. A short random search did not find one. TR-8 and TR-10 clear with their own squads, and TR-15 has a [written replay](TR-15-REPLAY.md).
+- **Art.** Around half the pictures and most operator models still load from GitHub, because the art copy does not hold those revisions yet. After arkpedia-data copies them, run `node tools/arkpedia/media-delivery.mjs --write`.
+
+## Fixed for the alpha
+
+A Roadblock the player put on an enemy's way did not redirect it: the stored path pinned the enemy to its tiles, so it broke the Roadblock instead. It now takes the open detour. With no Roadblock on the way nothing changes: enemy positions over the first 60 seconds are identical on all 650 stages.

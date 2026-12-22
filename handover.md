@@ -4,13 +4,21 @@ Updated 2026-12-22. Older status and the list of completed batches are in [docs/
 
 ## Where it stands
 
-- **Story:** all 564 main story stages (episodes 0 to 17 with training and harder modes) and all 86 side operations load. Loading means every mechanic the stage needs is built. It does not certify that a clear matches the game.
+- **Story:** all 564 main story stages (episodes 0 to 17 with training and harder modes) and all 86 side operations load. TR-14 cannot be won until holes work, so the alpha leaves it out. Loading means every mechanic the stage needs is built. It does not certify that a clear matches the game.
 - **Everything else:** counts by mode and what is missing are in [docs/REMAINING.md](docs/REMAINING.md), which is generated.
 - **Release:** the first public version is the story alpha. [docs/STORY-ALPHA.md](docs/STORY-ALPHA.md) has its build, checks and known gaps.
 
 ## Goal and agreed direction
 
 Build a lightweight, complete stage simulator from reusable mechanics, loading a stage's elements instead of hand-coding each stage. Story comes first, then events.
+
+Standing decisions of the owner:
+
+- Continue from one finished batch to the next without asking, commit and push regularly, and report each batch.
+- Ask only about material architectural decisions.
+- Main story stages before other content, earliest episodes first.
+
+Already approved:
 
 - Individual stages with configurable mode rules for Integrated Strategies, Reclamation Algorithm and multi-floor modes; not whole-run progression.
 - Explicit shared-model aliases for byte-identical artwork.

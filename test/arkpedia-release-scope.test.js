@@ -12,7 +12,8 @@ const library = JSON.parse(readFileSync(new URL('arkpedia-library.json', data)))
 const story = releaseLibrary(library, 'story-alpha');
 
 test('The story alpha offers every main story stage with its modes, and training, and nothing else', () => {
-  assert.equal(story.stages.length, library.stages.filter(s => ['main', 'sub'].includes(s.mode)).length, 'no story stage is blocked');
+  assert.equal(story.stages.length, library.stages.filter(s => ['main', 'sub'].includes(s.mode)).length - 1, 'no story stage is blocked');
+  assert.ok(!story.stages.some(s => s.id === 'tr-14'), 'held back until holes work');
   const directory = missionDirectory(story.stages, false);
   assert.deepEqual(directory.chapters, [...Array(18).keys()]);
   assert.ok(directory.training.length > 0);
