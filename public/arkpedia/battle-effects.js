@@ -9,7 +9,7 @@ import { dirVec } from '/shared/direction.js';
 import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons } from '/shared/arkpedia/battle-visuals.js';
 import { BattleActor } from './battle-actor.js';
 const P = globalThis.PIXI;
-const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff };
+const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, fog: 0x8f7cc4 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const LOCK = 0xff4a3d;
 /** Reported areas the renderer already draws at their exact size. */
@@ -27,6 +27,20 @@ function bubble() {
   c.beginPath(); c.arc(m, m, m * .72, Math.PI * 1.08, Math.PI * 1.38); c.stroke();
   c.lineWidth = n * .025; c.beginPath(); c.arc(m, m, m * .72, Math.PI * .18, Math.PI * .3); c.stroke();
   return bubbleTexture = P.Texture.from(canvas);
+}
+
+let puffTexture = null;
+/** The puffs of a fog bank: every third one is a light wisp, the others are its dark body. */
+function fogBank() {
+  if (!puffTexture) {
+    const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), n = canvas.width = canvas.height = 128, fill = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (const [at, alpha] of [[0, .95], [.35, .7], [.7, .22], [1, 0]]) fill.addColorStop(at, `rgba(255,255,255,${alpha})`);
+    c.fillStyle = fill; c.fillRect(0, 0, n, n);
+    puffTexture = P.Texture.from(canvas);
+  }
+  const bank = new P.Container();
+  for (let i = 0; i < 12; i++) { const puff = bank.addChild(new P.Sprite(puffTexture)); puff.anchor.set(.5); puff.tint = i % 3 === 2 ? BUBBLES.fog : 0x1d1630; }
+  return bank;
 }
 
 export class BattleEffects {
@@ -299,6 +313,16 @@ export class BattleEffects {
     const p = this.stage.projection.project(mark.x, mark.y, this.stage.heightAt(Math.round(mark.y), Math.round(mark.x)), {}), spine = this.shadow.actor.spine;
     spine.scale.set((mark.dir === 'LEFT' ? -1 : 1) * p.s / 400, p.s / 400); spine.position.set(p.x, p.y); spine.zIndex = 1000 + p.y - .5;
   }
+  /** Fog that turns slowly around a body, dark with a lighter edge. Drawn from the battle's clock, so it stands still in a pause. */
+  drawFog({ sprite }, time, size) {
+    sprite.scale.set(size / 256);
+    sprite.children.forEach((puff, i) => {
+      const light = i % 3 === 2, turn = time * (light ? .9 : -.55) + i * 2.4, r = (light ? 96 : 66) + 14 * Math.sin(time * 1.3 + i * 1.7);
+      puff.position.set(Math.cos(turn) * r, Math.sin(turn) * r * .62 + 34 - (i % 4) * 22);
+      puff.scale.set((light ? 1.15 : 1.7) + .2 * Math.sin(time * 1.1 + i), (light ? .7 : 1.25) + .15 * Math.cos(time * .9 + i));
+      puff.alpha = (light ? .5 : .62) + .12 * Math.sin(time * 1.6 + i * 2.1);
+    });
+  }
   // --- barriers and conditions -----------------------------------------------------------------------------------------
   drawProtection(battle, dt) {
     const seen = new Set();
@@ -309,8 +333,9 @@ export class BattleEffects {
       seen.add(unit.id);
       let mark = this.bubbles.get(unit.id);
       if (!mark || mark.kind !== state.kind) {
-        mark?.sprite.destroy();
-        const sprite = new P.Sprite(bubble()); sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind];
+        mark?.sprite.destroy({ children: true });
+        const sprite = state.kind === 'fog' ? fogBank() : new P.Sprite(bubble());
+        if (state.kind !== 'fog') { sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind]; }
         this.stage.pixi.stage.addChild(sprite);
         this.bubbles.set(unit.id, mark = { sprite, kind: state.kind, unit, age: this.stage.standing ? 1 : 0, flash: 0, amount: state.amount, hits: state.hits });
       }
@@ -321,14 +346,15 @@ export class BattleEffects {
       const left = state.burst == null ? null : Math.max(0, state.burst - battle.time), shake = left == null ? 0 : .05 * Math.sin(battle.time * (16 + 20 / (left + .4)));
       const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * Math.max(.95, view._headTiles * 1.2) * grow;
       mark.sprite.position.set(p.x, p.y);
-      mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
-      mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : .72) + mark.flash * .4);
+      if (state.kind === 'fog') this.drawFog(mark, battle.time, size);
+      else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
+      mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : state.kind === 'fog' ? 1 : .72) + mark.flash * .4);
       mark.sprite.zIndex = 1000 + this.stage.projection.project(unit.x, unit.y, view.z, {}).y + .5;
       mark.bubble = state.kind === 'bubble';
     }
     for (const [id, mark] of this.bubbles) if (!seen.has(id)) {
       if (mark.unit.alive) this.burst(mark);
-      mark.sprite.destroy(); this.bubbles.delete(id);
+      mark.sprite.destroy({ children: true }); this.bubbles.delete(id);
     }
   }
   /** A barrier that broke or a bubble that burst. */
@@ -366,7 +392,7 @@ export class BattleEffects {
     this.hits.length = this.born.length = this.traces.length = 0;
     for (const { root } of this.shots.values()) { root.visible = false; this.shotPool.push(root); }
     this.shots.clear();
-    for (const mark of this.bubbles.values()) mark.sprite.destroy();
+    for (const mark of this.bubbles.values()) mark.sprite.destroy({ children: true });
     for (const row of this.icons.values()) row.root.destroy({ children: true });
     this.bubbles.clear(); this.icons.clear(); this.views.clear();
     this.shadow?.actor.destroy(); this.shadow = null;

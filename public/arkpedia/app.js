@@ -745,7 +745,7 @@ function needsRotation() {
 }
 // The last run of a stage stays in this browser, with the squad it was played with. Contracts and optional conditions
 // change the stage, so each choice has its own.
-const RUN_KEY = 'arkpedia-simulator-run';
+const RUN_KEY = 'arkpedia.simulator.run';
 const runStage = () => [activeStage.id, data.stage.contractsChosen?.ids ?? [], data.stage.strategicChosen ?? []];
 function savedRun() {
   try {

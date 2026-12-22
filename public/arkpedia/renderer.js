@@ -715,6 +715,8 @@ export class StageRenderer {
         view.actor.setSide?.(gramophone?.control ?? u.side);
         const capture = battle.capturableStageDevices?.entries.get(u.mem?.stageDeviceId);
         if (capture) view.actor.spine.alpha = capture.state === 'rebooting' ? .45 : 1;
+        // A unit that cannot be aimed at for its stealth is see-through, as in the game.
+        else if (!view.actor.device) view.actor.spine.alpha = u.s.flags.stealth || u.s.flags.camou ? .55 : 1;
         // An owner may take its unit off the field visually without ending its life (Ch'en the Dawnstreak S2).
         view.actor.spine.visible = view.hp.visible = !u.mem?.regularHidden;
         if(u.mem?.stageSurfaceOnly)view.hp.visible=false;
