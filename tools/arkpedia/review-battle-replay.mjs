@@ -126,6 +126,7 @@ try {
   await settled(finish[0]);
   assert.deepEqual(await page.evaluate(() => [b.tickCount, b.killed, b.life]), finish);
   assert.equal(await page.$('.result'), null, 'the result waits until the replay is closed');
+  assert.ok(await page.evaluate(() => stage.views.size > 5 && [...stage.views.values()].every(view => view.actor.mode !== 'deploy')), 'nobody enters again after a skip');
   await shot('8-finished');
   await click('.replay-close');
   await until(() => document.querySelector('.result'));

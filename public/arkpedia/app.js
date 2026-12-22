@@ -1068,7 +1068,7 @@ function openRun(options) {
   metrics = createBattleMetrics(battle);
 }
 /** Clears what was drawn of the battle that a new one replaces, which waits for the player. */
-function showRebuilt() {
+function showRebuilt({ standing = false } = {}) {
   battle.setViewport(landscapeRequired ? "preview" : viewport);
   seeking = null;
   paused = true;
@@ -1078,7 +1078,7 @@ function showRebuilt() {
   battleError = "";
   workspace.querySelector("#deployment").innerHTML = "";
   workspace.querySelector(".result")?.remove();
-  renderer.clear();
+  renderer.clear({ standing });
 }
 /** Opens the timeline of the run so far, paused where it stands. */
 function openReplay() {
@@ -1111,7 +1111,7 @@ function continueSeek() {
   if (!there()) return replayBar.update(battleRun.tick, target);
   battleRun.catchUp();
   const broken = battleRun.broken;
-  showRebuilt();
+  showRebuilt({ standing: true });
   paused = !play || !!broken;
   followReplay();
   if (close && battleRun.following) leaveReplay('');

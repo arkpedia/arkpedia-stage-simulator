@@ -623,7 +623,9 @@ export class StageRenderer {
     spine.alpha = 0.7;
     spine.zIndex = 2000;
   }
-  clear() {
+  /** `standing`: the next battle drawn is one already under way, whose units have made their entrance. */
+  clear({ standing = false } = {}) {
+    this.standing = standing;
     this.currentBattle = null;
     this.highlight();
     this.preview?.actor.destroy();
@@ -696,7 +698,7 @@ export class StageRenderer {
             : new FallbackActor(u, { modelled: !!deviceShape(u.defId), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
           const hp = new P.Graphics();
           this.pixi.stage.addChild(actor.spine, hp);
-          if (!sameLife) actor.deploy();
+          if (!sameLife && !this.standing) actor.deploy();
           view = { actor, hp, key, unit:u, life:u.deploySeq };
           this.views.set(u.id, view);
         }
@@ -838,6 +840,7 @@ export class StageRenderer {
             `${u.name}, row ${u.tileR + 1}, column ${u.tileC + 1}. ${skill?.text || (u.skill?.noSkill ? "No skills" : "Passive skill")}${ammunition ? `. ${ammunition.text}` : ''}`,
           );
       }
+      this.standing = false;
       for (const [id, v] of this.views)
         if (!live.has(id)) {
           if (v.dying === undefined) {
