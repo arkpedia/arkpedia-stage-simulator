@@ -2,8 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import art from '../data/arkpedia-shot-art.json' with { type: 'json' };
+import content from '../data/arkpedia-mvp.json' with { type: 'json' };
+import { StandardBattle } from '../server/sim/arkpedia.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { ClientEffect, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
-import { chosenSkill, fetchShotTable, projectileOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
+import { actEffects, actOf, chosenSkill, fetchShotTable, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
 
 const pack = values => Buffer.from(values.buffer).toString('base64'), IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], material = { map: 'TX' };
 const spec = (...nodes) => ({ schemaVersion: 1, life: .5, textures: { TX: { path: 'tx.webp', bytes: 1, sha256: 'a'.repeat(64) } },
@@ -40,6 +43,24 @@ test('a burst appears, fades and ends by itself', () => {
   for (let i = 0; i < 40; i++) effect.update(1 / 30, frame);
   assert.equal(drawn(effect).triangles, 0); assert.equal(effect.done, true);
 });
+test('a stretched particle trails behind its flight, reaches ahead where its length is negative, and its pivot moves it back', () => {
+  const ends = change => {
+    const effect = play(spec({ ...particles({ mode: 'stretch', stretch: [2, 0], velocity: 1e-6, world: 0, bursts: [{ at: 0, count: 1, cycles: 1, every: .01, chance: 1 }], ...change }), matrix: [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0] }));
+    effect.update(1 / 30, { x: 5, y: 0, h: 0 });
+    const { corners } = drawn(effect), side = u => Math.round(corners.filter(c => c.u === u).reduce((sum, c) => sum + c.x / 2, 0));
+    return [side(0), side(1)];
+  };
+  assert.deepEqual(ends({}), [500, 300]); assert.deepEqual(ends({ stretch: [-2, 0] }), [500, 700]);
+  assert.deepEqual(ends({ pivot: [0, .5, 0] }), [600, 400]); assert.deepEqual(ends({ stretch: [-2, 0], pivot: [0, -.5, 0] }), [400, 600]);
+});
+test('an effect the client starts late waits, and is over if it is stopped before', () => {
+  const late = () => play({ ...spec(particles()), wait: .1 }), effect = late(), frame = { x: 0, y: 0, h: 0 };
+  for (let i = 0; i < 3; i++) effect.update(1 / 30, frame);
+  assert.equal(drawn(effect).triangles, 0); assert.equal(effect.done, false);
+  for (let i = 0; i < 3; i++) effect.update(1 / 30, frame);
+  assert.equal(drawn(effect).triangles, 6);
+  const stopped = late(); stopped.update(1 / 30, frame); stopped.stop(); assert.equal(stopped.done, true);
+});
 test('a pause leaves an effect as it is', () => {
   const effect = play(spec(particles(), { trail: { time: .3, width: { c: [[0, .2], [1, .2]] }, color: [[0, 1, 1, 1, 1], [1, 1, 1, 1, 0]], tile: 0, material } })), frame = { x: 3, y: 2, h: 0, angle: 1 };
   for (const x of [3, 3.2, 3.4]) effect.update(1 / 30, { ...frame, x });
@@ -58,6 +79,9 @@ test('a mesh points the way the shot flies, and down when it falls', () => {
   const tip = frame => { const effect = play(spec({ solid: { mesh: 'M', material } })); effect.update(1 / 30, { x: 0, y: 0, h: 0, ...frame }); const { x, y } = drawn(effect).corners[1]; return [Math.round(x), Math.round(y)]; };
   assert.deepEqual(tip({ angle: 0 }), [100, 1000]); assert.deepEqual(tip({ angle: Math.PI / 2 }), [0, 900]);
   assert.deepEqual(tip({ pitch: -Math.PI / 2 }), [0, 1050]);
+  // Facing left swaps left and right; what lies up the board stays there.
+  assert.deepEqual(tip({ mirror: true }), [-100, 1000]);
+  const effect = play(spec({ solid: { mesh: 'M', material } })); effect.update(1 / 30, { x: 0, y: 0, h: 0, mirror: true }); assert.equal(Math.round(drawn(effect).corners[2].y), 900);
 });
 test('particles born along a fast flight are spread over it', () => {
   const effect = play(spec(particles({ world: 1, loop: 1, velocity: 0, bursts: [], perTile: 4, mode: 'view' })));
@@ -76,9 +100,23 @@ test('a shot is that of the skill in use, else the usual one', () => {
   assert.equal(projectileOf(table, 'char_1', null).fly, 'A'); assert.equal(projectileOf(table, 'char_1', 's2').fly, 'B'); assert.equal(projectileOf(table, 'char_1', 's3').fly, 'A');
   assert.equal(projectileOf(table, 'enemy_1508_faust_2', 'skill').fly, 'B'); assert.equal(projectileOf(table, 'enemy_2', 's1').fly, 'B');
   assert.equal(projectileOf(table, 'char_9', null), null); assert.equal(projectileOf(table, undefined, null), null);
-  const raw = { skills: [{ id: 'x_1' }, { id: 'x_2' }] };
-  assert.equal(skillSlot(raw, 'x_2'), 's2'); assert.equal(skillSlot(raw, 'y'), null); assert.equal(chosenSkill({ def: { raw }, skill: { def: { id: 'x_1' } } }), 's1');
+  assert.equal(skillSlot('skchr_amiya2_2'), 's2'); assert.equal(skillSlot('skcom_atk_up[3]'), null); assert.equal(skillSlot(undefined), null);
   assert.equal(strikingSkill({ side: 'enemy', profile: { attackVisual: 'Skill_1' } }, true), 's1'); assert.equal(strikingSkill({ side: 'enemy', profile: {} }, false), null);
+});
+test('a skill id ends with its place, and a deployed operator is known by it', () => {
+  for (const op of Object.values(content.operators)) for (const [i, skill] of op.skills.entries()) if (!skill.id.startsWith('skcom_')) assert.equal(skillSlot(skill.id), `s${i + 1}`, skill.id);
+  const build = { ...defaultBuild(content.operators.char_103_angel), skillId: 'skchr_angel_2' }, battle = new StandardBattle(content, { operators: [build] });
+  battle.setViewport('fullscreen-workspace'); battle.addDp('arkpedia', 99);
+  const tiles = Array.from({ length: battle.grid.rows * battle.grid.cols }, (_, i) => [Math.floor(i / battle.grid.cols), i % battle.grid.cols]), spot = tiles.find(at => !battle.placementError(build.id, ...at));
+  const unit = battle.deployOperator(build.id, ...spot, 'RIGHT');
+  assert.equal(chosenSkill(unit), 's2'); assert.equal(strikingSkill(unit, true), 's2'); assert.equal(strikingSkill(unit, false), null);
+});
+test('a strike plays what its skill changes and keeps the rest of the usual one', () => {
+  const usual = { cast: [{ n: 'a' }], hit: ['h'] }, table = { acts: { char_1: { attack: usual, s2: { hit: ['h2'] } }, enemy_1_x: { attack: usual, skill: { cast: [{ n: ['up', 'side', 'down', 'side'], late: 1 }] } } }, skills: { skcom_atk_up: { buff: ['glow'] } } };
+  assert.deepEqual(actOf(table, 'char_1', null), usual); assert.deepEqual(actOf(table, 'char_1', 's2'), { ...usual, hit: ['h2'] }); assert.deepEqual(actOf(table, 'char_1', 's3'), usual);
+  assert.equal(actOf(table, 'enemy_1_x_2', 's1').cast[0].late, 1); assert.equal(actOf(table, 'char_9', null), null); assert.equal(actOf({}, 'char_1', null), null);
+  assert.deepEqual(skillActOf(table, 'skcom_atk_up[3]'), { buff: ['glow'] }); assert.equal(skillActOf(table, undefined), null);
+  assert.deepEqual(actEffects(table, 'enemy_1_x', 'skill').sort(), ['a', 'down', 'h', 'side', 'up']); assert.deepEqual(actEffects(table, 'char_1', 's2', 'skcom_atk_up[3]').sort(), ['a', 'glow', 'h', 'h2']);
 });
 test('the table comes from the pinned revision and has to match its checksum', async () => {
   const asked = [], fetcher = async url => { asked.push(String(url)); return new Response('{}'); };

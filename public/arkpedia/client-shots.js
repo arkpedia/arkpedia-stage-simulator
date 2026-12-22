@@ -2,7 +2,7 @@
 // Draws the client's own shot and impact effects (shared/arkpedia/client-effect.js) on the battle overlay. Every frame
 // the triangles of all running effects are gathered by picture and drawn together, in the client's sorting order.
 import { ClientEffect } from '/shared/arkpedia/client-effect.js';
-import { fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
+import { actEffects, fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
 const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4;
 
 // The client's particle shaders: picture times colour times two (the two is in the colour already). An added pixel
@@ -49,22 +49,25 @@ class Batch {
 }
 
 export class ClientShots {
-  /** `layer` receives the drawing; `project(column, row, height)` places a board point on screen. */
-  constructor(layer, project, { sd = null } = {}) {
-    this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
+  /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen. */
+  constructor(layer, project, { sd = null, under = layer } = {}) {
+    this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.asked = new Set();
-    this.waiting = [];
-    fetchShotTable(sd).then(table => { this.table = table; for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
+    this.waiting = []; this.wanted = [];
+    fetchShotTable(sd).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
   }
   /** The effects of a unit's shot, or null. `skill` is `s1` to `s3`, or `skill` for an enemy's. */
   shot(unitId, skill) { return this.table && projectileOf(this.table, unitId, skill); }
+  /** Asks for effects by name, so they are here when they are needed. */
+  ask(names) { if (!this.table) this.wanted.push(...names); else for (const name of names) if (this.table.effects[name]) this.spec(name); }
   /** Asks for everything a unit may fire, so it is here before the first shot. */
-  prepare(unitId, skill) {
-    const key = `${unitId}:${skill}`;
+  prepare(unitId, skill, skillId) {
+    const key = `${unitId}:${skillId ?? skill}`;
     if (this.asked.has(key)) return;
-    if (!this.table) { if (!this.waiting.some(([id, s]) => id === unitId && s === skill)) this.waiting.push([unitId, skill]); return; }
+    if (!this.table) { if (!this.waiting.some(w => w[0] === unitId && w[2] === skillId)) this.waiting.push([unitId, skill, skillId]); return; }
     this.asked.add(key);
     for (const shot of [this.shot(unitId, null), this.shot(unitId, skill)]) for (const name of shot ? [shot.fly, ...shot.hit ?? [], ...shot.mark ?? []] : []) if (name) this.spec(name);
+    this.ask(actEffects(this.table, unitId, skill, skillId));
   }
   /** Whether everything asked for has arrived or failed. */
   get idle() { return !!this.table && !this.loading && !this.queue.length; }
@@ -106,6 +109,7 @@ export class ClientShots {
   }
   update(dt) {
     for (const effect of this.running) {
+      if (effect.track) effect.frame = effect.track();
       effect.update(dt, effect.frame);
       if (effect.done || !effect.held && effect.time > LONGEST) this.running.delete(effect);
     }
@@ -116,11 +120,11 @@ export class ClientShots {
       return b.use(material);
     };
     for (const effect of this.running) effect.draw(this.project, batch);
-    this.root.removeChildren();
-    for (const b of used.sort((a, b) => a.order - b.order)) { if (b.size) { b.end(); this.root.addChild(b.mesh); } this.batches.push(b); }
+    this.root.removeChildren(); this.under.removeChildren();
+    for (const b of used.sort((a, b) => a.order - b.order)) { if (b.size) { b.end(); (b.order < 0 ? this.under : this.root).addChild(b.mesh); } this.batches.push(b); }
     this.root.visible = used.length > 0;
   }
-  clear() { this.running.clear(); this.root.removeChildren(); }
+  clear() { this.running.clear(); this.root.removeChildren(); this.under.removeChildren(); }
   destroy() {
     this.closed = true; this.clear(); this.queue.length = 0;
     for (const b of this.batches) b.mesh.destroy();

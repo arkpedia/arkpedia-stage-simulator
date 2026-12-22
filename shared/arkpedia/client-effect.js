@@ -23,10 +23,10 @@ export function valueAt(c, t, r) {
 }
 const place = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]];
 const direct = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z, m[4] * x + m[5] * y + m[6] * z, m[8] * x + m[9] * y + m[10] * z];
-/** The effect's axes on the board at a point, turned towards `angle` and tipped up by `pitch`. */
-const frameMatrix = ({ x, y, h, angle = 0, pitch = 0 }) => {
-  const c = Math.cos(angle), s = Math.sin(angle), p = Math.cos(pitch), q = Math.sin(pitch);
-  return [c * p, -s, c * q, x, s * p, c, s * q, y, q, 0, -p, h];
+/** The effect's axes on the board at a point, turned towards `angle` and tipped up by `pitch`; `mirror` swaps left and right. */
+const frameMatrix = ({ x, y, h, angle = 0, pitch = 0, mirror = false }) => {
+  const c = Math.cos(angle), s = Math.sin(angle), p = Math.cos(pitch), q = Math.sin(pitch), k = mirror ? -1 : 1;
+  return [k * c * p, -s, c * q, x, k * s * p, c, s * q, y, k * q, 0, -p, h];
 };
 const multiply = (a, b) => { const o = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) o.push(a[r * 4] * b[c] + a[r * 4 + 1] * b[4 + c] + a[r * 4 + 2] * b[8 + c] + (c === 3 ? a[r * 4 + 3] : 0)); return o; };
 /** Turns a vector by Euler angles in radians, about z, then x, then y as Unity does. */
@@ -66,21 +66,24 @@ const times = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]];
 export class ClientEffect {
   /** `spec` is an effect from `parseClientEffect`. */
   constructor(spec, { random = Math.random } = {}) {
-    this.spec = spec; this.random = random; this.time = 0; this.stopped = null;
+    this.spec = spec; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
     this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) : 0 }));
   }
   /** Lets what is in the air fade and starts nothing new. */
   stop() { this.stopped ??= this.time; }
   /** Whether nothing of it is left to see. */
   get done() {
-    const quiet = this.stopped !== null || this.nodes.every(({ node, delay }) => node.particles && !node.particles.loop && this.time > delay + node.particles.length / node.particles.speed);
+    if (this.wait > 0) return this.stopped !== null;
+    // What only stands there or trails along ends with the particles around it.
+    const quiet = this.stopped !== null || !this.held && this.nodes.every(({ node, delay }) => !node.particles || !node.particles.loop && this.time > delay + node.particles.length / node.particles.speed);
     const life = Math.max(this.spec.life, .05);
     if (this.stopped !== null && this.time - this.stopped > life + .6) return true;
-    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) && !(n.node.solid && this.stopped === null));
+    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) );
   }
   /** Moves the effect to a frame ({ x, y, h, angle, pitch }) and plays `dt` seconds. */
   update(dt, frame) {
     if (!dt && this.at) return;
+    if (this.wait > 0) { this.wait -= dt; return; } // The client starts some effects a moment late.
     const root = frameMatrix(frame), from = this.at ?? frame, step = Math.hypot(frame.x - from.x, frame.y - from.y, frame.h - from.h);
     this.at = { ...frame }; this.time += dt;
     for (const n of this.nodes) {
@@ -156,6 +159,7 @@ export class ClientEffect {
    * `batch(material, order)` gives where they go: { vertex(x, y, u, v, color), triangle(a, b, c) }.
    */
   draw(project, batch) {
+    if (!this.at) return;
     for (const n of this.nodes) {
       const { node } = n;
       if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, batch, node.order);
@@ -192,7 +196,7 @@ export class ClientEffect {
       const over = p.sizeOver?.map(c => valueAt(c, k, q.r[2])), size = [0, 1, 2].map(a => (q.size[a] ?? q.size[0]) * (over ? over[a] ?? over[0] : 1) * scale[a]);
       if (q.line) this.ribbon(q.line, q.lineTime, t => valueAt(p.trail.width, t, q.r[0]) * (p.trail.bySize ? size[0] : 1), t => p.trail.inherit ? times(color, valueAt(p.trail.color, t, q.r[1])) : valueAt(p.trail.color, t, q.r[1]), p.trail.material, project, batch, order);
       if (q.dead || p.mode === 'none' || color[3] <= .002 || !size[0]) continue;
-      const centre = p.world ? q.at : place(m, ...q.at), at = project(...centre), [px, py] = p.pivot ?? [0, 0];
+      const centre = p.world ? q.at : place(m, ...q.at), at = project(...centre); let [px, py] = p.pivot ?? [0, 0];
       let window = [0, 0, 1, 1];
       if (p.sheet) {
         const { x, y } = p.sheet, count = q.row == null ? x * y : x, frame = Math.floor(((valueAt(p.sheet.frame, k, q.r[3]) * p.sheet.cycles + q.frame) % 1 + 1) % 1 * count), column = frame % x, row = q.row ?? Math.floor(frame / x);
@@ -212,9 +216,12 @@ export class ClientEffect {
       if (p.mode === 'stretch') {
         const v = p.world ? q.velocity : direct(m, ...q.velocity), speed = Math.hypot(...v);
         if (!speed) continue;
-        const long = Math.abs(size[1]) * Math.abs(p.stretch[0]) + speed * p.stretch[1], tip = project(centre[0] + v[0] / speed * .1, centre[1] + v[1] / speed * .1, centre[2] + v[2] / speed * .1);
-        // Its length lies along the flight, and shortens when that points at the viewer.
-        bx = (tip.x - at.x) * 10 * long; by = (tip.y - at.y) * 10 * long; const d = Math.hypot(bx, by) || 1; ax = -by / d * size[0] * at.s; ay = bx / d * size[0] * at.s;
+        const reach = p.stretch[0] < 0 ? -1 : 1, long = Math.abs(size[1] * p.stretch[0]) + speed * Math.abs(p.stretch[1]), tip = project(centre[0] + v[0] / speed * .1, centre[1] + v[1] / speed * .1, centre[2] + v[2] / speed * .1);
+        // The picture's left edge is at the particle and the rest trails behind it along the flight, or reaches ahead where the
+        // length is negative. It shortens when the flight points at the viewer. The pivot moves it along the flight.
+        const fx = (tip.x - at.x) * 10 * long, fy = (tip.y - at.y) * 10 * long, d = Math.hypot(fx, fy) || 1, along = py - reach / 2;
+        ax = -reach * fx; ay = -reach * fy; bx = -fy / d * size[0] * at.s; by = fx / d * size[0] * at.s;
+        at.x += fx * along + bx * px; at.y += fy * along + by * px; px = py = 0;
       } else if (p.align === 2 || p.align === 1) {
         const basis = p.align === 1 ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0] : p.world ? q.basis : m, unit = Math.hypot(basis[0], basis[4], basis[8]) || 1, turn = [q.turn[0], q.turn[1], -q.turn[2]];
         const side = v => { const d = direct(basis, ...turned(v, turn).map(c => c / unit)), e = project(centre[0] + d[0], centre[1] + d[1], centre[2] + d[2]); return [e.x - at.x, e.y - at.y]; };

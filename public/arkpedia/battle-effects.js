@@ -10,6 +10,7 @@ import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons
 import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
+import { ClientActs, CONDITIONS, PROTECTIONS } from './client-acts.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
@@ -88,7 +89,8 @@ export class BattleEffects {
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
       fieldRect: () => stage.rect });
     this.tex = this.fx.tex;
-    this.art = new ClientShots(this.layers.fxAdd, (x, y, h) => stage.projection.project(x, y, h, {}), { sd: stage.data?.sd });
+    this.art = new ClientShots(this.layers.fxAdd, (x, y, h) => stage.projection.project(x, y, h, {}), { sd: stage.data?.sd, under: this.layers.groundFx });
+    this.acts = new ClientActs(this, this.art);
   }
   /** Listens to one battle. The handlers only take notes; the fight runs the same without them. */
   observe(battle) {
@@ -97,7 +99,7 @@ export class BattleEffects {
     this.battle = battle;
     if (!battle) return;
     // The squad and the stage's enemies are known now: their shots are fetched before the first one flies.
-    for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(battle.data?.getChess?.(id)?.raw, build?.skillId));
+    for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(build?.skillId), build?.skillId), this.acts.prepare(id);
     for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill');
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
@@ -122,19 +124,21 @@ export class BattleEffects {
     // After the last blow nothing advances the battle clock, but its effects still finish.
     const step = battle.finished ? realDt : dt;
     this.time += step;
-    for (const unit of battle.units) if (unit.alive) { this.view(unit); this.art.prepare(unit.defId, unit.side === 'enemy' ? 'skill' : chosenSkill(unit)); }
+    for (const unit of battle.units) if (unit.alive) { this.view(unit); this.art.prepare(unit.defId, unit.side === 'enemy' ? 'skill' : chosenSkill(unit), unit.skill?.def?.id); }
     this.updateShots(battle, step);
     this.handle && this.report(battle, events);
     this.fx.update(step);
-    this.art.update(step);
+    this.acts.update(battle);
     this.drawMarks(battle);
     this.drawProtection(battle, step);
     this.drawIcons(battle);
+    this.acts.sweep();
+    this.art.update(step);
     for (const [id, v] of this.views) if (!v.unit.alive && (v.gone = (v.gone ?? 0) + step) > 2) this.views.delete(id);
   }
   // --- shots ---------------------------------------------------------------------------------------------------------
   updateShots(battle, dt) {
-    this.arrived = new Set();
+    this.arrived = new Set(); this.healed = new Set();
     for (const [shot, style] of this.born) if (style) this.launch(shot, style);
     this.born.length = 0;
     const flying = new Set(battle.projectiles.list);
@@ -234,7 +238,7 @@ export class BattleEffects {
   land(shot, view) {
     const frame = this.shotFrame(shot, view, 1, shot.x, shot.y);
     // Every one of them is started: `some` would stop at the first.
-    if (view.hit.map(name => this.art.play(name, frame)).some(Boolean)) return;
+    if (view.hit.map(name => this.art.play(name, frame)).some(Boolean)) { if (view.style.type === 'heal' && shot.target) this.healed.add(shot.target.id); return; }
     const { style } = view, target = shot.target && this.views.get(shot.target.id);
     const at = this.shotPoint(shot, view, 1, shot.x, shot.y);
     if (style.falls) {
@@ -249,26 +253,31 @@ export class BattleEffects {
   // --- hits, skills and reported effects -------------------------------------------------------------------------------
   report(battle, events) {
     const { fx } = this, unitOf = id => this.views.get(id);
-    const melee = new Map();
+    const melee = new Map(), struck = new Set();
     for (const event of events) {
       const [kind, a, b, c, d] = event;
       if (kind === 'atk') {
         const source = unitOf(a), target = unitOf(b);
         if (!source || !target) continue;
+        this.acts.strike(battle, source, target, d?.windup);
         if (c === 'chain' || c === 'chainHeal' || c === 'beam') fx.attack(source, target, c);
         // A strong enemy strike shows whom it is aimed at while it winds up.
         if (source.isEnemy && d?.windup > 0 && skillStrike(source.unit) && Math.hypot(source.x - target.x, source.y - target.y) > 1)
           this.traces.push({ target: target.unit, source: source.unit, start: battle.time, end: battle.time + d.windup });
-      } else if (kind === 'heal') { const v = unitOf(a); if (v) fx.heal(v, b); }
-      else if (kind === 'skill') { const v = unitOf(a); if (v) fx.skill(v, !!b); }
-      else if (kind === 'deploy') { const v = unitOf(a); if (v) fx.deploy(v); }
-      else if (kind === 'die') { const v = unitOf(a); if (v) fx.death(v); }
+      } else if (kind === 'heal') { const v = unitOf(a); if (v && !this.healed.has(a) && !this.acts.heal(battle, v)) fx.heal(v, b); }
+      else if (kind === 'skill') { const v = unitOf(a); if (v && !(b && this.acts.skill(battle, v))) fx.skill(v, !!b); }
+      else if (kind === 'deploy') { const v = unitOf(a); if (v && !this.acts.deploy(v)) fx.deploy(v); }
+      else if (kind === 'die') { const v = unitOf(a); if (v && !this.acts.die(v)) fx.death(v); }
       else if (kind === 'fx' && a === 'explode') fx.explosion(b, c, this.stage.heightAt(Math.round(c), Math.round(b)), d?.r ?? 1, BLAST[d?.kind] ?? BLAST.default, { smoke: 0x2e2824 });
       else if (kind === 'fx' && !DRAWN.has(a)) fx.simFx(a, b, c, d);
     }
     for (const hit of this.hits) {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
+      if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
+        const key = `${source.id}:${v.id}`;
+        if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
+      }
       const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
       if (close) fx._slashAt = source.id;
       fx.damage(v, hit.amount, hit.type, close ? source : null);
@@ -309,16 +318,18 @@ export class BattleEffects {
         // Several locks on one enemy nest, so their number can be counted.
         const key = mark.target?.id ?? `${mark.x},${mark.y}`, nth = locked.get(key) ?? 0;
         locked.set(key, nth + 1);
+        if (this.acts.mark(mark, nth)) continue;
         if (nth) o.lineStyle(2.5, LOCK, .9).drawCircle(p.x, p.y, r * (1.3 + nth * .24)).lineStyle(0);
         else reticle(p, r, LOCK, battle.time * 1.2);
       } else if (mark.kind === 'impact') {
         // A volley lands shell by shell: only the next ones are filled, or their areas would cover the board.
         const next = impacts++ < 2;
+        if (this.acts.mark(mark)) { if (next) ring(mark.x, mark.y, mark.r * Math.max(.08, 1 - mark.progress), 0xffb35c, .95, 0, 3); continue; }
         ring(mark.x, mark.y, mark.r, LOCK, next ? .9 : .35, next ? .08 + .12 * mark.progress : 0);
         if (!next) continue;
         ring(mark.x, mark.y, mark.r * Math.max(.08, 1 - mark.progress), 0xffb35c, .95, 0, 3);
       } else if (mark.kind === 'lane') this.drawLane(g, mark, field);
-      else if (mark.kind === 'field') { this.drawField(g, mark, field, battle.time); body = mark; }
+      else if (mark.kind === 'field') { this.drawField(g, mark, field, battle.time, this.acts.mark(mark)); body = mark; }
     }
     this.drawShadow(body);
     this.traces = this.traces.filter(t => t.target.alive && t.source.alive && battle.time < t.end);
@@ -342,14 +353,15 @@ export class BattleEffects {
       g.lineStyle(aiming ? 4 : 2.5, LOCK, aiming ? .95 : lit ? .7 : .22).moveTo(left.x, left.y).lineTo(tip.x, tip.y).lineTo(right.x, right.y).lineStyle(0);
     }
   }
-  /** The tiles an effect covers, with arrows that run the way it faces. */
-  drawField(g, mark, field, time) {
+  /** The tiles an effect covers, with arrows that run the way it faces unless the client's own effect does (`plain`). */
+  drawField(g, mark, field, time, plain) {
     const cam = this.stage.projection, tiles = [...mark.tiles].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < field.rows && c >= 0 && c < field.cols; });
     const [dr, dc] = dirVec(mark.dir);
     for (const key of tiles) {
       const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
       const at = (along, side) => cam.project(c + dc * along - dr * side, r + dr * along + dc * side, h, {});
-      g.beginFill(mark.color, .26).drawPolygon([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].flatMap(([x, y]) => { const p = cam.project(c + x, r + y, h, {}); return [p.x, p.y]; })).endFill();
+      g.beginFill(mark.color, plain ? .14 : .26).drawPolygon([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].flatMap(([x, y]) => { const p = cam.project(c + x, r + y, h, {}); return [p.x, p.y]; })).endFill();
+      if (plain) continue;
       const along = (r - Math.round(mark.y)) * dr + (c - Math.round(mark.x)) * dc;
       for (const shift of [-.2, .14]) {
         const tip = at(shift + .14, 0), left = at(shift - .08, .22), right = at(shift - .08, -.22);
@@ -399,6 +411,7 @@ export class BattleEffects {
       const state = protection(unit), view = this.views.get(unit.id);
       if (!state.kind || !view) continue;
       seen.add(unit.id);
+      const original = this.acts.keepOn('protection', PROTECTIONS[state.kind], view);
       let mark = this.bubbles.get(unit.id);
       if (!mark || mark.kind !== state.kind) {
         mark?.sprite.destroy({ children: true });
@@ -418,7 +431,7 @@ export class BattleEffects {
       else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
       mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : state.kind === 'cloak' ? 1 : .72) + mark.flash * .4);
       mark.sprite.zIndex = 1000 + this.stage.projection.project(unit.x, unit.y, view.z, {}).y + .5;
-      mark.bubble = state.kind === 'bubble';
+      mark.sprite.visible = !original; mark.owner = state.owner;
     }
     for (const [id, mark] of this.bubbles) if (!seen.has(id)) {
       if (mark.unit.alive) this.burst(mark);
@@ -426,7 +439,8 @@ export class BattleEffects {
     }
   }
   /** A barrier that broke or a bubble that burst. */
-  burst({ unit, kind, sprite }) {
+  burst({ unit, kind, sprite, owner }) {
+    if (kind === 'bubble' && this.acts.burst(unit, owner)) return;
     const { x, y } = sprite.position, z = this.stage.heightAt(Math.round(unit.y), Math.round(unit.x)), color = BUBBLES[kind], s = this.stage.projection.project(unit.x, unit.y, z, {}).s;
     if (kind !== 'cloak') this.fx.particle('ring', x, y, { tint: color, life: .35, s0: s / 128 * 1.1, s1: s / 128 * 2.1, a0: 1 });
     this.fx.burst(x, y, s, kind === 'bubble' ? 16 : 10, color, { speed: 2.6, life: .5, tex: kind === 'bubble' ? 'dot' : 'shard', size: .4, g: 1.5 });
@@ -437,7 +451,9 @@ export class BattleEffects {
   drawIcons(battle) {
     const seen = new Set();
     for (const unit of battle.units) {
-      const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly ? statusIcons(unit) : [];
+      const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly
+        // The client's own effect of a condition says it already; an icon stands in where there is none.
+        ? statusIcons(unit).filter(key => !this.acts.keepOn(key, CONDITIONS[key], view)) : [];
       if (!keys.length) continue;
       seen.add(unit.id);
       const wanted = keys.join();
@@ -465,7 +481,7 @@ export class BattleEffects {
     this.bubbles.clear(); this.icons.clear(); this.views.clear();
     this.shadow?.actor.destroy(); this.shadow = null;
     this.marks.clear(); this.over.clear();
-    this.fx.clear(); this.art.clear();
+    this.fx.clear(); this.acts.clear(); this.art.clear();
   }
   destroy() { this.clear(); this.fx.destroy(); this.art.destroy(); }
 }

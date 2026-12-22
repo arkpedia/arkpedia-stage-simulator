@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What a battle should show beyond its bodies: how a shot looks, which protection a unit has, and the marks and areas a
-// skill puts on the board. It only reads the battle; public/arkpedia/battle-effects.js draws the result. Shots and
-// impacts are the client's own effects where shot-art.js has them; the rest is the simulator's drawing.
+// skill puts on the board. It only reads the battle; public/arkpedia/battle-effects.js draws the result. Where
+// the client has an effect of its own (client-acts.js, client-shots.js) that is shown instead of the simulator's drawing.
 const ARTS = 0xb36bff, HEAL = 0x3fe07a, PHYS = 0xffc45a, TRUE = 0xffffff;
 const ENEMY = { phys: 0xff6a3a, arts: 0xf05ad0, true: 0xffd0d0, heal: HEAL };
 const ALLY = { phys: PHYS, arts: ARTS, true: TRUE, heal: HEAL };
@@ -54,7 +54,7 @@ export function protection(unit) {
   // Haruka's bubble bursts a set time after its first hit; `burst` is when.
   const owner = sanctuary?.source?.mem?.harukaOwner, burst = owner?.bubbles?.get?.(unit)?.burstAt ?? null;
   const kind = owner && sanctuary ? 'bubble' : invulnerable ? cloaked ? 'cloak' : 'invulnerable' : amount > 0 ? 'shield' : hits > 0 ? 'hits' : sanctuary ? 'sanctuary' : null;
-  return { kind, amount, hits, burst };
+  return { kind, amount, hits, burst, owner: kind === 'bubble' ? sanctuary.source : null };
 }
 
 const STATUS_ORDER = ['freeze', 'stun', 'sleep', 'levitate', 'fear', 'bind', 'cold', 'silence', 'disarm', 'fragile', 'slow', 'weaken', 'invulnerable', 'stealth'];

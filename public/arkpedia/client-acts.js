@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Plays the client's own effects of strikes, skills and conditions (public/arkpedia/client-shots.js draws them): a flash
+// as a unit strikes, a hit on whom it struck, a glow for as long as a skill or a condition lasts. Every method says
+// whether it played something, so the caller can draw its own effect where the client's is not here.
+import { dirVec } from '/shared/direction.js';
+import { SHOT_HEIGHT } from '/js/render/fx.js';
+import { actOf, chosenSkill, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
+import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
+
+/** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
+export const CONDITIONS = { stun: 'buff_stun', freeze: 'buff_frozen', sleep: 'buff_sleep', cold: 'buff_cold', silence: 'buff_silence', bind: 'common_root_01', levitate: 'common_levitate_01', fear: 'common_buff_fear', fragile: 'buff_ fragile_01', slow: 'buff_sluggish', stealth: 'common_invisible' };
+/** The client's effect of a protection, of what a skill puts on the board, and of a bubble that bursts (for the skill it was made with). */
+export const PROTECTIONS = { bubble: 'haruka_talent_01_buff', shield: 'common_shield_01', invulnerable: 'common_invincible_01' };
+const MARKS = { lock: { s2: 'lemuen_skill_02_crosshair_02', s3: 'lemuen_skill_03_crosshair_02' }, impact: 'lemuen_skill_03_crosshair_range', lanes: 'ines_range_01', label: 'ines_label_01' };
+const BURSTS = { s2: 'haruka_skill_02_hit_range', s3: 'haruka_skill_03_hit' };
+const COMMON = { deploy: 'common_char_birth_01', fall: 'common_char_die_01', defeat: 'common_enemy_die_01', heal: 'common_heal_hit_01' };
+const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5;
+
+export class ClientActs {
+  constructor(effects, art) {
+    this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
+    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map();
+    this.art.ask([...Object.values(COMMON), ...Object.values(CONDITIONS), PROTECTIONS.shield, PROTECTIONS.invulnerable]);
+  }
+  /** Asks for what an operator's skills put on the board. */
+  prepare(id) { if (this.board[id]) { this.art.ask(this.board[id]); delete this.board[id]; } }
+  act(unit, skill) { return this.art.table && actOf(this.art.table, unit?.defId, skill); }
+  own(unit) { return this.art.table && skillActOf(this.art.table, unit?.skill?.def?.id); }
+  /** The effect an entry names for the way a unit faces. */
+  named(entry, unit) { const n = entry.n ?? entry; return Array.isArray(n) ? n[Math.max(0, FACES.indexOf(unit.dir ?? 'RIGHT'))] : n; }
+  /** Where an effect sits on a unit and the way it points: `toward` is whom the unit strikes, `from` who struck it. */
+  frame(name, view, toward, from) {
+    const { spec } = this.art.specs.get(name) ?? {}, { unit } = view, at = spec?.at ?? 0, { effects } = this;
+    const h = at === 2 ? effects.bodyHeight(view, SHOT_HEIGHT.aim) : at === 4 ? effects.bodyHeight(view, 1) : at === 3 || at >= 8 ? effects.bodyHeight(view, SHOT_HEIGHT.launch) : view.z + (view.hover ?? 0) + .02;
+    // The client mirrors one kind of effect left and right, turns another all the way, and leaves the rest as they are.
+    const place = { x: view.x, y: view.y, h, angle: 0, mirror: spec?.turns === 1 && (from ? from.x > view.x + .01 : view.facing < 0) };
+    if (spec?.turns !== 2) return place;
+    const [a, b] = from ? [from, view] : [view, toward], [dr, dc] = a && b ? [b.y - a.y, b.x - a.x] : unit.side !== 'enemy' && unit.dir ? dirVec(unit.dir) : [0, view.facing < 0 ? -1 : 1];
+    return { ...place, angle: Math.atan2(dr, dc) };
+  }
+  play(name, view, toward, from) {
+    // A mesh alone is moved by an animator, which is not played: it would only stand there.
+    if (!name || !this.art.spec(name)?.nodes.some(node => node.particles)) return false;
+    const effect = this.art.play(name, this.frame(name, view, toward, from));
+    effect.track = () => view.alive === false ? effect.frame : this.frame(name, view, toward, from);
+    return true;
+  }
+  /** A unit begins a strike at another. Flashes of the blow itself wait for the end of its wind-up. */
+  strike(battle, source, target, windup = 0) {
+    const act = this.act(source.unit, strikingSkill(source.unit, skillStrike(source.unit))), key = `${source.id}:cast`;
+    // One strike at several targets is still one flash.
+    if (!act || this.last.get(key) === battle.time) return;
+    this.last.set(key, battle.time);
+    for (const entry of (near(source, target) ? act.nearCast ?? act.cast : act.cast ?? act.nearCast) ?? []) {
+      const name = this.named(entry, source.unit);
+      if (entry.late && windup > 0) this.due.push({ at: battle.time + windup, name, source, target, deployment: source.unit.deploySeq });
+      else this.play(name, source, target);
+    }
+  }
+  /** A blow lands that no shot carried. */
+  hit(battle, source, target) {
+    const slot = strikingSkill(source.unit, skillStrike(source.unit)), act = this.act(source.unit, slot);
+    const instant = battle.time - (source.skillAt ?? -9) < STRIKE_AFTER && this.own(source.unit)?.strike;
+    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || [];
+    return names.map(name => this.play(name, target, null, source)).some(Boolean);
+  }
+  /** A skill starts. Whether the client shows something for it. */
+  skill(battle, view) {
+    view.skillAt = battle.time;
+    const act = this.own(view.unit);
+    const played = (act?.start ?? []).map(entry => this.play(this.named(entry, view.unit), view)).some(Boolean);
+    return played || !!act?.buff?.some(name => this.art.spec(name));
+  }
+  deploy(view) { return this.play(COMMON.deploy, view); }
+  die(view) { return this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
+  heal(battle, view) {
+    const key = `${view.id}:heal`, before = this.last.get(key) ?? -9;
+    if (battle.time - before < HEAL_GAP) return true;
+    if (!this.play(COMMON.heal, view)) return false;
+    this.last.set(key, battle.time); return true;
+  }
+  /** Keeps an effect going until the next frame that does not ask for it. `place` gives its frame. Whether it is here. */
+  keep(key, name, place) {
+    const old = this.lasting.get(key);
+    if (old && old.name === name) { old.kept = true; old.effect.frame = place(); return true; }
+    if (!name || !this.art.spec(name)) return false;
+    old?.effect.stop();
+    const effect = this.art.play(name, place()); effect.held = true;
+    this.lasting.set(key, { name, effect, kept: true });
+    return true;
+  }
+  keepOn(key, name, view) { return this.keep(`${view.id}:${key}`, name, () => this.frame(name, view)); }
+  /** A point of the board, for what lies on it. */
+  spot(x, y, dir) { const [dr, dc] = dir ? dirVec(dir) : [0, 1]; return { x, y, h: this.effects.stage.heightAt(Math.round(y), Math.round(x)) + .02, angle: Math.atan2(dr, dc) }; }
+  /** A mark of a skill (see skillMarks). `nth` counts the locks on one target: one crosshair stands for them all. */
+  mark(mark, nth = 0) {
+    if (mark.kind === 'impact') return this.keep(mark.id, MARKS.impact, () => this.spot(mark.x, mark.y));
+    if (mark.kind === 'field') { const place = () => this.spot(mark.x, mark.y, mark.dir); this.keep(`${mark.id}:label`, MARKS.label, place); return this.keep(mark.id, MARKS.lanes, place); }
+    if (mark.kind !== 'lock' || nth) return false;
+    const view = mark.target && this.effects.views.get(mark.target.id), name = MARKS.lock[chosenSkill(mark.source)];
+    return this.keep(mark.id, name, () => view ? { ...this.spot(view.x, view.y), h: this.effects.bodyHeight(view, SHOT_HEIGHT.aim) } : { ...this.spot(mark.x, mark.y), h: this.spot(mark.x, mark.y).h + .4 });
+  }
+  /** A bubble of Haruka's that bursts. */
+  burst(unit, owner) {
+    const name = owner?.skill?.active && BURSTS[chosenSkill(owner)] || 'haruka_talent_01_buff_hit';
+    return !!this.art.spec(name) && !!this.art.play(name, this.spot(unit.x, unit.y));
+  }
+  /** Every frame, before the marks ask for theirs: blows that are due and the glow of running skills. */
+  update(battle) {
+    this.due = this.due.filter(({ at, name, source, target, deployment }) => {
+      if (battle.time < at) return true;
+      if (source.unit.alive && source.unit.deploySeq === deployment) this.play(name, source, target);
+      return false;
+    });
+    for (const unit of battle.units) {
+      const view = this.effects.views.get(unit.id), { skill } = unit;
+      if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
+      for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, name, view);
+    }
+  }
+  /** Every frame, last: what nothing asked for fades out. */
+  sweep() {
+    for (const [key, entry] of this.lasting) { if (!entry.kept) { entry.effect.stop(); entry.effect.held = false; this.lasting.delete(key); } entry.kept = false; }
+  }
+  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); }
+}
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;

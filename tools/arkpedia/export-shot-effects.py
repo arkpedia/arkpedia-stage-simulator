@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Export how the client draws shots: which projectile a unit fires, and the effects of its flight and its impact.
+"""Export how the client draws a fight: which projectile a unit fires, the effects of its flight and its impact, and the
+effects of a unit's strikes and skills on its own body and on whom it hits.
 
 Inputs are unzipped official Global Android bundles whose checksums match hot_update_list.json. An effect becomes one
 JSON file: its particle systems, trails and meshes, each with the matrix it has in the prefab, in the client's axes
@@ -22,6 +23,12 @@ EMPTY = (None, '', 'none')
 NAMED = [['trap_007_ballis', 'projectile_ballis', False], ['trap_214_dqballis', 'projectile_ballis', False]]
 # Lemuen's third skill has three projectiles: the crosshair, the lock and this one, the shell that falls.
 FIXED = {('char_4193_lemuen', 's3'): 'projectile_chr_lemuen_s3_attack'}
+# Effects that a talent or a skill's logic puts on the board, not named in the lists read here.
+EXTRA = ['buff_ fragile_01', *(f'buff_{n}' for n in 'stun frozen frozen_to_enemy sleep cold silence sluggish slowdown defdown defup atkup burn poison weak'.split()),
+         *(f'common_{n}' for n in 'root_01 levitate_01 buff_fear shield_01 invincible_01 invisible disarm_01 locked_01 char_birth_01 char_die_01 enemy_die_01 heal_hit_01 hit_01 magic_hit_01 ranger_hit_01 enemy_hit_01 slow_01 trap_broken'.split()),
+         *(f'haruka_{n}' for n in 'talent_01_buff talent_01_buff_hit talent_02_hit skill_02_hit skill_02_hit_range skill_03_hit skill_03_hit_buff skill_03_range'.split()),
+         *(f'ines_{n}' for n in 'range_01 range_02 label_01 label_start_01 skill_01_debuff_01 skill_03_buff_01 skill_03_getlabel_range_01 imprison_01'.split()),
+         *(f'lemuen_{n}' for n in 'skill_02_crosshair_01 skill_02_crosshair_02 skill_03_crosshair_01 skill_03_crosshair_02 skill_03_crosshair_range talent_buff_01'.split()), 'faust_t_invincible']
 # A few prefabs hold values that are not numbers; the client treats those as nothing.
 r3 = lambda v: round(float(v), 3) if math.isfinite(v) else 0
 component = lambda pair: getattr(pair, 'component', pair)
@@ -170,17 +177,25 @@ def particle_of(ps, renderer, r, textures, meshes):
     return result
 
 def export_effect(root, textures):
-    nodes, meshes, life, skipped = [], {}, .5, []
+    nodes, meshes, life, skipped, about = [], {}, .5, [], {}
     def walk(go, parent, top):
         nonlocal life
         if not go.m_IsActive: return
         parts = {}
         for c in go.m_Component:
             c = component(c).deref(); parts.setdefault(c.type.name, c)
+        if top:
+            for c in go.m_Component:
+                c = component(c).deref(); t = c.read_typetree() if c.type.name == 'MonoBehaviour' else {}
+                if '_spawnLocation' in t:
+                    life = t['_delayToFinish']
+                    if t['_spawnLocation']: about['at'] = t['_spawnLocation']
+                    if t['_isLoop']: about['loop'] = 1
+                    if t['_rotateType']: about['turns'] = t['_rotateType']
+                    if t['_delayToPlay'] > 0: about['wait'] = r3(t['_delayToPlay'])
         t = parts['Transform'].read()
         local = IDENTITY if top else trs(t.m_LocalPosition, t.m_LocalRotation, t.m_LocalScale)
         matrix = mul(parent, local)
-        if top and 'MonoBehaviour' in parts: life = parts['MonoBehaviour'].read_typetree().get('_delayToFinish', life)
         node = None
         if 'ParticleSystem' in parts:
             ps = parts['ParticleSystem'].read_typetree(); sub = ps['SubModule']
@@ -209,7 +224,7 @@ def export_effect(root, textures):
     walk(root, IDENTITY, True)
     nodes.sort(key=lambda n: n['order'])
     used = {n[k]['mesh'] for n in nodes for k in ('particles', 'solid') if k in n and 'mesh' in n[k]}
-    return {'schemaVersion': 1, 'life': r3(life), 'nodes': nodes, 'meshes': {k: v for k, v in meshes.items() if k in used}}
+    return {'schemaVersion': 1, 'life': r3(life), **about, 'nodes': nodes, 'meshes': {k: v for k, v in meshes.items() if k in used}}
 
 def dependencies(index):
     """What each bundle needs, from the client's own index: a FlatBuffer behind a 128-byte signature."""
@@ -247,6 +262,66 @@ def unit_shots(path):
                 elif c.type.name == 'Transform':
                     stack += [(x.read().m_GameObject.read(), here) for x in c.read().m_Children]
     return found
+def effect_names(entry):
+    """The effects of one entry of a `_castEffects` list: a single one, or one for each way the unit may face (up, right, down, left)."""
+    names = [n.lower() if n not in EMPTY else None for n in entry['_effects']]
+    if entry['_directionType'] == 0 or len(names) < 4: return next((n for n in names if n), None)
+    side = names[1] or names[3] or names[2] or names[0]
+    names = [n or side for n in names[:4]]
+    return names[0] if len(set(names)) == 1 else names
+def ability_acts(t):
+    """What one ability plays: `cast` on whoever uses it (`late` ones as it strikes, not as it starts) and `hit` on its targets."""
+    lists = lambda key: [e for e in t.get(key) or [] if isinstance(e, dict) and '_effects' in e]
+    cast = [{'n': n, **({'late': 1} if e['_startEvent'] in (4, 5, 6) else {})} for e in lists('_castEffects') if (n := effect_names(e))]
+    hit = [n for e in lists('_hitEffects') if (n := next((x.lower() for x in e['_effects'] if x not in EMPTY), None))]
+    return {k: v for k, v in (('cast', cast), ('hit', hit)) if v}
+def children(go): return [x.read().m_GameObject.read() for c in go.m_Component for c in [component(c).deref()] if c.type.name == 'Transform' for x in c.read().m_Children]
+def behaviours(go):
+    """Every (place in the prefab, its behaviours) below a prefab's root."""
+    stack = [(go, '')]
+    while stack:
+        go, here = stack.pop(); found = []
+        for c in go.m_Component:
+            c = component(c).deref()
+            if c.type.name == 'MonoBehaviour': found.append(c.read_typetree())
+            elif c.type.name == 'Transform': stack += [(g, f'{here}/{g.m_Name}') for x in c.read().m_Children for g in [x.read().m_GameObject.read()]]
+        yield here, found
+def unit_acts(path):
+    """[unit, mode, near, acts]: the strikes of a unit bundle. A mode is (its number, its name) or an enemy's 'attack' or 'skill'; `near` is a strike at whom it blocks."""
+    rows = []
+    for key, asset in UnityPy.load(path).container.items():
+        unit = key.split('/')[-1]
+        if not re.fullmatch(r'(char|enemy|trap|token)_[a-z0-9_]+\.prefab', unit) or asset.type.name != 'GameObject': continue
+        modes = [g.m_Name for x in children(asset.read()) if x.m_Name == 'Modes' for g in children(x)]
+        for here, found in behaviours(asset.read()):
+            for t in found:
+                acts = ability_acts(t)
+                if not acts: continue
+                mode = re.match(r'/Modes/([^/]+)', here)
+                if unit.startswith('enemy'): slot = 'skill' if re.search(r'skill', f"{here}/{t.get('_animKey') or ''}", re.I) else 'attack'
+                elif mode: slot = (modes.index(mode[1]), mode[1])
+                elif re.search(r'/(Attack|Combat)', here): slot = (0, 'Default')
+                else: continue
+                rows.append([unit[:-7], slot, '/Combat' in here, acts])
+    return rows
+def skill_acts(path):
+    """[skill, the mode it puts its operator in, acts] of each skill: `cast` as it starts, `hit` on whom it strikes, `buff` for as long as it lasts."""
+    rows = []
+    for key, asset in UnityPy.load(path).container.items():
+        name = re.fullmatch(r'((?:skchr|skcom|sktok)_[a-z0-9_]+)\.prefab', key.split('/')[-1])
+        if not name or asset.type.name != 'GameObject': continue
+        for here, found in behaviours(asset.read()):
+            # What lies below the root is a part with a trigger of its own.
+            if here: continue
+            modes = [int(x['value']) for t in found for b in t.get('_buffs') or [] if isinstance(b, dict) for x in b.get('blackboard') or [] if x['key'] == 'mode' and not x['valueStr']]
+            if modes: rows.append([name[1], modes[0], {}])
+            for t in found:
+                acts = ability_acts(t)
+                # An ability that chooses targets gives its buffs to them, any other one to its owner.
+                buff = [] if '_selectTargetSource' in t or '_maxTarget' in t else [b['overrideEffectKey'].lower() for b in t.get('_buffs') or [] if isinstance(b, dict) and b.get('overrideEffectKey') not in (*EMPTY, None)]
+                if buff: acts['buff'] = list(dict.fromkeys(buff))
+                if acts: rows.append([name[1], None, acts])
+    return rows
 def export_group(job):
     paths, wanted, out = job; env = UnityPy.load(*paths); done, textures, failed = {}, {}, {}
     for key, asset in env.container.items():
@@ -281,6 +356,8 @@ def main():
         return str(path)
     units = [checked(q) for g in ('charpack/char_*.ab', 'charpack/trap_*.ab', 'charpack/token_*.ab', 'battle/enm_pfb_*.ab', 'pkgrps/btl_pfb_tokens_*.ab') for q in sorted(args.bundles.glob(g)) if '#' not in q.name]
     with ProcessPoolExecutor(JOBS) as pool: shots = [s for part in pool.map(unit_shots, units, chunksize=8) for s in part] + NAMED
+    with ProcessPoolExecutor(JOBS) as pool:
+        skills = pool.submit(skill_acts, checked(args.bundles / 'battle/prefabs/[uc]skills.ab')); strikes = [s for part in pool.map(unit_acts, units, chunksize=8) for s in part]; skills = skills.result()
     projectiles = {}
     for key, asset in UnityPy.load(checked(args.bundles / 'battle/prefabs/[uc]projectiles.ab')).container.items():
         entry = projectiles.setdefault(key.split('/')[-1][:-7], {'fly': None, 'hit': [], 'mark': []})
@@ -310,6 +387,21 @@ def main():
         if slot not in entry or (key not in listed_keys, len(key), key) < (entry[slot] not in listed_keys, len(entry[slot]), entry[slot]): entry[slot] = key
     for (unit, slot), key in FIXED.items(): table[unit][slot] = key
     wanted = {e for k in {key for entry in table.values() for key in entry.values()} for e in [used[k]['fly'], *used[k]['hit'], *used[k]['mark']] if e}
+    acts = {}
+    def add(unit, slot, found):
+        entry = acts.setdefault(unit, {}).setdefault(slot, {})
+        for key, values in found.items(): entry.setdefault(key, []).extend(v for v in values if v not in entry[key])
+    # A skill says by number which mode it puts its operator in; a mode no skill asks for tells by its name.
+    asked = {}
+    for skill, mode, _ in skills:
+        if mode is not None and (name := re.fullmatch(r'skchr_([a-z0-9]+)_(\d)', skill)) and name[1] in units_of: asked.setdefault((units_of[name[1]], mode), []).append(f's{name[2]}')
+    for unit, mode, near, found in strikes:
+        named = isinstance(mode, tuple) and re.match(r'S(\d)(?:-(\d))?(?![\da-z])', mode[1])
+        slots = [mode] if isinstance(mode, str) else ['attack'] if mode[0] == 0 or mode[1] == 'Default' else asked.get((unit, mode[0])) or (named and [f's{n}' for n in range(int(named[1]), int(named[2] or named[1]) + 1)]) or []
+        for slot in slots: add(unit, slot, {'near' + k.capitalize() if near else k: v for k, v in found.items()})
+    for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
+    names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
+    wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA)
     if args.only: wanted &= set(args.only.split(','))
     files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = dependencies(args.index)
     jobs = [([checked(f) for f in with_dependencies(files[i::JOBS], needs, args.bundles)], wanted, str(args.out)) for i in range(JOBS)]
@@ -323,7 +415,12 @@ def main():
             images[file] = effect['textures'][texture] = images.get(file) or stamp(args.out / file)
         path = args.out / (re.sub(r'[^a-z0-9_]+', '_', name) + '.json'); path.write_text(json.dumps(effect, separators=(',', ':'), allow_nan=False) + '\n'); listed[name] = stamp(path)
     manifest = {'schemaVersion': 1, 'provider': 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
-                'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()})}, 'effects': listed}
+                'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()})}, 'acts': {}, 'effects': listed}
+    for unit, slots in sorted(acts.items()):
+        kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
+        kept = {slot: {k: v for k, v in entry.items() if v} for slot, entry in kept.items()}
+        if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
+    manifest['skills'] = manifest['acts'].pop('skills')
     if not args.only: (args.out / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i['bytes'] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])
