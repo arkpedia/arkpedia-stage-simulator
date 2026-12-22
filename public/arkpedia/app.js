@@ -225,8 +225,9 @@ function battleReadouts() {
 function skillDescription(level) {
   return escape(skillDescriptionText(level));
 }
-// The reader's own operators, once imported: owned ids and their levels. `levels` says which build an operator starts from.
-let account = operatorSnapshot ? null : (() => {
+const hasFixedSquad = stageUsesFixedSquad(data.stage);
+// The reader's own operators, once imported: owned ids and their levels. A stage that brings its own squad ignores them. `levels` says which build an operator starts from.
+let account = operatorSnapshot || hasFixedSquad ? null : (() => {
   try { const saved = parseAccountRecord(localStorage.getItem(ACCOUNT_KEY)); if (saved) return saved; } catch { /* Storage is unavailable. */ }
   const own = (() => { try { return siteAccount(localStorage, data.operators); } catch { return null; } })();
   return own && { ...own, levels: 'account' };
@@ -237,7 +238,6 @@ const startBuild = op => account?.levels === 'account' && account.operators[op.i
 const builds = Object.fromEntries(ops.map((o) => [o.id, startBuild(o)]));
 const supportSkills = Object.fromEntries(ops.map((o) => [o.id, defaultBuild(o).skillId]));
 const rankLabel = (rank) => rank > 7 ? `M${rank - 7}` : `Rank ${rank}`;
-const hasFixedSquad = stageUsesFixedSquad(data.stage);
 const fixedCards = data.stage.waveProgram?.predefined?.entries.filter(e => e.kind === 'card').map(e => e.build.id)
   ?? data.stage.fixedSquad?.map(entry => entry.unit_id) ?? [];
 const starterIds = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_210_stward'];
@@ -415,7 +415,8 @@ function strategicPicker() {
 }
 const flowState = { home: parseStep(location.hash) ?? { step: requested || operatorSnapshot ? 'squad' : 'episode' } };
 let flow;
-addEventListener('hashchange', () => flow?.route());
+// Back during a battle must not change the step under it; leaving the battle lands on the squad.
+addEventListener('hashchange', () => { if (!workspace) flow?.route(); });
 const previewLibrary = createStageLibraryLoader(fetch), previewed = new Map();
 /** A stage's data for the operation step; reading it early also warms the cache for opening the stage. */
 function previewStage(entry) {

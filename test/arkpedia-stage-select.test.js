@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { missionDirectory } from '../public/arkpedia/mission-picker.js';
 import { rosterMatches, searchScore, searchText, sortRoster } from '../shared/arkpedia/squad-setup.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
-const data = read('data/arkpedia-stage-select.json'), { roster } = read('data/arkpedia-operators.json');
+const data = read('data/arkpedia-episodes.json'), { roster } = read('data/arkpedia-operators.json');
 const op = (name, more = {}) => ({ id: name, name, rarity: 5, profession: 'SNIPER', position: 'RANGED', ...more });
 
 test('every operator branch has a name, a class and an icon', () => {
@@ -16,7 +17,9 @@ test('every operator branch has a name, a class and an icon', () => {
   }
 });
 
-test('every episode belongs to an act', () => {
+test('every episode of the library has a tile in an act', () => {
+  const known = new Set(data.episodes.map(e => e.number));
+  for (const chapter of missionDirectory(read('data/arkpedia-library.json').stages, false).chapters) assert.ok(known.has(Number(chapter)), `episode ${chapter}`);
   assert.deepEqual(data.episodes.map(e => e.number), data.episodes.map((_, i) => i));
   for (const e of data.episodes) assert.ok(data.acts.some(a => a.index === e.act) && e.art, e.name);
 });

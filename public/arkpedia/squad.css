@@ -190,7 +190,7 @@
   .chip-group:nth-of-type(n+2), .filter-row > .filter-chip:not(.class-chip, .branch-chip, .all-chip) { order: 2; }
   .filter-row:has(.roster-order) { flex-wrap: wrap; }
   #roster-count span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .squad-section button.filter-chip { min-height: 40px; }
+  .squad-section :is(button.filter-chip, #roster-sort) { height: 40px; min-height: 40px; }
   .squad-section .roster-item .roster-name { font: 600 13px/1.15 Rajdhani, system-ui, sans-serif; }
   .squad-section button.filter-chip { padding: 4px 9px; }
   .squad-actions button { padding-inline: 10px; }

@@ -4,7 +4,7 @@
 //
 // The step is in the address (#episodes, #ep-7, #training, #all, #squad), so Back and Forward walk the steps. Only
 // opening another stage loads the page again: a stage's data is installed once per page.
-import data from '../../data/arkpedia-stage-select.json' with { type: 'json' };
+import data from '../../data/arkpedia-episodes.json' with { type: 'json' };
 import { assetUrl } from '../../shared/arkpedia/asset-delivery.js';
 import { briefingMap, escapeHtml as escape } from './mission-picker.js';
 

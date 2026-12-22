@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the stage selection and the operator filters show besides the stage library: episode and act names, episode art,
-// a preview image per story and training stage, and the class branches' names (data/arkpedia-stage-select.json).
+// a preview image per story and training stage, and the class branches' names (data/arkpedia-episodes.json).
 //
 // Usage: node tools/arkpedia/stage-select-data.mjs --images <arkpedia-image-assets> --data <arkpedia-data> [--check]
 //   Both checkouts are read with git at the commits below, whatever they have checked out.
@@ -12,7 +12,7 @@ import { missionDirectory } from '../../public/arkpedia/mission-picker.js';
 const args = Object.fromEntries(process.argv.slice(2).flatMap((a, i, all) => a.startsWith('--')
   ? [[a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]] : []));
 if (!args.images || !args.data) throw Error('--images and --data are required');
-const ROOT = new URL('../../', import.meta.url), OUT = new URL('data/arkpedia-stage-select.json', ROOT);
+const ROOT = new URL('../../', import.meta.url), OUT = new URL('data/arkpedia-episodes.json', ROOT);
 const json = file => JSON.parse(readFileSync(new URL(file, ROOT)));
 // An image revision the simulator already pins, so R2 holds it (data/arkpedia-asset-pins.json).
 const IMAGES = '72fee1df8b490b0e357d934560a6c31a5b433f43';
@@ -74,7 +74,7 @@ const text = JSON.stringify({
   episodes: [...episodes.values()].sort((a, b) => a.number - b.number),
   previews, branches: sorted(branches),
 }, null, 1) + '\n';
-if (args.check) { if (text !== readFileSync(OUT, 'utf8')) { console.error('data/arkpedia-stage-select.json is stale'); process.exit(1); } }
+if (args.check) { if (text !== readFileSync(OUT, 'utf8')) { console.error('data/arkpedia-episodes.json is stale'); process.exit(1); } }
 else writeFileSync(OUT, text);
 const noIcon = Object.entries(branches).filter(([, b]) => !b.icon).map(([id, b]) => `${id} (${b.name})`);
 console.log(`${episodes.size} episodes, ${Object.keys(previews).length}/${shown.length} previews${missing.length ? `, none for ${missing.join(' ')}` : ''}; ${Object.keys(branches).length} branches${noIcon.length ? `, no icon for ${noIcon.join(', ')}` : ''}`);
