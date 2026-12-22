@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, serializeSquad, squadSlots }
+import { joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, searchScore, serializeSquad, squadSlots }
   from '../shared/arkpedia/squad-setup.js';
 
 const ids = n => Array.from({ length: n }, (_, i) => 'char_' + i);
@@ -71,4 +71,11 @@ test('a saved squad survives a round trip and bad data is ignored', () => {
   for (const bad of [null, '', '{', '[]', '{"operators":[null]}', '{"operators":[{"id":3}]}'])
     assert.equal(parseSavedSquad(bad), null);
   assert.equal(parseSavedSquad('{"operators":[],"support":{"id":7}}').support, null);
+});
+
+test('a name the game writes in Cyrillic is found in either spelling', () => {
+  const olga = { id: 'olga', name: 'Ольга', rarity: 5 }, territory = { id: 'territory', name: 'Территория', rarity: 6 };
+  for (const text of ['Ольга', 'ольг', 'Olga', 'olg']) { assert.ok(searchScore(olga, text) > 1, text); assert.equal(searchScore(territory, text), 0); }
+  assert.ok(searchScore(territory, 'territor') > 1);
+  assert.equal(searchScore(olga, 'olga'), searchScore({ ...olga, name: 'Olga' }, 'olga'));
 });
