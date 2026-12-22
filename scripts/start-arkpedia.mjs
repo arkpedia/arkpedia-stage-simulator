@@ -60,7 +60,7 @@ const server = http.createServer(async (req, res) => {
       let data = source;
       try {
         const commit = async file => JSON.parse(await readFile(new URL(`../data/${file}`, import.meta.url), 'utf8')).commit;
-        data = await localAssets.library(source, [...await readModelPins(), await commit('arkpedia-device-art.json')], await commit('arkpedia-stage-art.json'));
+        data = await localAssets.library(source, [...await readModelPins(), await commit('arkpedia-device-art.json'), await commit('arkpedia-shot-art.json')], await commit('arkpedia-stage-art.json'));
       } catch { /* No sibling checkout: retain published URLs. */ }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify(data));

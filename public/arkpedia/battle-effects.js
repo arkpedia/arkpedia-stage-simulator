@@ -7,7 +7,9 @@ import { statusTexture } from '/js/render/textures.js';
 import { regionEdges } from '/shared/arkpedia/placement.js';
 import { dirVec } from '/shared/direction.js';
 import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons } from '/shared/arkpedia/battle-visuals.js';
+import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { BattleActor } from './battle-actor.js';
+import { ClientShots } from './client-shots.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
@@ -86,6 +88,7 @@ export class BattleEffects {
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
       fieldRect: () => stage.rect });
     this.tex = this.fx.tex;
+    this.art = new ClientShots(this.layers.fxAdd, (x, y, h) => stage.projection.project(x, y, h, {}), { sd: stage.data?.sd });
   }
   /** Listens to one battle. The handlers only take notes; the fight runs the same without them. */
   observe(battle) {
@@ -93,6 +96,9 @@ export class BattleEffects {
     this.clear();
     this.battle = battle;
     if (!battle) return;
+    // The squad and the stage's enemies are known now: their shots are fetched before the first one flies.
+    for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(battle.data?.getChess?.(id)?.raw, build?.skillId));
+    for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill');
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
@@ -116,10 +122,11 @@ export class BattleEffects {
     // After the last blow nothing advances the battle clock, but its effects still finish.
     const step = battle.finished ? realDt : dt;
     this.time += step;
-    for (const unit of battle.units) if (unit.alive) this.view(unit);
+    for (const unit of battle.units) if (unit.alive) { this.view(unit); this.art.prepare(unit.defId, unit.side === 'enemy' ? 'skill' : chosenSkill(unit)); }
     this.updateShots(battle, step);
     this.handle && this.report(battle, events);
     this.fx.update(step);
+    this.art.update(step);
     this.drawMarks(battle);
     this.drawProtection(battle, step);
     this.drawIcons(battle);
@@ -136,12 +143,14 @@ export class BattleEffects {
       if (view.landed === undefined) {
         view.landed = 0;
         this.arrived.add(shot.source?.id);
+        view.flight?.stop();
         this.land(shot, view);
       }
       // One more moment on screen, so a very short flight is still seen.
       view.landed += dt;
       view.root.alpha = Math.max(0, 1 - view.landed / .1);
-      if (view.landed >= .1) { view.root.visible = false; this.shotPool.push(view.root); this.shots.delete(shot); }
+      if (view.flight && view.frames < 2) this.placeShot(shot, view);
+      if (view.flight || view.landed >= .1) { view.root.visible = false; this.shotPool.push(view.root); this.shots.delete(shot); }
       else if (view.frames < 2) this.placeShot(shot, view);
     }
   }
@@ -164,20 +173,45 @@ export class BattleEffects {
     const source = shot.source && this.views.get(shot.source.id);
     const total = Math.max(.01, Math.hypot(shot.tx - shot.fromX, shot.ty - shot.fromY));
     this.shots.set(shot, { root, style, source, total, frames: 0, z0: source ? this.bodyHeight(source, SHOT_HEIGHT.launch) : this.stage.heightAt(Math.round(shot.fromY), Math.round(shot.fromX)) + .5 });
+    const view = this.shots.get(shot);
+    view.flight = this.takeOff(shot, view);
+    // The client's own effect has its own light at the muzzle.
+    if (view.flight) return;
     if (source && style.strong) {
       const p = this.fx._bodyPt(source, SHOT_HEIGHT.launch);
       this.fx.particle('flare', p.x, p.y, { tint: style.color, life: .28, s0: p.s / 128 * 1.5, s1: p.s / 128 * .5, rot: Math.random() });
       this.fx.particle('glow', p.x, p.y, { tint: style.color, life: .3, s0: p.s / 128 * .8, s1: p.s / 128 * 1.9, a0: .9 });
     }
   }
+  /** The client's own effect of a shot's flight, set off at its muzzle; null until it is here. */
+  takeOff(shot, view) {
+    const names = this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    view.hit = names?.hit ?? [];
+    // The client says which shots fly straight; the engine draws some of those in an arc.
+    if (names?.straight) view.style = { ...view.style, lob: false };
+    if (names?.mark) for (const name of names.mark) this.art.play(name, this.shotFrame(shot, view, 1, shot.tx, shot.ty));
+    if (!names?.fly) return null;
+    const flight = this.art.play(names.fly, this.shotFrame(shot, view, 0, shot.fromX, shot.fromY));
+    if (flight) flight.held = true;
+    return flight;
+  }
   bodyHeight(view, share) { return bodyZ(this.stage.projection, view, share); }
+  /** A shot's place on the board and the way it flies, as the client's effects need them. */
+  shotFrame(shot, view, share, x, y) {
+    const ahead = Math.hypot(shot.tx - x, shot.ty - y) > .05, dx = ahead ? shot.tx - x : x - shot.fromX, dy = ahead ? shot.ty - y : y - shot.fromY;
+    if (dx || dy) view.angle = Math.atan2(dy, dx);
+    const h = this.shotHeight(shot, view, share), { falls, lob } = view.style;
+    // A lobbed shot tips over with its curve; a shell from above comes straight down.
+    const pitch = falls ? -Math.PI / 2 : lob ? Math.atan2(this.shotHeight(shot, view, Math.min(1, share + .02)) - this.shotHeight(shot, view, Math.max(0, share - .02)), view.total * (Math.min(1, share + .02) - Math.max(0, share - .02))) : 0;
+    return { x, y, h, angle: view.angle ?? 0, pitch };
+  }
   /** Where a shot is on screen, and where it was a moment earlier along its path. */
-  shotPoint(shot, view, share, x, y) {
+  shotPoint(shot, view, share, x, y) { return { ...this.stage.projection.project(x, y, this.shotHeight(shot, view, share), {}) }; }
+  shotHeight(shot, view, share) {
     const target = shot.target && this.views.get(shot.target.id), ground = this.stage.heightAt(Math.round(shot.ty), Math.round(shot.tx));
     const z1 = target ? this.bodyHeight(target, SHOT_HEIGHT.aim) : ground + (view.style.lob ? 0 : .5);
-    const z = view.style.falls ? ground + 4.5 * (1 - share) ** 1.4
+    return view.style.falls ? ground + 4.5 * (1 - share) ** 1.4
       : view.z0 + (z1 - view.z0) * share + (view.style.lob ? 4 * share * (1 - share) * Math.min(1.8, .5 + view.total * .2) : 0);
-    return { ...this.stage.projection.project(x, y, z, {}) };
   }
   placeShot(shot, view) {
     const { root, style } = view;
@@ -186,6 +220,7 @@ export class BattleEffects {
     const left = Math.hypot(shot.tx - shot.x, shot.ty - shot.y), total = Math.max(view.total, left);
     const share = style.falls ? Math.min(1, shot.age / (shot.flightTime || .25)) : Math.min(1, 1 - left / total);
     const at = this.shotPoint(shot, view, share, shot.x, shot.y);
+    if (view.flight) { root.visible = false; view.flight.frame = this.shotFrame(shot, view, share, shot.x, shot.y); return; }
     const back = Math.max(0, share - (style.falls ? .5 : style.lob ? .18 : Math.min(.5, 1.2 / total))), f = share > 1e-6 ? back / share : 0;
     const from = this.shotPoint(shot, view, back, shot.fromX + (shot.x - shot.fromX) * f, shot.fromY + (shot.y - shot.fromY) * f);
     const dx = at.x - from.x, dy = at.y - from.y, length = Math.hypot(dx, dy), s = at.s, k = style.falls ? 2.6 : style.strong ? 1.9 : 1;
@@ -197,6 +232,9 @@ export class BattleEffects {
     if (style.strong && this.fx._room()) this.fx.particle('dot', at.x, at.y, { tint: style.color, life: .28, s0: s / 32 * .2, s1: 0, vx: (Math.random() - .5) * s * .5, vy: (Math.random() - .5) * s * .5 });
   }
   land(shot, view) {
+    const frame = this.shotFrame(shot, view, 1, shot.x, shot.y);
+    // Every one of them is started: `some` would stop at the first.
+    if (view.hit.map(name => this.art.play(name, frame)).some(Boolean)) return;
     const { style } = view, target = shot.target && this.views.get(shot.target.id);
     const at = this.shotPoint(shot, view, 1, shot.x, shot.y);
     if (style.falls) {
@@ -427,7 +465,7 @@ export class BattleEffects {
     this.bubbles.clear(); this.icons.clear(); this.views.clear();
     this.shadow?.actor.destroy(); this.shadow = null;
     this.marks.clear(); this.over.clear();
-    this.fx.clear();
+    this.fx.clear(); this.art.clear();
   }
-  destroy() { this.clear(); this.fx.destroy(); }
+  destroy() { this.clear(); this.fx.destroy(); this.art.destroy(); }
 }

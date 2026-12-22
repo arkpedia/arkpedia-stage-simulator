@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What a battle should show beyond its bodies: how a shot looks, which protection a unit has, and the marks and areas a
-// skill puts on the board. It only reads the battle; public/arkpedia/battle-effects.js draws the result. Drawing is the
-// simulator's own, not the game's particle art.
+// skill puts on the board. It only reads the battle; public/arkpedia/battle-effects.js draws the result. Shots and
+// impacts are the client's own effects where shot-art.js has them; the rest is the simulator's drawing.
 const ARTS = 0xb36bff, HEAL = 0x3fe07a, PHYS = 0xffc45a, TRUE = 0xffffff;
 const ENEMY = { phys: 0xff6a3a, arts: 0xf05ad0, true: 0xffd0d0, heal: HEAL };
 const ALLY = { phys: PHYS, arts: ARTS, true: TRUE, heal: HEAL };
 const LOBBED = new Set(['bomb', 'lob', 'grenade', 'mortar', 'shell', 'droneBomb']);
 const SKILL_CLIP = /skill/i;
-const clipOf = visual => typeof visual === 'string' ? visual : visual?.animation ?? visual?.clip ?? visual?.loop ?? '';
+export const clipOf = visual => typeof visual === 'string' ? visual : visual?.animation ?? visual?.clip ?? visual?.loop ?? '';
 
 /** Whether a unit's strike right now is one of its skills: its skill is on, or its attack plays a skill's clip. */
 export function skillStrike(unit) {

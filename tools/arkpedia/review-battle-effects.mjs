@@ -59,6 +59,11 @@ const SCENES = {
     window.advance(4); cast(u);
     for (const e of b.enemies) e.hp = e.s.maxHp;
     until(() => u.mem.lemuenController.aiming?.state, 60); return [['aiming', .3], ['aiming-later', .6]];` },
+  shots: { squad: [['char_124_kroos', 1], ['char_103_angel', 3], ['char_002_amiya', 1], ['char_010_chen', 2], ['char_017_huang', 1], ['char_213_mostma', 3], ['char_2012_typhon', 3]], set: `
+    const all = []; for (const id of Object.keys(b.bench)) { b.addDp('arkpedia', 99); let u = null; for (let c = 3; c < 7 && !u; c++) for (let r = 1; r < 7 && !u; r++) if (!b.placementError(id, r, c)) u = put(id, r, c, 'RIGHT'); if (u) all.push(u); }
+    for (const [r, c] of [[3, 7], [4, 7], [2, 7]]) foe('enemy_1045_hammer', r, c, { noMove: true, disarm: true });
+    window.advance(1); return [['one', .3], ['two', .13], ['three', .13], ['four', .4], ['five', .13]];`, after: `
+    for (const u of b.allyUnits) if (u.skill) { u.skill.sp = u.skill.spCost; b.activateOperator(u.defId); } return [['skill-one', .9], ['skill-two', .2], ['skill-three', .3], ['skill-four', .9]];` },
   shield: { squad: [['char_4230_mcnist', 2], ['char_136_hsguma', 1]], set: `
     const near = id => { for (const c of [4, 5, 6, 2, 1]) for (const r of [3, 4, 5, 2]) if (!b.placementError(id, r, c)) return put(id, r, c, 'RIGHT'); };
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), u = near('char_4230_mcnist'); window.advance(1); cast(u);
@@ -109,6 +114,7 @@ const battleErrors = page => page.evaluate(() => b.errors.map(e => String(e.mess
 async function shoot(name) {
   const scene = SCENES[name], { context, page, errors } = await open(scene.squad, scene.stage);
   await page.waitForFunction(ids => ids.every(id => [...stage.preloaded.keys()].some(k => k.includes(id))), { timeout: 60000 }, scene.squad.map(s => s[0]));
+  await page.waitForFunction(() => stage.battleEffects.art.idle, { timeout: 30000 });
   for (const step of [scene.set, scene.after]) {
     if (!step) continue;
     const moments = await page.evaluate((hold, code) => new Function('b', hold + code)(b), HOLD, step);
@@ -128,12 +134,14 @@ async function shoot(name) {
 /** Twenty battle seconds of a group of operators among enemies. Returns what its effects did, for the summary. */
 async function sweep(ids) {
   const { context, page, errors } = await open(ids.map(id => [id, Number(arg('--skill') ?? 3)]));
+  await page.waitForFunction(() => stage.battleEffects.art.idle, { timeout: 30000 });
   const seen = await page.evaluate((hold, ids, skip) => {
     const { foe, until } = new Function('b', `${hold} return { foe, until };`)(b), g = stage.data.stage.geometry, tiles = [];
-    const effects = stage.battleEffects, launch = effects.launch, seen = { placed: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
+    const effects = stage.battleEffects, launch = effects.launch, art = effects.art, play = art.play, seen = { placed: 0, original: 0, notHere: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
     // Only the drawing calls are left out: every effect is still computed.
     stage.pixi.renderer.render = () => {}; stage.three.render = () => {};
     effects.launch = function (shot, style) { seen.shots++; if (style.strong) seen.strong++; return launch.call(this, shot, style); };
+    art.play = function (...a) { const effect = play.apply(this, a); if (effect) seen.original++; else if (a[0]) seen.notHere++; return effect; };
     const update = effects.update;
     effects.update = function (...a) { const t = performance.now(); update.apply(this, a); const ms = performance.now() - t; seen.ms += ms; seen.frames++; seen.slowest = Math.max(seen.slowest, ms); };
     for (const [r, c] of [[3, 5], [3, 6], [4, 6], [5, 6], [2, 6]]) foe('enemy_1045_hammer', r, c);
