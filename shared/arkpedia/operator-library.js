@@ -2,9 +2,10 @@
 import { createComponentStore, componentUrl } from './component-store.js';
 import { regularTokenIdsFor } from './summons.js';
 import { enemyModelKey, stageDeviceModelKeys } from './facing.js';
+import { SITE_BASE } from './site-paths.js';
 import { stageUsesFixedSquad } from './stage-roster.js';
 
-export const OPERATOR_LIBRARY_URL = '/data/arkpedia-operators.json';
+export const OPERATOR_LIBRARY_URL = `${SITE_BASE}/data/arkpedia-operators.json`;
 export function validateOperatorLibrary(index) {
   if (index?.schemaVersion !== 1 || index.kind !== 'operator-library' || !index.common?.sd
     || !index.roster || !Object.keys(index.roster).length) throw Error('Invalid operator library');
@@ -79,7 +80,7 @@ export async function loadOperatorData(fetchImpl = fetch, { snapshot = false } =
   }
   // Explicit snapshot mode supports controlled QA fixtures. A missing manifest
   // supports older static deployments; corrupt published libraries never fall back.
-  const response = await fetchImpl('/data/arkpedia-mvp.json');
+  const response = await fetchImpl(`${SITE_BASE}/data/arkpedia-mvp.json`);
   if (!response.ok) throw Error('Operator snapshot unavailable');
   const data = await response.json();
   return { data, ensureOperators: async () => {}, ensureModels: async () => {},

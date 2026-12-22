@@ -10,7 +10,8 @@
 //  - with --assets <template>, points pinned art at another host (data/arkpedia-asset-delivery.json), e.g.
 //    https://assets.arkpedia.net/{repository}/{commit}/{path}.
 //  - with --release story-alpha, ships only that release's stages (shared/arkpedia/release-scope.js) and labels the page.
-// Usage: node tools/arkpedia/build-static.mjs [--out dist] [--release <name>] [--assets <template>] [--no-minify] [--code-only]
+//  - with --base /stage-simulator, puts everything under that path of the host, with the page at the path itself.
+// Usage: node tools/arkpedia/build-static.mjs [--out dist] [--base <path>] [--release <name>] [--assets <template>] [--no-minify] [--code-only]
 // Hosting note: the full stage library is ~21,500 content-addressed files, over Cloudflare Pages' 20,000-file limit;
 // a release build is far below it. Serve a full dist/ from R2 (or Workers static assets on a paid plan).
 import { build } from 'esbuild';
@@ -37,7 +38,7 @@ async function dataShim() {
   return m[1];
 }
 
-const paths = shim => ({
+const paths = (shim, base) => ({
   name: 'arkpedia-paths',
   setup(b) {
     b.onResolve({ filter: /^\/(sim|shared|js|vendor)\// }, args => {
@@ -57,28 +58,40 @@ const paths = shim => ({
     // Data stays JSON at its own URL: smaller to parse than the same object as JS, and cached apart from code.
     b.onResolve({ filter: /\.json$/ }, args => {
       const target = resolve(args.resolveDir, args.path);
-      if (target.startsWith(DATA)) return { path: '/data/' + relative(DATA, target).split(sep).join('/'), external: true };
+      if (target.startsWith(DATA)) return { path: base + '/data/' + relative(DATA, target).split(sep).join('/'), external: true };
     });
   },
 });
 
+/** A browser address written without SITE_BASE (shared/arkpedia/site-paths.js): it would miss a site under a path. */
+const ROOTED = /['"`=(]\/(?:data|vendor|arkpedia)\//;
+const isImport = line => /\bfrom\s*['"]|\bimport\s*\(?\s*['"]/.test(line);
+export const rootedAddresses = source => source.split('\n').flatMap((line, i) =>
+  ROOTED.test(line) && !isImport(line) && !/^\s*(?:\/\/|\*|\/\*)/.test(line) && !/PAGE_URL = /.test(line) ? [i + 1] : []);
+
 /** Builds the site into `out`. `codeOnly` stops after the bundle (tests); warnings fail the build. */
-export async function buildStatic({ out = join(ROOT, 'dist'), assets, release, minify = true, codeOnly = false, log = console.log } = {}) {
-const OUT = resolve(out), ASSETS = assets;
+export async function buildStatic({ out = join(ROOT, 'dist'), base = '', assets, release, minify = true, codeOnly = false, log = console.log } = {}) {
+if (base && !/^(\/[a-z0-9][a-z0-9-]*)+$/.test(base)) throw Error('--base must be a path like /stage-simulator, without a slash at the end');
+// SITE holds the site's files; only the host's own files (_headers, the root redirect) go beside it.
+const OUT = resolve(out), SITE = join(OUT, base), ASSETS = assets;
 const copyData = async file => {
-  await mkdir(dirname(join(OUT, 'data', file)), { recursive: true });
-  await cp(join(DATA, file), join(OUT, 'data', file));
+  await mkdir(dirname(join(SITE, 'data', file)), { recursive: true });
+  await cp(join(DATA, file), join(SITE, 'data', file));
 };
 await rm(OUT, { recursive: true, force: true });
 const result = await build({
   entryPoints: [join(ROOT, 'public/arkpedia/app.js')], bundle: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
-  supported: { 'import-attributes': true }, outdir: join(OUT, 'arkpedia'), entryNames: '[name]-[hash]', chunkNames: 'chunks/[name]-[hash]',
-  minify, sourcemap: 'linked', metafile: true, logLevel: 'silent', plugins: [paths(await dataShim())],
+  supported: { 'import-attributes': true }, outdir: join(SITE, 'arkpedia'), entryNames: '[name]-[hash]', chunkNames: 'chunks/[name]-[hash]',
+  minify, sourcemap: 'linked', metafile: true, logLevel: 'silent', plugins: [paths(await dataShim(), base)],
+  define: { ARKPEDIA_SITE_BASE: JSON.stringify(base) },
 });
 // A warning here is a real defect (a duplicate object key silently drops the first definition).
 if (result.warnings.length) throw Error('Bundle warnings:' + result.warnings.map(w => `
 ${w.location?.file}:${w.location?.line} ${w.text}`).join(''));
-const imported = new Set(Object.values(result.metafile.outputs).flatMap(o => o.imports).filter(i => i.external && i.path.startsWith('/data/')).map(i => i.path.slice(6)));
+const imported = new Set(Object.values(result.metafile.outputs).flatMap(o => o.imports).filter(i => i.external && i.path.startsWith(`${base}/data/`)).map(i => i.path.slice(base.length + 6)));
+const rooted = (await Promise.all(Object.keys(result.metafile.inputs).filter(f => /^(?:public|shared)\/arkpedia\//.test(f))
+  .map(async f => rootedAddresses(await readFile(join(ROOT, f), 'utf8')).map(line => `${f}:${line}`)))).flat();
+if (rooted.length) throw Error(`Addresses without SITE_BASE (shared/arkpedia/site-paths.js): ${rooted.join(', ')}`);
 if (codeOnly) return { result, imported, out: OUT };
 
 // The page, pointed at the hashed entry.
@@ -86,12 +99,14 @@ const entry = Object.entries(result.metafile.outputs).find(([, o]) => o.entryPoi
 let html = await readFile(join(ROOT, 'public/arkpedia/index.html'), 'utf8');
 const tag = '<script type="module" src="/arkpedia/app.js"></script>';
 if (!html.includes(tag)) throw Error('index.html no longer loads /arkpedia/app.js');
-html = html.replace(tag, `<script type="module" src="/arkpedia/${relative(join(OUT, 'arkpedia'), resolve(entry)).split(sep).join('/')}"></script>`);
-await writeFile(join(OUT, 'arkpedia/index.html'), html);
-await writeFile(join(OUT, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/arkpedia/"><a href="/arkpedia/">Stage simulator</a>\n');
-for (const css of (await readdir(join(ROOT, 'public/arkpedia'))).filter(f => f.endsWith('.css'))) await cp(join(ROOT, 'public/arkpedia', css), join(OUT, 'arkpedia', css));
-await mkdir(join(OUT, 'vendor'), { recursive: true });
-for (const s of SCRIPTS) await cp(join(ROOT, 'public/vendor', s), join(OUT, 'vendor', s));
+html = html.replace(tag, `<script type="module" src="/arkpedia/${relative(join(SITE, 'arkpedia'), resolve(entry)).split(sep).join('/')}"></script>`)
+  .replaceAll('="/arkpedia/', `="${base}/arkpedia/`);
+const page = base ? `${base}/` : '/arkpedia/';
+await writeFile(join(OUT, page, 'index.html'), html);
+await writeFile(join(OUT, 'index.html'), `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${page}"><a href="${page}">Stage simulator</a>\n`);
+for (const css of (await readdir(join(ROOT, 'public/arkpedia'))).filter(f => f.endsWith('.css'))) await cp(join(ROOT, 'public/arkpedia', css), join(SITE, 'arkpedia', css));
+await mkdir(join(SITE, 'vendor'), { recursive: true });
+for (const s of SCRIPTS) await cp(join(ROOT, 'public/vendor', s), join(SITE, 'vendor', s));
 
 // Data: every JSON the bundle imports, the fetched files, each stage's own file, and the content-addressed stage library.
 const stages = JSON.parse(await readFile(join(DATA, 'arkpedia-stages.json'), 'utf8'));
@@ -107,22 +122,22 @@ if (release) {
   const objects = libraryObjects(library.stages, [await readFile(join(DATA, 'arkpedia-operators.json'), 'utf8')],
     hash => existsSync(join(DATA, object(hash))), hash => readFileSync(join(DATA, object(hash)), 'utf8'));
   for (const hash of objects) await copyData(object(hash));
-  await writeFile(join(OUT, 'data/arkpedia-library.json'), JSON.stringify(library) + '\n');
+  await writeFile(join(SITE, 'data/arkpedia-library.json'), JSON.stringify(library) + '\n');
   log(`${release}: ${library.stages.length} stages, ${objects.size} library objects`);
-} else await cp(join(DATA, 'arkpedia-stage-library'), join(OUT, 'data/arkpedia-stage-library'), { recursive: true });
+} else await cp(join(DATA, 'arkpedia-stage-library'), join(SITE, 'data/arkpedia-stage-library'), { recursive: true });
 if (ASSETS) {
   if (!/^https:\/\/[^/]+\/.*\{repository\}.*\{commit\}.*\{path\}$/.test(ASSETS)) throw Error('--assets must be an https template with {repository}, {commit} and {path}');
   const delivery = JSON.parse(await readFile(join(DATA, 'arkpedia-asset-delivery.json'), 'utf8'));
-  await writeFile(join(OUT, 'data/arkpedia-asset-delivery.json'), JSON.stringify({ ...delivery, template: ASSETS }, null, 2) + '\n');
+  await writeFile(join(SITE, 'data/arkpedia-asset-delivery.json'), JSON.stringify({ ...delivery, template: ASSETS }, null, 2) + '\n');
 }
 
 // Cache rules in the _headers form Cloudflare and Netlify read: hashed code and content-addressed stage objects never
 // change. Everything else keeps those hosts' default, which checks on each visit. The rules must not overlap: Cloudflare
 // joins the values of every rule that matches, so a broad no-cache rule would also undo these.
 await writeFile(join(OUT, '_headers'), [
-  '/arkpedia/chunks/*', '  Cache-Control: public, max-age=31536000, immutable',
-  '/data/arkpedia-stage-library/objects/*', '  Cache-Control: public, max-age=31536000, immutable',
-  '/vendor/*', '  Cache-Control: public, max-age=86400', '',
+  `${base}/arkpedia/chunks/*`, '  Cache-Control: public, max-age=31536000, immutable',
+  `${base}/data/arkpedia-stage-library/objects/*`, '  Cache-Control: public, max-age=31536000, immutable',
+  `${base}/vendor/*`, '  Cache-Control: public, max-age=86400', '',
 ].join('\n'));
 const code = Object.entries(result.metafile.outputs).filter(([f]) => f.endsWith('.js'));
 log(`Built ${relative(ROOT, OUT)}: ${code.length} code files (${(code.reduce((a, [, o]) => a + o.bytes, 0) / 1e6).toFixed(1)} MB), ${files.size} data files + the stage library${ASSETS ? `; art from ${ASSETS}` : ''}`);
@@ -131,6 +146,6 @@ return { result, imported, files, out: OUT };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
-  await buildStatic({ out: resolve(ROOT, arg('--out') ?? 'dist'), assets: arg('--assets'), release: arg('--release'), minify: !process.argv.includes('--no-minify'),
+  await buildStatic({ out: resolve(ROOT, arg('--out') ?? 'dist'), base: arg('--base'), assets: arg('--assets'), release: arg('--release'), minify: !process.argv.includes('--no-minify'),
     codeOnly: process.argv.includes('--code-only') });
 }

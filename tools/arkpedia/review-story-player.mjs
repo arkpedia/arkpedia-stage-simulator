@@ -6,16 +6,23 @@ import puppeteer from 'puppeteer-core';
 const executablePath = process.env.ARKPEDIA_REVIEW_CHROME;
 if (!executablePath) throw Error('Set ARKPEDIA_REVIEW_CHROME to the Chrome executable.');
 const origin = process.env.ARKPEDIA_REVIEW_ORIGIN ?? 'http://127.0.0.1:3182';
+// A static build under a path: ARKPEDIA_REVIEW_PATH=/stage-simulator/. Nothing may then be asked of the host outside it.
+const pagePath = process.env.ARKPEDIA_REVIEW_PATH ?? '/arkpedia/', base = pagePath === '/arkpedia/' ? '/' : pagePath;
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage(), errors = [], requests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => requests.push(new URL(request.url()).pathname));
+  page.on('response', response => {
+    const url = new URL(response.url());
+    // (A blob: address made in the page has the page's origin.)
+    if (url.protocol !== 'blob:' && url.origin === new URL(origin).origin && (response.status() >= 400 || !url.pathname.startsWith(base))) errors.push(`${response.status()} ${url.pathname}`);
+  });
   const phone = { isMobile: true, hasTouch: true };
   const portrait = { ...phone, width: 390, height: 844 };
   const landscape = { ...phone, width: 844, height: 390 };
   await page.setViewport(portrait);
-  await page.goto(new URL('/arkpedia/', origin).href, { waitUntil: 'domcontentloaded' });
+  await page.goto(new URL(pagePath, origin).href, { waitUntil: 'domcontentloaded' });
   const tap = async selector => { await page.waitForSelector(selector, { visible: true }); await page.tap(selector); };
   // Without a stage in the address the page opens on the episodes: episode, operation, squad.
   await tap('.ep-tile[href="#ep-3"]');
@@ -29,7 +36,7 @@ try {
   await tap('.op-card[data-stage="0-1"]');
   await page.waitForSelector('#start:not(:disabled)', { visible: true });
   assert.equal(await page.$eval('h1', e => e.textContent), '0-1 Collapse');
-  assert.ok(!requests.some(path => path.startsWith('/vendor/') || path.endsWith('/renderer.js')));
+  assert.ok(!requests.some(path => path.includes('/vendor/') || path.endsWith('/renderer.js')));
   assert.equal(await page.$('#roster button'), null);
   async function editOperator(id) {
     await tap(`.roster-item[data-id="${id}"]`);

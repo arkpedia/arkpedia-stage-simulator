@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildStatic } from '../tools/arkpedia/build-static.mjs';
+import { buildStatic, rootedAddresses } from '../tools/arkpedia/build-static.mjs';
 
 test('the browser bundle builds without warnings or Node-only code, and every data file it imports exists', async () => {
   const out = await mkdtemp(join(tmpdir(), 'arkpedia-static-'));
@@ -17,4 +17,25 @@ test('the browser bundle builds without warnings or Node-only code, and every da
     assert.ok(!imported.has('arkpedia-enemy-native-abilities.json'), 'the 15 MB evidence stays out of the browser');
     for (const file of imported) await access(new URL(`../data/${file}`, import.meta.url));
   } finally { await rm(out, { recursive: true, force: true }); }
+});
+
+test('under a path, the code asks for its data and pages there', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'arkpedia-static-base-'));
+  try {
+    const { result, imported } = await buildStatic({ out, base: '/stage-simulator', codeOnly: true, minify: false });
+    assert.ok(imported.has('arkpedia-episodes.json') && [...imported].every(file => !file.startsWith('/')));
+    const outputs = Object.entries(result.metafile.outputs);
+    assert.ok(outputs.every(([file]) => file.includes('/stage-simulator/arkpedia/')));
+    assert.ok(outputs.flatMap(([, o]) => o.imports).filter(i => i.external).every(i => i.path.startsWith('/stage-simulator/data/')));
+    const entry = await readFile(outputs.find(([, o]) => o.entryPoint?.endsWith('public/arkpedia/app.js'))[0], 'utf8');
+    assert.doesNotMatch(entry, /typeof ARKPEDIA_SITE_BASE/);
+  } finally { await rm(out, { recursive: true, force: true }); }
+  await assert.rejects(buildStatic({ base: 'stage-simulator/' }), /--base must be a path/);
+});
+
+test('the build finds an address that would miss a site under a path', () => {
+  assert.deepEqual(rootedAddresses([
+    "import x from '/vendor/three.module.js';", "await import('/sim/arkpedia.js');", "// '/data/a.json'",
+    'fetch(`${SITE_BASE}/data/a.json`);', "fetch('/data/a.json');", '`<a href="/arkpedia/?stage=1">`', "script('/vendor/pixi.min.js')",
+  ].join('\n')), [5, 6, 7]);
 });

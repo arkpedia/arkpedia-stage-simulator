@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { PAGE_URL, SITE_BASE } from "/shared/arkpedia/site-paths.js";
 import {
   catalogueFor,
   defaultBuild,
@@ -91,7 +92,7 @@ const data = operatorLibrary.data;
 const experimental = query.get("experimental") === "1";
 const release = releaseInfo(stageIndex);
 const requested = query.get("stage");
-const stageHref = stage => `/arkpedia/?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
+const stageHref = stage => `${PAGE_URL}?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
 let activeStage;
 // Strategic Simulation: `ss=` lists the chosen optional conditions, `1a,2b` (at most one per level).
 let chosenStrategic = [];
@@ -110,7 +111,7 @@ try {
 } catch (error) {
   if (error.contracts) throw error;
   if (error.code === 'STRATEGIC_INVALID') {
-    const plain = `/arkpedia/?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
+    const plain = `${PAGE_URL}?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
     app.innerHTML = `<div class="frame"><h1>These Strategic Simulation conditions cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${escape(plain)}">Open the stage without optional conditions</a></p></div>`;
     throw error;
   }
@@ -123,12 +124,12 @@ try {
   const available = missionDirectory(stageIndex.stages, experimental).story.slice(0, 12).map(stage =>
     `<a href="${stageHref(stage)}">${escape(stage.code)} ${escape(stage.name)}</a>`).join(', ');
   const hint = error.code === 'STAGE_TEST_ONLY'
-    ? `This stage is test-only. <a href="/arkpedia/?experimental=1&stage=${encodeURIComponent(error.stage.id)}">Open it in the developer QA view</a>. `
+    ? `This stage is test-only. <a href="${PAGE_URL}?experimental=1&stage=${encodeURIComponent(error.stage.id)}">Open it in the developer QA view</a>. `
     : '';
   const missing = [...new Set((error.blockers ?? []).map(b => ({ enemy: 'Enemy behavior', device: b.id,
     mode: 'Special-mode rules', conditional: 'Conditional waves', environment: 'Environment mechanics',
     'stage-rules': 'Stage modifiers', 'device-instance': 'Device activation', 'wave-program': 'Wave scheduling' })[b.kind] ?? 'Stage mechanics'))];
-  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}${release && !error.stage ? escape(release.missing) : 'Stage not supported yet'}</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="/arkpedia/">Open ${escape(stageIndex.defaultStage)}</a></div>`;
+  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}${release && !error.stage ? escape(release.missing) : 'Stage not supported yet'}</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="${PAGE_URL}">Open ${escape(stageIndex.defaultStage)}</a></div>`;
   throw error;
 }
 const missions = missionDirectory(stageIndex.stages, experimental);
@@ -722,8 +723,8 @@ async function loadRenderer() {
     });
   }
   rendererModule ??= (async () => {
-    if (!globalThis.PIXI) await script('/vendor/pixi.min.js');
-    if (!globalThis.PIXI.spine) await script('/vendor/pixi-spine.js');
+    if (!globalThis.PIXI) await script(`${SITE_BASE}/vendor/pixi.min.js`);
+    if (!globalThis.PIXI.spine) await script(`${SITE_BASE}/vendor/pixi-spine.js`);
     return (await import('./renderer.js')).StageRenderer;
   })().catch(error => { rendererModule = null; throw error; });
   return rendererModule;
