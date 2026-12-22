@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Stages the skills whose effects matter most on 5-10 and photographs them. Diagnostic placements, not a playable clear.
+// With --sweep every operator is deployed instead, each skill cast among enemies, and nothing drawn may throw.
+// Usage: ARKPEDIA_REVIEW_CHROME=<chrome> node tools/arkpedia/review-battle-effects.mjs [--out <dir>] [--only faust,ines] [--phone] [--sweep [--skill 3]]
+import puppeteer from 'puppeteer-core';
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { defaultBuild } from '../../shared/arkpedia/loadout.js';
+
+const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+const origin = process.env.ARKPEDIA_REVIEW_ORIGIN ?? 'http://127.0.0.1:3187', executablePath = process.env.ARKPEDIA_REVIEW_CHROME;
+if (!executablePath) throw Error('Set ARKPEDIA_REVIEW_CHROME to the Chrome executable.');
+const out = resolve(arg('--out') ?? '.cache/arkpedia/battle-effects'), phone = process.argv.includes('--phone');
+await mkdir(out, { recursive: true });
+
+// `set` runs in the page with the battle `b` and returns the seconds after it to photograph. `when` waits for a moment.
+const HOLD = `const hold = (u, flags) => b.addBuff(u, { key: 'review:hold', flags });
+  const put = (id, r, c, d) => { b.addDp('arkpedia', 99); const u = b.deployOperator(id, r, c, d); if (!u) throw Error('Cannot place ' + id + ': ' + b.placementError(id, r, c)); return u; };
+  const foe = (id, r, c, flags = { noMove: true }) => { const e = b.spawnEnemy(id, { pos: [r, c], countInTotal: false }); hold(e, flags); return e; };
+  const run = s => { for (let t = 0; t < s; t += b.dt) b.step(); };
+  const until = (test, limit = 40) => { for (let t = 0; t < limit && !test(); t += b.dt) window.advance(b.dt); if (!test()) throw Error('The moment never came: ' + test + JSON.stringify(b.allyUnits.map(u => [u.defId, u.alive, u.skill.active, u.skill.sp, u.skill.spCost, u.skill.id, u.mem.lemuenController?.mode, u.mem.lemuenController?.phase?.kind, u.mem.lemuenController?.ammo?.current])) + b.enemies.map(e => [e.x, e.y, e.alive])); };
+  const cast = u => until(() => { if (!u.skill.active) { u.skill.sp = u.skill.spCost; b.activateOperator(u.defId); } return u.skill.active; });`;
+const SCENES = {
+  faust: { squad: [['char_136_hsguma', 1], ['char_147_shining', 3]], set: `
+    const tank = put('char_136_hsguma', 3, 3, 'RIGHT'); hold(tank, { invulnerable: false });
+    const f = foe('enemy_1508_faust', 3, 7); window.f = f;
+    until(() => b.projectiles.list.some(p => p.source === f)); return [['normal', .12], ['normal-later', .1]];` },
+  'faust-strong': { squad: [['char_136_hsguma', 1]], set: `
+    put('char_136_hsguma', 3, 3, 'RIGHT'); const f = foe('enemy_1508_faust', 3, 7);
+    until(() => f.profile.attackVisual === 'Skill_1' && f.atkAnim !== 0 && b.projectiles.list.some(p => p.source === f), 60); return [['strong', .12], ['strong-later', .1], ['strong-hit', .22]];` },
+  turrets: { squad: [['char_136_hsguma', 1]], set: `
+    put('char_136_hsguma', 3, 3, 'RIGHT');
+    for (const k of [1, 2, 3, 4, 5, 6, 8]) b.stageTurrets.activate('trap_007_ballis#' + k);
+    window.advance(.5);
+    until(() => [...b.stageTurrets.entries.values()].some(d => d.cast != null)); window.advance(.2);
+    return [['charging', .1], ['fired', 1.2], ['flying', .3]];` },
+  haruka: { squad: [['char_4202_haruka', 2], ['char_136_hsguma', 1]], set: `
+    const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), h = put('char_4202_haruka', 4, 3, 'RIGHT'); window.advance(1.5);
+    cast(h); window.advance(1);
+    foe('enemy_1508_faust', 3, 7); until(() => tank.buffs.some(x => x.key.startsWith('haruka:bubble')), 60);
+    window.tank = tank; return [['bubble', .6], ['bubble-later', .5]];`, after: `
+    until(() => !tank.buffs.some(x => x.key.startsWith('haruka:bubble')), 60); return [['burst', .06], ['burst-later', .15]];` },
+  ines: { squad: [['char_4087_ines', 3], ['char_136_hsguma', 1]], set: `
+    put('char_4087_ines', 3, 3, 'RIGHT'); foe('enemy_1508_faust', 3, 5); foe('enemy_1508_faust', 5, 7);
+    until(() => b.inesState?.sentry); return [['sentry', .8], ['sentry-later', 1]];` },
+  lemuen: { squad: [['char_4193_lemuen', 3]], set: `
+    const u = put('char_4193_lemuen', 4, 4, 'RIGHT'); window.u = u; for (const [r, c] of [[3, 6], [4, 7], [2, 7], [5, 6]]) { const e = foe('enemy_1045_hammer', r, c, { noMove: true, disarm: true }); }
+    window.advance(4); cast(u);
+    until(() => u.mem.lemuenController.bombardment?.marks.length >= 3, 30); return [['locks', .3]];`, after: `
+    until(() => u.mem.lemuenController.bombardment?.emitted.length, 60); return [['release', .15], ['falling', .12], ['impact', .2], ['impact-later', .25]];` },
+  aim: { squad: [['char_4193_lemuen', 2]], set: `
+    const u = put('char_4193_lemuen', 4, 4, 'RIGHT'); foe('enemy_1045_hammer', 4, 7, { noMove: true, disarm: true }).def.rank = 'ELITE';
+    window.advance(4); cast(u);
+    for (const e of b.enemies) e.hp = e.s.maxHp;
+    until(() => u.mem.lemuenController.aiming?.state, 60); return [['aiming', .3], ['aiming-later', .6]];` },
+  shield: { squad: [['char_4230_mcnist', 2], ['char_136_hsguma', 1]], set: `
+    const near = id => { for (const c of [4, 5, 6, 2, 1]) for (const r of [3, 4, 5, 2]) if (!b.placementError(id, r, c)) return put(id, r, c, 'RIGHT'); };
+    const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), u = near('char_4230_mcnist'); window.advance(1); cast(u);
+    b.addBuff(tank, { key: 'review:hits', shieldHits: 3 }); foe('enemy_1508_faust', 3, 7);
+    if (!(u.s.shield > 0)) throw Error('No barrier on Mechanist'); return [['up', .3], ['later', 3]];` },
+};
+// One stage for each kind of device the story places.
+for (const id of ['7-10', '6-12', '1-7', '3-6', '9-10', '13-10', '15-3', '16-15', '12-10', '14-18'])
+  SCENES[`devices-${id}`] = { stage: id, squad: [['char_123_fang', 1]], set: 'window.advance(6); return [["board", 0]];' };
+// Enemies that are objects, which the client draws without a body.
+for (const [id, enemy] of [['13-10', 'enemy_1370_bmbcar2'], ['9-15', 'enemy_1177_dufrbl'], ['14-2', 'enemy_1420_lrmm'], ['14-21', 'enemy_1432_lrccon'], ['15-10', 'enemy_10082_mpweak'], ['17-10', 'enemy_10211_murad']])
+  SCENES[`object-${id}`] = { stage: id, squad: [['char_123_fang', 1]], set: `window.advance(1); const g = stage.data.stage.geometry;
+    foe('${enemy}', Math.floor(g.rows / 2), Math.floor(g.cols / 2)); window.advance(.5); return [['board', .1]];` };
+const library = JSON.parse(await readFile(new URL('../../data/arkpedia-operators.json', import.meta.url)));
+/** The operator at its highest level with skill `n` at mastery 3, as the squad screen would store it. */
+async function build([id, n]) {
+  const op = JSON.parse(await readFile(new URL(`../../data/arkpedia-stage-library/objects/${library.operators[id]}.json`, import.meta.url)));
+  return { ...defaultBuild(op), skillId: (op.skills[n - 1] ?? op.skills.at(-1))?.id ?? null };
+}
+const wanted = arg('--only')?.split(',') ?? Object.keys(SCENES);
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
+async function open(squad, stage = '5-10') {
+  const context = await browser.createBrowserContext(), page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.setViewport(phone ? { width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1440, height: 900 });
+  await page.evaluateOnNewDocument(squad => { localStorage.setItem('arkpedia.simulator.squad', squad); Element.prototype.requestFullscreen = async () => {}; },
+    JSON.stringify({ operators: await Promise.all(squad.map(build)), support: null }));
+  await page.goto(`${origin}/arkpedia/?stage=${stage}#squad`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#start:not(:disabled)', { timeout: 60000 });
+  await page.evaluate(async () => {
+    const { StandardBattle } = await import('/sim/arkpedia.js'), old = StandardBattle.prototype.setViewport;
+    StandardBattle.prototype.setViewport = function (...a) { window.b = this; return old.apply(this, a); };
+  });
+  await page.click('#start');
+  await page.waitForFunction(() => window.b && document.querySelector('#pause'), { timeout: 20000 }).catch(async () => { throw Error('No battle: ' + await page.evaluate(() => document.querySelector('#prep-error')?.textContent) + errors); });
+  await page.evaluate(async () => {
+    const { StageRenderer } = await import('/arkpedia/renderer.js'), render = StageRenderer.prototype.render;
+    window.stage = await new Promise(done => { StageRenderer.prototype.render = function (...a) { StageRenderer.prototype.render = render; done(this); return render.apply(this, a); }; });
+    // The app stays paused; the script advances battle and picture together, as its own frame loop does.
+    window.advance = seconds => { for (let t = 0; t < seconds - 1e-9; t += b.dt) { b.step(); stage.render(b, b.dt, b.drainEvents(), b.dt); } };
+  });
+  return { context, page, errors };
+}
+const battleErrors = page => page.evaluate(() => b.errors.map(e => String(e.message ?? e)));
+async function shoot(name) {
+  const scene = SCENES[name], { context, page, errors } = await open(scene.squad, scene.stage);
+  await page.waitForFunction(ids => ids.every(id => [...stage.preloaded.keys()].some(k => k.includes(id))), { timeout: 60000 }, scene.squad.map(s => s[0]));
+  for (const step of [scene.set, scene.after]) {
+    if (!step) continue;
+    const moments = await page.evaluate((hold, code) => new Function('b', hold + code)(b), HOLD, step);
+    await page.waitForFunction(() => b.units.filter(u => u.alive).every(u => u.kind === 'device' || stage.views.get(u.id)?.actor.constructor.name !== 'FallbackActor' || stage.views.get(u.id).actor.modelled), { timeout: 15000 }).catch(async () => errors.push('still a placeholder: ' + await page.evaluate(() => [...new Set(b.units.filter(u => u.alive && u.kind !== 'device' && stage.views.get(u.id)?.actor.constructor.name === 'FallbackActor' && !stage.views.get(u.id).actor.modelled).map(u => u.kind + ' ' + u.defId + ' ' + u.def?.name))].join(', '))));
+    for (const [label, seconds] of moments) {
+      await page.evaluate(s => window.advance(s), seconds);
+      await page.screenshot({ path: `${out}/${name}-${label}${phone ? '-phone' : ''}.png` });
+    }
+  }
+  errors.push(...await battleErrors(page));
+  await context.close();
+  return errors;
+}
+/** Twenty battle seconds of a group of operators among enemies. Returns what its effects did, for the summary. */
+async function sweep(ids) {
+  const { context, page, errors } = await open(ids.map(id => [id, Number(arg('--skill') ?? 3)]));
+  const seen = await page.evaluate((hold, ids) => {
+    const { foe, until } = new Function('b', `${hold} return { foe, until };`)(b), g = stage.data.stage.geometry, tiles = [];
+    const effects = stage.battleEffects, launch = effects.launch, seen = { placed: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
+    // Only the drawing calls are left out: every effect is still computed.
+    stage.pixi.renderer.render = () => {}; stage.three.render = () => {};
+    effects.launch = function (shot, style) { seen.shots++; if (style.strong) seen.strong++; return launch.call(this, shot, style); };
+    const update = effects.update;
+    effects.update = function (...a) { const t = performance.now(); update.apply(this, a); const ms = performance.now() - t; seen.ms += ms; seen.frames++; seen.slowest = Math.max(seen.slowest, ms); };
+    for (const [r, c] of [[3, 5], [3, 6], [4, 6], [5, 6], [2, 6]]) foe('enemy_1045_hammer', r, c);
+    for (let r = 0; r < g.rows; r++) for (let c = 1; c < 8; c++) tiles.push([r, c]);
+    for (const id of ids) {
+      b.addDp('arkpedia', 99);
+      const spot = tiles.find(([r, c]) => !b.placementError(id, r, c));
+      if (spot && b.deployOperator(id, ...spot, 'RIGHT')) { seen.placed++; tiles.splice(tiles.indexOf(spot), 1); }
+    }
+    for (let t = 0; t < 20; t += .5) {
+      for (const id of ids) { const u = b.bench[id]?.unit; if (u?.alive && !u.skill.active && t % 6 === 3) { u.skill.sp = u.skill.spCost; if (b.activateOperator(id)) seen.cast++; } }
+      window.advance(.5);
+    }
+    return seen;
+  }, HOLD, ids);
+  errors.push(...await battleErrors(page));
+  await context.close();
+  return { errors, seen };
+}
+try {
+  const failed = {}, refused = [];
+  if (process.argv.includes('--sweep')) {
+    const ids = arg('--only')?.split(',') ?? Object.keys(library.roster), groups = [], total = {};
+    for (let i = 0; i < ids.length; i += 7) groups.push(ids.slice(i, i + 7));
+    await Promise.all([0, 1, 2].map(async () => { for (let group; (group = groups.shift());) {
+      const { errors, seen } = await sweep(group).catch(error => ({ errors: [error.message], seen: {} }));
+      // The simulator itself may refuse an operator on a stage (a mechanic not yet reviewed there): the others go alone.
+      if (errors[0]?.startsWith('No battle')) { if (group.length > 1) groups.push(...group.map(id => [id])); else refused.push(`${group}: ${errors[0]}`); continue; }
+      if (errors.length) failed[group.join()] = [...new Set(errors)];
+      for (const [k, v] of Object.entries(seen)) total[k] = k === 'slowest' ? Math.max(total[k] ?? 0, v) : (total[k] ?? 0) + v;
+    } }));
+    console.log(JSON.stringify({ operators: ids.length, ...total, msPerFrame: total.ms / total.frames, refused }));
+  }
+  // Two pages at once: each draws with software WebGL.
+  const queue = process.argv.includes('--sweep') ? [] : [...wanted];
+  await Promise.all([0, 1].map(async () => { for (let name; (name = queue.shift());) { const e = await shoot(name).catch(error => [error.message]); if (e.length) failed[name] = e; } }));
+  assert.deepEqual(failed, {});
+  if (!process.argv.includes('--sweep')) console.log(`Photographed ${wanted.join(', ')} in ${out}`);
+} finally { await browser.close(); }

@@ -17,6 +17,7 @@ import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory } from 
 import { branchIcon, branches, groupName, neighbour, parseStep, stageFlow, stagePicture, stageSelectHtml, stepBarHtml } from "./stage-select.js";
 import { createStageLibraryLoader } from "/shared/arkpedia/stage-library.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
+import { loadOperatorText } from "/shared/arkpedia/operator-text.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
 import { swipeFacing } from "/shared/arkpedia/placement.js";
 import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-hud.js";
@@ -81,9 +82,10 @@ let metrics, damagePanel;
 const query = new URLSearchParams(location.search);
 const operatorReview = document.documentElement.hasAttribute('data-operator-review');
 const operatorSnapshot = query.get('snapshot') === '1' || operatorReview;
-const [operatorLibrary, stageIndex] = await Promise.all([
+const [operatorLibrary, stageIndex, operatorText] = await Promise.all([
   loadOperatorData(fetch, { snapshot: operatorSnapshot }),
   loadStageCatalogue(),
+  loadOperatorText(),
 ]).catch(error => {
   app.innerHTML = '<div class="frame"><h1>Stage player unavailable</h1><p class="notice">The stage catalogue could not be loaded.</p><button onclick="location.reload()">Retry</button></div>';
   throw error;
@@ -199,7 +201,7 @@ function skillIconOf(op, skill) {
 function skillChoices(op, selectedId, unlocked) {
   return op.skills.map((skill, index) => {
     const unlock = skillUnlockFor(skill);
-    return { id: skill.id, label: `S${index + 1}`, name: skill.levels[0].name, icon: skillIconOf(op, skill), selected: skill.id === selectedId,
+    return { id: skill.id, label: `S${index + 1}`, name: operatorText.skillName(op.id, skill.id, skill.levels[0].name), icon: skillIconOf(op, skill), selected: skill.id === selectedId,
       locked: unlocked.includes(skill) ? '' : TEXT.skillLocked(`S${index + 1}`, unlock.elite, unlock.level) };
   });
 }
@@ -651,7 +653,7 @@ async function renderPrep() {
   const supportBuildElement = document.querySelector("#support-build");
   const supportOp = data.operators[supportId];
   supportBuildElement.innerHTML = (supportOp ? skillPickerHtml(skillChoices(supportOp, supportSkills[supportId], supportOp.skills), '#support-skill') : '') + (supportOp?.skills.length > 1
-    ? `<label class="support sr-only">${TEXT.supportSkill}<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(entry.levels[0].name)} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "");
+    ? `<label class="support sr-only">${TEXT.supportSkill}<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(operatorText.skillName(supportId, entry.id, entry.levels[0].name))} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "");
   supportBuildElement.querySelector("#support-skill")?.addEventListener("change", (e) => {
     supportSkills[supportId] = e.target.value;
     squadChanged();
@@ -675,13 +677,13 @@ async function renderPrep() {
     skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1],
     mine = account?.operators[op.id], presets = levelPresets(op, b.skillId);
   document.querySelector("#build").innerHTML =
-    `${buildHeadingHtml(op, { icon: icon(op), art: artwork(op), className: classNames[op.profession], branch: branchName(op), chosen: chosen.has(editing), support: isSupport, canSupport: true, owned: owned(op.id), presets: presets && Object.fromEntries(Object.entries(presets).map(([id, build]) => [id, sameLevels(build, b)])) })}${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
+    `${buildHeadingHtml(op, { icon: icon(op), art: artwork(op), className: classNames[op.profession], branch: branchName(op), chosen: chosen.has(editing), support: isSupport, canSupport: true, owned: owned(op.id), presets: presets && Object.fromEntries(Object.entries(presets).map(([id, build]) => [id, sameLevels(build, b)])) })}${op.sourceChannel === 'cn' && !operatorText.has(op.id) ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
  <label>Elite<select id="elite" ${op.phases.length === 1 ? "disabled" : ""}>${op.phases.map((p, elite) => `<option value="${elite}" ${b.elite === elite ? "selected" : ""}>E${elite}</option>`).join("")}</select></label>
  <label>Level<input id="level" type="number" min="1" max="${op.phases[b.elite].maxLevel}" value="${b.level}"></label>
- <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(entry.levels[0].name)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
+ <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(operatorText.skillName(op.id, entry.id, entry.levels[0].name))}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Skill rank<select id="skillRank" ${skill ? "" : "disabled"}>${skill ? Array.from({ length: skillRankCap(op, b.skillId, b.elite) }, (_, i) => `<option value="${i + 1}" ${i + 1 === b.skillRank ? "selected" : ""}>${rankLabel(i + 1)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Potential<input id="potential" type="number" min="1" max="${catalogue[op.id].maxPotential}" value="${b.potential}"></label>
- <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(skill.name)} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
+ <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(operatorText.skillName(op.id, b.skillId, skill.name))} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
   document.querySelector("#toggle").onclick = () => chosen.has(editing) ? removeMember(editing) : addOperator(editing);
   document.querySelector("#as-support").onclick = () => setSupport(isSupport ? "" : editing);
   for (const button of document.querySelectorAll('#build [data-preset]')) button.onclick = () => { builds[op.id] = presets[button.dataset.preset]; squadChanged(); };
@@ -798,6 +800,7 @@ async function start() {
       damagePanel.update(metrics.read());
     };
     renderer = new StageRenderer(board, data, pick);
+    renderer.enemyName = operatorText.enemyName;
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
     const loadingRenderer = renderer;
     const modelsReady = operatorLibrary.ensureModels(battleIds).then(() => {
@@ -1140,8 +1143,9 @@ function summonDetails(entry) {
     ${copyDeck ? copyDetails : unit && skillSourceFor(unit) !== unit
       ? operatorSkillDetails(battle.bench[entry.ownerId].build, skillSourceFor(unit))
       : unit && !unit.skill.noSkill && entry.record.skill ? operatorSkillDetails(battle.bench[entry.ownerId].build, unit,
-        data.tokens[entry.record.id].skills.find(s => s.id === entry.record.skill.skillId)
-          ?.levels[battle.bench[entry.ownerId].build.skillRank - 1]) : ''}`;
+        operatorText.skillLevel(entry.record.id, entry.record.skill.skillId, battle.bench[entry.ownerId].build.skillRank,
+          data.tokens[entry.record.id].skills.find(s => s.id === entry.record.skill.skillId)
+            ?.levels[battle.bench[entry.ownerId].build.skillRank - 1])) : ''}`;
 }
 function operatorDetails(build, unit) {
   const record = recordFor(build, data);
@@ -1165,7 +1169,8 @@ function operatorDetails(build, unit) {
 function operatorSkillDetails(build, unit, tokenLevel = null) {
   const mana = battle?.operatorServices.marcilBenchMana(battle, build.id);
   const hud = unit ? skillHud(unit.skill) : mana ? { ...mana, state: 'charging' } : null;
-  const level = tokenLevel ?? data.operators[build.id].skills.find((entry) => entry.id === build.skillId)?.levels[build.skillRank - 1];
+  const level = tokenLevel ?? operatorText.skillLevel(build.id, build.skillId, build.skillRank,
+    data.operators[build.id].skills.find((entry) => entry.id === build.skillId)?.levels[build.skillRank - 1]);
   const recovery = build.id === 'char_4141_marcil' ? 'Mana' : {
     INCREASE_WITH_TIME: "Auto recovery",
     INCREASE_WHEN_ATTACK: "Offensive recovery",
@@ -1191,8 +1196,8 @@ function operatorTabContent(entry, unit) {
   if (entry.kind !== 'operator') return summonDetails(entry);
   const record = recordFor(entry.build, data);
   if (operatorTab === 'skill') return operatorSkillDetails(entry.build, unit) || '<p>No active skill.</p>';
-  if (operatorTab === 'trait') return `<h3>${escape(classNames[record.profession] ?? record.profession)}</h3><p class="skill-description">${skillDescription({ ...record.trait, description: record.trait?.overrideDescripton || record.trait?.description || data.operators[entry.id].description })}</p>`;
-  return record.talents.filter(t => !t.isHideTalent).map(t => `<h3>${escape(t.name)}</h3><p class="skill-description">${skillDescription(t)}</p>`).join('') || '<p>No talent unlocked at this build.</p>';
+  if (operatorTab === 'trait') return `<h3>${escape(classNames[record.profession] ?? record.profession)}</h3><p class="skill-description">${skillDescription(operatorText.passage(entry.id, { ...record.trait, description: record.trait?.overrideDescripton || record.trait?.description || data.operators[entry.id].description }))}</p>`;
+  return record.talents.filter(t => !t.isHideTalent).map(t => operatorText.passage(entry.id, t)).map(t => `<h3>${escape(t.name)}</h3><p class="skill-description">${skillDescription(t)}</p>`).join('') || '<p>No talent unlocked at this build.</p>';
 }
 function updateShelfTrack() {
   const shelf = workspace?.querySelector('#deployment');
