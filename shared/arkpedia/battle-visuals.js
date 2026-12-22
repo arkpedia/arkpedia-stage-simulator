@@ -38,22 +38,22 @@ export function shotStyle(projectile) {
 
 const live = u => !!u?.alive && u.deployed !== false && !u.hidden;
 
-/** Invulnerability that the client draws as fog around the body: Faust's, for the first minutes of his fight. */
-const FOG = new Set(['faust_t_invi']);
+/** Invulnerability that the client draws as a flickering cloak: Faust's, for the first minutes of his fight. */
+const CLOAKS = new Set(['faust_t_invi']);
 
 /** A unit's barriers. `amount` is a share of its maximum HP, `hits` the number of whole hits still blocked. */
 export function protection(unit) {
   const max = unit.s?.maxHp > 0 ? unit.s.maxHp : 1;
-  let hits = 0, sanctuary = null, fog = false;
+  let hits = 0, sanctuary = null, cloaked = false;
   for (const buff of unit.buffs ?? []) {
     if (buff.shieldHits > 0 && Number.isFinite(buff.shieldHits)) hits += buff.shieldHits;
     if (buff.status === 'sanctuary') sanctuary = buff;
-    if (FOG.has(buff.key)) fog = true;
+    if (CLOAKS.has(buff.key)) cloaked = true;
   }
   const amount = Math.max(0, unit.s?.shield ?? 0) / max, invulnerable = !!unit.s?.flags?.invulnerable && unit.kind !== 'device';
   // Haruka's bubble bursts a set time after its first hit; `burst` is when.
   const owner = sanctuary?.source?.mem?.harukaOwner, burst = owner?.bubbles?.get?.(unit)?.burstAt ?? null;
-  const kind = owner && sanctuary ? 'bubble' : invulnerable ? fog ? 'fog' : 'invulnerable' : amount > 0 ? 'shield' : hits > 0 ? 'hits' : sanctuary ? 'sanctuary' : null;
+  const kind = owner && sanctuary ? 'bubble' : invulnerable ? cloaked ? 'cloak' : 'invulnerable' : amount > 0 ? 'shield' : hits > 0 ? 'hits' : sanctuary ? 'sanctuary' : null;
   return { kind, amount, hits, burst };
 }
 

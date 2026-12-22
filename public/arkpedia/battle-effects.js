@@ -9,7 +9,7 @@ import { dirVec } from '/shared/direction.js';
 import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons } from '/shared/arkpedia/battle-visuals.js';
 import { BattleActor } from './battle-actor.js';
 const P = globalThis.PIXI;
-const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, fog: 0x8f7cc4 };
+const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const LOCK = 0xff4a3d;
 /** Reported areas the renderer already draws at their exact size. */
@@ -29,17 +29,43 @@ function bubble() {
   return bubbleTexture = P.Texture.from(canvas);
 }
 
-let puffTexture = null;
-/** The puffs of a fog bank: every third one is a light wisp, the others are its dark body. */
-function fogBank() {
-  if (!puffTexture) {
-    const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), n = canvas.width = canvas.height = 128, fill = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    for (const [at, alpha] of [[0, .95], [.35, .7], [.7, .22], [1, 0]]) fill.addColorStop(at, `rgba(255,255,255,${alpha})`);
-    c.fillStyle = fill; c.fillRect(0, 0, n, n);
-    puffTexture = P.Texture.from(canvas);
-  }
+let blockTextures = null;
+/** Four patterns of overlapping see-through rectangles, as on the client's sheet for Faust's cloak. White, so a tint colours them. */
+function blockPatterns() {
+  return blockTextures ??= [
+    [[0, 0, .64, .62, .3], [.5, .22, .48, .36, .6], [.7, 0, .14, 1, .5], [.14, .6, .36, .28, .5]],
+    [[.04, .02, .3, .84, .75], [.44, .12, .16, .11, 1], [.66, .04, .26, .26, .25], [.52, .46, .45, .45, .5]],
+    [[.1, .1, .28, .32, .65], [.22, .3, .16, .12, .5], [.65, .1, .16, .32, .65], [.1, .64, .7, .16, .8], [.04, .64, .6, .36, .25]],
+    [[.2, 0, .1, 1, .4], [.62, .02, .28, .36, .8], [.33, .3, .54, .54, .5], [0, .44, 1, .1, .3], [.04, .68, .36, .22, .65]],
+  ].map(blocks => {
+    const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), n = canvas.width = canvas.height = 64;
+    for (const [x, y, w, h, alpha] of blocks) { c.fillStyle = `rgba(255,255,255,${alpha})`; c.fillRect(x * n, y * n, w * n, h * n); }
+    return P.Texture.from(canvas, { scaleMode: P.SCALE_MODES.NEAREST });
+  });
+}
+const noise = (...n) => { const v = Math.sin(n[0] * 127.1 + n[1] * 311.7 + n[2] * 74.7) * 43758.5453; return v - Math.floor(v); };
+/** A value along `[time, value]` points, both from 0 to 1. */
+const along = (points, t) => {
+  const i = points.findIndex(([at]) => at >= t);
+  if (i <= 0) return points[i < 0 ? points.length - 1 : 0][1];
+  const [t0, v0] = points[i - 1], [t1, v1] = points[i];
+  return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+};
+// The client's effect `faust_t_invincible`: two layers of ten particles a second over an area of half a tile by 0.86,
+// centred 0.45 above the ground. A block is grey, flashes white early in its life and drops out for a moment in the middle.
+const CLOAK = {
+  height: .45, width: .5, tall: .86,
+  shade: [[0, .26], [.24, .36], [.28, 1], [.33, .32], [.58, .28], [1, .16]],
+  layers: [
+    { count: 15, life: [1, 2], alpha: [[0, 0], [.16, .52], [.29, 1], [.5, 1], [.55, .56], [.61, 1], [1, 0]], wide: [[0, .8], [.39, .8], [.43, 0], [.59, 0], [.61, .8], [1, .8]], size: r => [.15 + .5 * r(4), r(5)] },
+    { count: 12, life: [.8, 1.5], alpha: [[0, 0], [.29, 1], [.5, 1], [.55, 0], [.61, 1], [.65, 0], [.69, .82], [1, 0]], wide: [[0, 0], [.4, 0], [.45, .38], [.55, .29], [1, .11]], size: () => [.15, .15], spark: true },
+  ],
+};
+function cloak() {
   const bank = new P.Container();
-  for (let i = 0; i < 12; i++) { const puff = bank.addChild(new P.Sprite(puffTexture)); puff.anchor.set(.5); puff.tint = i % 3 === 2 ? BUBBLES.fog : 0x1d1630; }
+  for (const layer of CLOAK.layers) for (let i = 0; i < layer.count; i++) {
+    const block = bank.addChild(new P.Sprite(layer.spark ? P.Texture.WHITE : blockPatterns()[0])); block.anchor.set(.5); block.layer = layer; block.slot = i;
+  }
   return bank;
 }
 
@@ -313,15 +339,19 @@ export class BattleEffects {
     const p = this.stage.projection.project(mark.x, mark.y, this.stage.heightAt(Math.round(mark.y), Math.round(mark.x)), {}), spine = this.shadow.actor.spine;
     spine.scale.set((mark.dir === 'LEFT' ? -1 : 1) * p.s / 400, p.s / 400); spine.position.set(p.x, p.y); spine.zIndex = 1000 + p.y - .5;
   }
-  /** Fog that turns slowly around a body, dark with a lighter edge. Drawn from the battle's clock, so it stands still in a pause. */
-  drawFog({ sprite }, time, size) {
-    sprite.scale.set(size / 256);
-    sprite.children.forEach((puff, i) => {
-      const light = i % 3 === 2, turn = time * (light ? .9 : -.55) + i * 2.4, r = (light ? 96 : 66) + 14 * Math.sin(time * 1.3 + i * 1.7);
-      puff.position.set(Math.cos(turn) * r, Math.sin(turn) * r * .62 + 34 - (i % 4) * 22);
-      puff.scale.set((light ? 1.15 : 1.7) + .2 * Math.sin(time * 1.1 + i), (light ? .7 : 1.25) + .15 * Math.cos(time * .9 + i));
-      puff.alpha = (light ? .5 : .62) + .12 * Math.sin(time * 1.6 + i * 2.1);
-    });
+  /** Faust's cloak at a moment of the battle's clock, so it stands still in a pause and is the same after a skip. `s` is the size of a tile. */
+  drawCloak({ sprite, unit }, view, time) {
+    const p = this.stage.projection.project(unit.x, unit.y, view.z, {}), s = p.s;
+    sprite.position.set(p.x, p.y - s * CLOAK.height);
+    for (const block of sprite.children) {
+      const { layer, slot } = block, seed = slot + (layer.spark ? 50 : 0), life = layer.life[0] + (layer.life[1] - layer.life[0]) * noise(seed, 1, 0);
+      const at = time / life + noise(seed, 2, 0), born = Math.floor(at), t = at - born, random = n => noise(seed, born, n), [w, h] = layer.size(random);
+      const wide = along(layer.wide, t), high = layer.spark ? wide : Math.min(1, .5 + t * 5), shade = Math.round(255 * Math.min(1, along(CLOAK.shade, t) * 1.44));
+      if (!layer.spark) block.texture = blockPatterns()[Math.floor(random(3) * 4)];
+      block.position.set((random(1) - .5) * CLOAK.width * s, (random(2) - .5) * CLOAK.tall * s);
+      block.width = w * wide * s; block.height = h * high * s;
+      block.tint = shade << 16 | shade << 8 | shade; block.alpha = Math.min(1, along(layer.alpha, t) * 1.76);
+    }
   }
   // --- barriers and conditions -----------------------------------------------------------------------------------------
   drawProtection(battle, dt) {
@@ -334,8 +364,8 @@ export class BattleEffects {
       let mark = this.bubbles.get(unit.id);
       if (!mark || mark.kind !== state.kind) {
         mark?.sprite.destroy({ children: true });
-        const sprite = state.kind === 'fog' ? fogBank() : new P.Sprite(bubble());
-        if (state.kind !== 'fog') { sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind]; }
+        const sprite = state.kind === 'cloak' ? cloak() : new P.Sprite(bubble());
+        if (state.kind !== 'cloak') { sprite.anchor.set(.5); sprite.tint = BUBBLES[state.kind]; }
         this.stage.pixi.stage.addChild(sprite);
         this.bubbles.set(unit.id, mark = { sprite, kind: state.kind, unit, age: this.stage.standing ? 1 : 0, flash: 0, amount: state.amount, hits: state.hits });
       }
@@ -345,10 +375,10 @@ export class BattleEffects {
       // A bubble about to burst trembles, faster towards the end.
       const left = state.burst == null ? null : Math.max(0, state.burst - battle.time), shake = left == null ? 0 : .05 * Math.sin(battle.time * (16 + 20 / (left + .4)));
       const p = this.fx._bodyPt(view, .5, {}), grow = Math.min(1, .5 + mark.age * 3), size = p.s * Math.max(.95, view._headTiles * 1.2) * grow;
-      mark.sprite.position.set(p.x, p.y);
-      if (state.kind === 'fog') this.drawFog(mark, battle.time, size);
+      if (state.kind !== 'cloak') mark.sprite.position.set(p.x, p.y);
+      if (state.kind === 'cloak') this.drawCloak(mark, view, battle.time);
       else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
-      mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : state.kind === 'fog' ? 1 : .72) + mark.flash * .4);
+      mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : state.kind === 'cloak' ? 1 : .72) + mark.flash * .4);
       mark.sprite.zIndex = 1000 + this.stage.projection.project(unit.x, unit.y, view.z, {}).y + .5;
       mark.bubble = state.kind === 'bubble';
     }
@@ -360,7 +390,7 @@ export class BattleEffects {
   /** A barrier that broke or a bubble that burst. */
   burst({ unit, kind, sprite }) {
     const { x, y } = sprite.position, z = this.stage.heightAt(Math.round(unit.y), Math.round(unit.x)), color = BUBBLES[kind], s = this.stage.projection.project(unit.x, unit.y, z, {}).s;
-    this.fx.particle('ring', x, y, { tint: color, life: .35, s0: s / 128 * 1.1, s1: s / 128 * 2.1, a0: 1 });
+    if (kind !== 'cloak') this.fx.particle('ring', x, y, { tint: color, life: .35, s0: s / 128 * 1.1, s1: s / 128 * 2.1, a0: 1 });
     this.fx.burst(x, y, s, kind === 'bubble' ? 16 : 10, color, { speed: 2.6, life: .5, tex: kind === 'bubble' ? 'dot' : 'shard', size: .4, g: 1.5 });
     if (kind !== 'bubble') return;
     this.fx.particle('flare', x, y, { tint: 0xffe0f2, life: .3, s0: s / 128 * 1.6, s1: s / 128 * .5 });

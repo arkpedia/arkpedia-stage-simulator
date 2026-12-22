@@ -27,10 +27,10 @@ const SCENES = {
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'); hold(tank, { invulnerable: false });
     const f = foe('enemy_1508_faust', 3, 7); window.f = f;
     until(() => b.projectiles.list.some(p => p.source === f)); return [['normal', .12], ['normal-later', .1]];` },
-  'faust-fog': { squad: [['char_136_hsguma', 1]], set: `
+  'faust-cloak': { squad: [['char_136_hsguma', 1]], set: `
     const f = foe('enemy_1508_faust', 3, 7), s = foe('enemy_1508_faust', 3, 4), plain = foe('enemy_1045_hammer', 5, 7), hidden = foe('enemy_1045_hammer', 5, 5, { noMove: true, stealth: true });
-    b.removeBuff(s, 'faust_t_invi'); window.f = f; window.advance(1.5); return [['fog', .3], ['fog-later', .8]];`, after: `
-    b.removeBuff(f, 'faust_t_invi'); return [['fog-lifts', .12]];` },
+    b.removeBuff(s, 'faust_t_invi'); window.f = f; window.advance(1.5); return [['on', .3], ['on-later', .8], ['on-last', .5]];`, after: `
+    b.removeBuff(f, 'faust_t_invi'); return [['off', .12]];` },
   'faust-strong': { squad: [['char_136_hsguma', 1]], set: `
     put('char_136_hsguma', 3, 3, 'RIGHT'); const f = foe('enemy_1508_faust', 3, 7);
     until(() => f.profile.attackVisual === 'Skill_1' && f.atkAnim !== 0 && b.projectiles.list.some(p => p.source === f), 60); return [['strong', .12], ['strong-later', .1], ['strong-hit', .22]];` },

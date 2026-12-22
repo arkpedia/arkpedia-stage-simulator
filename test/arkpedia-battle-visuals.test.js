@@ -40,9 +40,9 @@ test('a barrier is measured against the maximum HP, and Haruka\'s bubble is told
   guarded.buffs = [{ status: 'sanctuary', source: haruka }];
   assert.deepEqual(protection(guarded), { kind: 'bubble', amount: 0, hits: 0, burst: 7 });
   assert.equal(protection(unit('ally', { buffs: [{ status: 'sanctuary', source: null }] })).kind, 'sanctuary');
-  // Faust's invulnerability is fog, and ends with it.
+  // Faust's invulnerability is a cloak, and ends with it.
   assert.equal(protection(unit('enemy', { s: { flags: { invulnerable: true } } })).kind, 'invulnerable');
-  assert.equal(protection(unit('enemy', { buffs: [{ key: 'faust_t_invi' }], s: { flags: { invulnerable: true } } })).kind, 'fog');
+  assert.equal(protection(unit('enemy', { buffs: [{ key: 'faust_t_invi' }], s: { flags: { invulnerable: true } } })).kind, 'cloak');
   assert.equal(protection(unit('enemy', { buffs: [], s: { flags: {} } })).kind, null);
 });
 
