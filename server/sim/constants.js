@@ -61,7 +61,7 @@ export const MIN_DAMAGE_RATIO = 0.05;
 export const ELEMENT_GAUGE_MAX = 1000;
 export const ELEMENT_GAUGE_MAX_LEADER = 2000;
 /** Element names with a gauge on every unit. `necrosis` is a legacy spare gauge (凋亡 is `apoptosis`). */
-export const ELEMENTS = Object.freeze(['burn', 'neural', 'necrosis', 'apoptosis', 'erosion']);
+export const ELEMENTS = Object.freeze(['burn', 'neural', 'necrosis', 'apoptosis', 'erosion', 'rampage']);
 /**
  * Element bursts — official term table (gamedata_const termDescriptionDict):
  *   `ally` = an operator/summon hit by enemy damage (ba.dt.burning / neural / apoptosis / erosion),
@@ -93,13 +93,20 @@ export const ELEMENT = Object.freeze({
     ally: Object.freeze({ damage: 800, type: 'phys', defDown: 100, duration: 10 }),
     enemy: Object.freeze({ elemDamage: 5000, defDown: 120, duration: 8 }),
   }),
+  // 狂躁 (ba.dt.rampage / rampage2; client buffs ep_break_anger_char and ep_break_anger_enemy): the operator attacks faster
+  // and takes 100 True damage a second, 50 more after each attack it starts, at most 600; the enemy attacks faster and
+  // takes 160 + 130 × n Elemental damage at second n (2110 at the 15th).
+  rampage: Object.freeze({
+    ally: Object.freeze({ dps: 100, dpsType: 'true', dpsStep: 50, dpsMax: 600, aspd: 50, duration: 15 }),
+    enemy: Object.freeze({ elemDpsBase: 160, elemDpsStep: 130, aspd: 20, duration: 15 }),
+  }),
   necrosis: Object.freeze({ dps: 100, duration: 12, atkDownPct: 0.2 }),
 });
 /**
- * Official element order (PRTS 元素: SANITY 1 神经, WATER 2 侵蚀, FIRE 3 灼燃, DARK 4 凋亡; the legacy `necrosis` last):
+ * Official element order (PRTS 元素: SANITY 1 神经, WATER 2 侵蚀, FIRE 3 灼燃, DARK 4 凋亡, ANGER 狂躁; the legacy `necrosis` last):
  * the tie-break of the "当前损伤元素" a unit shows — the fullest gauge, then the lower id (damage.js elementView).
  */
-export const ELEMENT_ORDER = Object.freeze(['neural', 'erosion', 'burn', 'apoptosis', 'necrosis']);
+export const ELEMENT_ORDER = Object.freeze(['neural', 'erosion', 'burn', 'apoptosis', 'rampage', 'necrosis']);
 /** 麻痹 (ba.palsy): each stack cancels one normal attack of an enemy; at most 3 stacks, lasts until consumed. */
 export const PALSY_MAX = 3;
 

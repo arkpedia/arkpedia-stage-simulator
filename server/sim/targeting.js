@@ -232,6 +232,7 @@ const PRIORITY_FNS = {
   highestAtk: (e) => -e.s.atk,
   heaviest: (e) => -e.weight,
   boss: (e) => (e.isBoss ? 0 : 1),
+  eliteHighestAtk: (e) => (e.isBoss || ['ELITE', 'BOSS'].includes(e.def?.rank) ? -e.s.atk : 0),
   notBurst: (e) => (e.s.flags.burstLock ? 1 : 0),
   ground: (e) => (e.isFlying ? 1 : 0),
 };

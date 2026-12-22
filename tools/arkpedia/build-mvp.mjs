@@ -3,7 +3,10 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { REGULAR_OPERATORS, assertRegularOperator } from "../../shared/arkpedia/operators.js";
+import { REGULAR_OPERATORS as ALL_OPERATORS, assertRegularOperator } from "../../shared/arkpedia/operators.js";
+import { LATER_CN_OPERATORS } from "../../shared/arkpedia/later-cn-operators.js";
+import { addLaterOperators, laterSources } from "./later-cn-operators.mjs";
+import { earlierRoster } from "./roster-target.mjs";
 import { assertRegularEnemies } from "../../shared/arkpedia/enemies.js";
 import { compileEnemy, indexEnemyDatabase } from "../../shared/arkpedia/enemy-records.js";
 import { compileReviewedOperators, operatorChannel } from "./operator-source.mjs";
@@ -123,6 +126,8 @@ const candidateTmslot = process.argv.includes('--review-candidate-tmslot');
 const candidateThumpy = process.argv.includes('--review-candidate-thumpy');
 const candidateTanya = process.argv.includes('--review-candidate-tanya');
 if ([!!candidateGeneric,candidateHadiya,candidateAphrissa,candidateMakoto,candidateYukari,candidateAegis,candidateSkybox,candidateBotany,candidateTaraxa,candidateJu,candidateTurdus,candidateRecon,candidateKoromaru,candidateGallus,candidateMcnist,candidatePedro,candidateTmslot,candidateThumpy,candidateClosur,candidateReckpr,candidateBranch,candidateVarkis,candidateSnhunt,candidateKichi,candidateCairn,candidateTanya].filter(Boolean).length>1) throw Error('Review one candidate snapshot at a time');
+// The operators of a later CN client are added at the end, from their own pinned release.
+const REGULAR_OPERATORS = Object.fromEntries(Object.entries(ALL_OPERATORS).filter(([id]) => !LATER_CN_OPERATORS[id]));
 const ids = Object.keys(REGULAR_OPERATORS);
 // Enemy body additions survive snapshot rebuilds without duplicating SD files.
 Object.assign(models, mergeEnemyArtwork(models, JSON.parse(await readFile(
@@ -982,7 +987,7 @@ if (ids.includes('char_4051_akkord')) {
     throw Error('Akkord lacks matching pinned CN source review');
 }
 if (cnEvidence) {
-  const roster = JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8'));
+  const roster = earlierRoster(JSON.parse(await readFile(new URL('../../data/arkpedia-roster-target.json', import.meta.url), 'utf8')));
   if (cnEvidence.source.repository !== roster.source.repository || cnEvidence.source.commit !== roster.source.commit
     || cnEvidence.globalSource.commit !== pins[paths.character_table[0]]
     || cnEvidence.globalSource.characterTableSha256 !== createHash('sha256').update(await readFile(new URL('character_table.json', cache))).digest('hex'))
@@ -1560,12 +1565,13 @@ for (const [id,support] of Object.entries(REGULAR_OPERATORS)) {
 }
 output.skillEffects = {repository:"arkpedia/arkpedia-sd-assets",commit:sdCommit,
   pack:stageAssets.effects.chargeCost,bindings};
+const finished = addLaterOperators(output, await laterSources());
 await writeJSONAtomic(
   candidateGeneric ? new URL(`arkpedia-${CN_OWNER_REVIEWS[candidateGeneric]?.slug ?? 'unknown'}-candidate.json`, cache) : candidateHadiya ? new URL("arkpedia-hadiya-candidate.json", cache) : candidateAphrissa ? new URL("arkpedia-aphrissa-candidate.json", cache) : candidateMakoto ? new URL("arkpedia-makoto-candidate.json", cache) : candidateYukari ? new URL("arkpedia-yukari-candidate.json", cache) : candidateAegis ? new URL("arkpedia-aegis-candidate.json", cache) : candidateSkybox ? new URL("arkpedia-skybox-candidate.json", cache) : candidateBotany ? new URL("arkpedia-botany-candidate.json", cache) : candidateTaraxa ? new URL("arkpedia-taraxa-candidate.json", cache) : candidateJu ? new URL("arkpedia-ju-candidate.json", cache) : candidateTurdus ? new URL("arkpedia-turdus-candidate.json", cache) : candidateRecon ? new URL("arkpedia-recon-candidate.json", cache) : candidateKoromaru ? new URL("arkpedia-koromaru-candidate.json", cache) : candidateGallus ? new URL("arkpedia-gallus-candidate.json", cache) : candidateMcnist ? new URL("arkpedia-mcnist-candidate.json", cache) : candidatePedro ? new URL("arkpedia-pedro-candidate.json", cache) : candidateTmslot ? new URL("arkpedia-tmslot-candidate.json", cache) : candidateThumpy ? new URL("arkpedia-thumpy-candidate.json", cache) : candidateTanya ? new URL("arkpedia-tanya-candidate.json", cache) : candidateCairn ? new URL("arkpedia-cairn-candidate.json", cache) : candidateKichi ? new URL("arkpedia-kichi-candidate.json", cache) : candidateSnhunt ? new URL("arkpedia-snhunt-candidate.json", cache) : candidateVarkis ? new URL("arkpedia-varkis-candidate.json", cache) : candidateBranch ? new URL("arkpedia-branch-candidate.json", cache) : candidateReckpr ? new URL("arkpedia-reckpr-candidate.json", cache) : candidateClosur ? new URL("arkpedia-closur-candidate.json", cache) : new URL("../../data/arkpedia-mvp.json", import.meta.url),
-  output,
+  finished,
 );
 console.log(
   `Built ${stage.code}: ${ids.length} operators, ${Object.keys(enemyRecords).length} enemies; SD ${sdCommit}`,
 );
 if (!process.argv.some(arg => arg.startsWith('--review-candidate-')))
-  await publishOperatorLibrary(buildOperatorLibrary(output), new URL('../..', import.meta.url).pathname);
+  await publishOperatorLibrary(buildOperatorLibrary(finished), new URL('../..', import.meta.url).pathname);

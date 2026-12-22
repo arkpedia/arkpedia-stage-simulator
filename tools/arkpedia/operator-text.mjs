@@ -67,6 +67,7 @@ const MODULE_LINES = { 场上敌人触发: 'Enemies on the field that trigger Pa
 const ENEMY_NAMES = { enemy_1000_gopro_x: 'Hound (Weak)', enemy_1424_lrboom_3: 'Small Caustic Originium Slug' };
 /** Summon skills that are not on the Global server yet, in Arkpedia's own wording. */
 const SUMMON_SKILLS = {
+  sktok_toledo: Array(10).fill({ name: 'Legend of the Conquerors', description: 'On appearing, inflicts Tremble on nearby enemies for {not_combat} seconds' }),
   sktok_mcgraf_1: [{ name: 'Structural Principle', description: '' }],
   sktok_mcgraf_2: [{ name: 'Structural Principle', description: '' }],
   sktok_mcgraf_3: Array(10).fill({ name: 'Star of Engineering',

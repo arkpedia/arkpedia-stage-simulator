@@ -11,11 +11,15 @@ const [root, revision = 'HEAD'] = process.argv.slice(2);
 if (!root) throw Error('Usage: shot-art-pin.mjs <arkpedia-sd-assets checkout> [revision]');
 const git = (...args) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 1 << 26 });
 const commit = git('rev-parse', `${revision}^{commit}`).toString().trim();
-const path = git('ls-tree', '-r', '--name-only', commit, 'effects/shots/').toString().split('\n').filter(name => name.endsWith('/manifest.json')).sort().at(-1);
-const bytes = git('show', `${commit}:${path}`), manifest = JSON.parse(bytes);
+const path = git('ls-tree', '-r', '--name-only', commit, 'effects/shots/').toString().split('\n').filter(name => name.endsWith('/manifest.json')).sort();
+// The newest set of each client. The Global one leads; another has what Global does not have yet.
+const sets = new Map();
+for (const name of path) { const bytes = git('show', `${commit}:${name}`), manifest = JSON.parse(bytes); sets.set(manifest.provider, { path: name.slice(0, -'manifest.json'.length), version: manifest.version,
+  manifest: { path: 'manifest.json', bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }, effects: Object.keys(manifest.effects).length }); }
+const { effects, ...lead } = sets.get('official-global-android'); sets.delete('official-global-android');
+const more = [...sets.values()].map(({ effects: count, ...set }) => (console.log(`${count} more from ${set.version}`), set));
 await writeFile(new URL('../../data/arkpedia-shot-art.json', import.meta.url), JSON.stringify({
   note: "The client's own shot and impact effects. Written by tools/arkpedia/shot-art-pin.mjs.",
-  repository: 'arkpedia/arkpedia-sd-assets', commit, path: path.slice(0, -'manifest.json'.length), version: manifest.version,
-  manifest: { path: 'manifest.json', bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') },
+  repository: 'arkpedia/arkpedia-sd-assets', commit, ...lead, ...(more.length ? { more } : {}),
 }, null, 1) + '\n');
-console.log(`${Object.keys(manifest.effects).length} shot effects at ${commit}`);
+console.log(`${effects} shot effects at ${commit}`);

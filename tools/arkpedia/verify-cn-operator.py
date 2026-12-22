@@ -197,7 +197,7 @@ def original_token(key):
     return rows
 parameters = {'key', '_blackboardKey', '_blackboardKeys', '_fromBlackboardKeys', '_sourceBlackboardKey',
               '_targetBlackboardKey', '_inputKey', '_outputKey', '_maxValueKey', '_anotherKeyToCompare', '_addParamKey',
-              '_projectileIndexKey', '_multiplyParamKey', '_atkScaleKey'}
+              '_projectileIndexKey', '_multiplyParamKey', '_atkScaleKey', '_rowKey', '_colKey'}
 stack = [(item, '') for item in queue]
 while stack:
     value, field = stack.pop()

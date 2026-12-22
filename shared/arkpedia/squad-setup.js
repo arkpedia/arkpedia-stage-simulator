@@ -47,9 +47,13 @@ export function rosterOrder(operators) {
   return [...operators].sort((a, b) => b.rarity - a.rarity || order.compare(a.name, b.name));
 }
 
-/** Search text without case, accents or punctuation: "mlynar" finds Młynar, "kaltsit" Kal'tsit. */
+// The Latin letters a player types for a name the game writes in Cyrillic.
+const CYRILLIC = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p',
+  р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+
+/** Search text without case, accents or punctuation: "mlynar" finds Młynar, "kaltsit" Kal'tsit, "olga" Ольга. */
 export function searchText(value) {
-  return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+  return String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[а-я]/g, letter => CYRILLIC[letter])
     .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/ı/g, 'i').replace(/[’'`.]/g, '').replace(/[^\p{L}\p{N}★*]+/gu, ' ').trim();
 }
 

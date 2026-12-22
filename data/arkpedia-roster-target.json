@@ -3,22 +3,52 @@
   "scope": "Full pinned CN roster, including Amiya Guard and Medic; a work target, not playable support.",
   "source": {
     "repository": "Kengxxiao/ArknightsGameData",
-    "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+    "commit": "a4a8be6de10f69f96490c0d3e7282759b8b0941c",
     "tables": [
       {
         "path": "zh_CN/gamedata/excel/character_table.json",
-        "sha256": "68e3a3b5ee0d407ce234afaa5867c6fda6379a6843c7d5317a7bbda4779f8697"
+        "sha256": "2da6efabc403692b2d1275071323b5e3c96173a24df42de6ff3da38a36f099af"
       },
       {
         "path": "zh_CN/gamedata/excel/char_patch_table.json",
-        "sha256": "d1850d5aeec1a9246a0531e88c167e66745644957662c8272fc764f54904c57e"
+        "sha256": "b8454423d19a149aa11f91adc51e701fb741e4b22c8f3b475adccac9595ffa22"
       }
     ]
   },
   "summary": {
-    "operators": 429,
-    "operatorForms": 431,
+    "operators": 441,
+    "operatorForms": 443,
     "additionalAmiyaForms": 2
+  },
+  "earlier": {
+    "source": {
+      "repository": "Kengxxiao/ArknightsGameData",
+      "commit": "a550f5e048bb94e7cdefc6eb97a4091f0c4c7add",
+      "tables": [
+        {
+          "path": "zh_CN/gamedata/excel/character_table.json",
+          "sha256": "68e3a3b5ee0d407ce234afaa5867c6fda6379a6843c7d5317a7bbda4779f8697"
+        },
+        {
+          "path": "zh_CN/gamedata/excel/char_patch_table.json",
+          "sha256": "d1850d5aeec1a9246a0531e88c167e66745644957662c8272fc764f54904c57e"
+        }
+      ]
+    },
+    "added": [
+      "char_393_toledo",
+      "char_4152_morphs",
+      "char_4169_caledo",
+      "char_4170_hdbell",
+      "char_4231_clemnt",
+      "char_4232_hbound",
+      "char_4240_roland",
+      "char_4241_renatu",
+      "char_4244_tocka",
+      "char_4245_alga",
+      "char_4246_dminon",
+      "char_4247_oxi"
+    ]
   },
   "operators": [
     {
@@ -2331,6 +2361,16 @@
       "alternateFormOf": null
     },
     {
+      "id": "char_393_toledo",
+      "sourceName": "德·托莱多",
+      "rarity": 5,
+      "skills": [
+        "skchr_toledo_1",
+        "skchr_toledo_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
       "id": "char_394_hadiya",
       "sourceName": "哈蒂娅",
       "rarity": 5,
@@ -3339,6 +3379,17 @@
       "alternateFormOf": null
     },
     {
+      "id": "char_4152_morphs",
+      "sourceName": "莫菲丝",
+      "rarity": 6,
+      "skills": [
+        "skchr_morphs_1",
+        "skchr_morphs_2",
+        "skchr_morphs_3"
+      ],
+      "alternateFormOf": null
+    },
+    {
       "id": "char_4155_talr",
       "sourceName": "裁度",
       "rarity": 5,
@@ -3406,6 +3457,26 @@
       "skills": [
         "skchr_varkis_1",
         "skchr_varkis_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4169_caledo",
+      "sourceName": "镜匠",
+      "rarity": 5,
+      "skills": [
+        "skchr_caledo_1",
+        "skchr_caledo_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4170_hdbell",
+      "sourceName": "行铃",
+      "rarity": 4,
+      "skills": [
+        "skchr_hdbell_1",
+        "skchr_hdbell_2"
       ],
       "alternateFormOf": null
     },
@@ -3893,6 +3964,27 @@
       "alternateFormOf": null
     },
     {
+      "id": "char_4231_clemnt",
+      "sourceName": "克莱门莎",
+      "rarity": 6,
+      "skills": [
+        "skchr_clemnt_1",
+        "skchr_clemnt_2",
+        "skchr_clemnt_3"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4232_hbound",
+      "sourceName": "旅骨",
+      "rarity": 5,
+      "skills": [
+        "skchr_hbound_1",
+        "skchr_hbound_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
       "id": "char_4234_pedro",
       "sourceName": "佩德洛",
       "rarity": 5,
@@ -3930,6 +4022,69 @@
       "skills": [
         "skcom_assist_cost[3]",
         "skchr_jcinta_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4240_roland",
+      "sourceName": "罗兰",
+      "rarity": 5,
+      "skills": [
+        "skchr_roland_1",
+        "skchr_roland_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4241_renatu",
+      "sourceName": "初旬",
+      "rarity": 5,
+      "skills": [
+        "skchr_renatu_1",
+        "skchr_renatu_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4244_tocka",
+      "sourceName": "冻河",
+      "rarity": 6,
+      "skills": [
+        "skchr_tocka_1",
+        "skchr_tocka_2",
+        "skchr_tocka_3"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4245_alga",
+      "sourceName": "奥尔佳",
+      "rarity": 5,
+      "skills": [
+        "skchr_alga_1",
+        "skchr_alga_2"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4246_dminon",
+      "sourceName": "国度",
+      "rarity": 6,
+      "skills": [
+        "skchr_dminon_1",
+        "skchr_dminon_2",
+        "skchr_dminon_3"
+      ],
+      "alternateFormOf": null
+    },
+    {
+      "id": "char_4247_oxi",
+      "sourceName": "塔露拉",
+      "rarity": 6,
+      "skills": [
+        "skchr_oxi_1",
+        "skchr_oxi_2",
+        "skchr_oxi_3"
       ],
       "alternateFormOf": null
     },

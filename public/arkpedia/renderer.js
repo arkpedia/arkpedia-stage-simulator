@@ -22,7 +22,7 @@ import { FallbackActor } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
 import { DeviceModels } from "./device-models.js";
 import { deviceShape } from "/shared/arkpedia/device-shapes.js";
-import { deviceCharge, protection } from "/shared/arkpedia/battle-visuals.js";
+import { deviceCharge, elementGauge, ELEMENT_COLOUR, protection } from "/shared/arkpedia/battle-visuals.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
 import { artilleryTiles } from '/shared/arkpedia/stage-device-geometry.js';
@@ -52,7 +52,7 @@ const models = createAssets({
 export function lastingZone(ev, time) {
   if (ev[0] !== "fx" || ev[1] !== "zone") return null;
   const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
-  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life,
+  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life, ...(d.effect ? { effect: d.effect } : {}),
     color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default } : null;
 }
 export class StageRenderer {
@@ -774,6 +774,13 @@ export class StageRenderer {
           for (let i = 0; i < Math.min(8, guard.hits); i++) view.hp.lineStyle(1, 0x10191d, .9).beginFill(0xffd97a)
             .drawRect(x + i * 7, y - (guard.amount > 0 ? 11 : 7), 5, 5).endFill().lineStyle(0);
         }
+        // Elemental injury: a coloured bar over the health, which empties again while its burst runs.
+        const element = u.mem?.regularHideHp ? null : elementGauge(u);
+        if (element) {
+          const guarded = protection(u), top = y - 5 - (guarded.amount > 0 ? 4 : 0) - (guarded.hits > 0 ? 7 : 0), colour = ELEMENT_COLOUR[element.element] ?? 0xffffff;
+          view.hp.beginFill(element.burst ? colour : 0x10191d, element.burst ? .45 : .9).drawRect(x - 1, top, w + 2, 4).endFill()
+            .beginFill(colour).drawRect(x, top + .5, Math.max(1, w * element.fraction), 3).endFill();
+        }
         const skill = u.side === "ally" || u.mem?.regularModelFacing ? skillHud(skillSourceFor(u)?.skill) : null;
         const ammo = u.side === 'enemy' ? u.mem?.enemyAmmo ?? u.mem?.hudPips : null;
         if (capture?.state === 'rebooting') {
@@ -916,7 +923,8 @@ export class StageRenderer {
         const angle = i / 36 * Math.PI * 2;
         return this.projection.project(z.x + Math.cos(angle) * z.r, z.y + Math.sin(angle) * z.r, h);
       });
-      this.fx.lineStyle(2, z.color, .7 * fade).beginFill(z.color, .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+      // Over the client's own effect of the area only its outline is drawn: that effect alone hardly shows how far it reaches.
+      this.fx.lineStyle(z.drawn ? 1 : 2, z.color, (z.drawn ? .45 : .7) * fade).beginFill(z.color, z.drawn ? 0 : .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
     }
     // Londinium artillery: the 21 tiles (range x-2, a 5x5 without its corners) the next shot hits, centred on the tile of
     // the operator its mark holds. The shot takes the target's tile when it fires, so the area follows the target.

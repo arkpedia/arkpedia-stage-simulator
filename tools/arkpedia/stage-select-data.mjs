@@ -14,8 +14,8 @@ const args = Object.fromEntries(process.argv.slice(2).flatMap((a, i, all) => a.s
 if (!args.images || !args.data) throw Error('--images and --data are required');
 const ROOT = new URL('../../', import.meta.url), OUT = new URL('data/arkpedia-episodes.json', ROOT);
 const json = file => JSON.parse(readFileSync(new URL(file, ROOT)));
-// An image revision the simulator already pins, so R2 holds it (data/arkpedia-asset-pins.json).
-const IMAGES = '72fee1df8b490b0e357d934560a6c31a5b433f43';
+// The image revision everything here is shown from; data/arkpedia-asset-pins.json lists it, so R2 gets it.
+const IMAGES = '05c383e169995cf6d6be0dc36b4218d2953794a9';
 const git = (repo, ...rest) => execFileSync('git', ['-C', repo, '-c', 'core.quotePath=false', ...rest], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const previous = (() => { try { return JSON.parse(readFileSync(OUT)); } catch { return null; } })();
 const dataCommit = args.check ? previous.source.commit : git(args.data, 'rev-parse', 'origin/main').trim();
@@ -55,10 +55,13 @@ for (const act of acts.values()) if (!images.has(act.mark)) throw Error(`No act 
 // Arkpedia's operator records name the branches as its branch icons do, CN-only ones included.
 const branchOf = new Map(dataFiles(git(args.data, 'ls-tree', '-r', '--name-only', dataCommit, ...[1, 2, 3, 4, 5, 6].map(n => `source/data/operators-${n}star/`))
   .trim().split('\n').filter(p => p.endsWith('.json'))).map(op => [op.name, op.branch]));
+// Branches of a newer CN client that Arkpedia's records do not name yet; a name in the records comes first.
+const NEW_BRANCHES = { dispatcher: 'Dispatcher', mechanizedrifleman: 'Mechanized Rifleman' };
 const votes = {}, branches = {}, roster = Object.values(json('data/arkpedia-operators.json').roster);
 for (const op of roster) { const name = branchOf.get(op.name); if (name) { const v = votes[op.subProfessionId] ??= {}; v[name] = (v[name] ?? 0) + 1; } }
 for (const op of roster) {
   const names = Object.entries(votes[op.subProfessionId] ?? {}).sort((a, b) => b[1] - a[1]);
+  if (!names.length && NEW_BRANCHES[op.subProfessionId]) names.push([NEW_BRANCHES[op.subProfessionId]]);
   if (!names.length) throw Error(`No branch name: ${op.subProfessionId}`);
   if (names.length > 1) console.warn(`${op.subProfessionId}: ${JSON.stringify(names)}`);
   const name = names[0][0];
