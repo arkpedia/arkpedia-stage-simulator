@@ -20,6 +20,8 @@
 // Declared local mappings:
 // - A new bubble goes to the ally in range without one with the lowest HP
 //   ratio; heals pick the injured allies in range with the lowest HP ratio.
+// - Her selectors keep `_ignoreHealFree` off, so an ally that cannot be healed
+//   (Ling's dragons, a Reaper) gets no bubble either.
 import evidence from '../../../data/arkpedia-native-operators/char_4202_haruka.json' with {type: 'json'};
 import review from '../../../data/arkpedia-haruka-runtime-review.json' with {type: 'json'};
 import {selectedCNSourceBuild} from './arkpedia-selected-cn-source.js';
@@ -29,6 +31,7 @@ export const HARUKA_ID = 'char_4202_haruka';
 export const HARUKA_SKILLS = Object.freeze(['skchr_haruka_1', 'skchr_haruka_2', 'skchr_haruka_3']);
 export const selectedHarukaBuild = build => selectedCNSourceBuild(evidence, HARUKA_ID, build);
 const ID = HARUKA_ID, live = u => !!u?.alive && u.deployed && !u.hidden;
+const healable = a => !(a.s.flags.healFree || a.s.flags.noHeal || a.profile?.noHeal);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function reviewed(b) {
   const approved = same(review.enabledOperators, [ID]) && review.verification.browser.status === 'passed';
@@ -72,7 +75,7 @@ class HarukaOwner {
     if (!t || !this.valid() || b.time + 1e-9 < this.nextBubble) return;
     this.nextBubble = b.time + u.s.interval;
     const count = t.max_target_shield + (this.n() === 2 ? u.skill.bb.max_target_shield_add : 0);
-    const pick = this.allies().filter(a => !this.bubbles.has(a)).sort((p, q) => p.hpRatio - q.hpRatio || p.deploySeq - q.deploySeq);
+    const pick = this.allies().filter(a => healable(a) && !this.bubbles.has(a)).sort((p, q) => p.hpRatio - q.hpRatio || p.deploySeq - q.deploySeq);
     for (const a of pick.slice(0, count)) this.give(a);
   }
   // Keep the Sanctuary value with S3's scale.
@@ -91,7 +94,7 @@ class HarukaOwner {
     this.bubbles.delete(a); b.removeBuff(a, `haruka:bubble:${u.id}`);
     if (t2 && live(a)) b.heal(u, a, u.s.atk * t2.heal_scale, {tags: ['haruka:t2']});
     if (this.n() === 1) {
-      const next = b.allyUnits.filter(x => live(x) && x !== a && !this.bubbles.has(x) && x.kind !== 'device'
+      const next = b.allyUnits.filter(x => live(x) && healable(x) && x !== a && !this.bubbles.has(x) && x.kind !== 'device'
         && Math.max(Math.abs(x.tileR - a.tileR), Math.abs(x.tileC - a.tileC)) === 1).sort((p, q) => p.hpRatio - q.hpRatio)[0];
       if (next) this.give(next);
     }

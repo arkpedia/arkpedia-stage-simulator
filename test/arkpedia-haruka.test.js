@@ -35,6 +35,11 @@ check('Talent 1/2: allies in range get a 30% Sanctuary bubble each attack interv
  g.hp=g.s.maxHp*.5;let healed=0;f.b.on('heal',c=>{if(c.target===g&&c.opts?.tags?.includes('haruka:t2'))healed=c.amount;});const e=enemy(f,{atk:300});
  until(f.b,()=>!g.findBuff(key),8);near(healed,f.u.s.atk*tal(f.u,'heal_scale').heal_scale,1e-6);assert.ok(!f.o.bubbles.has(g));void e;void t;
 });
+check('An ally that cannot be healed gets no bubble, neither from the talent nor passed on by S1',()=>{
+ const f=make({skill:1}),g=f.b.deployOperator(G,3,3,'RIGHT'),m=f.b.deployOperator(M,2,3,'RIGHT');f.b.addBuff(m,{key:'fixture:heal-free',flags:{healFree:true}});
+ f.u.hp=f.u.s.maxHp;m.hp=m.s.maxHp*.1;advance(f.b,f.u.s.interval*4);assert.ok(f.o.bubbles.has(g)&&f.o.bubbles.has(f.u));assert.ok(!f.o.bubbles.has(m),'not from the talent');
+ f.u.skill.setSpTotal(f.u.skill.spCost);assert.equal(f.b.activateOperator(ID),true);f.o.burst(g);assert.ok(!f.o.bubbles.has(m),'not passed on');
+});
 check('S1: ASPD, healing in place of attacks, and a burst passes a bubble to a neighbour without one',()=>{
  const f=make({skill:1}),g=f.b.deployOperator(G,3,3,'RIGHT'),m=f.b.deployOperator(M,2,3,'RIGHT');advance(f.b,.1);
  f.u.skill.setSpTotal(f.u.skill.spCost);assert.equal(f.b.activateOperator(ID),true);for(const a of[...f.o.bubbles.keys()])f.o.burst(a);f.o.give(g);f.o.give(f.u);for(const a of[...f.o.bubbles.keys()])if(a===m)f.o.burst(a);

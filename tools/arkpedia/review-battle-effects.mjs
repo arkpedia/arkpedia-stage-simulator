@@ -133,6 +133,14 @@ const SCENES = {
   'worn-uacomd': { stage: '16-7', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_10125_uacomd']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
   'worn-skills': { squad: [['char_4191_tippi', 2], ['char_4222_taraxa', 2], ['char_1023_ghost2', 3], ['char_4088_hodrer', 3]], set: `
     const all = ['char_4191_tippi', 'char_4222_taraxa', 'char_1023_ghost2', 'char_4088_hodrer'].map((id, i) => about(id, 3, 2 + i, 'RIGHT')); window.advance(3); foe('enemy_1045_hammer', 3, 7); for (const u of all) u.skill.sp = u.skill.spCost; window.advance(1); for (const u of all.slice(1)) if (!b.activateOperator(u.defId)) throw Error('No skill: ' + u.defId); return [['cast', 1], ['cast-later', 1.5]];` },
+  'ines-shots': { squad: [['char_4087_ines', 1], ['char_136_hsguma', 1]], set: `
+    const u = put('char_4087_ines', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', 3, 5);
+    let hit = 0; b.on('damaged', h => { if (h.source === u) hit++; }); until(() => hit); return [['hit', 0], ['hit-later', .12]];` },
+  'haruka-summons': { squad: [['char_4202_haruka', 3], ['char_2023_ling', 3], ['char_136_hsguma', 1]], set: `
+    const h = about('char_4202_haruka', 3, 3, 'RIGHT'); about('char_2023_ling', 3, 3, 'RIGHT'); about('char_136_hsguma', 2, 4, 'RIGHT');
+    b.addDp('arkpedia', 99); window.deploySummon(b, 'summon:char_2023_ling', 3, 5, 'RIGHT'); window.advance(1); cast(h); window.advance(8);
+    const has = u => u.buffs.some(x => x.key.startsWith('haruka:bubble')), of = kind => b.allyUnits.filter(u => u.alive && u.kind === kind);
+    if (!b.alliesInGrid(h).some(u => u.kind === 'token') || of('token').some(has) || !of('op').every(has)) throw Error('Bubbles on ' + b.allyUnits.filter(has).map(u => u.defId)); return [['bubbles', 0]];` },
   'haruka-sizes': { squad: [['char_4202_haruka', 3], ['char_017_huang', 1], ['char_1038_whitw2', 1], ['char_136_hsguma', 1]], set: `
     const all = ['char_017_huang', 'char_136_hsguma', 'char_1038_whitw2'].map((id, i) => about(id, 3, 3 + i, 'RIGHT')), h = about('char_4202_haruka', 4, 4, 'RIGHT'); window.advance(1.5); cast(h);
     foe('enemy_1508_faust', 3, 8); until(() => all.filter(u => u.buffs.some(x => x.key.startsWith('haruka:bubble'))).length > 1, 60); return [['same', .6], ['same-later', .8]];` },

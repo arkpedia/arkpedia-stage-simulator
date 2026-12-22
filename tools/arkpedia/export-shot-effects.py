@@ -28,7 +28,7 @@ from UnityPy.helpers.MeshHelper import MeshHandler
 TEXTURE_SIZE, JOBS = 256, 4
 EMPTY = (None, '', 'none')
 # Devices whose projectile is named in their skill's logic, not on the unit.
-NAMED = [['trap_007_ballis', 'projectile_ballis', False], ['trap_214_dqballis', 'projectile_ballis', False]]
+NAMED = [['trap_007_ballis', 'projectile_ballis', False, True], ['trap_214_dqballis', 'projectile_ballis', False, True]]
 # Lemuen's third skill has three projectiles: the crosshair, the lock and this one, the shell that falls.
 FIXED = {('char_4193_lemuen', 's3'): 'projectile_chr_lemuen_s3_attack'}
 # Effects that a talent or a skill's logic puts on the board, not named in the lists read here.
@@ -448,7 +448,7 @@ def unit_shots(path):
                 c = component(c).deref()
                 if c.type.name == 'MonoBehaviour':
                     t = c.read_typetree()
-                    if t.get('_projectileKey') not in EMPTY: found.append([unit[:-7], t['_projectileKey'], bool(re.search(r'skill|(^|/)s\d', f"{here.split('/', 2)[-1]}/{t.get('_animKey') or ''}", re.I))])
+                    if t.get('_projectileKey') not in EMPTY: found.append([unit[:-7], t['_projectileKey'], bool(re.search(r'skill|(^|/)s\d', f"{here.split('/', 2)[-1]}/{t.get('_animKey') or ''}", re.I)), bool(re.search(r'/(Attack|Combat|Heal)(/|$)', here)) and not re.search(r'/S\d', here)])
                 elif c.type.name == 'Transform':
                     stack += [(x.read().m_GameObject.read(), here) for x in c.read().m_Children]
     return found
@@ -664,18 +664,20 @@ def main():
             if t.get('_moveType') in (1, 4): entry['straight'] = 1
     # Many skills name their projectile only in their logic. Its own name says whose it is: projectile_chr_ash_s3.
     units_of = {re.sub(r'^char_\d+_', '', u): u for u in map(bare, units) if u.startswith('char_')}
-    listed_keys = {k for _, k, _ in shots}
+    listed_keys = {k for _, k, *_ in shots}; usual = {(u, k) for u, k, _, main in shots if main}
     for key in sorted(projectiles):
         found = re.fullmatch(r'projectile_(?:chr_|char_)?([a-z0-9]+)_s\d(?:_.+)?', key)
-        if found and key not in listed_keys and not key.endswith(('_logic', '_graphic')) and found[1] in units_of: shots.append([units_of[found[1]], key, True])
-    used = {k: projectiles[k] for _, k, _ in shots if k in projectiles and (projectiles[k]['fly'] or projectiles[k]['hit'])}
+        if found and key not in listed_keys and not key.endswith(('_logic', '_graphic')) and found[1] in units_of: shots.append([units_of[found[1]], key, True, False])
+    used = {k: projectiles[k] for _, k, *_ in shots if k in projectiles and (projectiles[k]['fly'] or projectiles[k]['hit'])}
     table = {}
-    for unit, key, skill in shots:
+    for unit, key, skill, _ in shots:
         if key not in used: continue
         entry = table.setdefault(unit, {}); number = re.search(r'_s(?:kill_?)?(\d)(?:_|$)', key)
         slot = f's{number[1]}' if number else 'skill' if skill and unit.startswith('enemy') else 'attack'
-        # The plainest key names the usual shot: `_s2` before `_s2_2`, `projectile_x` before `projectile_x_2`.
-        if slot not in entry or (key not in listed_keys, len(key), key) < (entry[slot] not in listed_keys, len(entry[slot]), entry[slot]): entry[slot] = key
+        # An attack is what the unit's attack fires, not what a talent does (Ines' sentry). Then the plainest key names the
+        # usual shot: `_s2` before `_s2_2`, `projectile_x` before `projectile_x_2`.
+        rank = lambda k: (slot == 'attack' and (unit, k) not in usual, k not in listed_keys, len(k), k)
+        if slot not in entry or rank(key) < rank(entry[slot]): entry[slot] = key
     for (unit, slot), key in ({} if own else FIXED).items(): table[unit][slot] = key
     wanted = {e for k in {key for entry in table.values() for key in entry.values()} for e in [used[k]['fly'], *used[k]['hit'], *used[k]['mark']] if e}
     acts = {}
