@@ -153,6 +153,7 @@ export const REGULAR_AUTOMATIC_TOKENS = Object.freeze({
   char_2015_dusk: Object.freeze(['token_10015_dusk_drgn']),
   char_113_cqbw: Object.freeze(['token_10008_cqbw_box']),
   char_1014_nearl2: Object.freeze(['token_10019_nearl2_sword']),
+  char_4152_morphs: Object.freeze(['token_10073_morphs_ghost']),
 });
 
 export function regularTokenIdsFor(ownerIds) {

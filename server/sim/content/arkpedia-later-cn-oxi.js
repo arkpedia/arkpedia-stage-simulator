@@ -16,7 +16,7 @@ function sendFire(b, u, bb, row, wave) {
   while (b.grid.inRect(r - fr, c - fc)) { r -= fr; c -= fc; }
   let er = r, ec = c; while (b.grid.inRect(er + fr, ec + fc)) { er += fr; ec += fc; }
   b.addProjectile({ from: { x: c, y: r }, source: u, to: { x: ec + fc, y: er + fr }, speed: bb.wave_speed, maxAge: 25, visual: 'orb',
-    data: { arkpediaTrackedVisual: true, skillShot: true },
+    data: { arkpediaTrackedVisual: true, art: 'oxi:wave' },
     onMove: ({ projectile: p, x, y }) => {
       if (!b.foesInRadius(x, y, bb.projectile_range).some(e => live(e) && e.side === 'enemy')) return;
       p.removed = true;

@@ -18,7 +18,7 @@ export const toska = {
     kit.trait = { ...shot, windup: (_b, a) => draw(a) + model(a).hits[loop(a)][0] / rate(a),
       launchAttack: (_b, a, p, target, info) => {
         const marked = t2 && a.findBuff(NEXT);
-        const q = marked ? { ...p, splashRadius: t2['attack@projectile_range'], splashHitsFly: true, onEachHit: (_c, _a, e) => mark(b, a, e, t2) } : p;
+        const q = marked ? { ...p, art: 'tocka:snow', splashRadius: t2['attack@projectile_range'], splashHitsFly: true, onEachHit: (_c, _a, e) => mark(b, a, e, t2) } : p;
         // Every arrow of one attack carries the mark; the attack uses it up.
         b.after(0, () => b.removeBuff(a, NEXT), { owner: a });
         shot.launchAttack(b, a, q, target, info);
@@ -36,7 +36,7 @@ export const toska = {
         const list = mem.tocka.candidates().slice(0, bb.max_target); if (!list.length) u.skill.addCharge(1);
         for (const a of list) {
           const put = () => { if (live(a) && !a.findBuff(HELD[`s${n}`])) mem.tocka.give(a, `s${n}`); };
-          if (a === u) put(); else b.addProjectile({ from: u, source: u, target: a, speed: 10, visual: 'orb', data: { arkpediaTrackedVisual: true, skillShot: true }, onHit: ({ target }) => { if (target) put(); } });
+          if (a === u) put(); else b.addProjectile({ from: u, source: u, target: a, speed: 10, visual: 'orb', data: { arkpediaTrackedVisual: true, art: `tocka:s${n}` }, onHit: ({ target }) => { if (target) put(); } });
         }
       }, () => u.skill.addCharge(1)); } };
   },
@@ -67,7 +67,7 @@ export const toska = {
     };
     const pass = from => {
       const to = heir(from); if (!to) return;
-      b.addProjectile({ from, source: u, target: to, speed: 6, visual: 'orb', data: { arkpediaTrackedVisual: true, passOn: true },
+      b.addProjectile({ from, source: u, target: to, speed: 6, visual: 'orb', data: { arkpediaTrackedVisual: true, art: 'tocka:pass' },
         onHit: ({ target }) => { if (target && live(to) && live(u) && !to.findBuff(key)) give(to, 's3'); } });
     };
     const flare = a => { b.removeBuff(a, key); bloom(a); if (a !== u && live(u)) bloom(u); fired(); pass(a); };

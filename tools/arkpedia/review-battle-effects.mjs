@@ -18,7 +18,7 @@ await mkdir(out, { recursive: true });
 // `set` runs in the page with the battle `b` and returns the seconds after it to photograph. `when` waits for a moment.
 const HOLD = `const hold = (u, flags) => b.addBuff(u, { key: 'review:hold', flags });
   const put = (id, r, c, d) => { b.addDp('arkpedia', 99); const u = b.deployOperator(id, r, c, d); if (!u) throw Error('Cannot place ' + id + ': ' + b.placementError(id, r, c)); return u; };
-  const about = (id, r, c, d) => { const all = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 14; x++) all.push([y, x]);
+  const about = (id, r, c, d) => { b.addDp('arkpedia', 99); const all = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 14; x++) all.push([y, x]);
     const at = all.sort((m, n) => Math.hypot(m[0] - r, m[1] - c) - Math.hypot(n[0] - r, n[1] - c)).find(([y, x]) => !b.placementError(id, y, x)); return put(id, ...at, d); };
   const foe = (id, r, c, flags = { noMove: true }) => { const e = b.spawnEnemy(id, { pos: [r, c], countInTotal: false }); hold(e, flags); return e; };
   const run = s => { for (let t = 0; t < s; t += b.dt) b.step(); };
@@ -40,6 +40,42 @@ const SCENES = {
   caleido: { squad: [['char_4169_caledo', 2], ['char_4245_alga', 2], ['char_4241_renatu', 2]], set: `
     const u = put('char_4169_caledo', 3, 3, 'RIGHT'), o = about('char_4245_alga', 4, 4, 'RIGHT'), r = about('char_4241_renatu', 4, 3, 'RIGHT'); foe('enemy_1045_hammer', 3, 3.8, { noMove: true }); foe('enemy_1045_hammer', 3, 4, { noMove: true });
     window.advance(1); cast(u); cast(o); cast(r); return [['fight', 3], ['fight-later', 4]];` },
+  'talulah-1': { squad: [['char_4247_oxi', 1]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'), n = u.tileC; foe('enemy_1045_hammer', u.tileR, n + 1); foe('enemy_1045_hammer', u.tileR, n + 1.2); window.advance(5.5); u.skill.setSpTotal(u.skill.spCost);
+    until(() => b.enemies.some(e => e.buffs.some(x => (x.status ?? x.key) === 'fear')), 8); return [['blow', .05], ['blow-later', .3]];` },
+  'talulah-2': { squad: [['char_4247_oxi', 2]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', u.tileR, u.tileC + 1); u.skill.setSpTotal(u.skill.spCost * 5); window.advance(1);
+    b.dealDamage(e, u, { amount: 900, type: 'phys', isAttack: true, applyWay: 'melee' }); return [['guard', .15], ['answer', .3], ['answer-later', .3]];` },
+  'talulah-3': { squad: [['char_4247_oxi', 3]], set: `
+    const u = about('char_4247_oxi', 3, 3, 'RIGHT'); const e = foe('enemy_1045_hammer', u.tileR, u.tileC + 5); foe('enemy_1045_hammer', u.tileR + 1, u.tileC + 5); b.dealDamage(u, e, { amount: 1000, type: 'element', element: 'burn' }); cast(u);
+    until(() => b.projectiles.list.some(p => p.source === u)); return [['wave', .5], ['wave-later', 1], ['burst', .8], ['late', 19]];` },
+  'clementia-2': { squad: [['char_4231_clemnt', 2]], set: `
+    const u = put('char_4231_clemnt', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', 3, 4); foe('enemy_1045_hammer', 3, 5.2); window.advance(.5); cast(u);
+    until(() => b.projectiles.list.some(p => p.source === u)); return [['pod', .6], ['pod-later', .6], ['pool', .8], ['fight', 1.5]];` },
+  'clementia-3': { squad: [['char_4231_clemnt', 3]], set: `
+    const u = put('char_4231_clemnt', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', 3, 7); foe('enemy_1045_hammer', 3, 4.2); window.advance(.5); cast(u);
+    b.dealDamage(u, e, { amount: 1000, type: 'element', element: 'erosion' }); return [['sea', .6], ['sea-later', .8], ['sea-last', 1.2]];` },
+  territoria: { squad: [['char_4246_dminon', 1]], set: `
+    const u = put('char_4246_dminon', 3, 3, 'RIGHT'); window.u = u; foe('enemy_1045_hammer', 3, 4); foe('enemy_1045_hammer', 3, 5); window.advance(1.2); cast(u); return [['kingdom', .8], ['kingdom-later', 1]];`, after: `
+    b.retreat(window.u); return [['collapse', .15], ['collapse-later', .3]];` },
+  'territoria-3': { squad: [['char_4246_dminon', 3], ['char_136_hsguma', 1]], set: `
+    const u = put('char_4246_dminon', 3, 3, 'RIGHT'), g = about('char_136_hsguma', 3, 4, 'RIGHT'); foe('enemy_1045_hammer', 3, 5); const far = foe('enemy_1045_hammer', 3, 8); window.advance(1); cast(u); window.advance(.3);
+    b.dealDamage(far, g, { amount: 100, type: 'phys', isAttack: true, applyWay: 'ranged' }); return [['spread', .1], ['spread-later', 1]];` },
+  'toska-1': { squad: [['char_4244_tocka', 1], ['char_136_hsguma', 1]], set: `
+    const g = about('char_136_hsguma', 3, 4, 'RIGHT'), u = about('char_4244_tocka', 3, 3, 'RIGHT'); window.g = g; window.e = foe('enemy_1045_hammer', 3, 5.4); u.skill.setSpTotal(u.skill.spCost); until(() => g.buffs.some(x => x.key === 'tocka:guard'), 8); return [['held', .2], ['snow', .7]];`, after: `
+    if (g.buffs.some(x => x.key === 'tocka:guard')) b.dealDamage(e, g, { amount: 100, type: 'phys', isAttack: true, applyWay: 'melee' }); return [['shield', .15], ['shield-later', .5]];` },
+  'toska-3': { squad: [['char_4244_tocka', 3], ['char_136_hsguma', 1], ['char_103_angel', 3]], set: `
+    const g = about('char_136_hsguma', 3, 4, 'RIGHT'), u = about('char_4244_tocka', 3, 3, 'RIGHT'), a = about('char_103_angel', 4, 4, 'RIGHT'); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 5.3); window.advance(1); cast(u); return [['spring', 1.2]];`, after: `
+    const a = b.allyUnits.find(x => x.defId === 'char_103_angel'); until(() => { if (!a.skill.active) { a.skill.setSpTotal(a.skill.spCost); b.activateOperator(a.defId); } return a.skill.active; }); return [['bloom', .15], ['bloom-later', 1]];` },
+  'morpheus-1': { squad: [['char_4152_morphs', 1]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', u.tileR, u.tileC + 2); foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); u.mem.morphs.rise(null); u.mem.morphs.rise(null); return [['rise', .15], ['kaltons', 1.5]];`, after: `
+    const u = b.allyUnits.find(x => x.defId === 'char_4152_morphs'); u.skill.setSpTotal(u.skill.spCost); b.activateOperator(u.defId); return [['stars', .5], ['stars-later', .4]];` },
+  'morpheus-2': { squad: [['char_4152_morphs', 2]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'), e = foe('enemy_1045_hammer', u.tileR, u.tileC + 2); window.e = e; foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); window.advance(.5); cast(u); b.applyStatus(e, 'sleep', { source: u, duration: 4 }); return [['nightmare', .5], ['nightmare-later', .6]];`, after: `
+    b.dealDamage(b.allyUnits.find(x => x.defId === 'char_4152_morphs'), e, { amount: e.s.maxHp * .5, type: 'true' }); return [['wake', .12], ['wake-later', .2]];` },
+  'morpheus-3': { squad: [['char_4152_morphs', 3]], set: `
+    const u = about('char_4152_morphs', 3, 3, 'RIGHT'); foe('enemy_1045_hammer', u.tileR, u.tileC + 2); foe('enemy_1045_hammer', u.tileR, u.tileC + 1.4); window.advance(.5); cast(u); return [['four', .4], ['four-later', 1.2]];`, after: `
+    const k = b.allyUnits.find(x => x.defId === 'token_10073_morphs_ghost'); b.kill(k, null); return [['bump', .3], ['bump-later', .4]];` },
   faust: { squad: [['char_136_hsguma', 1], ['char_147_shining', 3]], set: `
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'); hold(tank, { invulnerable: false });
     const f = foe('enemy_1508_faust', 3, 7); window.f = f;

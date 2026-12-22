@@ -6,7 +6,7 @@ import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
 import { actOf, chosenSkill, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
-import { AREAS, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
+import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -79,10 +79,10 @@ export class ClientActs {
     view.skillAt = battle.time;
     const act = this.own(view.unit);
     const played = (act?.start ?? []).map(entry => this.play(this.named(entry, view.unit), view)).some(Boolean);
-    return played || !!act?.buff?.some(name => this.art.spec(name));
+    return played || !!act?.buff?.some(name => this.art.spec(this.named(name, view.unit)));
   }
-  deploy(view) { return this.play(COMMON.deploy, view); }
-  die(view) { return this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
+  deploy(view) { return this.play(ARRIVES[view.unit.defId] ?? COMMON.deploy, view) || this.play(COMMON.deploy, view); }
+  die(view) { return view.unit.defId?.startsWith('token_') && this.play(ARRIVES[view.unit.defId], view) || this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
   heal(battle, view) {
     const key = `${view.id}:heal`, before = this.last.get(key) ?? -9;
     if (battle.time - before < HEAL_GAP) return true;
@@ -112,6 +112,11 @@ export class ClientActs {
   }
   /** What lies on the ground for a time. */
   area(zone) { return !!zone.effect && this.keep(`zone:${zone.effect}:${zone.x}:${zone.y}:${zone.start}`, AREAS[zone.effect], () => this.spot(zone.x, zone.y)); }
+  /** What lies on every tile of an area that follows its operator. */
+  tiles({ id, mem: { tileEffects: { name, keys } } }) {
+    const { rows, cols } = this.effects.stage.data.stage.geometry;
+    for (const key of keys) { const r = Math.floor(key / 21), c = key % 21; if (r >= 0 && r < rows && c >= 0 && c < cols) this.keep(`tile:${id}:${key}`, TILES[name], () => this.spot(c, r)); }
+  }
   condition(unit, status) { return conditionEffect(unit, status, CONDITIONS[status]); }
   /** A bubble of Haruka's that bursts. */
   burst(unit, owner) {
@@ -127,9 +132,13 @@ export class ClientActs {
     });
     for (const unit of battle.units) {
       const view = this.effects.views.get(unit.id), { skill } = unit;
-      if (unit.alive && view) for (const name of carriedEffects(unit)) this.keepOn(name, name, view);
+      if (unit.alive && view) for (const name of carriedEffects(unit)) {
+        if (BEGINS[name] && !this.lasting.has(`${view.id}:${name}`)) this.play(BEGINS[name], view);
+        this.keepOn(name, name, view);
+      }
+      if (unit.alive && unit.mem?.tileEffects) this.tiles(unit);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
-      for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, name, view);
+      for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, this.named(name, unit), view);
     }
   }
   /** Every frame, last: what nothing asked for fades out. */

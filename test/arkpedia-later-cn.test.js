@@ -6,8 +6,9 @@ import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import release from '../data/arkpedia-cn-release-26-12-16.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild, recordFor } from '../shared/arkpedia/loadout.js';
-import { LATER_CN_OPERATORS } from '../shared/arkpedia/later-cn-operators.js';
+import { LATER_CN_OPERATORS, LATER_CN_TOKENS } from '../shared/arkpedia/later-cn-operators.js';
 import { deployRegularSummon } from '../server/sim/content/arkpedia-summon-deck.js';
+import { regularTokenIdsFor } from '../shared/arkpedia/summons.js';
 import { near, advance } from './helpers/mon3tr-fixture.js';
 import { GUARD, MELEE, cast, enemy, make, plain, until } from './helpers/later-cn-fixture.js';
 
@@ -113,6 +114,9 @@ for (const id of IDS) test(`${data.operators[id].name} helps clear 0-1 with ever
     }
     assert.deepEqual(b.errors, []); assert.equal(b.result().reason, 'cleared'); assert.ok(u.stats.dmg > 0 && u.skill.activations > 0);
   }
+});
+test('a battle loads the record of every summon these operators bring', () => {
+  for (const [token, owner] of Object.entries(LATER_CN_TOKENS)) assert.ok(regularTokenIdsFor([owner]).includes(token), token);
 });
 test('elemental injury has a bar: the fullest gauge, or the burst that is running down', async () => {
   const { elementGauge, ELEMENT_COLOUR } = await import('../shared/arkpedia/battle-visuals.js');

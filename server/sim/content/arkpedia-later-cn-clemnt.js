@@ -43,7 +43,7 @@ function sendPod(b, u, bb, done) {
   };
   if (!tiles) { stop(); return; }
   take();
-  b.addProjectile({ from: { ...at }, source: u, to: { x: at.x + fc * tiles, y: at.y + fr * tiles }, speed: POD.speed, maxAge: 10, visual: 'orb', data: { arkpediaTrackedVisual: true, skillShot: true },
+  b.addProjectile({ from: { ...at }, source: u, to: { x: at.x + fc * tiles, y: at.y + fr * tiles }, speed: POD.speed, maxAge: 10, visual: 'orb', data: { arkpediaTrackedVisual: true, art: fc ? 'clemnt:pod' : 'clemnt:pod-upright' },
     onMove: ({ x, y }) => {
       const dx = x - at.x, dy = y - at.y; at.x = x; at.y = y;
       for (const e of [...held.keys()]) {

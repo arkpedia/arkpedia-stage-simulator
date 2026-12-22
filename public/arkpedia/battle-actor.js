@@ -1,8 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { SpineActor } from "../js/render/spine.js";
 
+const GHOST = .88, seen = new WeakSet();
+/**
+ * Morpheus' Kalton moves in every clip while each of its parts is keyed fully transparent, and nothing in its prefab says
+ * how the client shows it. A body that all its clips would hide is shown a little translucent instead.
+ */
+export function revealHidden(data) {
+  if (!data?.animations || !data.slots?.length || seen.has(data)) return; seen.add(data);
+  const colors = data.animations.filter(a => a.name !== 'Default').map(({ timelines }) =>
+    timelines.filter(t => t.slotIndex !== undefined && t.frames?.length === 5 && !t.attachmentNames && !t.frameVertices));
+  if (!colors.length || !colors.every(clip => new Set(clip.map(t => t.slotIndex)).size === data.slots.length && clip.every(t => t.frames[4] === 0))) return;
+  for (const t of colors.flat()) t.frames[4] = GHOST;
+}
+
 export class BattleActor extends SpineActor {
   constructor(skeleton, entry, skillIndex = null, { attackDrivenSkill = false } = {}) {
+    revealHidden(skeleton);
     super(skeleton, entry);
     // Each actor selects its build's skill without changing the shared model.
     if (skillIndex !== null) this.roles = { ...this.roles,

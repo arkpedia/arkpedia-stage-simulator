@@ -56,7 +56,7 @@ export const skillActOf = (table, skillId) => table.skills?.[skillId?.replace(/\
 /** Every effect a unit may play with a skill, by name. */
 export function actEffects(table, unitId, skill, skillId) {
   const acts = [actOf(table, unitId, null), actOf(table, unitId, skill), skillActOf(table, skillId)];
-  return [...new Set(acts.flatMap(act => Object.values(act ?? {})).flat().flatMap(entry => entry.n ?? entry))];
+  return [...new Set(acts.flatMap(act => Object.values(act ?? {})).flat().flatMap(entry => entry.n ?? entry).filter(Boolean))];
 }
 /** The skill a unit is set up with (`s1` to `s3`), or null. */
 export const chosenSkill = unit => skillSlot(unit?.skill?.def?.id);

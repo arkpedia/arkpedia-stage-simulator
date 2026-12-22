@@ -36,6 +36,8 @@ EXTRA = ['buff_ fragile_01', *(f'buff_{n}' for n in 'stun frozen frozen_to_enemy
          *(f'haruka_{n}' for n in 'talent_01_buff talent_01_buff_hit talent_02_hit skill_02_hit skill_02_hit_range skill_03_hit skill_03_hit_buff skill_03_range'.split()),
          *(f'ines_{n}' for n in 'range_01 range_02 label_01 label_start_01 skill_01_debuff_01 skill_03_buff_01 skill_03_getlabel_range_01 imprison_01'.split()),
          *(f'lemuen_{n}' for n in 'skill_02_crosshair_01 skill_02_crosshair_02 skill_03_crosshair_01 skill_03_crosshair_02 skill_03_crosshair_range talent_buff_01'.split()), 'faust_t_invincible']
+# The same, for conditions that only the operators of another client bring along.
+EXTRA_OWN = ['common_nightmare_debuff']
 # A few prefabs hold values that are not numbers; the client treats those as nothing.
 r3 = lambda v: round(float(v), 3) if math.isfinite(v) else 0
 component = lambda pair: getattr(pair, 'component', pair)
@@ -608,7 +610,7 @@ def main():
         for slot in slots: add(unit, slot, {'near' + k.capitalize() if near else k: v for k, v in found.items()})
     for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
     names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
-    wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set([] if own else EXTRA)
+    wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA_OWN if own else EXTRA)
     if args.only: wanted &= set(args.only.split(','))
     files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = {} if own else dependencies(args.index)
     if own:

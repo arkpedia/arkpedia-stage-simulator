@@ -87,7 +87,7 @@ export const morpheus = {
       if (b.rng() < (by === u ? t1.spawn_prob_morphs : t1.spawn_prob)) rise(key);
       if (slot(u) === 3 && b.rng() < bb['talent@skill_spawn_prob']) rise(null);
       const near = t2 ? b.foesInRadius(t.x, t.y, t2.range_radius).filter(e => live(e) && e.side === 'enemy') : [];
-      if (near.length) b.addProjectile({ from: { x: t.x, y: t.y }, source: u, target: b.rng.pick(near), speed: 3, visual: 'orb', data: { arkpediaTrackedVisual: true, bump: true },
+      if (near.length) b.addProjectile({ from: { x: t.x, y: t.y }, source: u, target: b.rng.pick(near), speed: 3, visual: 'orb', data: { arkpediaTrackedVisual: true, art: 'morphs:bump' },
         onHit: ({ target: e }) => { if (live(e)) b.addBuff(e, { key: BUMP, source: u, duration: t2.damage_duration + 1e-6, refresh: 'extend', interval: t2.interval,
           onTick: () => { if (live(e)) b.dealDamage(u, e, { amount: u.s.atk * t2.damage_scale, type: 'arts', ignoreSleep: true, canDodge: false, applyWay: 'none', tags: ['dot', 'morphs:bump'] }); } }); } });
     }

@@ -26,7 +26,7 @@ export function attack(b, { clip, speed = 0, dmgType = 'phys', fly = true, visua
   };
 }
 export function shoot(b, u, p, target, info, speed, visual) {
-  b.addProjectile({ from: u, source: u, target, speed, visual, data: { arkpediaTrackedVisual: true },
+  b.addProjectile({ from: u, source: u, target, speed, visual, data: { arkpediaTrackedVisual: true, ...(p.art ? { art: p.art } : {}) },
     onHit: ({ target: e }) => { if (e && canTargetEnemy(u, e, p)) resolveHit(b, u, p, e, info, e.x, e.y); } });
 }
 /** A skill that runs for a time: its begin, idle and end clips, and no attack while the begin clip plays. */

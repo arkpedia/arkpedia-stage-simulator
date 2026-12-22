@@ -11,12 +11,15 @@ import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
 import { ClientActs, PROTECTIONS } from './client-acts.js';
-import { healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
+import { AREAS, BESIDE, SHOTS, healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
 const LOCK = 0xff4a3d;
 /** Reported areas the renderer already draws at their exact size. */
+const GROUND = 0xd8455a;
+/** The tiles of a set that the board has. */
+const onBoard = (keys, { rows, cols }) => [...keys].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < rows && c >= 0 && c < cols; });
 const DRAWN = new Set(['zone']);
 
 let bubbleTexture = null;
@@ -192,7 +195,7 @@ export class BattleEffects {
   }
   /** The client's own effect of a shot's flight, set off at its muzzle; null until it is here. */
   takeOff(shot, view) {
-    const names = this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
+    const names = SHOTS[shot.data?.art] ?? this.art.shot(shot.source?.defId, strikingSkill(shot.source, view.style.strong));
     view.hit = names?.hit ?? [];
     // The client says which shots fly straight; the engine draws some of those in an arc.
     if (names?.straight) view.style = { ...view.style, lob: false };
@@ -279,7 +282,7 @@ export class BattleEffects {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
       const own = hitEffect(hit.tags);
-      if (own && this.acts.play(own, v, null, source)) continue;
+      if (own && this.acts.play(own, v, null, source) && !hit.tags.some(tag => BESIDE.has(tag))) continue;
       if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
         const key = `${source.id}:${v.id}`;
         if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
@@ -287,7 +290,7 @@ export class BattleEffects {
       const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
       if (close) fx._slashAt = source.id;
       fx.damage(v, hit.amount, hit.type, close ? source : null);
-      if (needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
+      if (!hit.tags?.some(tag => AREAS[tag]) && needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
         melee.set(`${source.id}:${v.id}`, true);
         const strong = skillStrike(source.unit), color = shotStyle({ source: source.unit, target: v.unit, visual: 'arrow' }).color;
         fx._beam(source, v, color, strong ? .28 : .16, strong ? .25 : 0);
@@ -300,6 +303,7 @@ export class BattleEffects {
     const g = this.marks, o = this.over, cam = this.stage.projection, field = this.stage.data.stage.geometry;
     g.clear(); o.clear();
     for (const zone of this.stage.zones ?? []) if (battle.time < zone.end) zone.drawn = this.acts.area(zone);
+    for (const { alive, mem } of battle.units) if (alive && mem?.tileEffects) this.drawGround(g, onBoard(mem.tileEffects.keys, field), field);
     const ring = (x, y, r, color, alpha, fill = 0, width = 2) => {
       const h = this.stage.heightAt(Math.round(y), Math.round(x)) + .02, points = [];
       for (let i = 0; i < 40; i++) { const p = cam.project(x + Math.cos(i / 20 * Math.PI) * r, y + Math.sin(i / 20 * Math.PI) * r, h, {}); points.push(p.x, p.y); }
@@ -362,7 +366,7 @@ export class BattleEffects {
   }
   /** The tiles an effect covers, with arrows that run the way it faces unless the client's own effect does (`plain`). */
   drawField(g, mark, field, time, plain) {
-    const cam = this.stage.projection, tiles = [...mark.tiles].filter(key => { const r = Math.floor(key / 21), c = key % 21; return r >= 0 && r < field.rows && c >= 0 && c < field.cols; });
+    const cam = this.stage.projection, tiles = onBoard(mark.tiles, field);
     const [dr, dc] = dirVec(mark.dir);
     for (const key of tiles) {
       const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
@@ -375,7 +379,20 @@ export class BattleEffects {
         g.lineStyle(3.5, 0xd9c8ff, .45 + .5 * Math.max(0, Math.sin(time * 4 - (along + shift) * 2.2))).moveTo(left.x, left.y).lineTo(tip.x, tip.y).lineTo(right.x, right.y).lineStyle(0);
       }
     }
-    g.lineStyle(2.5, 0xb79bff, .95);
+    this.drawEdge(g, tiles, field, 0xb79bff);
+  }
+  /** The ground an operator holds: a tint and a line around it, beside the client's effect on each tile. */
+  drawGround(g, tiles, field) {
+    const cam = this.stage.projection; g.beginFill(GROUND, .16);
+    for (const key of tiles) {
+      const r = Math.floor(key / 21), c = key % 21, h = this.stage.heightAt(r, c) + .022;
+      g.drawPolygon([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].flatMap(([x, y]) => { const p = cam.project(c + x, r + y, h, {}); return [p.x, p.y]; }));
+    }
+    g.endFill(); this.drawEdge(g, tiles, field, GROUND);
+  }
+  /** A line around tiles, wherever they end. */
+  drawEdge(g, tiles, field, color) {
+    const cam = this.stage.projection; g.lineStyle(2.5, color, .95);
     for (const edge of regionEdges(tiles, field.rows, field.cols)) {
       const h = this.stage.heightAt(edge.row, edge.col) + .024, a = cam.project(...edge.a, h, {}), b = cam.project(...edge.b, h, {});
       g.moveTo(a.x, a.y).lineTo(b.x, b.y);
