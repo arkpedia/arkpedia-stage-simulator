@@ -4,19 +4,18 @@
   "private": true,
   "description": "Data-driven Arknights stage simulator for Arkpedia",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://github.com/sganggs/Stronghold-Protocol#readme",
+  "homepage": "https://github.com/arkpedia/arkpedia-stage-simulator#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/arkpedia/arkpedia-stage-simulator.git"
   },
   "bugs": {
-    "url": "https://github.com/sganggs/Stronghold-Protocol/issues"
+    "url": "https://github.com/arkpedia/arkpedia-stage-simulator/issues"
   },
   "keywords": [
     "arknights",
-    "auto-chess",
     "tower-defense",
-    "co-op",
+    "stage-simulator",
     "browser-game",
     "fan-game"
   ],
@@ -48,6 +47,7 @@
     "refresh:arkpedia-enemies": "node tools/arkpedia/canonical-enemy-records.mjs",
     "content": "node tools/arkpedia/content.mjs",
     "build:static": "node tools/arkpedia/build-static.mjs",
+    "build:story-alpha": "node tools/arkpedia/build-static.mjs --release story-alpha",
     "content:enemy-native-runtime": "node tools/arkpedia/enemy-native-runtime.mjs",
     "content:inventory": "node tools/arkpedia/content-inventory.mjs",
     "content:library": "node tools/arkpedia/stage-library.mjs",

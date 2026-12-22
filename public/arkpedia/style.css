@@ -520,6 +520,7 @@ footer {
   .battle-header { top: max(7px,env(safe-area-inset-top)); left: max(8px,env(safe-area-inset-left)); right: max(8px,env(safe-area-inset-right)); }
   #settings { width: 44px; height: 44px; font-size: 31px; }
   .battle-controls button { width: 54px; height: 44px; min-height: 44px; font-size: 26px; }
+  .battle-controls #damage { width: 60px; font-size: 15px; }
   .battle-status-plate { top: 7px; }
   .blood-debt { top: 64px; width: min(280px, 70vw); font-size: 11px; }
   /* The artillery bar: one line of text over a thin bar, so it hides as little of the field as it can. */
@@ -606,6 +607,9 @@ footer {
 .topline { justify-content: start; gap: 14px; margin-bottom: 26px; padding-bottom: 16px; border-color: var(--hairline); }
 .wordmark { color: var(--ink); font: 700 23px/1 Rajdhani, system-ui, sans-serif; letter-spacing: .10em; }
 .app-name { color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; font-size: 13px; }
+.release-label { padding: 3px 8px; border-radius: 3px; background: var(--active-surface); color: var(--ink); font-size: 12px; font-weight: 600; }
+.release-notice { margin: -12px 0 22px; color: var(--muted); font-size: 13px; }
+.release-notice a { color: var(--accent); white-space: nowrap; }
 .mission-layout { display: grid; grid-template-columns: minmax(205px, .34fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 52px); }
 .mission-directory { min-width: 0; align-self: start; display: grid; gap: 8px; }
 .directory-heading, .squad-heading, .brief-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -694,6 +698,7 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 @media (max-width: 720px) {
   .frame { padding: 14px 16px; }
   .topline { padding-bottom: 12px; margin-bottom: 14px; }
+  .release-notice { margin: 0 0 18px; }
   .mission-layout { display: flex; flex-direction: column; gap: 18px; }
   .mission-directory { align-self: stretch; grid-template-columns: minmax(100px,.8fr) minmax(0,1.2fr); }
   .directory-heading, .mission-list, #more-missions { grid-column: 1/-1; }

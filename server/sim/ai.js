@@ -492,7 +492,7 @@ export function compileRoute(route, rect = null, clock = null) {
   const cr = (r) => (rect ? Math.max(rect.r0, Math.min(rect.r1, r)) : r);
   const cc = (c) => (rect ? Math.max(rect.c0, Math.min(rect.c1, c)) : c);
   for (const cp of route.checkpoints || []) {
-    if (cp.type === 'MOVE') legs.push({ t: 'move', r: cr(cp.pos[0]), c: cc(cp.pos[1]) });
+    if (cp.type === 'MOVE') legs.push({ t: 'move', r: cr(cp.pos[0]), c: cc(cp.pos[1]), ...(cp.via ? { via: true } : {}) });
     else if (cp.type === 'WAIT_UNTIL') {
       const origin = ['battle', 'absolute'].includes(cp.clock) ? 0 : ['wave', 'fragment'].includes(cp.clock) ? clock?.[cp.clock] : undefined;
       if (!Number.isFinite(origin) || !Number.isFinite(cp.time) || cp.time < 0) throw Error('Missing or invalid route clock snapshot');
@@ -563,6 +563,22 @@ function planLeg(b, e, leg) {
   const suf = new Float64Array(pts.length);
   for (let i = pts.length - 2; i >= 0; i--) suf[i] = suf[i + 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
   R.suffix = suf;
+}
+
+/**
+ * Regular stages walk a reviewed tile-by-tile path; its `via` legs are not checkpoints of the level. When an obstacle
+ * the player placed stands on the via tiles ahead, the enemy heads for the next real checkpoint instead, and the flow
+ * field finds the way (around the obstacle, or through it when there is no other). Without such an obstacle this
+ * changes nothing. Obstacles the stage places itself are part of the reviewed path and do not count.
+ */
+function passPlayerObstacle(b, e, R) {
+  if (!b.playerObstacles?.size || e.motion === 'FLY') return;
+  let end = R.legIdx, blocked = false;
+  for (; R.legs[end]?.via; end++) {
+    const { r, c } = R.legs[end];
+    for (const u of b.playerObstacles) if (u.alive && u.tileR === r && u.tileC === c) { blocked = true; break; }
+  }
+  if (blocked && R.legs[end]?.t === 'move') { R.legIdx = end; R.pts = null; }
 }
 
 /** Estimated length of legs after index `idx` (cached per grid version). */
@@ -710,7 +726,7 @@ function advanceRoute(b, e, dt, R, standing = false) {
   let budget = dt;
   let guard = 16;
   while (budget > 1e-9 && guard-- > 0 && e.alive) {
-    const leg = R.legs[R.legIdx];
+    let leg = R.legs[R.legIdx];
     if (!leg) { b.leak(e); return; }
     if (leg.t === 'deadline') {
       // Absolute deadline: blocking, control or a later scheduler wave never
@@ -745,14 +761,15 @@ function advanceRoute(b, e, dt, R, standing = false) {
     }
     // move
     if (standing) { e.moving = false; return; }   // the walking waits for the attack clip
-    if (!R.pts || R.version !== b.grid.version) planLeg(b, e, leg);
+    const plan = () => { passPlayerObstacle(b, e, R); leg = R.legs[R.legIdx]; planLeg(b, e, leg); };
+    if (!R.pts || R.version !== b.grid.version) plan();
     const speed = e.s.moveSpeed * (b.flags.moveScale ?? MOVE_SCALE);
     if (speed <= 0) { e.moving = false; return; }
     let dist = speed * budget;
     e.moving = true;
     let steps = 64;
     while (dist > 1e-9 && steps-- > 0) {
-      if (!R.pts || R.version !== b.grid.version) planLeg(b, e, leg);
+      if (!R.pts || R.version !== b.grid.version) plan();
       if (R.ptIdx >= R.pts.length) break;
       const p = R.pts[R.ptIdx];
       const from = b.hasHook('enemyMoved') ? { x: e.x, y: e.y } : null;

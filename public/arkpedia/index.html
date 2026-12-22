@@ -17,6 +17,18 @@
       <p id="orientation-description">Turn your device sideways or widen the window to play.</p>
       <button id="portrait-exit">Back to squad</button>
     </section>
+    <script>
+      // The player is many small files. If one cannot be fetched the page would otherwise stay on "Loading".
+      addEventListener('error', event => {
+        const loading = document.querySelector('#app > .loading');
+        if (!(event.target instanceof HTMLScriptElement) || !loading) return;
+        loading.textContent = 'The simulator could not be loaded. Check your connection and retry. ';
+        const retry = document.createElement('button');
+        retry.textContent = 'Retry';
+        retry.onclick = () => location.reload();
+        loading.append(retry);
+      }, true);
+    </script>
     <script type="module" src="/arkpedia/app.js"></script>
   </body>
 </html>

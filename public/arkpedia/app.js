@@ -33,6 +33,7 @@ import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { parseStrategicParam, strategicParam, strategicSetKey } from '/shared/arkpedia/strategic-simulation.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
+import { releaseInfo } from '/shared/arkpedia/release-scope.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const app = document.querySelector("#app");
 const orientationGate = document.querySelector("#orientation-gate");
@@ -85,6 +86,7 @@ const [operatorLibrary, stageIndex] = await Promise.all([
 });
 const data = operatorLibrary.data;
 const experimental = query.get("experimental") === "1";
+const release = releaseInfo(stageIndex);
 const requested = query.get("stage");
 const stageHref = stage => `/arkpedia/?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
 let activeStage;
@@ -114,7 +116,8 @@ try {
     document.querySelector('#reload-stage').onclick = () => location.reload();
     throw error;
   }
-  const available = (error.stages ?? stageIndex.stages.filter(stage => !stage.testOnly) ?? []).slice(0, 12).map(stage =>
+  // Episode order, without the harder modes of the same stage.
+  const available = missionDirectory(stageIndex.stages, experimental).story.slice(0, 12).map(stage =>
     `<a href="${stageHref(stage)}">${escape(stage.code)} ${escape(stage.name)}</a>`).join(', ');
   const hint = error.code === 'STAGE_TEST_ONLY'
     ? `This stage is test-only. <a href="/arkpedia/?experimental=1&stage=${encodeURIComponent(error.stage.id)}">Open it in the developer QA view</a>. `
@@ -122,7 +125,7 @@ try {
   const missing = [...new Set((error.blockers ?? []).map(b => ({ enemy: 'Enemy behavior', device: b.id,
     mode: 'Special-mode rules', conditional: 'Conditional waves', environment: 'Environment mechanics',
     'stage-rules': 'Stage modifiers', 'device-instance': 'Device activation', 'wave-program': 'Wave scheduling' })[b.kind] ?? 'Stage mechanics'))];
-  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}Stage not supported yet</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="/arkpedia/">Open ${escape(stageIndex.defaultStage)}</a></div>`;
+  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}${release && !error.stage ? escape(release.missing) : 'Stage not supported yet'}</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="/arkpedia/">Open ${escape(stageIndex.defaultStage)}</a></div>`;
   throw error;
 }
 const missions = missionDirectory(stageIndex.stages, experimental);
@@ -344,7 +347,8 @@ function strategicPicker() {
 function prep() {
   const stage = data.stage, group = missions.group(activeStage);
   const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
-  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span></header>
+  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span>${release ? `<span class="release-label">${escape(release.label)}</span>` : ''}</header>
+  ${release ? `<p class="release-notice">${escape(release.notice)} <a href="${escape(release.feedback.url)}" target="_blank" rel="noreferrer">${escape(release.feedback.text)}</a></p>` : ''}
   <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
   <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
   <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>

@@ -144,6 +144,9 @@ for (const entry of stages) {
   results[entry.id] = { ...best, attempts: tries.length, ms: Date.now() - t0 };
   const anomalyKinds = [...new Set(tries.flatMap(t => (t.anomalies ?? []).map(a => a.kind)))];
   if (anomalyKinds.length) results[entry.id].anomalyKinds = anomalyKinds;
+  // Engine errors in any attempt, not only the best one.
+  const failed = tries.filter(t => t.errors);
+  if (failed.length) { results[entry.id].attemptErrors = [...new Set(failed.flatMap(t => t.errorSamples.map(e => String(e?.message ?? e?.error ?? JSON.stringify(e)))))].slice(0, 5); console.log('  engine errors', entry.id, results[entry.id].attemptErrors.join(' | ')); }
   console.log(entry.id.padEnd(8), (best?.reason ?? '?').padEnd(10), best?.robustSeeds ? `seeds ${best.robustSeeds} timing ${best.robustTiming}` : '', anomalyKinds.length ? `[${anomalyKinds.join(',')}]` : '', best?.killed != null ? `${best.killed}/${best.total} leak ${best.leaked} life ${best.life} err ${best.errors} t ${best.time}` : (best?.error ?? ''), `(${tries.length} tries, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(results, null, 1));
