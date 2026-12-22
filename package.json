@@ -47,7 +47,7 @@
     "refresh:arkpedia-enemies": "node tools/arkpedia/canonical-enemy-records.mjs",
     "content": "node tools/arkpedia/content.mjs",
     "build:static": "node tools/arkpedia/build-static.mjs",
-    "build:story-alpha": "node tools/arkpedia/build-static.mjs --release story-alpha",
+    "build:story-alpha": "node tools/arkpedia/build-static.mjs --release story-alpha --base /stage-simulator",
     "content:enemy-native-runtime": "node tools/arkpedia/enemy-native-runtime.mjs",
     "content:inventory": "node tools/arkpedia/content-inventory.mjs",
     "content:library": "node tools/arkpedia/stage-library.mjs",

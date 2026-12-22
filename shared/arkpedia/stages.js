@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { SITE_BASE } from './site-paths.js';
 import { STAGE_LIBRARY_URL, validateStageLibrary, createStageLibraryLoader } from './stage-library.js';
 import { strategicSet, strategicSetKey } from './strategic-simulation.js';
 // The capability-generated library is the primary catalogue. Legacy standalone
@@ -54,7 +55,7 @@ export function resolveStage(index, requested = null, { experimental = false } =
 
 /** URL of a stage stored beside the other Arkpedia data files. */
 export function stageDataUrl(entry) {
-  return entry.data ? `/data/${entry.data}` : null;
+  return entry.data ? `${SITE_BASE}/data/${entry.data}` : null;
 }
 
 export async function loadStageCatalogue(fetchImpl = fetch) {
@@ -63,7 +64,7 @@ export async function loadStageCatalogue(fetchImpl = fetch) {
   // An absent library identifies an older deployment. A broken published
   // library must not silently fall back to stale, unvalidated stage rules.
   if (response.status !== 404) throw Error('Stage library unavailable');
-  const legacy = await fetchImpl('/data/arkpedia-stages.json');
+  const legacy = await fetchImpl(`${SITE_BASE}/data/arkpedia-stages.json`);
   if (!legacy.ok) throw Error('Stage catalogue unavailable');
   return validateStageIndex(await legacy.json());
 }

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Static component graphs: the source compiler runs at build time, never in a
 // user's browser. Artwork continues to use the separate shared-model manifest.
+import { SITE_BASE } from './site-paths.js';
 import { createComponentStore } from './component-store.js';
 import { STRATEGIC_KEYS, strategicSets, strategicSetKey } from './strategic-simulation.js';
-export const STAGE_LIBRARY_URL = '/data/arkpedia-library.json';
-export const STAGE_OBJECT_BASE = '/data/arkpedia-stage-library/objects/';
+export const STAGE_LIBRARY_URL = `${SITE_BASE}/data/arkpedia-library.json`;
+export const STAGE_OBJECT_BASE = `${SITE_BASE}/data/arkpedia-stage-library/objects/`;
 const hashPattern = /^[a-f0-9]{64}$/;
 export function stageObjectUrl(hash) {
   if (!hashPattern.test(hash ?? '')) throw Error('Invalid stage component reference');

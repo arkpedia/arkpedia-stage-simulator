@@ -1,8 +1,11 @@
-// Static files only: `npm run build:story-alpha`, then deploy (docs/STORY-ALPHA.md). No route is set here.
+// Static files only: `npm run build:story-alpha`, then deploy (docs/STORY-ALPHA.md).
 {
   "name": "arkpedia-stage-simulator",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-10-19",
   "workers_dev": false,
   "preview_urls": false,
+  // More specific than the website's `www.arkpedia.net/*`, so it answers first. The `*` also takes `?stage=` links
+  // written without the closing slash.
+  "routes": [{ "pattern": "www.arkpedia.net/stage-simulator*", "zone_name": "arkpedia.net" }],
   "assets": { "directory": "./dist" }
 }

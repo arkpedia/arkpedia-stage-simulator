@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Shared immutable JSON store for stages, operators, summons and model metadata.
-export const COMPONENT_BASE = '/data/arkpedia-stage-library/objects/';
+import { SITE_BASE } from './site-paths.js';
+export const COMPONENT_BASE = `${SITE_BASE}/data/arkpedia-stage-library/objects/`;
 export function componentUrl(hash) {
   if (!/^[a-f0-9]{64}$/.test(hash ?? '')) throw Error('Invalid content component reference');
   return `${COMPONENT_BASE}${hash}.json`;

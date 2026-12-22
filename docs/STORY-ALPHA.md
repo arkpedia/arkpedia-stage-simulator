@@ -5,18 +5,22 @@ The first public version of the simulator: the main story (episodes 0 to 17 with
 ## Build and publish
 
 ```bash
-npm run build:story-alpha   # writes dist/: static files, no server
+npm run build:story-alpha   # writes dist/stage-simulator/: static files, no server
 ```
 
 `shared/arkpedia/release-scope.js` decides what the build contains. `dist/` has about 10,200 files (about 200 MB); Cloudflare's static hosting takes 20,000.
 
-`wrangler.story-alpha.jsonc` describes a Cloudflare Worker that only serves `dist/`. It has no address yet: the owner chooses the host name and adds it as a route. Then:
+`wrangler.story-alpha.jsonc` describes a Cloudflare Worker that only serves `dist/`. The address is **`https://www.arkpedia.net/stage-simulator/`**. Cloudflare picks the most specific route, so `www.arkpedia.net/stage-simulator*` reaches this Worker ahead of the website's own `www.arkpedia.net/*`; the website needs no release for it. Publishing is the owner's decision. Then:
 
 ```bash
 npx wrangler deploy --config wrangler.story-alpha.jsonc
 ```
 
-After the first deploy, open one stage from an early and a late episode on a phone and a computer, and check that files under `data/arkpedia-stage-library/objects/` are served with the long cache time from `_headers`. That header has only been checked in the build, not on a host.
+The build puts every file and address under that path (`--base`). `shared/arkpedia/site-paths.js` holds it, and the build stops on an address written without it. The page shares the website's browser storage there, so a reader's saved Arkpedia account data is available without an import.
+
+To take the page down again, remove the route in Cloudflare: the path then answers with the website's 404.
+
+After the first deploy, open one stage from an early and a late episode on a phone and a computer, and check that files under `stage-simulator/data/arkpedia-stage-library/objects/` are served with the long cache time from `_headers`. That header has only been checked in the build, not on a host.
 
 ## The page
 

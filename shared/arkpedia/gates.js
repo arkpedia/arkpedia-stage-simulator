@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { SITE_BASE } from './site-paths.js';
 const PARTS = {
   startDown: ["start", "additive"], startUp: ["start", "additive"], startBack: ["start", "additive"],
   endDown: ["end", "additive"], endUp: ["end", "alpha"],
@@ -17,7 +18,7 @@ export function gateTiles(geometry, heightAt) {
 // The gate pack is shared even when a level has no exported scenery.
 export async function gateArtFor(stage, fetcher = fetch) {
   if (stage.gates) return stage.gates;
-  const response = await fetcher('/data/arkpedia-stage-art.json');
+  const response = await fetcher(`${SITE_BASE}/data/arkpedia-stage-art.json`);
   if (!response.ok) throw Error('Standard gate manifest unavailable (' + response.status + ')');
   const { repository, commit, gates } = await response.json();
   if (!gates?.path) throw Error('Missing standard gate pack');
