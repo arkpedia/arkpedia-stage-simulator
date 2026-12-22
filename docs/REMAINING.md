@@ -5,8 +5,8 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 
 | Area | Registered / loadable | Target |
 |---|---:|---:|
-| Operator forms | 438 | 443 |
-| Source skills registered | 963 | 978 |
+| Operator forms | 443 | 443 |
+| Source skills registered | 978 | 978 |
 | Enemies supported | 956 | 2163 |
 | Capability-checked combat stages | 1553 | 3936 |
 

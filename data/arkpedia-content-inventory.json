@@ -722,9 +722,9 @@
   "summary": {
     "operators": {
       "total": 443,
-      "registered": 438,
+      "registered": 443,
       "skills": 978,
-      "missingSkills": 15
+      "missingSkills": 0
     },
     "enemies": {
       "enemies": 2163,
@@ -4502,19 +4502,15 @@
     },
     {
       "id": "char_4152_morphs",
-      "name": "莫菲丝",
-      "imported": false,
+      "name": "Morpheus",
+      "imported": true,
       "skills": [
         "skchr_morphs_1",
         "skchr_morphs_2",
         "skchr_morphs_3"
       ],
-      "missingSkills": [
-        "skchr_morphs_1",
-        "skchr_morphs_2",
-        "skchr_morphs_3"
-      ],
-      "status": "blocked"
+      "missingSkills": [],
+      "status": "registered"
     },
     {
       "id": "char_4155_talr",
@@ -5149,19 +5145,15 @@
     },
     {
       "id": "char_4231_clemnt",
-      "name": "克莱门莎",
-      "imported": false,
+      "name": "Clementia",
+      "imported": true,
       "skills": [
         "skchr_clemnt_1",
         "skchr_clemnt_2",
         "skchr_clemnt_3"
       ],
-      "missingSkills": [
-        "skchr_clemnt_1",
-        "skchr_clemnt_2",
-        "skchr_clemnt_3"
-      ],
-      "status": "blocked"
+      "missingSkills": [],
+      "status": "registered"
     },
     {
       "id": "char_4232_hbound",
@@ -5243,19 +5235,15 @@
     },
     {
       "id": "char_4244_tocka",
-      "name": "冻河",
-      "imported": false,
+      "name": "Тоска",
+      "imported": true,
       "skills": [
         "skchr_tocka_1",
         "skchr_tocka_2",
         "skchr_tocka_3"
       ],
-      "missingSkills": [
-        "skchr_tocka_1",
-        "skchr_tocka_2",
-        "skchr_tocka_3"
-      ],
-      "status": "blocked"
+      "missingSkills": [],
+      "status": "registered"
     },
     {
       "id": "char_4245_alga",
@@ -5270,35 +5258,27 @@
     },
     {
       "id": "char_4246_dminon",
-      "name": "国度",
-      "imported": false,
+      "name": "Территория",
+      "imported": true,
       "skills": [
         "skchr_dminon_1",
         "skchr_dminon_2",
         "skchr_dminon_3"
       ],
-      "missingSkills": [
-        "skchr_dminon_1",
-        "skchr_dminon_2",
-        "skchr_dminon_3"
-      ],
-      "status": "blocked"
+      "missingSkills": [],
+      "status": "registered"
     },
     {
       "id": "char_4247_oxi",
-      "name": "塔露拉",
-      "imported": false,
+      "name": "Talulah",
+      "imported": true,
       "skills": [
         "skchr_oxi_1",
         "skchr_oxi_2",
         "skchr_oxi_3"
       ],
-      "missingSkills": [
-        "skchr_oxi_1",
-        "skchr_oxi_2",
-        "skchr_oxi_3"
-      ],
-      "status": "blocked"
+      "missingSkills": [],
+      "status": "registered"
     },
     {
       "id": "char_426_billro",
