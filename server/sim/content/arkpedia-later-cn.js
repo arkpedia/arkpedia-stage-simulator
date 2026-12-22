@@ -137,7 +137,7 @@ const renature = {
     b.on('damaged', c => {
       if (c.source !== u || !live(u) || c.target?.side !== 'enemy' || !(c.amount > 0) || ['element', 'elemental'].includes(c.type)) return;
       const allies = b.injuredAlliesInKeys(u.rangeKeys, u).slice(0, c.dmg?.tags?.includes('renatu:s1') ? 2 : 1);
-      for (const a of allies) b.heal(u, a, c.amount * u.def.traitBb.scale, { tags: ['incantation'] });
+      for (const a of allies) b.heal(u, a, c.amount * u.def.traitBb.scale, { tags: ['incantation', slot(u) === 2 || c.dmg?.tags?.includes('renatu:s1') ? 'renatu:skill-heal' : 'renatu:heal'] });
     }, { owner: u });
   },
 };
@@ -183,8 +183,8 @@ function throwPoint(b, u) {
 }
 function alchemicField(b, u, s, point, atk) {
   const bb = s.bb, t = talent(u, 'hitrate'), key = `hbound:${++u.mem.hboundFields}`, inside = new Map(), second = s.id.endsWith('_2');
-  let age = 0; b.fx('zone', { ...point, radius: bb.projectile_range, dur: bb.projectile_delay_time, id: u.id, skill: 'hbound' });
-  const burn = (e, scale) => { if (live(e)) b.dealDamage(u, e, { amount: atk * scale, type: 'arts', sourceless: true, canDodge: false, isSkill: true, applyWay: 'none', tags: ['dot', 'hbound:field'] }); };
+  let age = 0; b.fx('zone', { ...point, radius: bb.projectile_range, dur: bb.projectile_delay_time, id: u.id, skill: 'hbound', effect: `hbound:s${s.id.at(-1)}` });
+  const burn = (e, scale) => { if (live(e)) b.dealDamage(u, e, { amount: atk * scale, type: 'arts', sourceless: true, canDodge: false, isSkill: true, applyWay: 'none', tags: ['dot', 'hbound:field', `hbound:s${s.id.at(-1)}`] }); };
   const leave = e => { b.removeBuff(e, key); inside.delete(e); };
   const sync = dt => {
     age += dt;
@@ -193,7 +193,7 @@ function alchemicField(b, u, s, point, atk) {
     for (const e of now) {
       const heavy = e.s.massLevel >= (t?.value ?? bb.value ?? 3), slow = !second || e.s.massLevel >= bb.value ? 1 + bb.move_speed : 1;
       const miss = t ? heavy ? t.heavy_hitrate : t.hitrate : 0, state = `${slow}|${miss}`, had = inside.get(e);
-      if (had?.state !== state) b.addBuff(e, { key, source: u, mods: { moveMul: slow, hitRatePhys: miss, hitRateArts: miss } });
+      if (had?.state !== state) b.addBuff(e, { key, source: u, tags: second && e.s.massLevel >= bb.value ? ['hbound:heavy'] : [], mods: { moveMul: slow, hitRatePhys: miss, hitRateArts: miss } });
       const entry = had ?? { since: 0, hits: 0 }; entry.state = state; if (had) entry.since += dt; inside.set(e, entry);
       while (entry.since + 1e-9 >= (entry.hits + 1) * bb.interval && live(e)) {
         entry.hits++; burn(e, bb.atk_scale); if (second && e.s.massLevel >= bb.value) burn(e, bb.heavy_atk_scale);
@@ -212,7 +212,7 @@ const homebound = {
     kit.skill = { id: s.id, name: s.name, kind: 'instant', trigger: 'NEVER', canActivate: () => u.canAct && !u.s.flags.disarm && !!throwPoint(b, u),
       onStart: () => cast(b, u, clip, () => {
         const to = throwPoint(b, u), atk = u.s.atk; if (!to) { u.skill.addCharge(1); return; }
-        b.addProjectile({ from: u, source: u, to, speed: 10, maxAge: 100, visual: 'orb', data: { arkpediaTrackedVisual: true },
+        b.addProjectile({ from: u, source: u, to, speed: 10, maxAge: 100, visual: 'orb', data: { arkpediaTrackedVisual: true, skillShot: true },
           onHit: ({ x, y }) => alchemicField(b, u, s, { x, y }, atk) });
       }, () => u.skill.addCharge(1)) };
   },
@@ -277,6 +277,7 @@ const mary = (b, u) => b.allyUnits.find(t => live(t) && t.ownerUnit === u && t.d
 function followMary(b, u) {
   const t = mary(b, u);
   u.mem.regularVisualDirection = t ? t.tileC > u.tileC ? 'RIGHT' : t.tileC < u.tileC ? 'LEFT' : t.tileR > u.tileR ? 'UP' : 'DOWN' : u.dir;
+  if (t && !u.findBuff('roland:turned')) b.addBuff(u, { key: 'roland:turned' }); else if (!t) b.removeBuff(u, 'roland:turned');
   b.setBorrowedRange(u, t ? [...new Set([...absoluteRangeKeys(t.rangeGrid, t.tileR, t.tileC, t.dir), t.tileR * COLS + t.tileC])] : null);
 }
 const roland = {
@@ -320,7 +321,7 @@ function sendBeast(b, u, grid, { scale, radius, force = null, step = 0, most = 1
   while (length < reach && b.grid.inRect(u.tileR + fr * (length + 1), u.tileC + fc * (length + 1))) length++;
   if (!length) return;
   const struck = new Set(), dir = { x: fc, y: fr }, from = { x: u.x, y: u.y };
-  b.addProjectile({ from: u, source: u, to: { x: u.x + fc * length, y: u.y + fr * length }, speed: 2, maxAge: 10, visual: 'beast', data: { arkpediaTrackedVisual: true },
+  b.addProjectile({ from: u, source: u, to: { x: u.x + fc * length, y: u.y + fr * length }, speed: 2, maxAge: 10, visual: 'beast', data: { arkpediaTrackedVisual: true, skillShot: true },
     onMove: ({ projectile: p, x, y }) => {
       if (!live(u)) { p.removed = true; return; }
       const passed = Math.floor(Math.hypot(x - from.x, y - from.y) + 1e-6);

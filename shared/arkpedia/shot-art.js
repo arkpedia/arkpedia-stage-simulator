@@ -4,18 +4,32 @@ import art from '../../data/arkpedia-shot-art.json' with { type: 'json' };
 import { artBase, fetchArtFile, withLocalArtBase } from './stage-art.js';
 import { parseClientEffect } from './client-effect.js';
 import { clipOf } from './battle-visuals.js';
+import { LINKS } from './later-cn-effects.js';
 
-const base = sd => artBase(withLocalArtBase(art, sd)) + art.path, json = bytes => JSON.parse(new TextDecoder().decode(bytes));
+// The Global client's set first, then those of clients that have operators before it does.
+const SETS = [art, ...art.more ?? []];
+const base = (sd, set) => artBase(withLocalArtBase(art, sd)) + set.path, json = bytes => JSON.parse(new TextDecoder().decode(bytes));
 /** The table of who fires and plays what: { units, projectiles, acts, effects }. */
 export async function fetchShotTable(sd, fetcher) {
-  const table = json(await fetchArtFile(base(sd), art.manifest, fetcher));
-  if (table.schemaVersion !== 1 || !table.units || !table.projectiles || !table.effects) throw Error('Invalid shot effect table');
-  return table;
+  const tables = await Promise.all(SETS.map(async (set, i) => {
+    const table = json(await fetchArtFile(base(sd, set), set.manifest, fetcher));
+    if (table.schemaVersion !== 1 || !table.units || !table.projectiles || !table.effects) throw Error('Invalid shot effect table');
+    for (const entry of Object.values(table.effects)) entry.set = i;
+    return table;
+  }));
+  return joinTables(tables, LINKS);
+}
+/** One table of several: an earlier one wins, and `links` adds to what they say of a unit or a skill. */
+export function joinTables(tables, links = {}) {
+  const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'effects'];
+  for (const part of parts) joined[part] = Object.assign({}, ...tables.map(table => table[part]).reverse());
+  for (const part of parts) for (const [key, value] of Object.entries(links[part] ?? {})) joined[part][key] = { ...value, ...joined[part][key], ...(part === 'acts' ? value : {}) };
+  return joined;
 }
 /** One checked effect and a function that fetches one of its pictures as bytes. */
 export async function fetchShotEffect(table, name, sd, fetcher) {
-  const spec = parseClientEffect(json(await fetchArtFile(base(sd), table.effects[name], fetcher)));
-  return { spec, texture: key => fetchArtFile(base(sd), spec.textures[key], fetcher) };
+  const at = base(sd, SETS[table.effects[name].set ?? 0]), spec = parseClientEffect(json(await fetchArtFile(at, table.effects[name], fetcher)));
+  return { spec, texture: key => fetchArtFile(at, spec.textures[key], fetcher) };
 }
 /**
  * What a unit's shot looks like: `fly` on its way, `hit` where it lands, `mark` on its target as it leaves, and whether

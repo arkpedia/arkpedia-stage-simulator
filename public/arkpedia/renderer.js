@@ -52,7 +52,7 @@ const models = createAssets({
 export function lastingZone(ev, time) {
   if (ev[0] !== "fx" || ev[1] !== "zone") return null;
   const d = ev[4] ?? {}, life = d.dur ?? d.duration ?? 0, r = d.r ?? d.radius ?? 1;
-  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life,
+  return life > 0 && r > 0 ? { x: ev[2] ?? d.x, y: ev[3] ?? d.y, r, start: time, end: time + life, ...(d.effect ? { effect: d.effect } : {}),
     color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default } : null;
 }
 export class StageRenderer {
@@ -923,7 +923,8 @@ export class StageRenderer {
         const angle = i / 36 * Math.PI * 2;
         return this.projection.project(z.x + Math.cos(angle) * z.r, z.y + Math.sin(angle) * z.r, h);
       });
-      this.fx.lineStyle(2, z.color, .7 * fade).beginFill(z.color, .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
+      // Over the client's own effect of the area only its outline is drawn: that effect alone hardly shows how far it reaches.
+      this.fx.lineStyle(z.drawn ? 1 : 2, z.color, (z.drawn ? .45 : .7) * fade).beginFill(z.color, z.drawn ? 0 : .16 * fade).drawPolygon(ring.flatMap(p => [p.x, p.y])).endFill().lineStyle(0);
     }
     // Londinium artillery: the 21 tiles (range x-2, a 5x5 without its corners) the next shot hits, centred on the tile of
     // the operator its mark holds. The shot takes the target's tile when it fires, so the area follows the target.

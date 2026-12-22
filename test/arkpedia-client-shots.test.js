@@ -5,8 +5,9 @@ import art from '../data/arkpedia-shot-art.json' with { type: 'json' };
 import content from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
-import { ClientEffect, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
-import { actEffects, actOf, chosenSkill, fetchShotTable, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
+import { ClientEffect, dataAt, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
+import { carriedEffects, conditionEffect, healEffect, hitEffect } from '../shared/arkpedia/later-cn-effects.js';
+import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
 
 const pack = values => Buffer.from(values.buffer).toString('base64'), IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], material = { map: 'TX' };
 const spec = (...nodes) => ({ schemaVersion: 1, life: .5, textures: { TX: { path: 'tx.webp', bytes: 1, sha256: 'a'.repeat(64) } },
@@ -122,4 +123,29 @@ test('the table comes from the pinned revision and has to match its checksum', a
   const asked = [], fetcher = async url => { asked.push(String(url)); return new Response('{}'); };
   await assert.rejects(fetchShotTable(null, fetcher), /checksum/);
   assert.match(asked[0], new RegExp(`${art.commit}/${art.path}manifest\\.json$`));
+});
+test('effects of a client that is ahead join the table, and the Global one wins where both have a unit', () => {
+  const global = { units: { char_1: { attack: 'g' } }, projectiles: { g: { fly: 'a' } }, acts: {}, skills: {}, effects: { a: { set: 0 } } };
+  const later = { units: { char_1: { attack: 'l' }, char_2: { attack: 'l' } }, projectiles: { l: { fly: 'b' } }, acts: { char_2: { attack: { cast: [] } } }, skills: {}, effects: { a: { set: 1 }, b: { set: 1 } } };
+  const joined = joinTables([global, later], { units: { char_2: { s1: 'g' } }, skills: { skchr_x_1: { buff: ['a'] } } });
+  assert.equal(joined.units.char_1.attack, 'g'); assert.deepEqual(joined.units.char_2, { attack: 'l', s1: 'g' }); assert.equal(joined.effects.a.set, 0); assert.equal(joined.effects.b.set, 1);
+  assert.deepEqual(skillActOf(joined, 'skchr_x_1'), { buff: ['a'] });
+});
+test('what a unit carries, was hit with or healed by names its effect', () => {
+  const by = { defId: 'char_4241_renatu' }, unit = { buffs: [{ key: 'alga:atk' }, { key: 'hbound:3', tags: ['hbound:heavy'] }, { key: 'bind', status: 'bind', source: by }] };
+  assert.deepEqual(carriedEffects(unit), ['alga_buff', 'hbound_skill2_buff_01']); assert.deepEqual(carriedEffects({}), []);
+  assert.equal(conditionEffect(unit, 'bind', 'common'), 'renatu_skill_02_debuff'); assert.equal(conditionEffect({ buffs: [{ key: 'bind', status: 'bind', source: { defId: 'x' } }] }, 'bind', 'common'), 'common');
+  assert.equal(hitEffect(['dot', 'hbound:s2']), 'hbound_skill2_hit_01'); assert.equal(hitEffect(undefined), null); assert.equal(healEffect(['incantation', 'renatu:heal']), 'renatu_heal_01');
+});
+test('a clip moves, shows and repaints a part, and the effect lasts as long as the clip', () => {
+  const solid = { solid: { mesh: 'M', material }, move: [[0, ...IDENTITY], [1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, 0]], turns: [1, 0], shown: [[0, 0], [.25, 1]], shows: [1, 0], paint: { tint: [[0, 1, 1, 1, 0], [1, 1, 1, 1, 1]] }, clip: [1, 0] };
+  const effect = play({ ...spec(solid), span: 1 }), frame = { x: 3, y: 0, h: 0 }, paints = [];
+  const left = () => { let x = Infinity; effect.draw(project, (m, order, part) => { paints.push(part.paint.tint[3]); return { vertex: px => { x = Math.min(x, px); return 0; }, triangle() {} }; }); return x; };
+  effect.update(.1, frame); assert.equal(left(), Infinity); assert.equal(effect.done, false);
+  effect.update(.4, frame); assert.ok(Math.abs(left() - 400) < 1); assert.ok(Math.abs(paints.at(-1) - .5) < 1e-6);
+  effect.update(.6, frame); assert.equal(effect.done, true);
+});
+test('a particle hands its numbers to the mask, the ripple and the picture', () => {
+  assert.deepEqual(dataAt({ amount: { c: [[0, 0], [1, 1]] }, main: [.5, 0] }, .25, [0, 0, 0, 0]), [.5, 0, 0, 0, 0, 0, .25, 0]);
+  assert.throws(() => parseClientEffect(spec(particles({ material: { map: 'TX', cut: { map: 'missing' } } }))), /texture/);
 });

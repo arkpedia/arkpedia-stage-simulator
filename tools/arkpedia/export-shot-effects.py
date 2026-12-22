@@ -6,15 +6,22 @@ effects of a unit's strikes and skills on its own body and on whom it hits.
 Inputs are unzipped official Global Android bundles whose checksums match hot_update_list.json. An effect becomes one
 JSON file: its particle systems, trails and meshes, each with the matrix it has in the prefab, in the client's axes
 (x is the way the shot flies, y across it, -z up). Curves are reduced to the points that matter. shared/arkpedia/
-client-effect.js plays them. Left out: animators, sub-emitters, disturb and dissolve textures, collisions.
+client-effect.js plays them. A material keeps the client's soft mask (`cut`), ripple (`wave`) and scrolling (`flow`),
+and a particle the numbers that drive them over its life (`data`). An animator's clip becomes what it does to each part
+(`move`, `paint`, `shown`). Left out: sub-emitters, collisions, legacy animations.
+--operators exports only those, from a client that has them before Global: all the effects of their own bundles, beside
+the table of their shots, strikes and skills. That client's bundles carry a short hash in their names, and every bundle
+in the folder counts as needed, so it takes no --index.
 Usage: export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --index <.idx> --out <dir> [--only <effect,...>]
+       export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --operators <char_...,...> --out <dir>
 """
-import argparse, base64, hashlib, json, math, os, re, struct, sys
+import argparse, base64, hashlib, json, math, os, re, struct, sys, zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'local-extract'))
 import aklz4  # noqa: F401  (registers the LZ4AK decoder)
 import UnityPy
+from PIL import Image
 from UnityPy.helpers.MeshHelper import MeshHandler
 
 TEXTURE_SIZE, JOBS = 256, 4
@@ -95,35 +102,115 @@ def gradient(g):
     if state == 3: return {'c': high, 'd': gradient_points(g['minGradient'])}
     return {'c': high, **({'any': 1} if state == 4 else {})}
 
+RECENT = {}
+def recent(pointer):
+    """An object that is read again and again, such as a material at every moment of a clip."""
+    if pointer.path_id not in RECENT:
+        if len(RECENT) > 300: RECENT.clear()
+        RECENT[pointer.path_id] = pointer.read()
+    return RECENT[pointer.path_id]
+def named(kind, thing, into, make=lambda thing: thing):
+    """Files a picture or mesh under its name, or under name~2 and on when the effect has another one of that name."""
+    name, n = thing.m_Name or kind, 1; key, own = name, thing.object_reader.path_id
+    while key in into and into[key][0] != own: n += 1; key = f'{name}~{n}'
+    if key not in into: into[key] = (own, make(thing))
+    return key if into[key][1] is not None else None
 LOST = set()  # materials whose bundle is not here: such a part cannot be drawn
-def material_of(renderer, textures, index=0):
+def material_of(renderer, textures, index=0, over=None):
+    """`over` gives what a clip sets at one moment: { crc of the property: { channel: value } }."""
     if index >= len(renderer.m_Materials) or not renderer.m_Materials[index].path_id: return None
-    try: m = renderer.m_Materials[index].read(); name = m.m_Shader.read().m_ParsedForm.m_Name
+    try: m = recent(renderer.m_Materials[index]); name = recent(m.m_Shader).m_ParsedForm.m_Name
     except (FileNotFoundError, AttributeError) as error: LOST.add(str(error)[:90]); return None
-    p = m.m_SavedProperties; maps = {k: v for k, v in p.m_TexEnvs if v.m_Texture.path_id}; floats = dict(p.m_Floats); colours = dict(p.m_Colors)
-    particle = 'Particles' in name
-    if '_MainTex' not in maps: return None
+    p = m.m_SavedProperties; maps = {k: v for k, v in p.m_TexEnvs if v.m_Texture.path_id}; floats = dict(p.m_Floats); colours = {k: [v.r, v.g, v.b, v.a] for k, v in p.m_Colors}; spots = {k: [v.m_Scale.x, v.m_Scale.y, v.m_Offset.x, v.m_Offset.y] for k, v in maps.items()}
+    if over:
+        hashed = lambda key: over.get(zlib.crc32(key.encode()) & 0xfffffff, {})
+        for key in floats: floats[key] = hashed(key).get('one', floats[key])
+        for table, tail in ((colours, ''), (spots, '_ST')):
+            for key, values in table.items(): table[key] = [hashed(key + tail).get(i, v) for i, v in enumerate(values)]
+    particle, number = 'Particles' in name, lambda key, default=0: r3(floats.get(key, default))
+    # Without a picture the client draws white: only what gets its form from another one is worth drawing.
+    if '_MainTex' not in maps and not (particle and ('/Ram/' in name and '_RamTex' in maps or 'Dissolve' in name and '_DissolveTex' in maps)): return None
     result = {}
-    for key, slot in (('_MainTex', 'map'), ('_RamTex', 'ram')):
-        if key not in maps or slot == 'ram' and '/Ram/' not in name: continue
-        value = maps[key]
-        try: texture = value.m_Texture.read()
-        except FileNotFoundError as error: LOST.add(str(error)[:90]); return None
-        result[slot] = texture.m_Name; textures[texture.m_Name] = texture
-        st = [r3(v) for v in (value.m_Scale.x, value.m_Scale.y, value.m_Offset.x, value.m_Offset.y)]
-        if st != [1, 1, 0, 0]: result[slot + 'St'] = st
+    def picture(key, scale='St', slot='map', into=None):
+        into = result if into is None else into; into[slot] = named('picture', recent(maps[key].m_Texture), textures)
+        st = [r3(v) for v in spots[key]]
+        if over is not None or st != [1, 1, 0, 0]: into[slot + scale if into is result else 'st'] = st
+        return into
+    try:
+        if '_MainTex' in maps: picture('_MainTex')
+        if '_RamTex' in maps and '/Ram/' in name: picture('_RamTex', slot='ram')
+        if particle: form_of(name, m, maps, spots, number, colours, result, picture, over is not None)
+    except FileNotFoundError as error: LOST.add(str(error)[:90]); return None
     # The plain shaders fix their blending; the ones with options keep it in the material. 1 adds, 10 covers.
     fixed = 'add' if re.search(r'\bAdd(itive)?\b', name) else 'alpha' if re.search(r'\bA(B|lphaBlend)\b', name) else None
     if (fixed or ('add' if floats.get('_DstBlend') == 1 else 'alpha')) == 'add' and particle: result['add'] = 1
     tint = colours.get('_MainColor' if 'CustomData' in name or 'Disturb' in name else '_TintColor') if particle else None
-    if tint: result['tint'] = [r3(v) for v in (tint.r, tint.g, tint.b, tint.a)]
+    if tint:
+        if name.endswith('Disturb Origin'): tint = [v * tint[3] for v in tint]
+        if name.endswith('Disturb Anchor'): tint = [v * (number('_MainColorACtrl') * (tint[3] - 1) + 1) for v in tint]
+        if 'CustomData' in name: tint = [*tint[:3], tint[3] * number('_Opacity', 1)]
+        if 'VertexColor Major' in name: tint = [1, 1, 1, tint[3] / 2]
+        result['tint'] = [r3(v) for v in tint]
     if particle: result['double'] = 1
-    if floats.get('_MainTexChannel') in (1, 2, 3): result['channel'] = int(floats['_MainTexChannel'])
+    for key, slot in (('_MainTexChannel', 'channel'), ('_RamTexChannel', 'ramChannel')):
+        if floats.get(key) in (1, 2, 3): result[slot] = int(floats[key])
     return result
+def form_of(name, m, maps, spots, number, colours, result, picture, animated):
+    """The mask, ripple and scrolling of a particle shader, as the source text in the client's shader bundle reads them."""
+    pair = lambda a, b: [number(a), number(b)]; moving = lambda into, speed: into.update({'flow': speed}) if any(speed) else None
+    def cut(key, amount, edge, speed=(0, 0), channel=0, slot='cut'):
+        # No picture is white there: the part is then cut whole, or not at all.
+        value = {'amount': amount, 'edge': max(edge, .001), **({'channel': channel} if channel else {})}
+        if key in maps: picture(key, into=value)
+        moving(value, list(speed)); result[slot] = value
+    scale = spots['_MainTex'][:2] if '_MainTex' in maps else [1, 1]
+    if 'Dissolve(CustomData)' in name or 'Disturb(CustomData' in name:
+        keyed = '_HGCUSTOMVERTEXSTREAM_ON' in (list(getattr(m, 'm_ValidKeywords', None) or []) or str(getattr(m, 'm_ShaderKeywords', '') or ''))
+        if keyed: result['keyed'] = 1
+        moving(result, pair('_MainUSpeed', '_MainVSpeed')); speed = pair('_DissolveUSpeed', '_DissolveVSpeed'); channel = int(number('_DissolvTexChannel'))
+        if 'Dissolve(CustomData)' in name:
+            if number('_UseDissolveTex') and '_DissolveTex' in maps: cut('_DissolveTex', number('_DissolveIntensity'), number('_BorderWidth', .1), speed, channel)
+        else:
+            if '_DissolveTex' in maps or keyed or animated or number('_Amount', .5) > 0: cut('_DissolveTex', number('_Amount', .5), number('_BorderWidth', .1), speed, channel)
+            if '_DisturbTex' in maps and (keyed or animated or any(pair('_IntensityU', '_IntensityV'))):
+                wave = picture('_DisturbTex', into={'by': pair('_IntensityU', '_IntensityV'), 'main': [number('_DisturbInfluenceMainUV', 1)] * 2, 'cut': [number('_DisturbInfluenceDissolveUV')] * 2, **({'channel': c} if (c := int(number('_DisturbTexChannel'))) else {})})
+                moving(wave, pair('_DisturbUSpeed', '_DisturbVSpeed')); result['wave'] = wave
+    elif 'Disturb Origin' in name or 'Disturb Anchor' in name:
+        anchor = 'Anchor' in name; drift = colours.get('_UVTween') if anchor else None
+        if anchor and drift: moving(result, [r3(v) for v in drift[:2]])
+        over = spots['_DissolveTex'][:2] if '_DissolveTex' in maps else [1, 1]
+        if anchor and number('_ToggleUseDissolve') and '_DissolveTex' in maps: cut('_DissolveTex', number('_Amount', .5), number('_BorderWidth', .1))
+        if '_DisturTex' in maps and (animated or any(pair('_IntensityU', '_IntensityV'))):
+            wave = picture('_DisturTex', into={'by': pair('_IntensityU', '_IntensityV'), 'main': [r3(v) for v in scale], 'cut': [r3(v) for v in over]})
+            if anchor: wave['mid'] = pair('_AnchorU', '_AnchorV')
+            if anchor and drift: moving(wave, [r3(v) for v in drift[2:]])
+            result['wave'] = wave
+    elif 'Double' in name:
+        for i, slot in (('01', 'cut'), ('02', 'cut2')):
+            if f'_DissolveTex_{i}' in maps: cut(f'_DissolveTex_{i}', number(f'_Amount_{i}', .5), number(f'_BorderWidth_{i}', .1), slot=slot)
+    elif '/Dissolve/' in name:
+        tween = colours.get('_UVTween') if 'UVTween' in name else None
+        if tween: moving(result, [r3(v) for v in tween[:2]])
+        cut('_DissolveTex', number('_Amount', .5), number('_BorderWidth', .1), [r3(v) for v in tween[2:]] if tween else (0, 0))
+        if 'VertexColor Major' in name: result['cut']['fade'] = 1
 
-def mesh_of(mesh, meshes):
-    key = mesh.m_Name or f'mesh{len(meshes)}'
-    if key in meshes: return key
+# How many numbers each vertex stream of a particle renderer holds, from UV (4) on.
+STREAMS = {4: 2, 5: 2, 6: 2, 7: 2, 8: 1, 9: 1, 10: 3, 11: 1, 12: 1, 13: 2, 14: 3, 15: 1, 16: 3, 17: 1, 18: 3, 19: 3, 20: 1, 21: 1, 22: 1, **{23 + k: k % 4 + 1 for k in range(16)}}
+def data_of(ps, r):
+    """The numbers a particle hands to its shader: where the main picture, the mask and the ripple move to, and how much of the last two."""
+    if not r['m_UseCustomVertexStreams']: return None
+    module, floats = ps['CustomDataModule'], []
+    for stream in r['m_VertexStreams']:
+        for k in range(STREAMS.get(stream, 0)):
+            n = (stream - 31) // 4 if stream >= 31 else None; value = 0
+            if n is not None and module['enabled'] and module[f'mode{n}'] == 1 and k < module[f'vectorComponentCount{n}']: value = curve(module[f'vector{n}_{k}'])
+            elif 23 <= stream <= 30: value = {'r': [0, 1]}
+            elif stream == 21: value = {'c': [[0, 0], [1, 1]]}
+            floats.append(value)
+    floats = (floats + [0] * 10)[2:10]; data = {'main': floats[0:2], 'cut': floats[2:4], 'amount': floats[4], 'by': floats[5], 'wave': floats[6:8]}
+    return {k: v for k, v in data.items() if v not in (0, [0, 0])} or None
+
+def shape_of(mesh):
     handler = MeshHandler(mesh); handler.process()
     pack = lambda kind, values: base64.b64encode(struct.pack(f'<{len(values)}{kind}', *values)).decode()
     count = len(handler.m_Vertices)
@@ -131,9 +218,9 @@ def mesh_of(mesh, meshes):
     colours = handler.m_Colors
     # Whole bytes in most meshes, shares of one in the others.
     unit = 1 if colours and max(v for p in colours for v in p[:4]) > 1 else 255
-    meshes[key] = {'position': pack('f', [v for p in handler.m_Vertices for v in p[:3]]), 'uv': pack('f', [v for p in (handler.m_UV0 or [(0, 0)] * count) for v in p[:2]]),
+    return {'position': pack('f', [v for p in handler.m_Vertices for v in p[:3]]), 'uv': pack('f', [v for p in (handler.m_UV0 or [(0, 0)] * count) for v in p[:2]]),
                    'index': pack('H', [i for part in handler.get_triangles() for f in part for i in f]), **({'color': pack('B', [min(255, max(0, round(v * unit))) for p in colours for v in p[:4]])} if colours else {})}
-    return key
+def mesh_of(mesh, meshes): return named('mesh', mesh, meshes, shape_of)
 
 def particle_of(ps, renderer, r, textures, meshes):
     t = ps; initial = t['InitialModule']; on = lambda name: t[name] if t[name].get('enabled') else None
@@ -145,6 +232,7 @@ def particle_of(ps, renderer, r, textures, meshes):
               'size': [curve(initial['startSize'])] + ([curve(initial['startSizeY']), curve(initial['startSizeZ'])] if initial['size3D'] else []),
               'turn': [curve(initial['startRotationX']), curve(initial['startRotationY']), curve(initial['startRotation'])] if initial['rotation3D'] else [0, 0, curve(initial['startRotation'])],
               'gravity': curve(initial['gravityModifier']), 'material': material, 'mode': {0: 'view', 1: 'stretch', 2: 'flat', 3: 'upright', 4: 'mesh', 5: 'none'}[mode], 'align': r['m_RenderAlignment']}
+    if material.get('keyed') and (data := data_of(t, r)): result['data'] = data
     if initial.get('randomizeRotationDirection'): result['flip'] = r3(initial['randomizeRotationDirection'])
     if (e := on('EmissionModule')):
         result['rate'] = curve(e['rateOverTime']); result['perTile'] = curve(e['rateOverDistance'])
@@ -176,11 +264,81 @@ def particle_of(ps, renderer, r, textures, meshes):
     if any(pivot): result['pivot'] = pivot
     return result
 
+class Clip:
+    """The one clip of an animator, by the object it changes: value(curve, t)."""
+    def __init__(self, animator):
+        controller = animator.m_Controller.read(); tree = controller.m_AnimationClips[0].deref().read_typetree(); muscle = tree['m_MuscleClip']; inner = lambda v: v.get('data', v)
+        clip = inner(muscle['m_Clip']); self.length = muscle['m_StopTime'] - muscle['m_StartTime']; self.loop = int(muscle['m_LoopTime']); self.first = muscle['m_StartTime']
+        stream, dense = clip['m_StreamedClip'], clip['m_DenseClip']; words = struct.pack(f"<{len(stream['data'])}I", *stream['data']); self.keys = [[] for _ in range(stream['curveCount'])]; at = 0
+        while at + 8 <= len(words):
+            time, count = struct.unpack_from('<fi', words, at); at += 8
+            for _ in range(count):
+                index, *shape = struct.unpack_from('<i4f', words, at); at += 20
+                if index < len(self.keys): self.keys[index].append((time, shape))
+        self.dense, self.constant = dense, clip['m_ConstantClip']['data'] if 'm_ConstantClip' in clip else []
+        self.at, k = {}, 0
+        for b in tree['m_ClipBindingConstant']['genericBindings']:
+            size = {1: 3, 2: 4, 3: 3, 4: 3}[b['attribute']] if b['typeID'] == 4 else 1
+            what = {1: 'place', 2: 'turn', 3: 'size', 4: 'angles'}[b['attribute']] if b['typeID'] == 4 else 'active' if b['typeID'] == 1 else 'paint' if b['customType'] == 22 else None
+            if what: self.at.setdefault(b['path'], {}).setdefault(what, []).append((b['attribute'], range(k, k + size)))
+            k += size
+    def value(self, k, t):
+        t += self.first
+        if k < len(self.keys):
+            time, shape = next((key for key in reversed(self.keys[k]) if key[0] <= t + 1e-5), self.keys[k][0] if self.keys[k] else (0, (0, 0, 0, 0))); d = t - time
+            return shape[3] if not math.isfinite(d) or d > 1e6 else ((shape[0] * d + shape[1]) * d + shape[2]) * d + shape[3]
+        k -= len(self.keys); d = self.dense
+        if k < d['m_CurveCount']: return d['m_SampleArray'][min(d['m_FrameCount'] - 1, max(0, round((t - d['m_BeginTime']) * d['m_SampleRate']))) * d['m_CurveCount'] + k]
+        k -= d['m_CurveCount']; return self.constant[k] if k < len(self.constant) else 0
+class Spot:
+    """A vector of a clip, in the shape trs() reads."""
+    def __init__(self, *v): self.x, self.y, self.z, self.w = [*v, 0][:4]
+def turn_of(x, y, z):
+    (sx, cx), (sy, cy), (sz, cz) = [(math.sin(math.radians(v) / 2), math.cos(math.radians(v) / 2)) for v in (x, y, z)]
+    return Spot(sx * cy * cz + cx * sy * sz, cx * sy * cz - sx * cy * sz, cx * cy * sz - sx * sy * cz, cx * cy * cz + sx * sy * sz)
+def animations(go, found, path=''):
+    """What each object below an animator does over time: { its id: (clip, its curves) }."""
+    for c in go.m_Component:
+        c = component(c).deref()
+        if c.type.name != 'Animator': continue
+        try:
+            animator = c.read()
+            if not animator.m_Enabled or not animator.m_Controller.path_id: continue
+            clip = Clip(animator)
+        except (FileNotFoundError, IndexError, AttributeError, KeyError) as error: LOST.add(f'clip: {error!r}'[:90]); continue
+        stack = [(go, '')]
+        while stack:
+            child, here = stack.pop(); curves = clip.at.get(zlib.crc32(here.encode()) if here else 0)
+            if curves: found[child.object_reader.path_id] = (clip, curves)
+            stack += [(g, f'{here}/{g.m_Name}' if here else g.m_Name) for g in children(child)]
+    for g in children(go): animations(g, found)
+    return found
+FRAMES = 1 / 30
+def painted(clip, curves, renderer, textures, node):
+    """A part's material over the clip: what changes goes to `paint`, what the clip only sets goes to the material."""
+    def moment(t):
+        over = {}
+        for attribute, span in curves:
+            value = clip.value(span[0], t); attribute &= 0xffffffff; prop = over.setdefault(attribute & 0xfffffff, {})
+            prop['one'] = value; prop[attribute >> 28 & 3] = value
+        return material_of(renderer, textures, 0, over)
+    fields = {'tint': ('tint',), 'mapSt': ('mapSt',), 'ramSt': ('ramSt',), 'cutSt': ('cut', 'st'), 'waveSt': ('wave', 'st'), 'amount': ('cut', 'amount'), 'edge': ('cut', 'edge'), 'amount2': ('cut2', 'amount'), 'by': ('wave', 'by')}
+    count = max(1, min(150, math.ceil(clip.length / FRAMES))); times = [clip.length * i / count for i in range(count + 1)]; states = [moment(t) for t in times]
+    if not all(states): return None
+    paint = {}
+    for name, where in fields.items():
+        if where[0] not in states[0] or len(where) > 1 and where[1] not in states[0][where[0]]: continue
+        values = [state[where[0]] if len(where) == 1 else state[where[0]][where[1]] for state in states]; values = [v if isinstance(v, list) else [v] for v in values]
+        if any(v != values[0] for v in values): paint[name] = simplify([[t, *v] for t, v in zip(times, values)], max(.004, .01 * max(abs(x) for v in values for x in v)))
+    return states[0], paint
 def export_effect(root, textures):
-    nodes, meshes, life, skipped, about = [], {}, .5, [], {}
-    def walk(go, parent, top):
-        nonlocal life
-        if not go.m_IsActive: return
+    nodes, meshes, life, skipped, about = [], {}, .5, [], {}; clips = animations(root, {}); span = 0
+    # `chain` is every transform down to here with its clip, to follow a part through its parents' motion; `shows` the ones that switch it.
+    def walk(go, parent, top, chain=(), shows=()):
+        nonlocal life, span
+        clip, curves = clips.get(go.object_reader.path_id, (None, {}))
+        if 'active' in curves: shows = (*shows, (clip, curves['active'][0][1][0]))
+        elif not go.m_IsActive: return
         parts = {}
         for c in go.m_Component:
             c = component(c).deref(); parts.setdefault(c.type.name, c)
@@ -194,6 +352,7 @@ def export_effect(root, textures):
                     if t['_rotateType']: about['turns'] = t['_rotateType']
                     if t['_delayToPlay'] > 0: about['wait'] = r3(t['_delayToPlay'])
         t = parts['Transform'].read()
+        if not top: chain = (*chain, (t, clip, curves) if {'place', 'turn', 'size', 'angles'} & set(curves) else (t, None, None))
         local = IDENTITY if top else trs(t.m_LocalPosition, t.m_LocalRotation, t.m_LocalScale)
         matrix = mul(parent, local)
         node = None
@@ -219,12 +378,39 @@ def export_effect(root, textures):
                 try: mesh = mesh_of(f.m_Mesh.read(), meshes)
                 except FileNotFoundError: mesh = None
                 if mesh: node = {'solid': {'mesh': mesh, 'material': material}, 'order': r.m_SortingOrder}
-        if node: nodes.append({'matrix': [round(v, 4) for row in matrix[:3] for v in row], **node})
-        for child in t.m_Children: walk(child.read().m_GameObject.read(), matrix, False)
+        if node:
+            kind = next(k for k in node if k != 'order'); moving = next((c for _, c, _ in chain if c), None)
+            if 'paint' in curves and (found := painted(clip, curves['paint'], parts['ParticleSystemRenderer' if kind == 'particles' else 'TrailRenderer' if kind == 'trail' else 'MeshRenderer'].read(), textures, node)):
+                node[kind]['material'], paint = found; span = max(span, clip.length)
+                if paint: node['paint'] = paint; node['clip'] = [r3(clip.length), clip.loop]
+            if moving:
+                count = max(1, min(150, math.ceil(moving.length / FRAMES))); steps = []
+                for i in range(count + 1):
+                    now = moving.length * i / count; m = IDENTITY
+                    for form, c, set_by in chain:
+                        read = lambda what, usual: Spot(*(c.value(k, min(now, c.length)) for k in set_by[what][0][1])) if c and what in set_by else usual
+                        turn = read('turn', None) or form.m_LocalRotation
+                        if c and 'angles' in set_by: v = read('angles', None); turn = turn_of(v.x, v.y, v.z)
+                        m = mul(m, trs(read('place', form.m_LocalPosition), turn, read('size', form.m_LocalScale)))
+                    steps.append([now, *(m[r][k] for r in range(3) for k in range(4))])
+                span = max(span, moving.length)
+                if any(abs(a - b) > 1e-3 for step in steps for a, b in zip(step[1:], steps[0][1:])): node['move'] = simplify(steps, .008); node['turns'] = [r3(moving.length), moving.loop]
+                matrix_now = steps[0][1:]
+            else: matrix_now = [v for row in matrix[:3] for v in row]
+            if shows:
+                longest = max(c.length for c, _ in shows); count = max(1, min(150, math.ceil(longest / FRAMES))); seen = []
+                for i in range(count + 1):
+                    now = longest * i / count; on = all(c.value(k, min(now, c.length)) > .5 for c, k in shows)
+                    if not seen or seen[-1][1] != int(on): seen.append([r3(now), int(on)])
+                if all(not on for _, on in seen): node = None
+                elif seen != [[0, 1]]: node['shown'] = seen; node['shows'] = [r3(longest), shows[-1][0].loop]; span = max(span, longest)
+        if node:
+            nodes.append({'matrix': [round(v, 4) for v in matrix_now], **node})
+        for child in t.m_Children: walk(child.read().m_GameObject.read(), matrix, False, chain, shows)
     walk(root, IDENTITY, True)
     nodes.sort(key=lambda n: n['order'])
     used = {n[k]['mesh'] for n in nodes for k in ('particles', 'solid') if k in n and 'mesh' in n[k]}
-    return {'schemaVersion': 1, 'life': r3(life), **about, 'nodes': nodes, 'meshes': {k: v for k, v in meshes.items() if k in used}}
+    return {'schemaVersion': 1, 'life': r3(life), **({'span': r3(span)} if span else {}), **about, 'nodes': nodes, 'meshes': {k: v for k, (_, v) in meshes.items() if k in used}}
 
 def dependencies(index):
     """What each bundle needs, from the client's own index: a FlatBuffer behind a 128-byte signature."""
@@ -323,7 +509,7 @@ def skill_acts(path):
                 if acts: rows.append([name[1], None, acts])
     return rows
 def export_group(job):
-    paths, wanted, out = job; env = UnityPy.load(*paths); done, textures, failed = {}, {}, {}
+    paths, wanted, out = job; env = UnityPy.load(*paths); done, textures, failed, hidden, marks = {}, {}, {}, {}, {}
     for key, asset in env.container.items():
         name = key.split('/')[-1]
         if not name.endswith('.prefab') or name[:-7].lower() not in wanted or 'battle/prefabs/effects/' not in key: continue
@@ -332,21 +518,36 @@ def export_group(job):
         except Exception as error: failed[name[:-7]] = repr(error)[:160]; continue
         if not effect['nodes']: failed[name[:-7]] = 'nothing to draw'; continue
         effect['textures'] = {}
-        for texture in own.values():
-            file = 'tx_' + re.sub(r'[^a-z0-9]+', '_', texture.m_Name.lower()).strip('_') + '.webp'
-            if texture.m_Name not in textures:
+        parts = [next(v for k, v in n.items() if k in ('particles', 'solid', 'trail'))['material'] for n in effect['nodes']]; parts += [n['particles']['trail']['material'] for n in effect['nodes'] if n.get('particles', {}).get('trail')]
+        masks = {m[k]['map'] for m in parts for k in ('cut', 'cut2', 'wave') if 'map' in m.get(k, {})} | {m['map'] for m in parts if 'map' in m and m.get('channel')}
+        for key, (_, texture) in own.items():
+            full = key in masks and hides_colour(texture, hidden); mark = marks.get(texture.object_reader.path_id) or marks.setdefault(texture.object_reader.path_id, hashlib.sha256(bytes(texture.get_image_data())).hexdigest()[:6])
+            file = 'tx_' + re.sub(r'[^a-z0-9]+', '_', texture.m_Name.lower()).strip('_') + f"_{mark}{'_full' if full else ''}.webp"
+            if file not in textures.values():
                 # Units share most pictures: whichever worker meets one first writes it.
                 if not (Path(out) / file).exists():
-                    image = texture.image.convert('RGBA'); image.thumbnail((TEXTURE_SIZE, TEXTURE_SIZE)); part = Path(out) / f'{file}.{os.getpid()}'
-                    image.save(part, 'WEBP', quality=80, method=2); part.replace(Path(out) / file)
-                textures[texture.m_Name] = file
-            effect['textures'][texture.m_Name] = file
+                    image = texture.image.convert('RGBA'); part = Path(out) / f'{file}.{os.getpid()}'
+                    if full: k = min(1, TEXTURE_SIZE / max(image.size)); image = Image.merge('RGBA', [c.resize([max(1, round(v * k)) for v in image.size], Image.LANCZOS) for c in image.split()])
+                    else: image.thumbnail((TEXTURE_SIZE, TEXTURE_SIZE))
+                    image.save(part, 'WEBP', quality=80, method=2, exact=full); part.replace(Path(out) / file)
+                textures[file] = file
+            effect['textures'][key] = file; wrap = texture.m_TextureSettings
+            # Pictures repeat, except those that stop at their left and right (1) or lower and upper (2) edge.
+            stops = (getattr(wrap, 'm_WrapU', getattr(wrap, 'm_WrapMode', 0)) == 1) + 2 * (getattr(wrap, 'm_WrapV', getattr(wrap, 'm_WrapMode', 0)) == 1)
+            if stops: effect.setdefault('stops', {})[key] = stops
         done[name[:-7].lower()] = effect
     return done, failed, LOST
 
+def hides_colour(texture, known):
+    """Whether a mask's picture keeps values where it is transparent, which saving it as a picture would drop."""
+    own = texture.object_reader.path_id
+    if own not in known:
+        r, _, _, a = texture.image.convert('RGBA').resize((32, 32), Image.NEAREST).split(); r, a = r.tobytes(), a.tobytes()
+        known[own] = sum(x for x, y in zip(r, a) if y < 8) > .02 * (sum(r) or 1)
+    return known[own]
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--bundles', type=Path, required=True); p.add_argument('--manifest', type=Path, required=True); p.add_argument('--index', type=Path, required=True)
+    p.add_argument('--bundles', type=Path, required=True); p.add_argument('--manifest', type=Path, required=True); p.add_argument('--index', type=Path); p.add_argument('--operators')
     p.add_argument('--out', type=Path, required=True); p.add_argument('--only')
     args = p.parse_args(); args.out.mkdir(parents=True, exist_ok=True)
     listing = json.loads(args.manifest.read_text()); known = {r['name']: r['md5'] for r in listing['abInfos']}
@@ -354,12 +555,18 @@ def main():
         name = path.relative_to(args.bundles).as_posix()
         if len(known.get(name, '')) == 32 and hashlib.md5(path.read_bytes()).hexdigest() != known[name]: raise ValueError(f'Bundle checksum mismatch: {name}')
         return str(path)
-    units = [checked(q) for g in ('charpack/char_*.ab', 'charpack/trap_*.ab', 'charpack/token_*.ab', 'battle/enm_pfb_*.ab', 'pkgrps/btl_pfb_tokens_*.ab') for q in sorted(args.bundles.glob(g)) if '#' not in q.name]
-    with ProcessPoolExecutor(JOBS) as pool: shots = [s for part in pool.map(unit_shots, units, chunksize=8) for s in part] + NAMED
+    own = args.operators.split(',') if args.operators else None; bare = lambda f: re.sub(r'\.[0-9a-f]{6}(?=\.ab$)', '', Path(f).name)[:-3]
+    one = lambda pattern: checked(next(q for q in sorted(args.bundles.glob('battle/prefabs/*.ab')) if bare(q) == pattern))
+    units = [checked(q) for g in ('charpack/char_*.ab', 'charpack/trap_*.ab', 'charpack/token_*.ab', 'battle/enm_pfb_*.ab', 'pkgrps/btl_pfb_tokens_*.ab') for q in sorted(args.bundles.glob(g)) if '#' not in q.name and (not own or 'tokens' in g or bare(q) in own)]
+    with ProcessPoolExecutor(JOBS) as pool: shots = [s for part in pool.map(unit_shots, units, chunksize=8) for s in part] + ([] if own else NAMED)
     with ProcessPoolExecutor(JOBS) as pool:
-        skills = pool.submit(skill_acts, checked(args.bundles / 'battle/prefabs/[uc]skills.ab')); strikes = [s for part in pool.map(unit_acts, units, chunksize=8) for s in part]; skills = skills.result()
+        skills = pool.submit(skill_acts, one('[uc]skills')); strikes = [s for part in pool.map(unit_acts, units, chunksize=8) for s in part]; skills = skills.result()
+    if own:
+        names = {i.split('_', 2)[2] for i in own}; ours = lambda unit: unit in own or unit.startswith('token_') and unit.split('_')[2] in names
+        shots = [s for s in shots if ours(s[0])]; strikes = [s for s in strikes if ours(s[0])]
+        skills = [s for s in skills if (n := re.fullmatch(r'sk(?:chr|tok)_([a-z0-9]+)(?:_.+)?', s[0])) and n[1] in names]
     projectiles = {}
-    for key, asset in UnityPy.load(checked(args.bundles / 'battle/prefabs/[uc]projectiles.ab')).container.items():
+    for key, asset in UnityPy.load(one('[uc]projectiles')).container.items():
         entry = projectiles.setdefault(key.split('/')[-1][:-7], {'fly': None, 'hit': [], 'mark': []})
         for c in asset.read().m_Component:
             c = component(c).deref()
@@ -372,7 +579,7 @@ def main():
             # Movement types 1 (to a target) and 4 (straight ahead) keep to a line; the others have a curve of their own.
             if t.get('_moveType') in (1, 4): entry['straight'] = 1
     # Many skills name their projectile only in their logic. Its own name says whose it is: projectile_chr_ash_s3.
-    units_of = {re.sub(r'^char_\d+_', '', u): u for u in [Path(p).stem for p in units] if u.startswith('char_')}
+    units_of = {re.sub(r'^char_\d+_', '', u): u for u in map(bare, units) if u.startswith('char_')}
     listed_keys = {k for _, k, _ in shots}
     for key in sorted(projectiles):
         found = re.fullmatch(r'projectile_(?:chr_|char_)?([a-z0-9]+)_s\d(?:_.+)?', key)
@@ -385,7 +592,7 @@ def main():
         slot = f's{number[1]}' if number else 'skill' if skill and unit.startswith('enemy') else 'attack'
         # The plainest key names the usual shot: `_s2` before `_s2_2`, `projectile_x` before `projectile_x_2`.
         if slot not in entry or (key not in listed_keys, len(key), key) < (entry[slot] not in listed_keys, len(entry[slot]), entry[slot]): entry[slot] = key
-    for (unit, slot), key in FIXED.items(): table[unit][slot] = key
+    for (unit, slot), key in ({} if own else FIXED).items(): table[unit][slot] = key
     wanted = {e for k in {key for entry in table.values() for key in entry.values()} for e in [used[k]['fly'], *used[k]['hit'], *used[k]['mark']] if e}
     acts = {}
     def add(unit, slot, found):
@@ -401,10 +608,13 @@ def main():
         for slot in slots: add(unit, slot, {'near' + k.capitalize() if near else k: v for k, v in found.items()})
     for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
     names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
-    wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA)
+    wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set([] if own else EXTRA)
     if args.only: wanted &= set(args.only.split(','))
-    files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = dependencies(args.index)
-    jobs = [([checked(f) for f in with_dependencies(files[i::JOBS], needs, args.bundles)], wanted, str(args.out)) for i in range(JOBS)]
+    files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = {} if own else dependencies(args.index)
+    if own:
+        # What a skill's logic plays is named nowhere else: every effect these operators brought along is exported.
+        wanted = {k.split('/')[-1][:-7].lower() for f in files if bare(f) in names for k in UnityPy.load(str(f)).container if k.endswith('.prefab')} | wanted; shared = [q for q in sorted(args.bundles.glob('**/*.ab')) if q.relative_to(args.bundles).parts[0] == 'refs' or bare(q) == '[pack]common' or q.name.startswith('[uc]shaders')]
+    jobs = [([checked(f) for f in (with_dependencies(files[i::JOBS], needs, args.bundles) if not own else [*files[i::JOBS], *shared])], wanted, str(args.out)) for i in range(JOBS)]
     print(len(table), 'units fire', len(used), 'projectiles with', len(wanted), 'effects', flush=True)
     with ProcessPoolExecutor(JOBS) as pool: parts = list(pool.map(export_group, jobs))
     effects = {k: v for done, _, _ in parts for k, v in done.items()}; failed = {k: v for _, bad, _ in parts for k, v in bad.items()}; lost = set().union(*(l for _, _, l in parts))
@@ -412,15 +622,17 @@ def main():
     images = {}; listed = {}
     for name, effect in sorted(effects.items()):
         for texture, file in effect['textures'].items():
-            images[file] = effect['textures'][texture] = images.get(file) or stamp(args.out / file)
+            images[file] = images.get(file) or stamp(args.out / file); stops = effect.get('stops', {}).get(texture)
+            effect['textures'][texture] = {**images[file], **({'stops': stops} if stops else {})}
+        effect.pop('stops', None)
         path = args.out / (re.sub(r'[^a-z0-9_]+', '_', name) + '.json'); path.write_text(json.dumps(effect, separators=(',', ':'), allow_nan=False) + '\n'); listed[name] = stamp(path)
-    manifest = {'schemaVersion': 1, 'provider': 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
+    manifest = {'schemaVersion': 1, 'provider': 'official-cn-android' if own else 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
                 'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()})}, 'acts': {}, 'effects': listed}
     for unit, slots in sorted(acts.items()):
         kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
         kept = {slot: {k: v for k, v in entry.items() if v} for slot, entry in kept.items()}
         if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
-    manifest['skills'] = manifest['acts'].pop('skills')
+    manifest['skills'] = manifest['acts'].pop('skills', {})
     if not args.only: (args.out / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i['bytes'] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])

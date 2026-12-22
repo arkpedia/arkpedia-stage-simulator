@@ -31,7 +31,7 @@ export function shotStyle(projectile) {
   if (data.inesRetrieval) return { type: 'phys', look: 'shadow', color: 0x7a5cc8, strong: true, lob: false };
   const type = shotType(projectile), enemy = projectile.source?.side === 'enemy';
   const lob = LOBBED.has(projectile.visual) || data.lemuenBombardment != null;
-  return { type, lob, strong: data.stageTurret != null || data.lemuenBombardment != null || skillStrike(projectile.source),
+  return { type, lob, strong: data.stageTurret != null || data.lemuenBombardment != null || data.skillShot === true || skillStrike(projectile.source),
     look: lob ? 'shell' : type === 'phys' || type === 'true' ? 'arrow' : 'orb', color: (enemy ? ENEMY : ALLY)[type],
     falls: data.lemuenBombardment != null };
 }

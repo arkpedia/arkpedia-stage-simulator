@@ -59,15 +59,29 @@ export function birth(shape, random) {
   return { at: turned(at.map((v, i) => v * shape.scale[i]), angles).map((v, i) => v + shape.position[i]), way: turned(way.map(v => v / long), angles) };
 }
 
+/**
+ * The numbers a particle hands to its material at this moment of its life, or null: where its picture (0, 1), its mask
+ * (2, 3) and its ripple (4, 5) have moved to, and what it adds to the mask's amount (6) and the ripple's strength (7).
+ */
+export function dataAt(data, k, r) {
+  const at = (c, i) => c === undefined ? 0 : valueAt(c, k, r[i]), pair = (list, i) => list ? [at(list[0], i), at(list[1], i + 1)] : [0, 0];
+  return [...pair(data.main, 0), ...pair(data.cut, 1), ...pair(data.wave, 2), at(data.amount, 2), at(data.by, 3)];
+}
 /** A white colour the shader leaves alone. */
 const WHITE = [1, 1, 1, 1];
+/** The moment of an animator's clip `time` seconds after it began: [its length, whether it repeats]. */
+const within = ([length, repeats], time) => repeats && length > 0 ? time % length : Math.min(time, length);
+/** Whether a part that a clip switches on and off is on: `shown` lists [time, on]. */
+export const isShown = (node, time) => { if (!node.shown) return true; const t = within(node.shows, time); return !!(node.shown.findLast(s => s[0] <= t + 1e-6) ?? node.shown[0])[1]; };
+/** What a clip has a part's material at now, by the fields of `paint`; null when it does not change. */
+export const paintAt = (node, time) => node.paint ? Object.fromEntries(Object.entries(node.paint).map(([field, points]) => { const v = along(points, within(node.clip, time)); return [field, Array.isArray(v) ? v : [v]]; })) : null;
 const times = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]];
 
 export class ClientEffect {
   /** `spec` is an effect from `parseClientEffect`. */
   constructor(spec, { random = Math.random } = {}) {
     this.spec = spec; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
-    this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) : 0 }));
+    this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) + (node.shown?.find(s => s[1])?.[0] ?? 0) : 0 }));
   }
   /** Lets what is in the air fade and starts nothing new. */
   stop() { this.stopped ??= this.time; }
@@ -78,6 +92,7 @@ export class ClientEffect {
     const quiet = this.stopped !== null || !this.held && this.nodes.every(({ node, delay }) => !node.particles || !node.particles.loop && this.time > delay + node.particles.length / node.particles.speed);
     const life = Math.max(this.spec.life, .05);
     if (this.stopped !== null && this.time - this.stopped > life + .6) return true;
+    if (this.stopped === null && this.time < (this.spec.span ?? 0)) return false;
     return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) );
   }
   /** Moves the effect to a frame ({ x, y, h, angle, pitch }) and plays `dt` seconds. */
@@ -87,7 +102,7 @@ export class ClientEffect {
     const root = frameMatrix(frame), from = this.at ?? frame, step = Math.hypot(frame.x - from.x, frame.y - from.y, frame.h - from.h);
     this.at = { ...frame }; this.time += dt;
     for (const n of this.nodes) {
-      const last = n.matrix; n.matrix = multiply(root, n.node.matrix);
+      const last = n.matrix; n.matrix = multiply(root, n.node.move ? along(n.node.move, within(n.node.turns, this.time)) : n.node.matrix);
       if (n.node.particles) this.particles(n, dt * n.node.particles.speed, step, this.time === dt ? n.matrix : last);
       else if (n.node.trail) this.follow(n.line, [n.matrix[3], n.matrix[7], n.matrix[11]], n.node.trail.time, this.stopped === null);
     }
@@ -102,7 +117,7 @@ export class ClientEffect {
   }
   particles(n, dt, step, last) {
     const p = n.node.particles, { random } = this, before = n.clock ?? -n.delay, clock = n.clock = before + dt;
-    if (clock >= 0 && this.stopped === null) {
+    if (clock >= 0 && this.stopped === null && isShown(n.node, this.time)) {
       const alive = p.loop || before < p.length, t = Math.min(1, (p.loop ? clock % p.length : clock) / p.length);
       if (alive) {
         n.owed += valueAt(p.rate ?? 0, t, random()) * Math.min(dt, clock) + valueAt(p.perTile ?? 0, t, random()) * step;
@@ -156,15 +171,16 @@ export class ClientEffect {
   }
   /**
    * Writes the triangles of this moment. `project(column, row, height)` gives { x, y, s }, s being a tile's size there.
-   * `batch(material, order)` gives where they go: { vertex(x, y, u, v, color), triangle(a, b, c) }.
+   * `batch(material, order, part)` gets the part when a clip changes its material (`part.paint`) and gives where they go: { vertex(x, y, u, v, color, data), triangle(a, b, c) }; `data` is that of `dataAt`.
    */
   draw(project, batch) {
     if (!this.at) return;
     for (const n of this.nodes) {
       const { node } = n;
-      if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, batch, node.order);
-      else if (node.solid) { if (this.stopped === null) this.shape(node.solid.mesh, node.solid.material, v => project(...place(n.matrix, ...v)), WHITE, batch, node.order, [0, 0, 1, 1]); }
-      else this.sprites(n, node.particles, project, batch, node.order);
+      n.paint = paintAt(node, this.time);
+      if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, (material, order) => batch(material, order, n), node.order);
+      else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, v => project(...place(n.matrix, ...v)), WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
+      else this.sprites(n, node.particles, project, n.paint ? (material, order) => batch(material, order, material === node.particles.material ? n : null) : batch, node.order);
     }
   }
   ribbon(line, time, width, color, material, project, batch, order) {
@@ -181,11 +197,11 @@ export class ClientEffect {
       one = p; two = q;
     }
   }
-  shape(name, material, at, color, batch, order, [u0, v0, du, dv]) {
+  shape(name, material, at, color, batch, order, [u0, v0, du, dv], data) {
     const mesh = this.spec.meshes[name], out = batch(material, order), ids = [];
     for (let i = 0; i < mesh.position.length / 3; i++) {
       const p = at([mesh.position[i * 3], mesh.position[i * 3 + 1], mesh.position[i * 3 + 2]]);
-      ids.push(out.vertex(p.x, p.y, u0 + mesh.uv[i * 2] * du, v0 + mesh.uv[i * 2 + 1] * dv, mesh.color ? times(color, mesh.color.subarray(i * 4, i * 4 + 4)) : color));
+      ids.push(out.vertex(p.x, p.y, u0 + mesh.uv[i * 2] * du, v0 + mesh.uv[i * 2 + 1] * dv, mesh.color ? times(color, mesh.color.subarray(i * 4, i * 4 + 4)) : color, data));
     }
     for (let i = 0; i < mesh.index.length; i += 3) out.triangle(ids[mesh.index[i]], ids[mesh.index[i + 1]], ids[mesh.index[i + 2]]);
   }
@@ -197,6 +213,7 @@ export class ClientEffect {
       if (q.line) this.ribbon(q.line, q.lineTime, t => valueAt(p.trail.width, t, q.r[0]) * (p.trail.bySize ? size[0] : 1), t => p.trail.inherit ? times(color, valueAt(p.trail.color, t, q.r[1])) : valueAt(p.trail.color, t, q.r[1]), p.trail.material, project, batch, order);
       if (q.dead || p.mode === 'none' || color[3] <= .002 || !size[0]) continue;
       const centre = p.world ? q.at : place(m, ...q.at), at = project(...centre); let [px, py] = p.pivot ?? [0, 0];
+      const data = p.data && dataAt(p.data, k, q.r);
       let window = [0, 0, 1, 1];
       if (p.sheet) {
         const { x, y } = p.sheet, count = q.row == null ? x * y : x, frame = Math.floor(((valueAt(p.sheet.frame, k, q.r[3]) * p.sheet.cycles + q.frame) % 1 + 1) % 1 * count), column = frame % x, row = q.row ?? Math.floor(frame / x);
@@ -209,7 +226,7 @@ export class ClientEffect {
           if (p.align === 0) return { x: at.x + x * at.s, y: at.y - y * at.s };
           if (p.align === 1) return project(centre[0] + x, centre[1] + y, centre[2] - z);
           const d = direct(basis, x / unit, y / unit, z / unit); return project(centre[0] + d[0], centre[1] + d[1], centre[2] + d[2]);
-        }, color, batch, order, window);
+        }, color, batch, order, window, data);
         continue;
       }
       let ax, ay, bx, by;
@@ -231,8 +248,8 @@ export class ClientEffect {
         ax = c * w; ay = s * w; bx = s * h; by = -c * h;
       }
       const out = batch(p.material, order), x = at.x + ax * px + bx * py, y = at.y + ay * px + by * py, [u, v, du, dv] = window;
-      const a = out.vertex(x - ax / 2 - bx / 2, y - ay / 2 - by / 2, u, v, color), b = out.vertex(x + ax / 2 - bx / 2, y + ay / 2 - by / 2, u + du, v, color),
-        c = out.vertex(x + ax / 2 + bx / 2, y + ay / 2 + by / 2, u + du, v + dv, color), d = out.vertex(x - ax / 2 + bx / 2, y - ay / 2 + by / 2, u, v + dv, color);
+      const a = out.vertex(x - ax / 2 - bx / 2, y - ay / 2 - by / 2, u, v, color, data), b = out.vertex(x + ax / 2 - bx / 2, y + ay / 2 - by / 2, u + du, v, color, data),
+        c = out.vertex(x + ax / 2 + bx / 2, y + ay / 2 + by / 2, u + du, v + dv, color, data), d = out.vertex(x - ax / 2 + bx / 2, y - ay / 2 + by / 2, u, v + dv, color, data);
       out.triangle(a, b, c); out.triangle(a, c, d);
     }
   }
@@ -251,7 +268,7 @@ export function parseClientEffect(value) {
   for (const node of value.nodes) {
     const part = node.particles ?? node.trail ?? node.solid;
     if (node.matrix?.length !== 12 || !node.matrix.every(Number.isFinite) || !part) throw Error('Invalid client effect node');
-    for (const material of [part.material, part.trail?.material]) if (material) for (const map of [material.map, material.ram]) if (map && !value.textures[map]) throw Error('Missing client effect texture');
+    for (const material of [part.material, part.trail?.material]) if (material) for (const map of [material.map, material.ram, material.cut?.map, material.cut2?.map, material.wave?.map]) if (map && !value.textures[map]) throw Error('Missing client effect texture');
     if (part.mesh && !meshes[part.mesh]) throw Error('Missing client effect mesh');
   }
   return { ...value, meshes };

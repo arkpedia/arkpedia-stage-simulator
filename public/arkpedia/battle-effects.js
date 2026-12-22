@@ -10,7 +10,8 @@ import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons
 import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
-import { ClientActs, CONDITIONS, PROTECTIONS } from './client-acts.js';
+import { ClientActs, PROTECTIONS } from './client-acts.js';
+import { healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
 const P = globalThis.PIXI;
 const BUBBLES = { bubble: 0xff9ad5, shield: 0xcfe6ff, hits: 0xffd97a, invulnerable: 0xffc600, sanctuary: 0xa8e6ff, cloak: 0xc4c9d1 };
 const BLAST = { default: 0xf08a3c, heal: 0x52b47e, cold: 0x7fd0ff, blizzard: 0x7fd0ff, arts: 0xb08cf0, apoptosis: 0xb08cf0, stun: 0xf2d24e };
@@ -83,7 +84,7 @@ export class BattleEffects {
     this.over = new P.Graphics(); this.layers.fxNormal.addChild(this.over);
     this.settings = { quality: 'high', damageNumbers: false };
     this.views = new Map(); this.shots = new Map(); this.shotPool = []; this.bubbles = new Map(); this.icons = new Map();
-    this.hits = []; this.born = []; this.traces = []; this.time = 0;
+    this.hits = []; this.heals = []; this.born = []; this.traces = []; this.time = 0;
     this.fx = new FxSystem({ P, layers: this.layers, cam: () => stage.projection, view: id => this.views.get(id) ?? null,
       heightAt: (r, c) => stage.heightAt(r, c), settings: this.settings, assets: null, timeScale: () => 1, subProfOf: () => null,
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
@@ -104,6 +105,8 @@ export class BattleEffects {
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
+    this.notes = [battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
+      battle.on('healed', ({ target, actual, opts }) => { const name = actual >= .5 && healEffect(opts?.tags); if (name) this.heals.push([target.id, name]); }, { priority: -1e6 })];
     // A point-blank shot can be launched and land between two frames: take it down as it is launched.
     const system = battle.projectiles, add = system.add;
     this.restore = () => { system.add = add; };
@@ -254,6 +257,7 @@ export class BattleEffects {
   report(battle, events) {
     const { fx } = this, unitOf = id => this.views.get(id);
     const melee = new Map(), struck = new Set();
+    for (const [id, name] of this.heals.splice(0)) { const v = unitOf(id); if (v && this.acts.play(name, v)) this.healed.add(id); }
     for (const event of events) {
       const [kind, a, b, c, d] = event;
       if (kind === 'atk') {
@@ -274,6 +278,8 @@ export class BattleEffects {
     for (const hit of this.hits) {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
+      const own = hitEffect(hit.tags);
+      if (own && this.acts.play(own, v, null, source)) continue;
       if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
         const key = `${source.id}:${v.id}`;
         if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
@@ -293,6 +299,7 @@ export class BattleEffects {
   drawMarks(battle) {
     const g = this.marks, o = this.over, cam = this.stage.projection, field = this.stage.data.stage.geometry;
     g.clear(); o.clear();
+    for (const zone of this.stage.zones ?? []) if (battle.time < zone.end) zone.drawn = this.acts.area(zone);
     const ring = (x, y, r, color, alpha, fill = 0, width = 2) => {
       const h = this.stage.heightAt(Math.round(y), Math.round(x)) + .02, points = [];
       for (let i = 0; i < 40; i++) { const p = cam.project(x + Math.cos(i / 20 * Math.PI) * r, y + Math.sin(i / 20 * Math.PI) * r, h, {}); points.push(p.x, p.y); }
@@ -453,7 +460,7 @@ export class BattleEffects {
     for (const unit of battle.units) {
       const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly
         // The client's own effect of a condition says it already; an icon stands in where there is none.
-        ? statusIcons(unit).filter(key => !this.acts.keepOn(key, CONDITIONS[key], view)) : [];
+        ? statusIcons(unit).filter(key => !this.acts.keepOn(key, this.acts.condition(unit, key), view)) : [];
       if (!keys.length) continue;
       seen.add(unit.id);
       const wanted = keys.join();
@@ -471,9 +478,9 @@ export class BattleEffects {
     for (const [id, row] of this.icons) if (!seen.has(id)) { row.root.destroy({ children: true }); this.icons.delete(id); }
   }
   clear() {
-    if (this.battle && this.handle) this.battle.off(this.handle);
+    if (this.battle && this.handle) for (const handle of [this.handle, ...this.notes]) this.battle.off(handle);
     this.restore?.(); this.restore = this.handle = this.battle = null;
-    this.hits.length = this.born.length = this.traces.length = 0;
+    this.hits.length = this.heals.length = this.born.length = this.traces.length = 0;
     for (const { root } of this.shots.values()) { root.visible = false; this.shotPool.push(root); }
     this.shots.clear();
     for (const mark of this.bubbles.values()) mark.sprite.destroy({ children: true });

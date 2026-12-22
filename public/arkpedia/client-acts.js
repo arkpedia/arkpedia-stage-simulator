@@ -6,6 +6,8 @@ import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
 import { actOf, chosenSkill, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
+import { AREAS, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
+import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
 export const CONDITIONS = { stun: 'buff_stun', freeze: 'buff_frozen', sleep: 'buff_sleep', cold: 'buff_cold', silence: 'buff_silence', bind: 'common_root_01', levitate: 'common_levitate_01', fear: 'common_buff_fear', fragile: 'buff_ fragile_01', slow: 'buff_sluggish', stealth: 'common_invisible' };
@@ -19,11 +21,18 @@ const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5
 export class ClientActs {
   constructor(effects, art) {
     this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
-    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map();
+    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map();
     this.art.ask([...Object.values(COMMON), ...Object.values(CONDITIONS), PROTECTIONS.shield, PROTECTIONS.invulnerable]);
   }
   /** Asks for what an operator's skills put on the board. */
-  prepare(id) { if (this.board[id]) { this.art.ask(this.board[id]); delete this.board[id]; } }
+  prepare(id) {
+    if (this.board[id]) { this.art.ask(this.board[id]); delete this.board[id]; }
+    if (LATER_CN_OPERATORS[id]) this.art.whenReady(table => this.art.ask(effectsOf(table, id)));
+  }
+  /** The skill a strike that is over by now belonged to: one that only changes the next attack has ended with it. */
+  slot(battle, unit) { return strikingSkill(unit, skillStrike(unit) || this.struck.get(unit.id) === battle.time); }
+  /** Notes an attack as it is made. */
+  note(battle, unit, isSkill) { if (isSkill) this.struck.set(unit.id, battle.time); }
   act(unit, skill) { return this.art.table && actOf(this.art.table, unit?.defId, skill); }
   own(unit) { return this.art.table && skillActOf(this.art.table, unit?.skill?.def?.id); }
   /** The effect an entry names for the way a unit faces. */
@@ -39,15 +48,16 @@ export class ClientActs {
     return { ...place, angle: Math.atan2(dr, dc) };
   }
   play(name, view, toward, from) {
-    // A mesh alone is moved by an animator, which is not played: it would only stand there.
-    if (!name || !this.art.spec(name)?.nodes.some(node => node.particles)) return false;
+    // A mesh alone that no clip moves would only stand there.
+    const spec = name && this.art.spec(name);
+    if (!spec || !spec.span && !spec.nodes.some(node => node.particles)) return false;
     const effect = this.art.play(name, this.frame(name, view, toward, from));
     effect.track = () => view.alive === false ? effect.frame : this.frame(name, view, toward, from);
     return true;
   }
   /** A unit begins a strike at another. Flashes of the blow itself wait for the end of its wind-up. */
   strike(battle, source, target, windup = 0) {
-    const act = this.act(source.unit, strikingSkill(source.unit, skillStrike(source.unit))), key = `${source.id}:cast`;
+    const act = this.act(source.unit, windup > 0 ? strikingSkill(source.unit, skillStrike(source.unit)) : this.slot(battle, source.unit)), key = `${source.id}:cast`;
     // One strike at several targets is still one flash.
     if (!act || this.last.get(key) === battle.time) return;
     this.last.set(key, battle.time);
@@ -59,7 +69,7 @@ export class ClientActs {
   }
   /** A blow lands that no shot carried. */
   hit(battle, source, target) {
-    const slot = strikingSkill(source.unit, skillStrike(source.unit)), act = this.act(source.unit, slot);
+    const act = this.act(source.unit, this.slot(battle, source.unit));
     const instant = battle.time - (source.skillAt ?? -9) < STRIKE_AFTER && this.own(source.unit)?.strike;
     const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || [];
     return names.map(name => this.play(name, target, null, source)).some(Boolean);
@@ -100,6 +110,9 @@ export class ClientActs {
     const view = mark.target && this.effects.views.get(mark.target.id), name = MARKS.lock[chosenSkill(mark.source)];
     return this.keep(mark.id, name, () => view ? { ...this.spot(view.x, view.y), h: this.effects.bodyHeight(view, SHOT_HEIGHT.aim) } : { ...this.spot(mark.x, mark.y), h: this.spot(mark.x, mark.y).h + .4 });
   }
+  /** What lies on the ground for a time. */
+  area(zone) { return !!zone.effect && this.keep(`zone:${zone.effect}:${zone.x}:${zone.y}:${zone.start}`, AREAS[zone.effect], () => this.spot(zone.x, zone.y)); }
+  condition(unit, status) { return conditionEffect(unit, status, CONDITIONS[status]); }
   /** A bubble of Haruka's that bursts. */
   burst(unit, owner) {
     const name = owner?.skill?.active && BURSTS[chosenSkill(owner)] || 'haruka_talent_01_buff_hit';
@@ -114,6 +127,7 @@ export class ClientActs {
     });
     for (const unit of battle.units) {
       const view = this.effects.views.get(unit.id), { skill } = unit;
+      if (unit.alive && view) for (const name of carriedEffects(unit)) this.keepOn(name, name, view);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
       for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, name, view);
     }
@@ -122,6 +136,6 @@ export class ClientActs {
   sweep() {
     for (const [key, entry] of this.lasting) { if (!entry.kept) { entry.effect.stop(); entry.effect.held = false; this.lasting.delete(key); } entry.kept = false; }
   }
-  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); }
+  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); }
 }
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;
