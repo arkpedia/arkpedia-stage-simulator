@@ -145,7 +145,7 @@ export class StageRenderer {
     this.pixi.stage.addChild(this.surface);
     this.overlay = {};
     this.battleEffects = new BattleEffects(this);
-    this.deviceModels = new DeviceModels(this.scene);
+    this.deviceModels = new DeviceModels(this.scene, { sd: this.data.sd, ready: () => { this.boardDirty = true; this.render(this.currentBattle, 0, []); } });
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
     this.resize();
@@ -548,7 +548,7 @@ export class StageRenderer {
   }
   /** Solid shapes for the devices without a model of their own: units and tile-bound ones alike. Returns whether one changed. */
   syncDevices(battle) {
-    const devices = this.deviceMarkers.map(({ id, key, row, col, charge }) => ({ id, key, x: col, y: row, dir: 'RIGHT', charge }));
+    const devices = this.deviceMarkers.map(({ id, key, row, col, dir, charge }) => ({ id, key, x: col, y: row, dir, charge }));
     // Devices of one name have one shape: naming the first of them is enough.
     const named = new Set();
     for (const actor of [...this.deviceViews?.values() ?? [], ...[...this.views.values()].map(view => view.actor)]) {
@@ -1066,7 +1066,7 @@ export class StageRenderer {
     this.observer.disconnect();
     this.clear();
     this.battleEffects.destroy();
-    this.deviceModels.clear();
+    this.deviceModels.destroy();
     for (const pass of this.nativeEffectPasses()) pass.dispose();
     this.skillParticles?.dispose();
     for (const v of this.preloaded.values()) models.spine.release(v.entry);
