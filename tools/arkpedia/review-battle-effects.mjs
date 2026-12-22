@@ -59,6 +59,27 @@ const SCENES = {
     window.advance(4); cast(u);
     for (const e of b.enemies) e.hp = e.s.maxHp;
     until(() => u.mem.lemuenController.aiming?.state, 60); return [['aiming', .3], ['aiming-later', .6]];` },
+  shots: { squad: [['char_124_kroos', 1], ['char_103_angel', 3], ['char_002_amiya', 1], ['char_010_chen', 2], ['char_017_huang', 1], ['char_213_mostma', 3], ['char_2012_typhon', 3]], set: `
+    const all = []; for (const id of Object.keys(b.bench)) { b.addDp('arkpedia', 99); let u = null; for (let c = 3; c < 7 && !u; c++) for (let r = 1; r < 7 && !u; r++) if (!b.placementError(id, r, c)) u = put(id, r, c, 'RIGHT'); if (u) all.push(u); }
+    for (const [r, c] of [[3, 7], [4, 7], [2, 7]]) foe('enemy_1045_hammer', r, c, { noMove: true, disarm: true });
+    window.advance(1); return [['one', .3], ['two', .13], ['three', .13], ['four', .4], ['five', .13]];`, after: `
+    for (const u of b.allyUnits) if (u.skill) { u.skill.sp = u.skill.spCost; b.activateOperator(u.defId); } return [['skill-one', .9], ['skill-two', .2], ['skill-three', .3], ['skill-four', .9]];` },
+  conditions: { squad: [['char_136_hsguma', 1], ['char_208_melan', 1]], set: `
+    const tank = put('char_136_hsguma', 3, 3, 'RIGHT'); b.addBuff(tank, { key: 'review:shield', shield: 9e5 });
+    ['stun', 'freeze', 'sleep', 'cold', 'silence', 'bind', 'levitate', 'fear', 'fragile', 'sluggish', 'stealth', 'invulnerable'].forEach((status, i) =>
+      b.addBuff(foe('enemy_1045_hammer', [2, 3, 4][i % 3], 5 + Math.floor(i / 3)), { key: 'review:' + status, status, flags: { [status]: true } }));
+    window.advance(.6); return [['one', .3], ['two', .5]];` },
+  strikes: { squad: [['char_010_chen', 3], ['char_017_huang', 2], ['char_172_svrash', 3], ['char_350_surtr', 3], ['char_112_siege', 2], ['char_1012_skadi2', 3], ['char_003_kalts', 3]], set: `
+    // Each with an enemy right in front of it.
+    const g = stage.data.stage.geometry, taken = new Set();
+    for (const id of Object.keys(b.bench)) for (let c = 2; c < g.cols - 2 && !b.bench[id].unit; c++) for (let r = g.rows - 1; r >= 0 && !b.bench[id].unit; r--) {
+      b.addDp('arkpedia', 99);
+      if (taken.has(r + ',' + c) || b.placementError(id, r, c)) continue;
+      put(id, r, c, 'RIGHT'); foe('enemy_1045_hammer', r, c + .7); taken.add(r + ',' + c).add(r + ',' + (c + 1));
+    }
+    if (b.allyUnits.length < 5) throw Error('Only placed ' + b.allyUnits.length);
+    window.advance(1); return [['one', .3], ['two', .2], ['three', .2]];`, after: `
+    for (const u of b.allyUnits) if (u.skill) { u.skill.sp = u.skill.spCost; b.activateOperator(u.defId); } return [['skill-one', .3], ['skill-two', .4], ['skill-three', .6], ['skill-four', .8]];` },
   shield: { squad: [['char_4230_mcnist', 2], ['char_136_hsguma', 1]], set: `
     const near = id => { for (const c of [4, 5, 6, 2, 1]) for (const r of [3, 4, 5, 2]) if (!b.placementError(id, r, c)) return put(id, r, c, 'RIGHT'); };
     const tank = put('char_136_hsguma', 3, 3, 'RIGHT'), u = near('char_4230_mcnist'); window.advance(1); cast(u);
@@ -82,7 +103,7 @@ const wanted = arg('--only')?.split(',') ?? Object.keys(SCENES);
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
 async function open(squad, stage = '5-10') {
   const context = await browser.createBrowserContext(), page = await context.newPage(), errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => errors.push(e.stack ?? e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.setViewport(phone ? { width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1440, height: 900 });
   await page.evaluateOnNewDocument(squad => { localStorage.setItem('arkpedia.simulator.squad', squad); Element.prototype.requestFullscreen = async () => {}; },
@@ -105,16 +126,17 @@ async function open(squad, stage = '5-10') {
   });
   return { context, page, errors };
 }
-const battleErrors = page => page.evaluate(() => b.errors.map(e => String(e.message ?? e)));
+const battleErrors = page => page.evaluate(() => b.errors.map(e => String(e.stack ?? e.message ?? e)));
 async function shoot(name) {
   const scene = SCENES[name], { context, page, errors } = await open(scene.squad, scene.stage);
   await page.waitForFunction(ids => ids.every(id => [...stage.preloaded.keys()].some(k => k.includes(id))), { timeout: 60000 }, scene.squad.map(s => s[0]));
+  await page.waitForFunction(() => stage.battleEffects.art.idle, { timeout: 30000 });
   for (const step of [scene.set, scene.after]) {
     if (!step) continue;
-    const moments = await page.evaluate((hold, code) => new Function('b', hold + code)(b), HOLD, step);
+    const moments = await page.evaluate((hold, code) => { try { return new Function('b', hold + code)(b); } catch (e) { throw Error(e.stack); } }, HOLD, step);
     await page.waitForFunction(() => b.units.filter(u => u.alive).every(u => u.kind === 'device' || stage.views.get(u.id)?.actor.constructor.name !== 'FallbackActor' || stage.views.get(u.id).actor.modelled), { timeout: 15000 }).catch(async () => errors.push('still a placeholder: ' + await page.evaluate(() => [...new Set(b.units.filter(u => u.alive && u.kind !== 'device' && stage.views.get(u.id)?.actor.constructor.name === 'FallbackActor' && !stage.views.get(u.id).actor.modelled).map(u => u.kind + ' ' + u.defId + ' ' + u.def?.name))].join(', '))));
     for (const [label, seconds] of moments) {
-      await page.evaluate(s => window.advance(s), seconds);
+      await page.evaluate(s => { try { window.advance(s); } catch (e) { throw Error(e.stack); } }, seconds);
       await page.screenshot({ path: `${out}/${name}-${label}${phone ? '-phone' : ''}.png` });
       if (!skip) continue;
       await page.evaluate(() => window.arrive());
@@ -128,12 +150,14 @@ async function shoot(name) {
 /** Twenty battle seconds of a group of operators among enemies. Returns what its effects did, for the summary. */
 async function sweep(ids) {
   const { context, page, errors } = await open(ids.map(id => [id, Number(arg('--skill') ?? 3)]));
+  await page.waitForFunction(() => stage.battleEffects.art.idle, { timeout: 30000 });
   const seen = await page.evaluate((hold, ids, skip) => {
     const { foe, until } = new Function('b', `${hold} return { foe, until };`)(b), g = stage.data.stage.geometry, tiles = [];
-    const effects = stage.battleEffects, launch = effects.launch, seen = { placed: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
+    const effects = stage.battleEffects, launch = effects.launch, art = effects.art, play = art.play, seen = { placed: 0, original: 0, notHere: 0, shots: 0, strong: 0, cast: 0, ms: 0, frames: 0, slowest: 0 };
     // Only the drawing calls are left out: every effect is still computed.
     stage.pixi.renderer.render = () => {}; stage.three.render = () => {};
     effects.launch = function (shot, style) { seen.shots++; if (style.strong) seen.strong++; return launch.call(this, shot, style); };
+    art.play = function (...a) { const effect = play.apply(this, a); if (effect) seen.original++; else if (a[0]) seen.notHere++; return effect; };
     const update = effects.update;
     effects.update = function (...a) { const t = performance.now(); update.apply(this, a); const ms = performance.now() - t; seen.ms += ms; seen.frames++; seen.slowest = Math.max(seen.slowest, ms); };
     for (const [r, c] of [[3, 5], [3, 6], [4, 6], [5, 6], [2, 6]]) foe('enemy_1045_hammer', r, c);
@@ -170,7 +194,7 @@ try {
   }
   // Two pages at once: each draws with software WebGL.
   const queue = process.argv.includes('--sweep') ? [] : [...wanted];
-  await Promise.all([0, 1].map(async () => { for (let name; (name = queue.shift());) { const e = await shoot(name).catch(error => [error.message]); if (e.length) failed[name] = e; } }));
+  await Promise.all([0, 1].map(async () => { for (let name; (name = queue.shift());) { const e = await shoot(name).catch(error => [error.stack ?? error.message]); if (e.length) failed[name] = e; } }));
   assert.deepEqual(failed, {});
   if (!process.argv.includes('--sweep')) console.log(`Photographed ${wanted.join(', ')} in ${out}`);
 } finally {

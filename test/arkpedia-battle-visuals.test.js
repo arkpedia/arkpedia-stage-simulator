@@ -34,11 +34,11 @@ test('a shot shows its damage and its side; one drawn elsewhere is left alone', 
 
 test('a barrier is measured against the maximum HP, and Haruka\'s bubble is told apart from it', () => {
   assert.equal(protection(unit('ally')).kind, null);
-  assert.deepEqual(protection(unit('ally', { s: { maxHp: 200, shield: 50, flags: {} } })), { kind: 'shield', amount: .25, hits: 0, burst: null });
+  assert.deepEqual(protection(unit('ally', { s: { maxHp: 200, shield: 50, flags: {} } })), { kind: 'shield', amount: .25, hits: 0, burst: null, owner: null });
   assert.equal(protection(unit('ally', { buffs: [{ shieldHits: 2 }, { shieldHits: 1 }] })).hits, 3);
   const guarded = unit('ally'), haruka = unit('ally', { mem: { harukaOwner: { bubbles: new Map([[guarded, { burstAt: 7 }]]) } } });
   guarded.buffs = [{ status: 'sanctuary', source: haruka }];
-  assert.deepEqual(protection(guarded), { kind: 'bubble', amount: 0, hits: 0, burst: 7 });
+  assert.deepEqual(protection(guarded), { kind: 'bubble', amount: 0, hits: 0, burst: 7, owner: haruka });
   assert.equal(protection(unit('ally', { buffs: [{ status: 'sanctuary', source: null }] })).kind, 'sanctuary');
   // Faust's invulnerability is a cloak, and ends with it.
   assert.equal(protection(unit('enemy', { s: { flags: { invulnerable: true } } })).kind, 'invulnerable');
