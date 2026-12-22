@@ -4,10 +4,11 @@
 // whether it played something, so the caller can draw its own effect where the client's is not here.
 import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
-import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill } from '/shared/arkpedia/shot-art.js';
+import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill, wornEffects } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
 import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
+import { boneOffset, bonePlace, bodyFrame, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -28,7 +29,7 @@ export class ClientActs {
   /** Asks for what an operator's skills put on the board. */
   prepare(id) {
     if (this.board[id]) { this.art.ask(this.board[id]); delete this.board[id]; }
-    this.art.whenReady(table => { if (table.drones?.[id]) this.art.ask([...new Set([...effectsOf(table, id), ...droneEffects(table, id)])]); });
+    this.art.whenReady(table => { this.art.ask(wornEffects(table, id)); if (table.drones?.[id]) this.art.ask([...new Set([...effectsOf(table, id), ...droneEffects(table, id)])]); });
     if (LATER_CN_OPERATORS[id]) this.art.whenReady(table => this.art.ask(effectsOf(table, id)));
   }
   /** The skill a strike that is over by now belonged to: one that only changes the next attack has ended with it. */
@@ -39,9 +40,25 @@ export class ClientActs {
   own(unit) { return this.art.table && skillActOf(this.art.table, unit?.skill?.def?.id); }
   /** The effect an entry names for the way a unit faces. */
   named(entry, unit) { const n = entry.n ?? entry; return Array.isArray(n) ? n[Math.max(0, FACES.indexOf(unit.dir ?? 'RIGHT'))] : n; }
-  /** Where an effect sits on a unit and the way it points: `toward` is whom the unit strikes, `from` who struck it. */
-  frame(name, view, toward, from) {
-    const { spec } = this.art.specs.get(name) ?? {}, { unit } = view, at = spec?.at ?? 0, { effects } = this;
+  /** The bone of a unit's body that carries what sits at a mount point, or null. */
+  bone(view, at) {
+    const names = onBone(at) && this.art.table ? mountBones(this.art.table, view.unit.defId, at, view.back) : [];
+    return names.length ? bonePlace(this.effects.stage.views.get(view.id)?.actor.spine?.skeleton, names, !this.art.table.mounts[view.unit.defId].still?.includes(at)) : null;
+  }
+  /** Where an effect sits on a unit and the way it points: `toward` is whom the unit strikes, `from` who struck it. `held`: it stays with the unit. `hover`: the point where a drone keeps, if the effect names none. */
+  frame(name, view, toward, from, held = false, hover = 0) {
+    const { spec } = this.art.specs.get(name) ?? {}, { unit } = view, at = spec?.at || hover, { effects } = this, bone = this.bone(view, at);
+    if (bone && spec && spec.turns !== 2 && (held || at >= 8)) {
+      const body = effects.stage.views.get(view.id).actor.spine;
+      return bodyFrame({ x: view.x, y: view.y, h: view.z, facing: view.facing, bone, size: this.art.table.mounts[unit.defId].size, feet: () => ({ x: body.position.x, y: body.position.y, s: body.scale.y * 400 }) });
+    }
+    const place = this.boardFrame(spec, at, view, toward, from);
+    if (!bone) return place;
+    const beside = boneOffset(bone, view.facing), z = view.z + (view.hover ?? 0), { projection } = effects.stage;
+    return { ...place, x: view.x + beside.x, h: z + projection.liftFor(view.x, view.y, z, beside.up * projection.scaleAt(view.x, view.y, z)) };
+  }
+  boardFrame(spec, at, view, toward, from) {
+    const { unit } = view, { effects } = this;
     const h = at === 2 ? effects.bodyHeight(view, SHOT_HEIGHT.aim) : at === 4 ? effects.bodyHeight(view, 1) : at === 3 || at >= 8 ? effects.bodyHeight(view, SHOT_HEIGHT.launch) : view.z + (view.hover ?? 0) + .02;
     // The client mirrors one kind of effect left and right, turns another all the way, and leaves the rest as they are.
     const place = { x: view.x, y: view.y, h, angle: 0, mirror: spec?.turns === 1 && (from ? from.x > view.x + .01 : view.facing < 0) };
@@ -49,12 +66,12 @@ export class ClientActs {
     const [a, b] = from ? [from, view] : [view, toward], [dr, dc] = a && b ? [b.y - a.y, b.x - a.x] : unit.side !== 'enemy' && unit.dir ? dirVec(unit.dir) : [0, view.facing < 0 ? -1 : 1];
     return { ...place, angle: Math.atan2(dr, dc) };
   }
-  play(name, view, toward, from) {
+  play(name, view, toward, from, hover = 0) {
     // A mesh alone that no clip moves would only stand there.
     const spec = name && this.art.spec(name);
     if (!spec || !spec.span && !spec.nodes.some(node => node.particles)) return false;
-    const effect = this.art.play(name, this.frame(name, view, toward, from));
-    effect.track = () => view.alive === false ? effect.frame : this.frame(name, view, toward, from);
+    const place = () => this.frame(name, view, toward, from, !!hover, hover), effect = this.art.play(name, place());
+    effect.track = () => view.alive === false ? effect.frame : place();
     return true;
   }
   /** A unit begins a strike at another. Flashes of the blow itself wait for the end of its wind-up. */
@@ -105,7 +122,7 @@ export class ClientActs {
     this.lasting.set(key, { name, effect, kept: true });
     return true;
   }
-  keepOn(key, name, view) { return this.keep(`${view.id}:${key}`, name, () => this.frame(name, view)); }
+  keepOn(key, name, view, hover = 0) { return this.keep(`${view.id}:${key}`, name, () => this.frame(name, view, null, null, true, hover)); }
   /** A point of the board, for what lies on it. */
   spot(x, y, dir) { const [dr, dc] = dir ? dirVec(dir) : [0, 1]; return { x, y, h: this.effects.stage.heightAt(Math.round(y), Math.round(x)) + .02, angle: Math.atan2(dr, dc) }; }
   /** A mark of a skill (see skillMarks). `nth` counts the locks on one target: one crosshair stands for them all. */
@@ -132,21 +149,28 @@ export class ClientActs {
     if (bang && BANGS[owner.defId]) return BANGS[owner.defId][turn % 4].map(name => this.play(name, view)).some(Boolean);
     return this.play(strikes[turn % strikes.length], view);
   }
-  /** The drones of a unit: beside it, or roaming. One at a target shows in its strikes. And what the unit wears all the time. */
+  /** What a unit shows all the time, or as long as a skill or its usual attack lasts. */
+  wears(unit, view) {
+    if (!this.art.table || unit.hidden) return;
+    const skill = this.own(unit)?.buff?.map(entry => this.named(entry, unit)) ?? [];
+    const slot = unit.skill?.active ? chosenSkill(unit) : 'attack', hover = hoverPoint(this.art.table, unit.defId, slot);
+    for (const name of wornEffects(this.art.table, unit.defId, slot)) {
+      if (unit.skill?.active && skill.includes(name)) continue;
+      if (BEGINS[name] && !this.lasting.has(`${view.id}:wear:${name}`)) this.play(BEGINS[name], view, null, null, hover);
+      this.keepOn(`wear:${name}`, name, view, hover);
+    }
+  }
+  /** The drones of a unit: beside it, or roaming. One at a target shows in its strikes. */
   drones(battle, unit, view) {
     const { table } = this.art;
     if (!table?.drones?.[unit.defId]) return;
-    const { slot, drones } = dronesOf(unit, battle), row = droneRow(table, unit.defId, slot);
-    for (const name of table.wears?.[unit.defId]?.[slot] ?? []) {
-      if (BEGINS[name] && !this.lasting.has(`${view.id}:wear:${name}`)) this.play(BEGINS[name], view);
-      this.keepOn(`wear:${name}`, name, view);
-    }
+    const { slot, drones } = dronesOf(unit, battle), row = droneRow(table, unit.defId, slot), hover = hoverPoint(table, unit.defId, slot);
     for (const [i, drone] of drones.entries()) {
       const effects = row[i], key = `${unit.id}:${unit.deploySeq}:${slot}:${i}`, before = this.away.get(key);
       if (!effects) continue;
       if (drone.at === 'way') this.keep(`drone:${key}`, effects.roam, () => ({ x: drone.x, y: drone.y, h: this.effects.stage.heightAt(Math.round(drone.y), Math.round(drone.x)), angle: drone.angle }));
-      if (drone.at === 'home') this.keepOn(`drone:${i}`, drone.over && effects.over || unit.dir === 'UP' && effects.back || effects.idle, view);
-      if (before && before !== drone.at) { if (before === 'home') this.play(effects.hide, view); else if (drone.at === 'home') this.play(effects.show, view); }
+      if (drone.at === 'home') this.keepOn(`drone:${i}`, drone.over && effects.over || unit.dir === 'UP' && effects.back || effects.idle, view, hover);
+      if (before && before !== drone.at) { if (before === 'home') this.play(effects.hide, view, null, null, hover); else if (drone.at === 'home') this.play(effects.show, view, null, null, hover); }
       this.away.set(key, drone.at);
     }
   }
@@ -169,7 +193,7 @@ export class ClientActs {
         if (BEGINS[name] && !this.lasting.has(`${view.id}:${name}`)) this.play(BEGINS[name], view);
         this.keepOn(name, name, view);
       }
-      if (unit.alive && view) this.drones(battle, unit, view);
+      if (unit.alive && view) { this.wears(unit, view); this.drones(battle, unit, view); }
       if (unit.alive && unit.mem?.tileEffects) this.tiles(unit);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
       for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, this.named(name, unit), view);

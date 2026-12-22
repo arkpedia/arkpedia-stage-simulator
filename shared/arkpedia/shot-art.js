@@ -22,7 +22,7 @@ export async function fetchShotTable(sd, fetcher) {
 }
 /** One table of several: an earlier one wins, and `links` adds to what they say of a unit or a skill. */
 export function joinTables(tables, links = {}) {
-  const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'drones', 'wears', 'effects'];
+  const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'drones', 'wears', 'mounts', 'effects'];
   for (const part of parts) joined[part] = Object.assign({}, ...tables.map(table => table[part] ?? {}).reverse());
   for (const part of parts) for (const [key, value] of Object.entries(links[part] ?? {})) joined[part][key] = { ...value, ...joined[part][key], ...(part === 'acts' ? value : {}) };
   return joined;
@@ -32,6 +32,8 @@ export async function fetchShotEffect(table, name, sd, fetcher) {
   const at = base(sd, SETS[table.effects[name].set ?? 0]), spec = parseClientEffect(json(await fetchArtFile(at, table.effects[name], fetcher)));
   return { spec, texture: key => fetchArtFile(at, spec.textures[key], fetcher) };
 }
+/** What a unit shows all the time (`all`) and while it attacks as usual or uses a skill. Without a `slot`, all it may ever show. */
+export const wornEffects = (table, unitId, slot) => { const worn = table.wears?.[unitId] ?? {}; return slot ? [...worn.all ?? [], ...worn[slot] ?? []] : [...new Set(Object.values(worn).flat())]; };
 /** Whether the client's table has a unit at all. */
 export const knownTo = (table, unitId) => [unitId, unitId?.replace(/_\d$/, '')].some(id => !!(table.units?.[id] ?? table.acts?.[id]));
 /**

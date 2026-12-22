@@ -193,7 +193,7 @@ export class ClientShots {
       if (!b) { groups.set(key, b = material.view.formed ? (this.formedBatches.pop() ?? new FormedBatch()).begin(material, this.time) : (this.batches.pop() ?? new Batch()).begin(material)); b.order = order; used.push(b); }
       return b.use(material);
     };
-    for (const effect of this.running) effect.draw(this.project, batch);
+    for (const effect of this.running) effect.draw(effect.frame.project ?? this.project, batch);
     this.root.removeChildren(); this.under.removeChildren();
     for (const b of used.sort((a, b) => a.order - b.order)) { if (b.size) { b.end(); (b.order < 0 ? this.under : this.root).addChild(b.mesh); } (b instanceof FormedBatch ? this.formedBatches : this.batches).push(b); }
     this.root.visible = used.length > 0;

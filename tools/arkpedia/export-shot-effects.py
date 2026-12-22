@@ -495,6 +495,9 @@ def unit_acts(path):
                 rows.append([unit[:-7], slot, '/Combat' in here, acts])
     return rows
 def names_in(*lists): return [n.lower() for values in lists for n in values or [] if n not in EMPTY]
+def bone_point(kind):
+    """The mount point (see `unit_mounts`) an ability names: 2 is the muzzle, 5 and up the special points."""
+    return 3 if kind == 2 else 3 + kind + (kind > 8) if kind and kind >= 5 else None
 def unit_drones(path):
     """[unit, mode, drone]: the drones a unit sends out, in the client's order. `idle` (or `back`, seen from behind) hovers beside
     its owner, `show` and `hide` play as it returns and leaves; `key` is the projectile that stands for it at its target."""
@@ -508,21 +511,59 @@ def unit_drones(path):
             body = next((t for t in found if '_idleEffect' in t), {})
             parts = {'idle': names_in(body.get('_idleEffect')), 'back': names_in(body.get('_useIdleBackEffect') and body.get('_idleBackEffect')), 'show': names_in(body.get('_appearEffect')),
                      'hide': names_in(body.get('_disappearEffect')), 'over': names_in(body.get('_useOverloadEffect') and body.get('_overloadIdleEffect'))}
-            for k in keys: rows.append([unit[:-7], slot, {'key': k, **{a: b[0] for a, b in parts.items() if b}}])
+            at = next((bone_point(t['_mountPointType']) for t in found if t.get('_mountPointType')), None)
+            for k in keys: rows.append([unit[:-7], slot, {'key': k, 'at': at, **{a: b[0] for a, b in parts.items() if b}}])
     return rows
 def unit_wears(path):
-    """[unit, mode or None, effect]: what a unit wears all the time, from the parts of its prefab that do nothing else."""
+    """
+    [unit, slot, effect, by default, mount point]: what a unit shows all the time. Only buffs that do nothing but show it, held by a part of the prefab
+    that says so by its name: what a talent or a skill switches on and off is left out. The slot is `all`, `attack` or `s1`
+    to `s3` for an operator's modes, `by default` where a skill has no mode of its own. An enemy that changes its form shows only what does not depend on the form.
+    """
     rows = []
     for key, asset in UnityPy.load(path).container.items():
         unit = key.split('/')[-1]
-        if not re.fullmatch(r'char_[a-z0-9_]+\.prefab', unit) or asset.type.name != 'GameObject': continue
-        for here, found in behaviours(asset.read()):
-            if not re.search(r'/(effect|vfx)$', here, re.I): continue
-            mode = re.match(r'/Modes/([^/]+)', here); number = mode and re.match(r'S(\d)', mode[1])
+        if not re.fullmatch(r'(char|enemy)_[a-z0-9_]+\.prefab', unit) or asset.type.name != 'GameObject': continue
+        places = list(behaviours(asset.read())); modes = {m[1] for here, _ in places if (m := re.match(r'/Modes?/([^/]+)', here))}
+        for here, found in places:
+            parts = here.split('/')[1:]; mode = re.match(r'/Modes?/([^/]+)', here); number = mode and re.fullmatch(r'S(\d)(?:_FlyLoop)?', mode[1])
+            if not parts or any(re.fullmatch(r'(talents?|skills?)', x, re.I) for x in parts): continue
+            if not re.search(r'(effect|effects|effectbuff|effectsbuff|fx|vfx|idle|passs?ive|passives|commonability|ability\d*)$', parts[-1], re.I) or re.search(r'born|shield|remain|npc|movefx', parts[-1], re.I): continue
+            slots = ['all'] if not mode else [f's{number[1]}'] if number and unit.startswith('char') else [] if mode[1] != 'Default' else ['all'] if len(modes) == 1 else ['attack', *(f's{n}' for n in (1, 2, 3) if not any(re.match(f'S{n}', m) for m in modes))] if unit.startswith('char') else []
             for t in found:
-                if '_selectTargetSource' in t or '_maxTarget' in t: continue
-                rows += [[unit[:-7], f's{number[1]}' if number else 'attack' if mode and mode[1] == 'Default' else mode and mode[1], b['overrideEffectKey'].lower()] for b in t.get('_buffs') or []
-                         if isinstance(b, dict) and b.get('overrideEffectKey') not in (*EMPTY, None) and b.get('lifeTimeType') == 2]
+                if '_selectTargetSource' in t or '_maxTarget' in t or (t.get('_checker') or {}).get('m_PathID', 1 if t.get('_checker') else 0): continue
+                rows += [[unit[:-7], slot, b['overrideEffectKey'].lower(), not number and slot not in ('all', 'attack'), (kind := t.get('_mountPointType') or 0) >= 5 and bone_point(kind)] for b in t.get('_buffs') or [] for slot in slots
+                         if isinstance(b, dict) and b.get('overrideEffectKey') not in (*EMPTY, None) and b.get('lifeTimeType') == 2
+                         and b.get('templateKey') in ('empty', '', None) and not b.get('blackboard') and not any((b.get('attributes') or {}).values())]
+    return rows
+def unit_mounts(path):
+    """
+    [unit, mounts]: the bone that each mount point of a body follows, by the number an effect names it with (its `at`): 3 is
+    the muzzle, 8 to 11 and 13 on the special points (12 is the camera). A pair is the front and the back body. `size` is a
+    skeleton unit's length in tiles where it is not the usual .0027, `still` lists the points that do not turn with their bone.
+    """
+    bones, bodies = {}, []
+    for o in UnityPy.load(path).objects:
+        if o.type.name != 'MonoBehaviour': continue
+        try: t = o.read_typetree()
+        except Exception: continue
+        if t.get('boneName') and 'skeletonRenderer' in t:
+            place = next(c for c in (component(c).deref() for c in o.read().m_GameObject.read().m_Component) if c.type.name == 'Transform'); bones[place.path_id] = (t['boneName'], place, t.get('followBoneRotation', 1))
+        elif isinstance(t.get('_front'), dict) or '_specialPoint0' in t: bodies.append((o, t))
+    rows = []
+    for o, t in bodies:
+        sides = [t['_front'], t['_back']] if isinstance(t.get('_front'), dict) else [{k.lstrip('_').replace('muzzleT', 'muzzlaT'): v for k, v in t.items()}]; mounts, size = {}, None
+        for number, slot in [(3, 'muzzlaTransform'), *((8 + i + (i > 3), f'specialPoint{i}') for i in range(12))]:
+            found = [bones.get((side.get(slot) or {}).get('m_PathID')) for side in sides]
+            if not any(found): continue
+            names = [f and f[0] for f in found]; mounts[str(number)] = names[0] if len(set(names)) == 1 else names
+            if not all(f[2] for f in found if f): mounts.setdefault('still', []).append(number)
+            up, size = next(f for f in found if f)[1].read(), .01
+            while up.m_Father.m_PathID: up = up.m_Father.read(); size *= up.m_LocalScale.y
+        top = next(c for c in (component(c).deref() for c in o.read().m_GameObject.read().m_Component) if c.type.name == 'Transform').read()
+        while top.m_Father.m_PathID: top = top.m_Father.read()
+        name = top.m_GameObject.read().m_Name; unit = name if re.match(r'(enemy|token|trap)_', name) else Path(path).stem
+        if mounts: rows.append([unit, {**mounts, **({'size': round(size, 5)} if abs(size - .0027) > 1e-5 else {})}])
     return rows
 def drone_shot(t):
     """What the projectile of a drone plays: `roam` while it flies, `hit` at each strike (one after the other), `over` in place of those in overload."""
@@ -600,7 +641,9 @@ def main():
     with ProcessPoolExecutor(JOBS) as pool:
         skills = pool.submit(skill_acts, one('[uc]skills')); strikes = [s for part in pool.map(unit_acts, units, chunksize=8) for s in part]; skills = skills.result()
         ours_only = [u for u in units if 'charpack/char_' in u]
-        sent = [s for part in pool.map(unit_drones, ours_only, chunksize=8) for s in part]; worn = [s for part in pool.map(unit_wears, ours_only, chunksize=8) for s in part]
+        sent = [s for part in pool.map(unit_drones, ours_only, chunksize=8) for s in part]; worn = [s for part in pool.map(unit_wears, [u for u in units if 'charpack/char_' in u or '/enm_pfb_' in u], chunksize=8) for s in part]
+        bodies = [checked(q) for q in sorted(args.bundles.glob('chararts/char_*.ab')) if '#' not in q.name and (not own or bare(q) in own)]
+        mounted = [s for part in pool.map(unit_mounts, [*bodies, *(u for u in units if 'charpack/char_' not in u)], chunksize=4) for s in part]
     if own:
         names = {i.split('_', 2)[2] for i in own}; ours = lambda unit: unit in own or unit.startswith('token_') and unit.split('_')[2] in names
         shots = [s for s in shots if ours(s[0])]; strikes = [s for s in strikes if ours(s[0])]
@@ -650,22 +693,27 @@ def main():
     for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
     names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
     wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA_OWN if own else EXTRA)
-    drones = {}
+    drones, hovers = {}, {}
     for unit, slot, drone in sent:
         # A drone that attaches itself roams as another projectile until then.
         roam = drone_shots.get(re.sub(r'_attach$', '', drone['key']), {}).get('roam')
-        entry = {**drone, **drone_shots.get(drone['key'], {}), **({'roam': roam} if roam else {})}; row = drones.setdefault(unit, {}).setdefault(slot, [])
+        if drone.get('at'): hovers.setdefault(unit, {})[slot] = drone['at']
+        drone.pop('at', None); entry = {**drone, **drone_shots.get(drone['key'], {}), **({'roam': roam} if roam else {})}; row = drones.setdefault(unit, {}).setdefault(slot, [])
         if all(entry['key'] != other['key'] for other in row): row.append({k: v[0] if k == 'roam' else v for k, v in entry.items()})
     for rows in drones.values():
         for row in rows.values(): row.sort(key=lambda drone: drone['key'])
-    # So far only the operators with drones: their hovering drone is one of these.
+    # The drone that still hovers during a skill is in `drones`.
     wears = {}
-    for unit, slot, name in worn:
-        if unit in drones and slot and name not in (row := wears.setdefault(unit, {}).setdefault(slot, [])): row.append(name)
+    for unit, slot, name, usual, at in worn:
+        if at and not (usual and unit in drones): hovers.setdefault(unit, {}).setdefault(slot, at)
+        if not (usual and unit in drones) and name not in (row := wears.setdefault(unit, {}).setdefault(slot, [])): row.append(name)
     # The bangs of a drone in overload are projectiles that only a buff names.
     drone_names = {n for shot in drone_shots.values() for v in shot.values() for n in v} | {n for rows in drones.values() for row in rows.values() for drone in row for k, v in drone.items() if k != 'key' for n in ([v] if isinstance(v, str) else v)} | {n for rows in wears.values() for row in rows.values() for n in row}
     wanted |= {n for n in drone_names if not own or n.split('_')[0] in names}
-    if args.only: wanted &= drone_names if args.only == 'drones' else set(args.only.split(','))
+    worn_names = {n for row in wears.values() for v in row.values() for n in v}; wanted |= worn_names
+    # Where on its owner a drone hovers whose effect names no mount point.
+    mounts = dict(sorted((unit, {**points, **({'hover': hovers[unit]} if unit in hovers else {})}) for unit, points in mounted if unit in acts or unit in wears or unit in drones or unit in table))
+    if args.only: wanted &= worn_names if args.only == 'wears' else drone_names if args.only == 'drones' else set(args.only.split(','))
     files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = {} if own else dependencies(args.index)
     if own:
         # What a skill's logic plays is named nowhere else: every effect these operators brought along is exported.
@@ -688,7 +736,7 @@ def main():
         kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
         kept = {slot: {k: v for k, v in entry.items() if v} for slot, entry in kept.items()}
         if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
-    manifest['skills'] = manifest['acts'].pop('skills', {}); manifest['drones'] = dict(sorted(drones.items())); manifest['wears'] = dict(sorted(wears.items()))
+    manifest['skills'] = manifest['acts'].pop('skills', {}); manifest['drones'] = dict(sorted(drones.items())); manifest['wears'] = dict(sorted(wears.items())); manifest['mounts'] = mounts
     (args.out / ('part.json' if args.only else 'manifest.json')).write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i['bytes'] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])

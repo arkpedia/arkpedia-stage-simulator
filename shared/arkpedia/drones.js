@@ -39,5 +39,5 @@ export const DRONES = { char_4236_tmslot: { s2: TIMESLOT.map((hit, i) => ({ idle
 export const BANGS = { char_377_gdglow: [1, 2, 3, 4].map(n => [`gdglow_token_exp_${n < 3 ? 'l' : 'r'}_0${2 - n % 2}`, 'gdglow_token_explosion_01']) };
 /** The drones a table lists for a unit with a skill or its usual attack. */
 export const droneRow = (table, id, slot) => table?.drones?.[id]?.[slot] ?? table?.drones?.[id]?.attack ?? [];
-/** Every effect of a unit's drones, and what it wears all the time. */
-export const droneEffects = (table, id) => [...new Set([...Object.values(table.drones?.[id] ?? {}).flat().flatMap(({ key, ...effects }) => Object.values(effects)), ...Object.values(table.wears?.[id] ?? {}), ...BANGS[id] ?? []].flat(2))];
+/** Every effect of a unit's drones. */
+export const droneEffects = (table, id) => [...new Set([...Object.values(table.drones?.[id] ?? {}).flat().flatMap(({ key, ...effects }) => Object.values(effects)), ...BANGS[id] ?? []].flat(2))];

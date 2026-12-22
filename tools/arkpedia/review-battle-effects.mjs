@@ -122,6 +122,17 @@ const SCENES = {
     const u = about('char_391_rosmon', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); cast(u); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
   'splash-lava': { squad: [['char_1011_lava2', 1]], set: `
     const u = about('char_1011_lava2', 4, 3, 'RIGHT'); window.advance(1.5); foe('enemy_1045_hammer', 3, 5); foe('enemy_1045_hammer', 3, 6); until(() => [...b.enemies].some(e => e.hp < e.s.maxHp)); return [['hit', .02], ['hit-later', .15]];` },
+  'worn-operators': { squad: [['char_1041_angel2', 1], ['char_1039_thorn2', 1], ['char_1046_sbell2', 1], ['char_1001_amiya2', 1], ['char_4214_cairn', 1], ['char_4136_phonor', 1], ['char_2015_dusk', 1], ['char_4019_ncdeer', 1]], set: `
+    ['char_1041_angel2', 'char_1039_thorn2', 'char_1046_sbell2', 'char_1001_amiya2', 'char_4214_cairn', 'char_4136_phonor', 'char_2015_dusk', 'char_4019_ncdeer'].forEach((id, i) => about(id, 2 + i % 3, 1 + i, 'RIGHT')); window.advance(2.5); return [['still', .5], ['still-later', 1]];` },
+  'worn-ways': { squad: [['char_1041_angel2', 1], ['char_1039_thorn2', 1], ['char_4136_phonor', 1], ['char_2015_dusk', 1]], set: `
+    about('char_1041_angel2', 3, 2, 'LEFT'); about('char_1039_thorn2', 3, 4, 'UP'); about('char_4136_phonor', 2, 3, 'LEFT'); about('char_2015_dusk', 2, 5, 'UP'); window.advance(2.5); return [['still', .5]];` },
+  'worn-dcolle': { stage: '13-16', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_1366_dcolle']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
+  'worn-lrdead': { stage: '14-18', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_1553_lrdead']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
+  'worn-mpwrj': { stage: '15-14', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_10075_mpwrj_2']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
+  'worn-mirbst': { stage: '16-12', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_1571_mirbst']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
+  'worn-uacomd': { stage: '16-7', squad: [['char_010_chen', 1]], set: `const ids = ['enemy_10125_uacomd']; ids.forEach((id, i) => foe(id, 3, 4 + 2 * i)); window.advance(2.5); return [['still', .5]];` },
+  'worn-skills': { squad: [['char_4191_tippi', 2], ['char_4222_taraxa', 2], ['char_1023_ghost2', 3], ['char_4088_hodrer', 3]], set: `
+    const all = ['char_4191_tippi', 'char_4222_taraxa', 'char_1023_ghost2', 'char_4088_hodrer'].map((id, i) => about(id, 3, 2 + i, 'RIGHT')); window.advance(3); foe('enemy_1045_hammer', 3, 7); for (const u of all) u.skill.sp = u.skill.spCost; window.advance(1); for (const u of all.slice(1)) if (!b.activateOperator(u.defId)) throw Error('No skill: ' + u.defId); return [['cast', 1], ['cast-later', 1.5]];` },
   'haruka-sizes': { squad: [['char_4202_haruka', 3], ['char_017_huang', 1], ['char_1038_whitw2', 1], ['char_136_hsguma', 1]], set: `
     const all = ['char_017_huang', 'char_136_hsguma', 'char_1038_whitw2'].map((id, i) => about(id, 3, 3 + i, 'RIGHT')), h = about('char_4202_haruka', 4, 4, 'RIGHT'); window.advance(1.5); cast(h);
     foe('enemy_1508_faust', 3, 8); until(() => all.filter(u => u.buffs.some(x => x.key.startsWith('haruka:bubble'))).length > 1, 60); return [['same', .6], ['same-later', .8]];` },
