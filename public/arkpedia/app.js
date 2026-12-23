@@ -1533,10 +1533,17 @@ function drawHud() {
         const moved = dragging.moved,
           wasSelected = dragging.wasSelected,
           tile = renderer.pickAt(e.clientX, e.clientY);
+        // Let go where the operator may not stand: put the card back, so the battle runs on at its own speed.
+        const missed = moved && selectedEntry() && (!tile || placementError(selected, tile.row, tile.col));
         dragging = null;
         workspace.querySelector(".drag-ghost")?.remove();
         button.suppressClick = true;
-        if (!moved && wasSelected) {
+        if (missed) {
+          cancelPlacement();
+          // Over the board the player meant a tile, so say why it was refused.
+          if (tile) battleError = missed;
+          drawHud();
+        } else if (!moved && wasSelected) {
           selected = null;
           battleError = "";
           drawHud();

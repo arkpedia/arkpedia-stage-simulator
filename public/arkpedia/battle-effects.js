@@ -105,7 +105,7 @@ export class BattleEffects {
     if (!battle) return;
     // The squad and the stage's enemies are known now: their shots are fetched before the first one flies.
     for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(build?.skillId), build?.skillId), this.acts.prepare(id);
-    for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill');
+    for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill'), this.acts.prepare(id);
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
@@ -120,7 +120,7 @@ export class BattleEffects {
   view(unit) {
     let v = this.views.get(unit.id);
     if (!v) this.views.set(unit.id, v = { id: unit.id, info: { defId: unit.defId }, isEnemy: unit.side === 'enemy', hover: 0 });
-    v.unit = unit; v.alive = unit.alive; v.x = unit.x; v.y = unit.y; v.maxHp = unit.s.maxHp; v.facing = this.stage.views.get(unit.id)?.facing ?? 1;
+    v.unit = unit; v.alive = unit.alive; v.x = unit.x; v.y = unit.y; v.maxHp = unit.s.maxHp; v.facing = this.stage.views.get(unit.id)?.facing ?? 1; v.back = !!this.stage.views.get(unit.id)?.key?.endsWith('/back');
     v.z = this.stage.heightAt(Math.round(unit.y), Math.round(unit.x));
     v._headTiles = Math.max(.5, Math.min(3, (this.stage.views.get(unit.id)?.actor.gaugeHeight ?? 380) / 400));
     return v;

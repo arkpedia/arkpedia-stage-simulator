@@ -64,6 +64,23 @@ try {
   assert.equal(await page.$eval('#replay', button => button.disabled), true, 'nothing to go back to yet');
   const [one, two, three] = await page.$$eval('#deployment [data-id]', buttons => buttons.map(button => button.dataset.id));
   await click('#speed'); await click('#pause');
+  // A card let go where the operator may not stand goes back: nothing is chosen and time is not slowed.
+  for (const place of ['a tile', 'nowhere']) {
+    const [from, to] = await page.evaluate((id, place) => {
+      const { rows, cols } = stage.data.stage.geometry, box = stage.host.getBoundingClientRect(), card = document.querySelector(`#deployment [data-id="${id}"]`).getBoundingClientRect(), from = [card.x + card.width / 2, card.y + card.height / 2];
+      if (place === 'nowhere') return [from, [box.left + 3, box.top + box.height / 2]];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (b.placementError(id, r, c)) {
+        const p = stage.projection.project(c, r, stage.heightAt(r, c)), x = box.left + p.x, y = box.top + p.y, tile = stage.pickAt(x, y);
+        if (tile?.row === r && tile.col === c && !document.elementFromPoint(x, y)?.closest('button:not(.tile-hit), .command, .deployment-wrap')) return [from, [x, y]];
+      }
+    }, one, place);
+    await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, { steps: 8 });
+    await until(() => document.querySelector('.drag-ghost') && document.querySelector('#battle-board.slow-motion'));
+    await page.mouse.up();
+    await until(() => !document.querySelector('.drag-ghost, #battle-board.slow-motion, .facing-picker:not([hidden])') && !document.querySelector('#speed').classList.contains('slowed'));
+    assert.equal(await page.evaluate(id => !!b.bench[id].unit, one), false, `let go over ${place}`);
+    if (!phone) await shot(`0-let-go-${place.replace(' ', '-')}`);
+  }
   await deploy(one, 'LEFT'); await deploy(two, 'LEFT');
   await until(tick => b.tickCount > tick, await page.evaluate(() => b.tickCount + 120));
   await deploy(three, 'RIGHT');

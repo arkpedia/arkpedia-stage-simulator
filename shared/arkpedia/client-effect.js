@@ -95,11 +95,11 @@ export class ClientEffect {
     if (this.stopped === null && this.time < (this.spec.span ?? 0)) return false;
     return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) );
   }
-  /** Moves the effect to a frame ({ x, y, h, angle, pitch }) and plays `dt` seconds. */
+  /** Moves the effect to a frame ({ x, y, h, angle, pitch }, or with a `matrix` of its own) and plays `dt` seconds. */
   update(dt, frame) {
     if (!dt && this.at) return;
     if (this.wait > 0) { this.wait -= dt; return; } // The client starts some effects a moment late.
-    const root = frameMatrix(frame), from = this.at ?? frame, step = Math.hypot(frame.x - from.x, frame.y - from.y, frame.h - from.h);
+    const root = frame.matrix ?? frameMatrix(frame), from = this.at ?? frame, step = Math.hypot(frame.x - from.x, frame.y - from.y, frame.h - from.h);
     this.at = { ...frame }; this.time += dt;
     for (const n of this.nodes) {
       const last = n.matrix; n.matrix = multiply(root, n.node.move ? along(n.node.move, within(n.node.turns, this.time)) : n.node.matrix);

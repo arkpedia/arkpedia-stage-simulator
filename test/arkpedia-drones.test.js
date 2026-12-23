@@ -52,9 +52,9 @@ test('the overload of Rockrock is told apart', () => {
 });
 test('the drones of a table are those of the skill, else the usual ones, and Timeslot has its own', () => {
   const none = { units: {}, projectiles: {}, acts: {}, skills: {}, effects: {} };
-  const table = joinTables([{ ...none, drones: { char_1: { attack: [{ key: 'k', idle: 'i', hit: ['h'] }], s2: [{ key: 'k2', roam: 'r', hit: ['h', 'h2'] }] } }, wears: { char_1: { s2: ['w'] } } }, none], { drones: DRONES });
+  const table = joinTables([{ ...none, drones: { char_1: { attack: [{ key: 'k', idle: 'i', hit: ['h'] }], s2: [{ key: 'k2', roam: 'r', hit: ['h', 'h2'] }] } } }, none], { drones: DRONES });
   assert.equal(droneRow(table, 'char_1', 's2')[0].roam, 'r'); assert.equal(droneRow(table, 'char_1', 's3')[0].idle, 'i'); assert.deepEqual(droneRow(table, 'char_2', 's1'), []); assert.deepEqual(droneRow(null, 'char_1', 's1'), []);
-  assert.deepEqual(droneEffects(table, 'char_1').filter(Boolean).sort(), ['h', 'h2', 'i', 'r', 'w']); assert.equal(droneRow(table, 'char_4236_tmslot', 's2').length, 2);
+  assert.deepEqual(droneEffects(table, 'char_1').filter(Boolean).sort(), ['h', 'h2', 'i', 'r']); assert.equal(droneRow(table, 'char_4236_tmslot', 's2').length, 2);
   assert.equal(new Set(BANGS.char_377_gdglow.map(b => b[0])).size, 4); assert.equal(BEGINS.whitw2_skill_03_buff_01, 'whitw2_skill_03_buff_start');
 });
 test('a body is as tall as what it shows: parts parked out of sight do not count', () => {

@@ -8,7 +8,7 @@ import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { ClientEffect, dataAt, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
 import { carriedEffects, conditionEffect, healEffect, hitEffect } from '../shared/arkpedia/later-cn-effects.js';
 import { revealHidden } from '../public/arkpedia/battle-actor.js';
-import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, knownTo, projectileOf, skillActOf, skillSlot, strikingSkill } from '../shared/arkpedia/shot-art.js';
+import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, knownTo, projectileOf, skillActOf, skillSlot, strikingSkill, wornEffects } from '../shared/arkpedia/shot-art.js';
 
 const pack = values => Buffer.from(values.buffer).toString('base64'), IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], material = { map: 'TX' };
 const spec = (...nodes) => ({ schemaVersion: 1, life: .5, textures: { TX: { path: 'tx.webp', bytes: 1, sha256: 'a'.repeat(64) } },
@@ -132,6 +132,11 @@ test('effects of a client that is ahead join the table, and the Global one wins 
   const joined = joinTables([global, later], { units: { char_2: { s1: 'g' } }, skills: { skchr_x_1: { buff: ['a'] } } });
   assert.equal(joined.units.char_1.attack, 'g'); assert.deepEqual(joined.units.char_2, { attack: 'l', s1: 'g' }); assert.equal(joined.effects.a.set, 0); assert.equal(joined.effects.b.set, 1);
   assert.deepEqual(skillActOf(joined, 'skchr_x_1'), { buff: ['a'] });
+});
+test('a unit shows what it always shows, and what belongs to the skill in use', () => {
+  const table = { wears: { char_1: { all: ['halo'], attack: ['calm'], s2: ['blade', 'halo'] }, enemy_1: { all: ['smoke'] } } };
+  assert.deepEqual(wornEffects(table, 'char_1', 'attack'), ['halo', 'calm']); assert.deepEqual(wornEffects(table, 'char_1', 's3'), ['halo']); assert.deepEqual(wornEffects(table, 'enemy_1', 'attack'), ['smoke']);
+  assert.deepEqual(wornEffects(table, 'char_1'), ['halo', 'calm', 'blade']); assert.deepEqual(wornEffects(table, 'char_9', 's1'), []); assert.deepEqual(wornEffects({}, 'char_1', 's1'), []);
 });
 test('what a unit carries, was hit with or healed by names its effect', () => {
   const by = { defId: 'char_4241_renatu' }, unit = { buffs: [{ key: 'alga:atk' }, { key: 'hbound:3', tags: ['hbound:heavy'] }, { key: 'bind', status: 'bind', source: by }] };
