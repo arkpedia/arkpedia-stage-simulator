@@ -235,7 +235,7 @@ async function shoot(name) {
   const scene = SCENES[name], { context, page, errors } = await open(scene.squad, scene.stage);
   await page.waitForFunction(ids => ids.every(id => [...stage.preloaded.keys()].some(k => k.includes(id))), { timeout: 60000 }, scene.squad.map(s => s[0]));
   await page.waitForFunction(() => stage.battleEffects.art.idle, { timeout: 30000 });
-  await page.evaluate(async () => { window.deploySummon = (await import('/sim/content/arkpedia-summon-deck.js')).deployRegularSummon; });
+  await page.evaluate(async () => { await stage.artReady; window.deploySummon = (await import('/sim/content/arkpedia-summon-deck.js')).deployRegularSummon; });
   for (const step of [scene.set, scene.after]) {
     if (!step) continue;
     const moments = await page.evaluate((hold, code) => { try { return new Function('b', hold + code)(b); } catch (e) { throw Error(e.stack); } }, HOLD, step);
