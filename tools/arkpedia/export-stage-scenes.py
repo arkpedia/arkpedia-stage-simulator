@@ -18,9 +18,9 @@ from PIL import Image
 import UnityPy
 from UnityPy.helpers.MeshHelper import MeshHandler
 
-SCENE = re.compile(r'scenes/obt/main/(level_[^/]+)/\1\.ab')
+SCENE = re.compile(r'scenes/obt/(?:main|hard|training)/(level_[^/]+)/\1\.ab')
 # The effects that hang on a map, and the levels whose sky is one of them.
-EFFECTS, SKIES = 'battle/prefabs/effects/map.ab', {'level_main_15-01', 'level_main_14-19', 'level_main_14-18', 'level_main_14-17', 'level_main_14-20'}
+EFFECTS, SKIES = 'battle/prefabs/effects/map.ab', {'level_hard_14-04', 'level_main_14-17', 'level_main_14-18', 'level_main_14-19', 'level_main_14-20', 'level_main_15-01'}
 # Bytes a value takes. Directions and corner colours need one, places two.
 ATTRIBUTES = {'position': 2, 'uv': 2, 'uv1': 2, 'normal': 1, 'colour': 1}
 
@@ -289,19 +289,23 @@ def main():
             if data is not None and (len(data) != row['abSize'] if nameless else hashlib.md5(data).hexdigest() != row['md5']): raise ValueError(f'Checksum mismatch: {name}')
             checked[name] = None if data is None else str(path)
         return checked[name]
-    sky = [good(EFFECTS), *filter(None, map(good, closure(EFFECTS)))]; levels = {m[1]: n for n in names if (m := SCENE.fullmatch(n))}; only = args.only.split(',') if args.only else sorted(levels); jobs = []
+    sky = [good(EFFECTS), *filter(None, map(good, closure(EFFECTS)))]; levels = {m[1]: n for n in names if (m := SCENE.fullmatch(n))}; only = args.only.split(',') if args.only else sorted(levels); jobs, missing = [], []
     for level in only:
-        if not good(levels[level]): print('  not downloaded:', level); continue
+        if not good(levels[level]): missing.append(level); continue
         jobs.append((level, [good(levels[level]), *filter(None, map(good, closure(levels[level])))], sky if level in SKIES else [], str(args.out)))
+    if missing: print(len(missing), 'levels not downloaded, such as', missing[0])
     with ProcessPoolExecutor(6) as pool: done = list(pool.map(attempt, jobs))
     scenes, files, failed, packed, shaders, left = {}, {}, {}, 0, set(), {}
+    # With --only the other scenes of the folder stay.
+    before = args.out / 'manifest.json'
+    if args.only and before.exists() and (old := json.loads(before.read_text()))['version'] == listing['versionId']: scenes.update(old['scenes'])
     for level, *rest in done:
         if len(rest) == 1: failed[level] = rest[0]; continue
         entry, pictures, size, _, out, used = rest; scenes[level] = entry; files.update(pictures); packed += size; shaders |= set(used)
         for k, v in out.items(): left[k] = left.get(k, 0) + v
     manifest = {'schemaVersion': 1, 'provider': 'official-global-android', 'version': listing['versionId'], 'scenes': dict(sorted(scenes.items()))}
     (args.out / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
-    print(len(scenes), 'of', len(only), 'scenes,', len(files), 'pictures of', sum(f['bytes'] for f in files.values()) // 1024, 'KB,', packed // 1024, 'KB of geometry; left out', left); print('  shaders:', sorted(shaders))
+    print(len(done) - len(failed), 'of', len(only), 'scenes,', len(files), 'pictures of', sum(f['bytes'] for f in files.values()) // 1024, 'KB,', packed // 1024, 'KB of geometry; left out', left); print('  shaders:', sorted(shaders))
     for level, why in failed.items(): print('  failed:', level, why)
 
 if __name__ == '__main__': main()

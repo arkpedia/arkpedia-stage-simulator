@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { sceneFits } from '../../shared/arkpedia/stage-art.js';
+import { placeScene } from '../../shared/arkpedia/stage-art.js';
 const [root, tableFile, revision = 'HEAD'] = process.argv.slice(2);
 if (!root || !tableFile) throw Error('Usage: stage-scene-pin.mjs <arkpedia-sd-assets checkout> <stage_table.json> [revision]');
 const at = path => new URL(`../../data/${path}`, import.meta.url), json = async path => JSON.parse(await readFile(path, 'utf8'));
@@ -26,7 +26,7 @@ for (const stage of (await json(at('arkpedia-library.json'))).stages) {
   if (seen.has(geometry.slug)) continue;
   seen.add(geometry.slug);
   const known = (byCode.get(stage.code) ?? []).filter(level => manifest.scenes[level]);
-  const fit = known.find(level => sceneFits(JSON.parse(git('show', `${commit}:${path}${manifest.scenes[level].path}`)), geometry));
+  const fit = known.find(level => placeScene(JSON.parse(git('show', `${commit}:${path}${manifest.scenes[level].path}`)), geometry));
   if (fit) stages[geometry.slug] = fit; else (known.length ? other : without).push(geometry.slug);
 }
 await writeFile(at('arkpedia-scene-art.json'), JSON.stringify({

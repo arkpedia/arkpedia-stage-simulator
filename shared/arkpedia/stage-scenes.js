@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The client's own scene of a stage: its meshes, pictures and baked light (tools/arkpedia/export-stage-scenes.py).
 import pins from '../../data/arkpedia-scene-art.json' with { type: 'json' };
-import { artBase, fetchArtFile, sceneFits, withLocalArtBase } from './stage-art.js';
+import { artBase, fetchArtFile, placeScene, withLocalArtBase } from './stage-art.js';
 const parse = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const manifests = new Map();
 /** The level whose scene a stage uses, or null. */
@@ -12,8 +12,8 @@ export async function fetchScene(stage, sd, fetcher = fetch) {
   const base = artBase(withLocalArtBase(pins, sd)) + pins.path;
   if (!manifests.has(base)) manifests.set(base, fetchArtFile(base, pins.manifest, fetcher).then(parse));
   const manifest = await manifests.get(base).catch(error => { manifests.delete(base); throw error; });
-  const scene = parse(await fetchArtFile(base, manifest.scenes[level], fetcher));
-  if (!sceneFits(scene, stage.geometry)) throw Error('Stage scene does not match the gameplay map');
+  const scene = placeScene(parse(await fetchArtFile(base, manifest.scenes[level], fetcher)), stage.geometry);
+  if (!scene) throw Error('Stage scene does not match the gameplay map');
   const file = entry => fetchArtFile(base, entry, fetcher);
   const packed = await file(scene.geometry);
   const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

@@ -77,3 +77,18 @@ export function relocateGeometry(geometry, spec) {
 export function relocateDevices(devices, spec) {
   return devices.map(d => ({ ...d, ...relocate(spec, d.row, d.col) }));
 }
+/** The client's scene of such a level (stage-scenes.js) in the places of our map, with the two `pieces` to draw it in: a piece shows
+ * what lies between the original `from` and `to` (column, row) and is moved by `by`. Null where the scene has another size. */
+export function relocateScene(scene) {
+  const spec = Object.values(LEVEL_RELOCATIONS).find(s => s.rows === scene.rows && s.cols === scene.cols), filler = scene.tileKeys.indexOf(FORBIDDEN);
+  if (!spec || filler < 0) return null;
+  const { rows, cols } = relocatedSize(spec), tiles = Array.from({ length: rows }, () => Array(cols).fill(filler)), heights = tiles.map(row => row.map(() => 0));
+  for (let row = 0; row < spec.rows; row++) for (let col = 0; col < spec.cols; col++) {
+    if (col >= spec.first && col < spec.split) continue;
+    const to = relocate(spec, row, col); tiles[to.row][to.col] = scene.tiles[row][col]; heights[to.row][to.col] = scene.heights[row][col];
+  }
+  // The cuts run through the middle of the gap, between the columns and between the rows.
+  const across = (spec.first + spec.split - 1) / 2, up = spec.rows - .5 + spec.gap / 2, far = 1e6;
+  return { ...scene, rows, cols, tiles, heights, pieces: [{ from: [-far, -far], to: [across, up], by: [0, 0] },
+    { from: [across, up - spec.rows - spec.gap], to: [far, far], by: [-spec.split, spec.rows + spec.gap] }] };
+}
