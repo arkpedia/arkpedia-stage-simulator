@@ -4,7 +4,9 @@
 // likeness for a fight at normal speed, not the frame-exact player of native-effect-player.js.
 // Effect axes: x is the way the shot flies, y across it on the board, -z up. Board axes: column, row, height.
 
-const TAU = Math.PI * 2, RAD = Math.PI / 180, GRAVITY = 9.81, MAX_PARTICLES = 60;
+const TAU = Math.PI * 2, RAD = Math.PI / 180, GRAVITY = 9.81;
+/** The most particles one part of a battle effect has. */
+export const MAX_PARTICLES = 60;
 /** The value along `points` ([t, value...]) at `t`; an array of values when a point has several. */
 export function along(points, t) {
   let i = 1;
@@ -79,8 +81,8 @@ const times = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]];
 
 export class ClientEffect {
   /** `spec` is an effect from `parseClientEffect`. */
-  constructor(spec, { random = Math.random } = {}) {
-    this.spec = spec; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
+  constructor(spec, { random = Math.random, most = MAX_PARTICLES } = {}) {
+    this.spec = spec; this.most = most; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
     this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) + (node.shown?.find(s => s[1])?.[0] ?? 0) : 0 }));
   }
   /** Lets what is in the air fade and starts nothing new. */
@@ -131,7 +133,7 @@ export class ClientEffect {
         }
         for (let whole = Math.floor(n.owed), i = 0; i < whole; i++) {
           // Along a fast flight the births are spread between the last place and this one.
-          if (n.list.length < Math.min(p.max, MAX_PARTICLES)) this.bear(n, p, t, step > .02 ? mix(last, n.matrix, (i + 1) / whole) : n.matrix);
+          if (n.list.length < Math.min(p.max, this.most)) this.bear(n, p, t, step > .02 ? mix(last, n.matrix, (i + 1) / whole) : n.matrix);
         }
         n.owed -= Math.floor(n.owed);
       }

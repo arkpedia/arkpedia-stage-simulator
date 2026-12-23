@@ -3,6 +3,7 @@
 // Lamps are baked: a second picture holds what falls on every surface. The sun is computed, with a picture of its shadows.
 // The client computes in the colours as stored, so nothing here is converted from or to linear light.
 import * as THREE from '/vendor/three.module.js';
+import { fetchStageEffects } from '/shared/arkpedia/stage-effects.js';
 import { fetchScene, sceneMesh, sceneSurroundings } from '/shared/arkpedia/stage-scenes.js';
 const VERTEX = `
   attribute vec2 uv1; attribute vec4 colour; uniform vec4 st;
@@ -25,10 +26,22 @@ const EDGE = `
   #ifdef PIECE
     varying vec4 vInside;
   #endif
-  uniform vec2 screen; uniform vec4 edge; uniform float edgeRound; uniform vec3 edgeColor;
+  uniform vec2 screen; uniform vec4 edge; uniform float edgeRound; uniform vec3 edgeColor; varying vec3 vPlace;
+  #ifdef HAZE
+    uniform vec3 hazeFrom; uniform vec3 hazeWay; uniform vec4 hazeColor;
+  #endif
   vec3 framed(vec3 color) {
     #ifdef PIECE
       if (min(min(vInside.x, vInside.y), min(vInside.z, vInside.w)) < 0.0) discard;
+    #endif
+    // Haze thickens along its way, slowly at first (fitted to the game's own previews). What only adds light fades in it.
+    #ifdef HAZE
+      float reach = clamp(dot(vPlace - hazeFrom, hazeWay), 0.0, 1.0), thick = reach * reach * reach * hazeColor.a;
+      #ifdef ADD
+        color *= 1.0 - thick;
+      #else
+        color = mix(color, hazeColor.rgb, thick);
+      #endif
     #endif
     #ifdef EDGE
       vec2 away = pow(min(abs(gl_FragCoord.xy / screen - edge.xy) * edge.z, 1.0), vec2(edgeRound));
@@ -41,7 +54,7 @@ const LIT = `${EDGE}
   uniform samplerCube around; uniform float aroundMost; uniform float lightMost; uniform float bright; uniform float shadeDepth;
   uniform vec3 color; uniform vec3 color2; uniform vec3 turn; uniform vec3 glow; uniform vec3 ambient; uniform vec3 sunTo; uniform vec3 sunColor;
   uniform float cutoff; uniform float alpha; uniform float metal; uniform float gloss; uniform float reliefScale;
-  varying vec2 vMap; varying vec2 vLight; varying vec3 vNormal; varying vec3 vPlace; varying vec4 vColour;
+  varying vec2 vMap; varying vec2 vLight; varying vec3 vNormal; varying vec4 vColour;
   void main() {
     vec4 base = vec4(1.0);
     #ifdef MAP
@@ -118,8 +131,9 @@ const PLAIN = `${EDGE}
   }`;
 const triple = v => new THREE.Vector3(...(v ?? [0, 0, 0]));
 function material(m, mesh, scene, texture, around, screen, piece) {
-  const { edge } = scene, defines = { ...(edge && { EDGE: 1 }), ...(piece && { PIECE: 1 }) }, own = (name, path) => { if (path) defines[name] = 1; return { value: path ? texture(path) : null }; };
+  const { edge, haze } = scene, defines = { ...(haze && { HAZE: 1 }), ...(m.kind === 'add' && { ADD: 1 }), ...(edge && { EDGE: 1 }), ...(piece && { PIECE: 1 }) }, own = (name, path) => { if (path) defines[name] = 1; return { value: path ? texture(path) : null }; };
   const common = { map: own('MAP', m.map), color: { value: triple(m.color) }, alpha: { value: m.alpha ?? 1 }, st: { value: new THREE.Vector4(...(m.mapSt ?? [1, 1, 0, 0])) },
+    hazeFrom: { value: triple(haze?.from) }, hazeWay: { value: triple(haze?.way).divideScalar(haze?.far ?? 1) }, hazeColor: { value: new THREE.Vector4(...(haze?.color ?? [0, 0, 0, 0])) },
     piece: { value: new THREE.Vector4(...(piece ? [...piece.from, ...piece.to] : [0, 0, 0, 0])) }, screen: { value: screen }, edge: { value: new THREE.Vector4(...(edge?.centre ?? [0, 0]), edge?.strength ?? 0, edge?.soft ?? 0) }, edgeRound: { value: edge?.round ?? 1 }, edgeColor: { value: triple(edge?.color) } };
   if (mesh.colour) defines.COLOUR = 1;
   // The transparency of a solid surface's picture is only for its holes; some use it for something else.
@@ -149,8 +163,10 @@ function surroundings(scene, buffer) {
 }
 /** The stage's scene as { group, heights, dispose }, or null where the client's scene has not been exported. */
 export async function loadStageScene(stage, sd, anisotropy = 1) {
-  const found = await fetchScene(stage, sd);
+  // Without its effects a stage is still whole.
+  const [found, effects] = await Promise.all([fetchScene(stage, sd), fetchStageEffects(stage, sd).catch(error => { console.warn('Could not load the stage effects', error); return null; })]);
   if (!found) return null;
+  if (effects?.haze) found.scene.haze = effects.haze;
   const { scene, buffer, file } = found, group = new THREE.Group(), textures = new Map(), made = [];
   const dispose = () => { for (const thing of [...textures.values(), ...made]) thing.dispose(); };
   try {
@@ -179,6 +195,6 @@ export async function loadStageScene(stage, sd, anisotropy = 1) {
         group.add(part);
       }
     });
-    return { group, heights: scene.heights, dispose };
+    return { group, heights: scene.heights, effects, pieces: scene.pieces, dispose };
   } catch (error) { dispose(); throw error; }
 }

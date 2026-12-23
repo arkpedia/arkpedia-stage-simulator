@@ -812,7 +812,7 @@ async function start(saved = null) {
     workspace.innerHTML = `<div class="battle-content"><div class="board battle-board" id="battle-board">
       <header class="battle-header">
         <button id="settings" aria-label="Battle settings" aria-expanded="false" aria-controls="battle-settings">⚙</button>
-        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="replay-earlier" hidden>${REPLAY.earlier}</button><button id="exit">Back to squad</button></div>
+        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="replay-earlier" hidden>${REPLAY.earlier}</button><button id="stage-effects" aria-pressed="true" hidden>Stage effects: on</button><button id="exit">Back to squad</button></div>
         <div class="battle-controls"><button id="replay" aria-label="${REPLAY.open}" title="${REPLAY.open}"><span aria-hidden="true">↺</span></button><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
       </header>
       ${battleReadouts()}<span class="simulation-label">${escape(data.stage.code)} · <span id="battle-time" aria-label="Battle time"></span><span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
@@ -835,6 +835,14 @@ async function start(saved = null) {
     renderer = new StageRenderer(board, data, pick);
     renderer.enemyName = operatorText.enemyName;
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
+    // Only a stage that has fires, rain or the like offers to switch them off.
+    renderer.onStageEffects = effects => {
+      const button = workspace?.querySelector('#stage-effects');
+      if (!effects || !button) return;
+      const show = () => { button.textContent = `Stage effects: ${effects.shown ? 'on' : 'off'}`; button.setAttribute('aria-pressed', String(effects.shown)); };
+      button.hidden = false; show();
+      button.onclick = () => { effects.shown = !effects.shown; show(); };
+    };
     const loadingRenderer = renderer;
     const modelsReady = operatorLibrary.ensureModels(battleIds).then(() => {
       if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});

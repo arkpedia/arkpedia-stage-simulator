@@ -26,6 +26,8 @@ from PIL import Image
 from UnityPy.helpers.MeshHelper import MeshHandler
 
 TEXTURE_SIZE, JOBS = 256, 4
+# export-stage-effects.py sets this: it also reads the scripts that scroll a picture and the two particle shaders that do not double the colour.
+SCRIPTED = False
 EMPTY = (None, '', 'none')
 # Devices whose projectile is named in their skill's logic, not on the unit.
 NAMED = [['trap_007_ballis', 'projectile_ballis', False, True], ['trap_214_dqballis', 'projectile_ballis', False, True]]
@@ -155,7 +157,12 @@ def material_of(renderer, textures, index=0, over=None):
         if 'CustomData' in name: tint = [*tint[:3], tint[3] * number('_Opacity', 1)]
         if 'VertexColor Major' in name: tint = [1, 1, 1, tint[3] / 2]
         result['tint'] = [r3(v) for v in tint]
-    if particle: result['double'] = 1
+    plain = SCRIPTED and name in ('Particles/Standard Unlit', 'Legacy Shaders/Particles/Alpha Blended Premultiply')
+    if plain:
+        if 'Unlit' in name: result['tint'] = [r3(v) for v in colours.get('_Color', [1, 1, 1, 1])]
+        # Its picture holds light that is already dimmed by its own transparency.
+        else: result['ready'] = 1; result.pop('tint', None)
+    elif particle: result['double'] = 1
     for key, slot in (('_MainTexChannel', 'channel'), ('_RamTexChannel', 'ramChannel')):
         if floats.get(key) in (1, 2, 3): result[slot] = int(floats[key])
     return result
@@ -225,6 +232,25 @@ def shape_of(mesh):
     return {'position': pack('f', [v for p in handler.m_Vertices for v in p[:3]]), 'uv': pack('f', [v for p in (handler.m_UV0 or [(0, 0)] * count) for v in p[:2]]),
                    'index': pack('H', [i for part in handler.get_triangles() for f in part for i in f]), **({'color': pack('B', [min(255, max(0, round(v * unit))) for p in colours for v in p[:4]])} if colours else {})}
 def mesh_of(mesh, meshes): return named('mesh', mesh, meshes, shape_of)
+def square(): return [(-.5, -.5, 0), (.5, -.5, 0), (-.5, .5, 0), (.5, .5, 0)], [(0, 0), (1, 0), (0, 1), (1, 1)], [0, 3, 1, 3, 0, 2]
+def capsule(around=12, rings=4):
+    # Two halves of a ball, half a unit wide and moved half a unit up and down.
+    turns = [(math.pi * (i / (2 * rings) - .5), .5) for i in range(rings, 2 * rings + 1)]; turns = [(-a, -h) for a, h in turns[::-1]] + turns
+    places = [(math.cos(a) * math.cos(t) / 2, math.sin(a) / 2 + h, math.cos(a) * math.sin(t) / 2) for a, h in turns for t in (math.tau * k / around for k in range(around + 1))]
+    row = around + 1; at = [(i * row + k, i * row + k + 1, i * row + k + row, i * row + k + row + 1) for i in range(len(turns) - 1) for k in range(around)]
+    return places, [(k / around, (y + 1) / 2) for (x, y, z), k in zip(places, list(range(row)) * len(turns))], [v for a, b, c, d in at for v in (a, c, b, b, c, d)]
+# The engine's own shapes, which are in none of the game's files, by their fixed numbers.
+BUILT_IN = {10210: ('unity_quad', square), 10208: ('unity_capsule', capsule)}
+def mesh_at(pointer, meshes):
+    """The mesh a part refers to, or None (and a line at the end) where it is not here."""
+    try: return mesh_of(pointer.read(), meshes)
+    except FileNotFoundError as error:
+        if 'unity default resources' not in str(error) or pointer.path_id not in BUILT_IN: LOST.add(f'mesh {pointer.path_id}: {error}'[:90]); return None
+    name, make = BUILT_IN[pointer.path_id]
+    if name not in meshes:
+        places, uv, index = make(); pack = lambda kind, values: base64.b64encode(struct.pack(f'<{len(values)}{kind}', *values)).decode()
+        meshes[name] = (pointer.path_id, {'position': pack('f', [v for p in places for v in p]), 'uv': pack('f', [v for p in uv for v in p]), 'index': pack('H', index)})
+    return name
 
 def particle_of(ps, renderer, r, textures, meshes):
     t = ps; initial = t['InitialModule']; on = lambda name: t[name] if t[name].get('enabled') else None
@@ -261,8 +287,7 @@ def particle_of(ps, renderer, r, textures, meshes):
     if mode == 1: result['stretch'] = [r3(r['m_LengthScale']), r3(r['m_VelocityScale'])]
     if mode == 4:
         if not renderer.m_Mesh or not renderer.m_Mesh.path_id: return None
-        try: result['mesh'] = mesh_of(renderer.m_Mesh.read(), meshes)
-        except FileNotFoundError: return None
+        result['mesh'] = mesh_at(renderer.m_Mesh, meshes)
         if not result['mesh']: return None
     pivot = [r3(r['m_Pivot'][a]) for a in 'xyz']
     if any(pivot): result['pivot'] = pivot
@@ -335,6 +360,17 @@ def painted(clip, curves, renderer, textures, node):
         values = [state[where[0]] if len(where) == 1 else state[where[0]][where[1]] for state in states]; values = [v if isinstance(v, list) else [v] for v in values]
         if any(v != values[0] for v in values): paint[name] = simplify([[t, *v] for t, v in zip(times, values)], max(.004, .01 * max(abs(x) for v in values for x in v)))
     return states[0], paint
+def scroll(parts, material):
+    """Adds what the scripts of an object do to its pictures: how far each moves in a second."""
+    for c in parts:
+        if c.type.name != 'MonoBehaviour': continue
+        t = c.read_typetree()
+        if 'xspeed' not in t or not t['m_Enabled']: continue
+        moves = [('_MainTex', t['xspeed'], t['yspeed']), *([(t['secondMapName'], t['secondXSpeed'], t['secondYSpeed'])] if t['useSecondMap'] else []),
+                 *((m['mapName'], m['XSpeed'], m['YSpeed']) for m in t.get('extraMapSettings') or [] if m['enabled'])]
+        for key, x, y in moves:
+            into = material if key == '_MainTex' else material.get('cut') if key.startswith('_Dissolve') else material.get('wave') if key.startswith('_Distur') else None
+            if into and (x or y): into['flow'] = [r3(a + b) for a, b in zip(into.get('flow', [0, 0]), (x, y))]
 def export_effect(root, textures):
     nodes, meshes, life, skipped, about = [], {}, .5, [], {}; clips = animations(root, {}); span = 0
     # `chain` is every transform down to here with its clip, to follow a part through its parents' motion; `shows` the ones that switch it.
@@ -379,10 +415,10 @@ def export_effect(root, textures):
         elif 'MeshRenderer' in parts and 'MeshFilter' in parts:
             r = parts['MeshRenderer'].read(); f = parts['MeshFilter'].read(); material = material_of(r, textures)
             if r.m_Enabled and material and f.m_Mesh.path_id:
-                try: mesh = mesh_of(f.m_Mesh.read(), meshes)
-                except FileNotFoundError: mesh = None
+                mesh = mesh_at(f.m_Mesh, meshes)
                 if mesh: node = {'solid': {'mesh': mesh, 'material': material}, 'order': r.m_SortingOrder}
         if node:
+            if SCRIPTED: scroll([component(c).deref() for c in go.m_Component], next(v for k, v in node.items() if k != 'order')['material'])
             kind = next(k for k in node if k != 'order'); moving = next((c for _, c, _ in chain if c), None)
             if 'paint' in curves and (found := painted(clip, curves['paint'], parts['ParticleSystemRenderer' if kind == 'particles' else 'TrailRenderer' if kind == 'trail' else 'MeshRenderer'].read(), textures, node)):
                 node[kind]['material'], paint = found; span = max(span, clip.length)

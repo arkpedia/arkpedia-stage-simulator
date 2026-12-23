@@ -6,13 +6,15 @@ import { again, actEffects, fetchShotEffect, fetchShotTable, projectileOf } from
 const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4;
 
 // The client's particle shaders: picture times colour times two (the two is in the colour already). An added pixel
-// leaves the alpha alone, so covering and adding share one blend mode and keep their order.
+// leaves the alpha alone, so covering and adding share one blend mode and keep their order. A `ready` picture (2) is
+// already dimmed by its own transparency.
 const VERTEX = `precision highp float; attribute vec2 aPosition; attribute vec4 aUv; attribute vec4 aColor; attribute float aAdd;
 uniform mat3 translationMatrix; uniform mat3 projectionMatrix; varying vec4 vUv; varying vec4 vColor; varying float vAdd;
 void main() { gl_Position = vec4((projectionMatrix * translationMatrix * vec3(aPosition, 1.)).xy, 0., 1.); vUv = aUv; vColor = aColor; vAdd = aAdd; }`;
 const FRAGMENT = `precision mediump float; varying vec4 vUv; varying vec4 vColor; varying float vAdd; uniform sampler2D uMap; uniform sampler2D uRam; uniform float uChannel;
 void main() { vec4 t = texture2D(uMap, vUv.xy); if (uChannel > .5) t = vec4(uChannel < 1.5 ? t.r : uChannel < 2.5 ? t.g : t.b);
-  vec4 c = t * texture2D(uRam, vUv.zw) * vColor; float a = clamp(c.a, 0., 1.); gl_FragColor = vec4(clamp(c.rgb, 0., 4.) * a, a * (1. - vAdd)); }`;
+  vec4 c = t * texture2D(uRam, vUv.zw) * vColor; float a = clamp(c.a, 0., 1.), ready = step(1.5, vAdd);
+  gl_FragColor = vec4(clamp(c.rgb, 0., 4.) * mix(a, clamp(vColor.a, 0., 1.), ready), a * (1. - vAdd * (1. - ready))); }`;
 
 // The same for a material with a soft mask, a ripple or scrolling pictures (tools/arkpedia/export-shot-effects.py, `form_of`).
 // A mask shows what is brighter than its amount, over an edge; a ripple moves the picture, and the mask with it if it says so.
@@ -58,12 +60,12 @@ class Batch {
   room(floats) { if ((this.count + 1) * floats > this.data.length) { const grown = new Float32Array(this.data.length * 2); grown.set(this.data); this.data = grown; } }
   vertex(x, y, u, v, color) {
     this.room(FLOATS);
-    const { mapSt: a, ramSt: b, view, add } = this.material, d = this.data, o = this.count * FLOATS, t = view.tint;
+    const { mapSt: a, ramSt: b, view, add, ready } = this.material, d = this.data, o = this.count * FLOATS, t = view.tint;
     d[o] = x; d[o + 1] = y;
     // The pictures' first row is the top one; the client counts from the bottom.
     d[o + 2] = a ? u * a[0] + a[2] : u; d[o + 3] = 1 - (a ? v * a[1] + a[3] : v); d[o + 4] = b ? u * b[0] + b[2] : u; d[o + 5] = 1 - (b ? v * b[1] + b[3] : v);
     for (let i = 0; i < 4; i++) d[o + 6 + i] = color[i] * t[i];
-    d[o + 10] = add ? 1 : 0;
+    d[o + 10] = add ? 1 : ready ? 2 : 0;
     return this.count++;
   }
   triangle(a, b, c) {
@@ -116,11 +118,12 @@ const formed = (m, pictures) => !!(m.cut || m.cut2 || m.wave || m.flow || m.keye
 
 export class ClientShots {
   /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen. */
-  constructor(layer, project, { sd = null, under = layer } = {}) {
+  constructor(layer, project, { sd = null, under = layer, table = () => fetchShotTable(sd), effect = fetchShotEffect, most } = {}) {
+    this.fetchEffect = effect; this.most = most;
     this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.formedBatches = []; this.time = 0; this.parts = 0; this.asked = new Set();
     this.waiting = []; this.wanted = []; this.ready = [];
-    again(() => fetchShotTable(sd)).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
+    again(table).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
   }
   /** The effects of a unit's shot, or null. `skill` is `s1` to `s3`, or `skill` for an enemy's. */
   shot(unitId, skill) { return this.table && projectileOf(this.table, unitId, skill); }
@@ -153,7 +156,7 @@ export class ClientShots {
     }
   }
   async load(name) {
-    const { spec, texture } = await fetchShotEffect(this.table, name, this.sd), pictures = new Map();
+    const { spec, texture } = await this.fetchEffect(this.table, name, this.sd), pictures = new Map();
     await Promise.all(Object.entries(spec.textures).map(async ([key, { path, stops = 0 }]) => {
       if (!this.textures.has(path)) this.textures.set(path, texture(key).then(async bytes => {
         const image = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { premultiplyAlpha: 'none' });
@@ -175,7 +178,7 @@ export class ClientShots {
   play(name, frame) {
     const spec = name && this.spec(name);
     if (!spec) return null;
-    const effect = new ClientEffect(spec); effect.frame = frame; this.running.add(effect);
+    const effect = new ClientEffect(spec, { most: this.most }); effect.frame = frame; this.running.add(effect);
     return effect;
   }
   update(dt) {
