@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
-import { sceneFits } from '../shared/arkpedia/stage-art.js';
+import { placeScene, sceneFits } from '../shared/arkpedia/stage-art.js';
 import { fetchScene, sceneLevel, sceneMesh, sceneSurroundings } from '../shared/arkpedia/stage-scenes.js';
 const json = async path => JSON.parse(await readFile(new URL(`../data/${path}`, import.meta.url), 'utf8'));
 const object = hash => json(`arkpedia-stage-library/objects/${hash}.json`);
@@ -18,6 +18,18 @@ test('a scene is taken only where every tile is the tile of the gameplay map', (
   assert.equal(sceneFits({ ...scene, tileKeys: ['tile_wall', 'tile_floor'] }, geometry), true, 'bare ground looks like a road');
   assert.equal(sceneFits({ ...scene, heights: [[0]] }, geometry), false, 'a tile without a height');
   assert.equal(sceneFits({ ...scene, cols: 3 }, geometry), false);
+});
+test('a scene of two arenas side by side is drawn in two pieces, the second above the first', () => {
+  const tiles = Array.from({ length: 8 }, (_, r) => Array.from({ length: 30 }, (_, c) => c < 12 || c >= 17 ? 1 + (r * r + c) % 2 : 0)), tileKeys = ['tile_forbidden', 'tile_road', 'tile_wall'];
+  const wide = { schemaVersion: 1, rows: 8, cols: 30, tileKeys, tiles, heights: tiles.map(row => row.map(t => t === 2 ? .4 : 0)) };
+  const tileGrid = Array.from({ length: 19 }, (_, r) => Array.from({ length: 13 }, (_, c) => r < 8 && c < 12 ? tiles[r][c] : r >= 11 ? tiles[r - 11][c + 17] : 0));
+  const map = { rows: 19, cols: 13, tileGrid, tileLegend: tileKeys.map(key => ({ key })) }, placed = placeScene(wide, map);
+  assert.equal(sceneFits(wide, map), false);
+  assert.equal(placed.heights[11][0], wide.heights[0][17]);
+  assert.deepEqual(placed.pieces.map(p => p.by), [[0, 0], [-17, 11]]);
+  assert.equal(placed.pieces[0].to[1], placed.pieces[1].from[1] + 11, 'the pieces meet where they are cut');
+  assert.equal(placeScene(wide, { ...map, tileGrid: tileGrid.toReversed() }), null);
+  assert.equal(placeScene(scene, geometry), scene, 'any other scene stays as it is');
 });
 test('a mesh is read back axis by axis', () => {
   const buffer = new ArrayBuffer(48), half = new Uint16Array(buffer, 0, 9);

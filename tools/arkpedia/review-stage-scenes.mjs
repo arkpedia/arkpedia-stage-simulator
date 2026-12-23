@@ -12,7 +12,7 @@ const pins = JSON.parse(await readFile(new URL('../../data/arkpedia-scene-art.js
 const ids = arg('--only')?.split(',') ?? Object.keys(pins.stages), pictures = !!arg('--only') || process.argv.includes('--sheets'), per = Number(arg('--sheet') ?? 12);
 const out = resolve(arg('--out') ?? '.cache/arkpedia/stage-scenes'), previews = arg('--previews'); await mkdir(out, { recursive: true });
 const known = previews ? await readdir(previews) : [];
-const preview = async id => { const name = known.find(n => n === `${id}.webp`) ?? known.find(n => n.startsWith(`${id}_`)); return name ? `data:image/webp;base64,${(await readFile(`${previews}/${name}`)).toString('base64')}` : null; };
+const preview = async slug => { const id = slug.replace('_adverse_environment', ''), name = known.find(n => n === `${id}.webp`) ?? known.find(n => n.startsWith(`${id}_`)); return name ? `data:image/webp;base64,${(await readFile(`${previews}/${name}`)).toString('base64')}` : null; };
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--use-angle=metal', '--mute-audio'] });
 const failed = {}, took = [];
 async function sheet(group, n) {

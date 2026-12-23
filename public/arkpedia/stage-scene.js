@@ -7,8 +7,14 @@ import { fetchScene, sceneMesh, sceneSurroundings } from '/shared/arkpedia/stage
 const VERTEX = `
   attribute vec2 uv1; attribute vec4 colour; uniform vec4 st;
   varying vec2 vMap; varying vec2 vLight; varying vec3 vNormal; varying vec3 vPlace; varying vec4 vColour;
+  #ifdef PIECE
+    uniform vec4 piece; varying vec4 vInside;
+  #endif
   void main() {
-    vMap = uv * st.xy + st.zw; vLight = uv1; vNormal = normal; vPlace = position; vColour = vec4(1.0);
+    #ifdef PIECE
+      vInside = vec4(position.xy - piece.xy, piece.zw - position.xy);
+    #endif
+    vMap = uv * st.xy + st.zw; vLight = uv1; vNormal = normal; vPlace = (modelMatrix * vec4(position, 1.0)).xyz; vColour = vec4(1.0);
     #ifdef COLOUR
       vColour = colour;
     #endif
@@ -16,8 +22,14 @@ const VERTEX = `
   }`;
 // The client darkens the edges of the screen, on each map in its own way.
 const EDGE = `
+  #ifdef PIECE
+    varying vec4 vInside;
+  #endif
   uniform vec2 screen; uniform vec4 edge; uniform float edgeRound; uniform vec3 edgeColor;
   vec3 framed(vec3 color) {
+    #ifdef PIECE
+      if (min(min(vInside.x, vInside.y), min(vInside.z, vInside.w)) < 0.0) discard;
+    #endif
     #ifdef EDGE
       vec2 away = pow(min(abs(gl_FragCoord.xy / screen - edge.xy) * edge.z, 1.0), vec2(edgeRound));
       color *= mix(edgeColor, vec3(1.0), pow(clamp(1.0 - dot(away, away), 0.0, 1.0), edge.w));
@@ -105,10 +117,10 @@ const PLAIN = `${EDGE}
     gl_FragColor = vec4(framed(base.rgb * color), clamp(base.a * alpha, 0.0, 1.0));
   }`;
 const triple = v => new THREE.Vector3(...(v ?? [0, 0, 0]));
-function material(m, mesh, scene, texture, around, screen) {
-  const { edge } = scene, defines = edge ? { EDGE: 1 } : {}, own = (name, path) => { if (path) defines[name] = 1; return { value: path ? texture(path) : null }; };
+function material(m, mesh, scene, texture, around, screen, piece) {
+  const { edge } = scene, defines = { ...(edge && { EDGE: 1 }), ...(piece && { PIECE: 1 }) }, own = (name, path) => { if (path) defines[name] = 1; return { value: path ? texture(path) : null }; };
   const common = { map: own('MAP', m.map), color: { value: triple(m.color) }, alpha: { value: m.alpha ?? 1 }, st: { value: new THREE.Vector4(...(m.mapSt ?? [1, 1, 0, 0])) },
-    screen: { value: screen }, edge: { value: new THREE.Vector4(...(edge?.centre ?? [0, 0]), edge?.strength ?? 0, edge?.soft ?? 0) }, edgeRound: { value: edge?.round ?? 1 }, edgeColor: { value: triple(edge?.color) } };
+    piece: { value: new THREE.Vector4(...(piece ? [...piece.from, ...piece.to] : [0, 0, 0, 0])) }, screen: { value: screen }, edge: { value: new THREE.Vector4(...(edge?.centre ?? [0, 0]), edge?.strength ?? 0, edge?.soft ?? 0) }, edgeRound: { value: edge?.round ?? 1 }, edgeColor: { value: triple(edge?.color) } };
   if (mesh.colour) defines.COLOUR = 1;
   // The transparency of a solid surface's picture is only for its holes; some use it for something else.
   const clear = !['lit', 'plain'].includes(m.kind); if (!clear) defines.SOLID = 1;
@@ -157,10 +169,15 @@ export async function loadStageScene(stage, sd, anisotropy = 1) {
     };
     const screen = new THREE.Vector2(1, 1), around = surroundings(scene, buffer); if (around) made.push(around);
     scene.meshes.forEach((mesh, i) => {
-      const arrays = sceneMesh(mesh, buffer), geometry = new THREE.BufferGeometry(), look = material(scene.materials[mesh.material], mesh, scene, texture, around, screen), part = new THREE.Mesh(geometry, look);
+      const arrays = sceneMesh(mesh, buffer), geometry = new THREE.BufferGeometry(); made.push(geometry);
       for (const [name, axes] of [['position', 3], ['uv', 2], ['uv1', 2], ['normal', 3], ['colour', 4]]) if (arrays[name]) geometry.setAttribute(name, new THREE.BufferAttribute(arrays[name], axes));
-      geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1)); part.renderOrder = i; if (scene.edge) part.onBeforeRender = renderer => renderer.getDrawingBufferSize(screen);
-      made.push(geometry, look); group.add(part);
+      geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1));
+      for (const piece of scene.pieces ?? [null]) {
+        const look = material(scene.materials[mesh.material], mesh, scene, texture, around, screen, piece), part = new THREE.Mesh(geometry, look); made.push(look);
+        if (piece) part.position.set(...piece.by, 0);
+        part.renderOrder = i; if (scene.edge) part.onBeforeRender = renderer => renderer.getDrawingBufferSize(screen);
+        group.add(part);
+      }
     });
     return { group, heights: scene.heights, dispose };
   } catch (error) { dispose(); throw error; }

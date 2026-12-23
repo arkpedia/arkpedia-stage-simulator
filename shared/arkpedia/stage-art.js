@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { relocateScene } from './stage-relocation.js';
 import { assetBase, deliveredUrl } from './asset-delivery.js';
 // Never dress one gameplay map with another scene, even if the dimensions match.
 export function validateStageArt(scene, stage) {
@@ -22,6 +23,8 @@ export function validateStageArt(scene, stage) {
 }
 // A few levels were changed after their scene was made: bare ground that became a road, or the reverse, looks the same.
 const looks = key => key === 'tile_floor' ? 'tile_road' : key;
+/** A client scene in the places of the gameplay map, or null where it is not this map's. */
+export const placeScene = (scene, geometry) => [scene, scene && relocateScene(scene)].find(placed => placed && sceneFits(placed, geometry)) ?? null;
 /** Whether a client scene (stage-scenes.js) has the gameplay map's own tile at every place. */
 export function sceneFits(scene, { rows, cols, tileGrid, tileLegend }) {
   return scene?.schemaVersion === 1 && scene.rows === rows && scene.cols === cols && scene.heights?.length === rows
