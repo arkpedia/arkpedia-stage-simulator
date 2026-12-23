@@ -20,11 +20,13 @@ export function validateStageArt(scene, stage) {
     if (attrs.index.count%3) throw Error('Invalid stage artwork triangles');
   }
 }
+// A few levels were changed after their scene was made: bare ground that became a road, or the reverse, looks the same.
+const looks = key => key === 'tile_floor' ? 'tile_road' : key;
 /** Whether a client scene (stage-scenes.js) has the gameplay map's own tile at every place. */
 export function sceneFits(scene, { rows, cols, tileGrid, tileLegend }) {
   return scene?.schemaVersion === 1 && scene.rows === rows && scene.cols === cols && scene.heights?.length === rows
     && scene.tiles.every((row, r) => row.length === cols && row.every((key, c) =>
-      scene.tileKeys[key] === tileLegend[tileGrid[r][c]]?.key && Number.isFinite(scene.heights[r][c])));
+      looks(scene.tileKeys[key]) === looks(tileLegend[tileGrid[r][c]]?.key) && Number.isFinite(scene.heights[r][c])));
 }
 /** A stage's art descriptor with the loopback address of its revision, where the local server has that revision. */
 export const withLocalArtBase = (art, sd) => art && art.localBase == null && sd?.localModelBases?.[art.commit]

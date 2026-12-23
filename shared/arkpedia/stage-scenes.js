@@ -20,17 +20,28 @@ export async function fetchScene(stage, sd, fetcher = fetch) {
   if (buffer.byteLength !== scene.geometry.unpacked) throw Error('Stage scene geometry is incomplete');
   return { scene, buffer, file };
 }
-/** One mesh's arrays. Every axis is sixteen bits between its least and its greatest value, one axis after the other. */
+/** One mesh's arrays. Every axis is a whole number between its least and its greatest value, one axis after the other. */
 export function sceneMesh(mesh, buffer) {
-  const attribute = (name, size) => {
-    const [offset, ...range] = mesh[name], n = mesh.vertices, from = new Uint16Array(buffer, offset, n * size), to = new Float32Array(n * size);
-    for (let axis = 0; axis < size; axis++) {
-      const low = range[axis], step = range[size + axis] / 65535;
-      for (let i = 0; i < n; i++) to[i * size + axis] = low + from[axis * n + i] * step;
+  const attribute = (name, axes) => {
+    if (!mesh[name]) return null;
+    const [offset, bytes, ...range] = mesh[name], n = mesh.vertices, from = new (bytes === 2 ? Uint16Array : Uint8Array)(buffer, offset, n * axes), to = new Float32Array(n * axes);
+    for (let axis = 0; axis < axes; axis++) {
+      const low = range[axis], step = range[axes + axis] / (bytes === 2 ? 65535 : 255);
+      for (let i = 0; i < n; i++) to[i * axes + axis] = low + from[axis * n + i] * step;
     }
     return to;
   };
   const [offset, count, bytes] = mesh.index, index = new (bytes === 4 ? Uint32Array : Uint16Array)(buffer, offset, count);
   if (count % 3 || index.some(i => i >= mesh.vertices)) throw Error('Invalid stage scene index');
-  return { position: attribute('position', 3), uv: attribute('uv', 2), uv1: attribute('uv1', 2), index };
+  return { position: attribute('position', 3), uv: attribute('uv', 2), uv1: attribute('uv1', 2), normal: attribute('normal', 3), colour: attribute('colour', 4), index };
+}
+/** The picture around a stage: for every size from the largest down, its six faces with four bytes a pixel. */
+export function sceneSurroundings({ at, side }, buffer) {
+  const sizes = [];
+  for (; side; side >>= 1) sizes.push(Array.from({ length: 6 }, () => {
+    const from = new Uint8Array(buffer, at, side * side * 3), data = new Uint8Array(side * side * 4).fill(255); at += from.length;
+    for (let i = 0; i < side * side; i++) data.set(from.subarray(i * 3, i * 3 + 3), i * 4);
+    return { data, width: side, height: side };
+  }));
+  return sizes;
 }
