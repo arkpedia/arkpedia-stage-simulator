@@ -19,7 +19,7 @@ export class FallbackActor {
     this.ring = new P.Graphics();
     this.device = DEVICE_ID.test(String(unit.defId ?? ''));
     this.tone = tone;
-    this.label = new P.Text(String(name ?? unit.name ?? unit.def?.name ?? ''), {
+    this.label = new P.Text(String(name ?? unit.name ?? unit.def?.name ?? '').replace('((dummy text))', ''), { // the client's name for what it leaves unnamed
       fontFamily: 'system-ui, sans-serif', fontSize: modelled ? 76 : 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
       stroke: 0x10181c, strokeThickness: 22, lineJoin: 'round', wordWrap: true, wordWrapWidth: 900, lineHeight: 112,
     });

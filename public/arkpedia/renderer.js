@@ -15,6 +15,7 @@ import { modelEntry } from '/shared/arkpedia/model-entry.js';
 import { FLUX_REFLECTOR_PORTS } from '/shared/arkpedia/flux-reflector-ports.js';
 import { dirVec } from '/shared/direction.js';
 import { loadStageArt } from "./stage-art.js";
+import { loadStageScene } from "./stage-scene.js";
 import { withLocalArtBase } from "/shared/arkpedia/stage-art.js";
 import { loadGates } from "./gates.js";
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
@@ -187,12 +188,13 @@ export class StageRenderer {
     }
   }
   async loadArt() {
-    if (!this.data.stage.art) {
-      this.artStatus.textContent = "Simplified terrain";
-      return;
-    }
     try {
-      const art = await loadStageArt({ ...this.data.stage, art: withLocalArtBase(this.data.stage.art, this.data.sd) });
+      const art = await loadStageScene(this.data.stage, this.data.sd, this.three.capabilities.getMaxAnisotropy())
+        ?? (this.data.stage.art ? await loadStageArt({ ...this.data.stage, art: withLocalArtBase(this.data.stage.art, this.data.sd) }) : null);
+      if (!art) {
+        if (!this.destroyed) this.artStatus.textContent = "Simplified terrain";
+        return;
+      }
       if (this.destroyed) { art.dispose(); return; }
       this.art = art;
       this.scene.add(art.group);
