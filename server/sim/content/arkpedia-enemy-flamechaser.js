@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {huskAbility} from './arkpedia-enemy-forms.js';
 import {elem} from './arkpedia-enemy-effects.js';
+import {inPhase,moment} from './arkpedia-enemy-presentation.js';
 
 /** Reuse the shared hit-count/rebirth lifecycle. All transition presentation is
  * local to this deployment and follows the original prefab's animation roles. */
@@ -13,8 +14,8 @@ export function emberRebirth({ hits, delay, attackAnim, startDuration, reviveDur
     e.mem.emberVisualUntil = b.time + duration;
   };
   const lifecycle = huskAbility({ hits, delay,
-    onHusk: (b, e) => play(b, e, 'Start', startDuration),
-    onRevive: (b, e) => play(b, e, 'Revive', reviveDuration),
+    onHusk: (b, e) => { inPhase(e, 'Prop'); play(b, e, 'Start', startDuration); },
+    onRevive: (b, e) => { inPhase(e, 'Default'); moment(b, e, 'Reborn'); play(b, e, 'Revive', reviveDuration); },
   });
   return {
     ...lifecycle,

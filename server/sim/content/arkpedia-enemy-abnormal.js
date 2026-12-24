@@ -10,6 +10,8 @@
 //   absorbed nor reduced.
 // What a Miner Guerrilla's hit would deal is worked out here from its amount and this unit's DEF, the engine's
 // ordinary Physical rule, before the barrier takes it.
+import { inPhase } from './arkpedia-enemy-presentation.js';
+
 const BARRIER = 'ab:minerBarrier';
 
 export function minerBarrier(p) {
@@ -17,7 +19,7 @@ export function minerBarrier(p) {
     || p.answer !== undefined && !(p.answer > 0) || p.aspd !== undefined && !(p.aspd > 0) || p.immune !== undefined && !Array.isArray(p.immune))
     throw Error('Invalid miner barrier parameters');
   const end = (b, e, a, ab) => {
-    a.pool = 0; a.broken = true;
+    a.pool = 0; a.broken = true; inPhase(e, 'M1');
     b.removeBuff(e, BARRIER);
     for (const s of a.granted) ab.immune.delete(s);
     b.fx('shieldBreak', { x: e.x, y: e.y, id: e.id });

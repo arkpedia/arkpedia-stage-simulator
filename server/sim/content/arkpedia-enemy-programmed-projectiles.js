@@ -3,6 +3,10 @@ import {prepareBehaviorProgram,decodeBehaviorParameters} from '../../../shared/a
 import {ordinaryEnemyAttackSequence,validateEnemyAttackAnimation} from './arkpedia-enemy-attack-sequence.js';
 import {projectileSingleAttack,projectileTileAttack} from './arkpedia-enemy-projectiles.js';
 import {enemyAmmo,ammoHitBuff,validateAmmoHit} from './arkpedia-enemy-ammo.js';
+import {inPhase} from './arkpedia-enemy-presentation.js';
+import {prefabOf} from '../../../shared/arkpedia/enemy-kits.js';
+/** What the client calls the modes of those whose phases look different. */
+const PHASES={enemy_1278_sgbow:['Default','VG'],enemy_1278_sgbow_2:['Default','VG'],enemy_1284_sgprst:['Default','VG']};
 const disableFlags=new Set(['silence','stun','freeze','levitate']);
 /** A common native buff owns mode selection; each ordinary cast captures its
  * projectile mode. Switching does not retarget an already released projectile.
@@ -25,8 +29,8 @@ export function programmedProjectileModes(params){
   spawn(b,e,a){
    sequence.spawn(b,e,a);const prior=e.profile.canTarget;e.profile.canTarget=u=>(!groundOnly||u===e.blockedBy||!u.isFlying)&&(!prior||prior(u));a.life=e.deploySeq;a.mode=initialMode;a.enabled=false;a.ready=false;a.ended=false;a.modeMarker=null;
    if(ammo){a.account=e.mem.enemyAmmo=enemyAmmo(ammo.max,ammo.initial);for(const hit of paid)hit?.bind(e,a.account);}
-   const ordinaryGlobal=e.profile.globalRange;
-   const update=()=>{const animation=modes[a.mode].animation;e.def={...e.def,attackAnim:{dur:animation.duration,hit:animation.releases[0]}};e.mem.projectileModeIndex=a.mode;e.profile.globalRange=modes.some(m=>m.globalRange!==undefined)?!!modes[a.mode].globalRange:ordinaryGlobal;
+   const ordinaryGlobal=e.profile.globalRange,phases=PHASES[prefabOf(e)];
+   const update=()=>{const animation=modes[a.mode].animation;e.def={...e.def,attackAnim:{dur:animation.duration,hit:animation.releases[0]}};e.mem.projectileModeIndex=a.mode;if(phases)inPhase(e,phases[a.mode]);e.profile.globalRange=modes.some(m=>m.globalRange!==undefined)?!!modes[a.mode].globalRange:ordinaryGlobal;
     if(a.modeMarker)b.removeBuff(e,a.modeMarker);a.modeMarker=null;
     const key=modes[a.mode].markerKey;if(key){const buff=b.addBuff(e,{key,source:e,refresh:'independent',maxStacks:Infinity});if(buff){if(e.alive&&e.deployed&&e.deploySeq===a.life)a.modeMarker=buff;else b.removeBuff(e,buff);}}
    };

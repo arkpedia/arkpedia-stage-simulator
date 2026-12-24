@@ -758,9 +758,8 @@ export class StageRenderer {
         else if (!view.actor.device) view.actor.spine.alpha = u.s.flags.stealth || u.s.flags.camou ? .55 : 1;
         // An owner may take its unit off the field visually without ending its life (Ch'en the Dawnstreak S2).
         view.actor.spine.visible = view.hp.visible = !u.mem?.regularHidden;
-        if(u.mem?.stageSurfaceOnly)view.hp.visible=false;
-        // A device nothing can damage has no health to show.
-        if (view.actor.device && u.s.flags.invulnerable && u.s.flags.untargetable) view.hp.visible = false;
+        // What only stands there, and a device that nothing can damage, has no health to show.
+        if (u.mem?.stageSurfaceOnly || u.mem?.scenery || view.actor.device && u.s.flags.invulnerable && u.s.flags.untargetable) view.hp.visible = false;
         const point = this.projection.project(
           u.x,
           u.y,

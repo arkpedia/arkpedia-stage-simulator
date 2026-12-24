@@ -2,6 +2,9 @@
 import { ordinaryEnemyAttackSequence } from './arkpedia-enemy-attack-sequence.js';
 import { OwnedStageAura } from './arkpedia-stage-auras.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
+/** What the client calls its modes. */
+const PHASES = ['Default', 'R', 'L'];
 /** Native confinement keeps a warning mode between the penultimate attack and
  * liberation. Captured casts survive mode changes; new casts use the new mode. */
 export function nativePrisoner(p) {
@@ -11,7 +14,7 @@ export function nativePrisoner(p) {
       ? b.dealDamage(e, u, { amount: e.s.atk, type: 'phys', isAttack: true, isSkill: false, attackId: c.attackId, applyWay: 'melee' })
       : shots[c.animation.type === 'arts' ? 1 : 0].attack({ targets: [u], attackId: c.attackId }, b, e));
   const setMode = (b, e, a, mode) => {
-    a.mode = mode; a.free = mode === 2;
+    a.mode = mode; a.free = mode === 2; inPhase(e, PHASES[mode]);
     b.removeBuff(e, 'ab:confined'); b.removeBuff(e, 'ab:liberty');
     b.addBuff(e, { key: a.free ? 'ab:liberty' : 'ab:confined', persist: true,
       mods: a.free ? { atkPct: p.atk } : { aspd: p.aspd, defFlat: p.def ?? 0 },

@@ -10,6 +10,7 @@ import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons
 import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
+import { spans } from '/shared/arkpedia/client-effect.js';
 import { OWN_SHOT } from '/shared/arkpedia/enemy-kits.js';
 import { ClientActs, PROTECTIONS } from './client-acts.js';
 import { droneRow } from '/shared/arkpedia/drones.js';
@@ -159,6 +160,7 @@ export class BattleEffects {
       if (view.landed === undefined) {
         view.landed = 0;
         this.arrived.add(shot.source?.id);
+        if (view.line) view.flight.frame = this.shotFrame(shot, view, 1, shot.x, shot.y);
         view.flight?.stop();
         this.land(shot, view);
       }
@@ -211,7 +213,8 @@ export class BattleEffects {
     if (names?.mark) for (const name of names.mark) this.art.play(name, this.shotFrame(shot, view, 1, shot.tx, shot.ty));
     if (!names?.fly) return null;
     const flight = this.art.play(names.fly, this.shotFrame(shot, view, 0, shot.fromX, shot.fromY));
-    if (flight) flight.held = true;
+    // A line runs from where the shot set off to where it is.
+    if (flight) { flight.held = true; view.line = spans(flight.spec); }
     return flight;
   }
   /** The point `share` of the way up a unit's body. */
@@ -223,7 +226,8 @@ export class BattleEffects {
     const { h, row } = this.shotRise(shot, view, share), { falls, lob } = view.style;
     // A lobbed shot tips over with its curve; a shell from above comes straight down.
     const pitch = falls ? -Math.PI / 2 : lob ? Math.atan2(this.shotRise(shot, view, Math.min(1, share + .02)).h - this.shotRise(shot, view, Math.max(0, share - .02)).h, view.total * (Math.min(1, share + .02) - Math.max(0, share - .02))) : 0;
-    return { x, y: y + row, row: y, h, angle: view.angle ?? 0, pitch };
+    const launch = this.shotRise(shot, view, 0);
+    return { x, y: y + row, row: y, h, angle: view.angle ?? 0, pitch, ends: [[shot.fromX, shot.fromY + launch.row, launch.h], [x, y + row, h]] };
   }
   /** Where a shot is on screen, and where it was a moment earlier along its path. */
   shotPoint(shot, view, share, x, y) { const { h, row } = this.shotRise(shot, view, share), cam = this.stage.projection; return cam.sees(y) ? cam.projectSeen(x, y + row, h, {}) : cam.project(x, y, h, {}); }
@@ -471,7 +475,7 @@ export class BattleEffects {
   drawProtection(battle, dt) {
     const seen = new Set();
     for (const unit of battle.units) {
-      if (!unit.alive || unit.mem?.regularHidden) continue;
+      if (!unit.alive || unit.mem?.regularHidden || unit.mem?.scenery) continue;
       const state = protection(unit), view = this.views.get(unit.id);
       if (!state.kind || !view || state.kind === 'invulnerable' && this.acts.showsInvulnerable(unit)) continue;
       seen.add(unit.id);
@@ -515,7 +519,7 @@ export class BattleEffects {
   drawIcons(battle) {
     const seen = new Set();
     for (const unit of battle.units) {
-      const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly
+      const view = this.views.get(unit.id), keys = unit.alive && view && !unit.mem?.regularHidden && !unit.mem?.stageSurfaceOnly && !unit.mem?.scenery
         // The client's own effect of a condition says it already; an icon stands in where there is none.
         ? statusIcons(unit).filter(key => !this.acts.keepOn(key, this.acts.condition(unit, key), view)) : [];
       if (!keys.length) continue;

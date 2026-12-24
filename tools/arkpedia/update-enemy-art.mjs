@@ -72,6 +72,7 @@ async function pin() {
   }
   node(at('tools/arkpedia/shot-art-pin.mjs'), [assets, commit]);
   node(at('tools/arkpedia/asset-pins.mjs'), ['--write']);
+  run('python3', [at('tools/arkpedia/extract-enemy-attack-clocks.py')]); // When a strike lands is read from the models.
   run('npm', ['run', '-s', 'content:devices']); node(at('tools/arkpedia/enemy-support.mjs'));
   run(process.execPath, ['--test', 'test/arkpedia-enemy-kits.test.js', 'test/arkpedia-enemy-artwork-coverage.test.js', 'test/arkpedia-battle-visuals.test.js']);
 }

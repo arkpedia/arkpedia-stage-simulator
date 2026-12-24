@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { areaSelectable } from '../targeting.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 /** A pulse changes mode once; repeated pulses neither stack nor restart it. */
 export function pulseCharged() {
   return {
     spawn(_b, e) { e.profile.pulseImmune = true; e.profile.dmgType = 'phys'; },
-    pulse(_c, _b, e) { e.profile.dmgType = 'arts'; },
+    pulse(_c, _b, e) { e.profile.dmgType = 'arts'; inPhase(e, 'Magic'); },
   };
 }
 export function pulseCaster({ cooldown, radius, chargedRadius }) {
@@ -14,7 +15,7 @@ export function pulseCaster({ cooldown, radius, chargedRadius }) {
   return {
     cd: cooldown, icd: 0,
     spawn(_b, e) { e.profile.pulseImmune = true; e.profile.noAttack = true; },
-    pulse(_c, _b, _e, a) { if (!a.charged) { a.charged = true; a.left = 0; } },
+    pulse(_c, _b, e, a) { if (!a.charged) { a.charged = true; a.left = 0; inPhase(e, 'Rage'); } },
     cond(b, e, a) { return e.canAct && !(a.charged && e.s.flags.silence) && targets(b, e, a).length > 0; },
     fire(b, e, a) {
       e.skillAnimUntil = -1;

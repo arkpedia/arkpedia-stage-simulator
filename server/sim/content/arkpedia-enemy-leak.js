@@ -6,9 +6,10 @@
 // `affectedByLeakSource(b, unit)` is the one entry for "affected by a Leak Source": a ray calls it for the
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
-import { beginCast, endCast, moment, paceCast } from './arkpedia-enemy-presentation.js';
+import { beginCast, endCast, inPhase, moment, paceCast } from './arkpedia-enemy-presentation.js';
 import { sourceAbilityDelta } from './arkpedia-slow-down.js';
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
+import { attackStand } from '../ai.js';
 import { evadesGround, airBlockMode, sortAllyTargets } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { segmentCircleEntry } from '../projectile-collision.js';
@@ -44,13 +45,19 @@ export function leakHeal(p) {
 // attack's cooldown starts over.
 export function leakArtsShot() {
   return {
-    spawn(b, e, a) { a.leaks = 0; a.arts = false; a.artsShots = 0; },
-    leak(b, e, a) { a.leaks += 1; a.arts = true; e.profile.dmgType = 'arts'; },
+    spawn(b, e, a) { a.leaks = 0; a.arts = false; a.artsShots = 0; a.shownUntil = null; },
+    leak(b, e, a) { a.leaks += 1; a.arts = true; e.profile.dmgType = 'arts'; inPhase(e, 'S1'); },
     attack(c, b, e, a) {
       if (!a.arts) return;
       a.arts = false; a.artsShots += 1;
       delete e.profile.dmgType;
       e.atkCd = e.s.interval;
+      a.shownUntil = b.time + attackStand(e).rest; // the client switches back as the attack's clip ends
+    },
+    tick(b, e, a) {
+      if (a.shownUntil === null || b.time + 1e-9 < a.shownUntil) return;
+      a.shownUntil = null;
+      if (!a.arts) inPhase(e, 'Default');
     },
   };
 }
@@ -94,7 +101,7 @@ export function leakSource(p) {
     && p.counter?.hold > 0 && p.counter.check > 0 && Array.isArray(p.counter.tiles))) throw Error('Invalid Leak Source parameters');
   const setMode = (b, e, a, mode) => {
     if (a.mode === mode) return;
-    a.mode = mode; a.clock = p[mode].init; // the mode starts over (`_restartFSM`) [inference: its rays wait their first cooldown again]
+    a.mode = mode; inPhase(e, mode === 'shown' ? 'S1' : 'Default'); a.clock = p[mode].init; // the mode starts over (`_restartFSM`) [inference: its rays wait their first cooldown again]
     if (mode === 'unseen') b.addBuff(e, { key: UNSEEN, persist: true, flags: { stealth: true }, data: { stealthRestore: 0 } });
     else b.removeBuff(e, UNSEEN);
     // Its skeleton has Hide (empty) and Idle: unseen it shows nothing, shown it plays Idle (the prefab's Idle_2 key).
@@ -312,7 +319,7 @@ export function leakSeeker(p) {
         // `_immuneStunWhenAffecting`; anything else that stops it loses this growth for good.
         if (e.hidden || e.s.flags.freeze || e.s.flags.sleep || e.mem.regularShift) { end(b, e, a); return; }
         a.cast.t += dt;
-        if (!a.cast.fired && a.cast.t + 1e-9 >= a.cast.spec.windup) { a.cast.fired = true; a.mode += 1; }
+        if (!a.cast.fired && a.cast.t + 1e-9 >= a.cast.spec.windup) { a.cast.fired = true; a.mode += 1; inPhase(e, ['Default', 'S1', 'S2'][a.mode]); }
         if (a.cast.t + 1e-9 >= a.cast.spec.duration) end(b, e, a);
         return;
       }
@@ -399,7 +406,7 @@ export function leakTripleHit(p) {
   const stand = (b, e, seq) => { e.atkStandUntil = Math.max(e.atkStandUntil ?? 0, b.time + (p.rest - seq.t) / Math.max(.001, e.s.slowDownRate)); };
   return {
     spawn(b, e, a) { a.leaks = 0; a.triple = false; a.triples = 0; a.extraHits = 0; a.seq = null; },
-    leak(b, e, a) { a.leaks += 1; a.triple = true; },
+    leak(b, e, a) { a.leaks += 1; a.triple = true; inPhase(e, 'S1'); },
     attack(c, b, e, a) {
       if (!a.triple) return;
       a.triple = false; a.triples += 1;
@@ -420,7 +427,7 @@ export function leakTripleHit(p) {
       }
       if (q.t + 1e-9 >= p.rest) {
         // When the attack ends it is itself again and its interval starts over in full (PRTS).
-        a.seq = null;
+        a.seq = null; if (!a.triple) inPhase(e, 'Default');
         if (e.mem.regularFormVisual === q.visual) e.mem.regularFormVisual = null;
         e.atkCd = e.s.interval;
         return;

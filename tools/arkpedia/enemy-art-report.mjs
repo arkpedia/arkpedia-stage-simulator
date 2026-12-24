@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the pictures of enemies still lack, and how one published effect set differs from the last. Used by the update
 // command (update-enemy-art.mjs) and by test/arkpedia-enemy-kits.test.js.
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createStageLibraryLoader } from '../../shared/arkpedia/stage-library.js';
 import { enemyModelKey } from '../../shared/arkpedia/facing.js';
 import { prefabOf } from '../../shared/arkpedia/enemy-kits.js';
 
+/** The phases of a kit in which an enemy shows other effects than in its first one: its behaviour has to say when it enters them. */
+export function otherPhases(kit) {
+  const first = kit.first ?? 'Default', parts = ['poses', 'wears', 'strikes', 'deaths', 'rebornIn'];
+  // A phase without an attack of its own needs none.
+  const look = phase => JSON.stringify([kit.wears?.[phase] ?? [], kit.strikes?.[phase] ?? kit.strikes?.['*'] ?? kit.strikes?.[first] ?? null, kit.deaths?.[phase] ?? kit.death ?? null, kit.rebornIn?.[phase] ?? kit.reborn ?? null]);
+  return [...new Set(parts.flatMap(part => Object.keys(kit[part] ?? {})))].filter(phase => phase !== '*' && look(phase) !== look(first));
+}
 /** The names of a kit that a behaviour may use, without what they show: small enough to keep in this repository. */
 export function kitNames(kit, projectiles = {}) {
   const shots = Object.entries(kit.shots ?? {}).filter(([, key]) => projectiles[key]).map(([ability]) => ability);
   const clips = [...Object.values(kit.poses ?? {}).flatMap(pose => Object.values(pose)), ...Object.values(kit.casts ?? {}).flatMap(cast => ['clip', 'begin', 'loop', 'end'].map(slot => cast[slot]))].filter(Boolean);
-  const row = { phases: [...new Set(['poses', 'wears', 'strikes', 'deaths', 'rebornIn'].flatMap(part => Object.keys(kit[part] ?? {})))].filter(name => name !== '*'), casts: Object.keys(kit.casts ?? {}), shots, buffs: kit.buffs ?? [], clips: [...new Set(clips)] };
+  const row = { phases: [...new Set(['poses', 'wears', 'strikes', 'deaths', 'rebornIn'].flatMap(part => Object.keys(kit[part] ?? {})))].filter(name => name !== '*'), other: otherPhases(kit), casts: Object.keys(kit.casts ?? {}), shots, buffs: kit.buffs ?? [], clips: [...new Set(clips)] };
   return { ...(kit.bare ? { bare: 1 } : {}), ...(kit.reborn ? { reborn: 1 } : {}), ...Object.fromEntries(Object.entries(row).filter(([, names]) => names.length)) };
 }
 /** The enemies of available stages, by id: the prefab they behave as, their record, and the first stage that has them. */
@@ -42,17 +49,30 @@ export function unknownNames(names, id, unit) {
   for (const { name, shot } of mem.enemyMoments ?? []) if (name === 'Reborn') { if (!known?.reborn) wrong.push(`${id}: moment "Reborn"`); } else check(shot ? 'shots' : 'buffs', shot ?? name);
   return wrong;
 }
+/** The sources of the behaviours, by file. */
+async function behaviours(root) {
+  const files = (await Promise.all(['server/sim', 'server/sim/content'].map(async folder => (await readdir(path.join(root, folder))).filter(name => name.endsWith('.js') && name !== 'arkpedia-enemy-runtime-index.js').map(name => path.join(root, folder, name))))).flat();
+  return Promise.all(files.map(file => readFile(file, 'utf8')));
+}
+/** The phases of an enemy that no behaviour of its features names, though it looks different in them. */
+export function unnamedPhases(names, record, sources) {
+  const own = sources.filter(text => (record.runtimeFeatures?.entries ?? []).some(({ ability: kind }) => new RegExp(`\\b${kind}\\b`).test(text)));
+  return (names?.other ?? []).filter(phase => !own.some(text => text.includes(`'${phase}'`)));
+}
 /** What is left to do. `unpublished`: enemies whose model the client has; `problems` need a person; `notes` do not.
  * `added`: models that are ready in the asset repository, but not pinned here yet. */
 export async function artWork(root, added = []) {
   const json = async file => JSON.parse(await readFile(path.join(root, 'data', file), 'utf8'));
   const [enemies, { sd }, gaps, kits] = [await stageEnemies(root), await json('arkpedia-mvp.json'), await json('arkpedia-enemy-artwork-gaps.json'), await json('arkpedia-enemy-kits.json')];
+  const [{ enemies: open }, sources] = [await json('arkpedia-enemy-phase-gaps.json'), await behaviours(root)];
   const problems = [], notes = [], unpublished = [];
   for (const [id, { prefab, record, stage }] of enemies) {
     const model = sd.models[enemyModelKey(id, record)], reason = gaps.enemies[id];
     if (!model && !added.includes(id) && (!reason || reason === 'not-yet-published')) { unpublished.push(id); problems.push(`${id} (${stage}) has no model yet`); }
+    const names = kits.units[prefab] ?? kits.units[prefab.replace(/_\d$/, '')], told = open[prefab] ?? open[prefab.replace(/_\d$/, '')] ?? {};
+    for (const phase of unnamedPhases(names, record, sources)) if (!told[phase]) problems.push(`${id} (${stage}) looks different as "${phase}", and its behaviour does not say when it is (arkpedia-enemy-presentation.js: inPhase)`);
     // Older model records do not list their clips.
-    const clips = model?.animations && (kits.units[prefab] ?? kits.units[prefab.replace(/_\d$/, '')])?.clips?.filter(clip => !(clip in model.animations));
+    const clips = model?.animations && names?.clips?.filter(clip => !(clip in model.animations));
     if (clips?.length) notes.push(`${id}: the client names a clip its skeleton does not have: ${clips.join(', ')}`);
   }
   return { problems, notes, unpublished };

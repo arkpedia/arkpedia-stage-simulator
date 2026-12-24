@@ -119,6 +119,7 @@ export function inkThief(p) {
         if (a.cast.t >= p.duration - 1e-9) {
           a.cast = null;
           if (!a.erasable) {
+            inPhase(e, '1');
             b.addBuff(e, { key: SLOW, persist: true, visible: true, mods: { moveMul: p.speed } }); e.mem.regularFormVisual = { clip: 'B_Move', loop: true };
             // A contract (rules.inkThiefAfterSteal): having taken a character it has more ATK, and a longer reach, for
             // good. [inference: at once, where the game looks once a second; the reach is its attack radius.]

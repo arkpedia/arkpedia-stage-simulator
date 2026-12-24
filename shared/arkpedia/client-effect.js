@@ -92,6 +92,8 @@ export class ClientEffect {
     this.spec = spec; this.most = most; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
     this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) + (node.shown?.find(s => s[1])?.[0] ?? 0) : 0 }));
   }
+  /** Whether a beam still fades by a clip of its own, which it does even if its shot has landed. */
+  fading(node) { return !!node.line && !!node.clip && !node.clip[1] && this.time < node.clip[0]; }
   /** Lets what is in the air fade and starts nothing new. */
   stop() { this.stopped ??= this.time; }
   /** Whether nothing of it is left to see. */
@@ -104,7 +106,7 @@ export class ClientEffect {
     const life = Math.max(this.spec.life, .05);
     if (this.stopped !== null && this.time - this.stopped > life + .6) return true;
     if (this.stopped === null && this.time < (this.spec.span ?? 0)) return false;
-    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) );
+    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) && !this.fading(n.node));
   }
   /** Moves the effect to a frame ({ x, y, h, angle, pitch }, or with a `matrix` of its own) and plays `dt` seconds. A beam goes from one of its `ends` to the other. */
   update(dt, frame) {
@@ -211,7 +213,7 @@ export class ClientEffect {
       if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, (material, order) => batch(material, order, n), node.order);
       else if (node.line) {
         const ends = node.line.points?.map(p => place(n.matrix, ...p)) ?? this.at.ends;
-        if (ends && this.stopped === null && isShown(node, this.time)) this.ribbon(ends.map(at => ({ at })), 0, k => along(node.line.width.c, k), k => along(node.line.color, k), node.line.material, project, (material, order) => batch(material, order, n), node.order, node.line.tile);
+        if (ends && (this.stopped === null || this.fading(node)) && isShown(node, this.time)) this.ribbon(ends.map(at => ({ at })), 0, k => along(node.line.width.c, k), k => along(node.line.color, k), node.line.material, project, (material, order) => batch(material, order, n), node.order, node.line.tile);
       } else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, (x, y, z) => { const m = n.matrix; return project(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]); }, WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
       else this.sprites(n, node.particles, project, n.paint ? (material, order) => batch(material, order, material === node.particles.material ? n : null) : batch, node.order);
     }

@@ -3,6 +3,7 @@
 // (shared/arkpedia/enemy-theresa-features.js). Native modes: Default (form one), s1 (form
 // two), s2 (form three) and Reborn (the first revive). She never attacks or moves.
 import { summonCocoon, cocoonCages, cocoonCount, lrcconFlag } from './arkpedia-enemy-cocoon-cage.js';
+import { endCast, inPhase, riseAs } from './arkpedia-enemy-presentation.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
 const SOUL = 'enemy_1428_lrsoul', REVIVE = 'ab:lrtsiaRevive', FORM2 = 'enemy_lrtsia[p2_buff]', FORM3 = 'enemy_lrtsia[p3_invincable]';
@@ -108,7 +109,7 @@ export function theresa(p) {
     spawn(b, e, a) {
       e.profile.noAttack = true; e.profile.cannotExit = false;
       b.addBuff(e, { key: 'enemy_lrtsia[immune]', persist: true, flags: { unblockable: true, noMove: true, selfBound: true, noDisplace: true } });
-      enterForm(b, e, a, 1);
+      enterForm(b, e, a, 1); inPhase(e, 'Default');
       a.lowHp = new Set();
       a.poll = b.every(p.lowHp.interval, () => {
         // SpawnLrccon: an operator at or below the HP ratio gets a cage on its tile, once per dip.
@@ -136,19 +137,21 @@ export function theresa(p) {
       if (a.state) return true;
       if (a.form === 1) {
         startRevive(b, e, a, p.revive1.dur, () => {
-          b.after(p.revive1.healAt, () => { if (e.alive) e.hp = Math.max(e.hp, e.s.maxHp * p.revive1.hp); }, { owner: e });
+          // RebornP1 is over: the Reborn mode plays Animation, which then switches to s1.
+          b.after(p.revive1.healAt, () => { if (e.alive) { e.hp = Math.max(e.hp, e.s.maxHp * p.revive1.hp); inPhase(e, 'Reborn'); } }, { owner: e });
           b.after(p.revive1.dur, () => {
             if (!e.alive) return;
             b.removeBuff(e, REVIVE);
             b.addBuff(e, { key: FORM2, persist: true, visible: true, mods: { hpPct: p.form2.hpPct, defFlat: p.form2.def, resFlat: p.form2.res } });
             b.stageWaveScheduler?.releaseCurrentWave(e);
-            enterForm(b, e, a, 2);
+            enterForm(b, e, a, 2); inPhase(e, 's1');
           }, { owner: e });
         });
         return true;
       }
       if (a.form === 2) {
         startRevive(b, e, a, p.revive2.dur, () => {
+          riseAs(b, e, 's2', 'RebornP2', p.revive2.dur);
           // enemy_lrtsia[block_wave_p3]: a scheduler-managed body holds the current wave.
           b.after(p.revive2.holdAt, () => {
             if (!e.alive) return;
@@ -169,7 +172,7 @@ export function theresa(p) {
             b.removeBuff(e, REVIVE);
             e.hp = Math.max(e.hp, e.s.maxHp * p.revive2.hp);
             b.addBuff(e, { key: FORM3, persist: true, visible: true, flags: { invulnerable: true } });
-            enterForm(b, e, a, 3);
+            enterForm(b, e, a, 3); endCast(e);
             b.after(p.win.delay, () => b._finish?.('cleared'), { owner: e });
           }, { owner: e });
         });

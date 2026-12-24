@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {makeBattle,chessRec} from './helpers/battleHarness.js';
 import {ENEMY_RECORDS} from './helpers/enemyHarness.js';
 import {installEnemyFeatures} from '../server/sim/content/arkpedia-enemy-features.js';
-import {summonCocoon,cocoonCount,hasCocoon,lrcconFlag} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
+import {summonCocoon,cocoonCount,cocoonStill,hasCocoon,lrcconFlag} from '../server/sim/content/arkpedia-enemy-cocoon-cage.js';
 import {enemySupport,nativeComponents} from '../shared/arkpedia/enemy-support.js';
-import {cocoonCageNative} from '../shared/arkpedia/enemy-cocoon-cage-features.js';
+import {cocoonCageNative,stillCocoonNative} from '../shared/arkpedia/enemy-cocoon-cage-features.js';
 import native from '../data/arkpedia-enemy-native-abilities.json' with {type:'json'};
 import clocks from '../data/arkpedia-enemy-clock-source.json' with {type:'json'};
 
@@ -33,6 +33,19 @@ test('the Cocoon Cage is admitted only with its complete native tree',()=>{
  const edited=structuredClone(native);
  for(const row of edited.prefabs[PREFAB]){const d=JSON.parse(row.originalJson);for(const x of d._buffs??[])if(x.buffKey==='enemy_lrccon[lock]')x.triggerLifeType=0;row.originalJson=JSON.stringify(d);}
  assert.equal(cocoonCageNative(record,nativeComponents(edited,id)),false,'lock poll');
+});
+
+test('the cocoons of 14-22 stand still, and nothing can strike, block, heal or move them',()=>{
+ const still='enemy_1432_lrccon_2',other=ENEMY_RECORDS.enemies[still],body=other.levels[0];
+ assert.deepEqual([stillCocoonNative(body,nativeComponents(native,still)),stillCocoonNative(record,nativeComponents(native,id))],[true,false]);
+ assert.ok(enemySupport(other,clocks.prefabs,native).policy);
+ const h=fixture([[10,5]]),{b,ops:[op]}=h,cage=summonCocoon(b,10,6);
+ for(const x of [...cage.buffs])b.removeBuff(cage,x.key);
+ cocoonStill().spawn(b,cage);h.run(.05);
+ for(const f of ['disarm','unblockable','noMove','noDisplace','invulnerable','targetFree','isolated'])assert.ok(cage.s.flags[f],f);
+ const hp=cage.hp,at=[cage.y,cage.x];b.dealDamage(op,cage,{amount:9999,type:'true'});h.run(1);
+ assert.equal(cage.hp,hp);assert.deepEqual([cage.y,cage.x],at);
+ assert.deepEqual(b.errors,[]);
 });
 
 test('a cage locks the operator on its tile and is invincible only while it holds nobody',()=>{

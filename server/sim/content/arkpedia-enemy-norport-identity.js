@@ -5,6 +5,7 @@
 // (arkpedia-stage-sight.js). Without that environment only blocking identifies.
 import { ASPD_MIN, ASPD_MAX } from '../constants.js';
 import { enemyHatredCmp } from '../targeting.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const DISGUISE = 'enemy_mainline12[civilianMode]', CIVILIAN = 'unit_mainline12[civilianMode]',
   SWITCH = 'enemy_mainline12[switchModeAbnormals]', MOVE = 'enemy_wdnjd[moveSpeed]', SENTRY_MOVE = 'enemy_wdyjd[moveSpeed]', CONFIRMED = 'civilian_mainline12[detectComplete]';
@@ -46,6 +47,7 @@ export function norportIdentity(p, hooks = {}) {
       hooks.onReveal?.(b, e, a);
       return;
     }
+    inPhase(e, p.guarded ? 'Default' : 'EnemyMode');
     if (p.guarded) {
       // 'Damazti Cluster': INVINCIBLE and BLOCK_FREE for good, and an empty attack.
       b.addBuff(e, { key: p.guarded.key, persist: true, visible: true, flags: { invulnerable: true, unblockable: true } });

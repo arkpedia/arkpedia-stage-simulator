@@ -2,6 +2,7 @@
 // 旺财 / 招财 ('Wealth'; kind wealthFrog). Reviewed in shared/arkpedia/enemy-wealth-features.js.
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
 import { areaSelectable } from '../targeting.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
 const CAST = 'enemy_cjfrog[cast]';
@@ -21,7 +22,7 @@ export function wealthFrog(p) {
     b.addBuff(e, { key: CAST, persist: true, flags: { noMove: true } });
     e.mem.regularFormVisual = { clip: clip.clip, loop: false }; e.skillAnimUntil = b.time + clip.duration;
   };
-  const coin = (e, a, has) => { a.coin = has; e.profile.noAttack = has; e.mem.wealthCoin = has; };
+  const coin = (e, a, has) => { a.coin = has; e.profile.noAttack = has; e.mem.wealthCoin = has; inPhase(e, has ? 'Default' : 'Melee'); };
   return {
     // A contract (rules.wealthCoins): it starts with that many coins; a Prey still gives back one.
     spawn(b, e, a) { a.cast = null; a.wait = 0; a.preyLeft = p.prey.initial; a.spare = (b.stageCardRules?.wealthCoins?.[e.defId] ?? 1) - 1; coin(e, a, true); },

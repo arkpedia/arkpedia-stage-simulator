@@ -73,9 +73,12 @@ export class ClientActs {
       return bodyFrame({ x: view.x, y: view.y, h: view.z, facing: view.facing, bone, size: this.art.table.mounts[unit.defId].size, feet: feetOf(body) });
     }
     const place = this.boardFrame(spec, at, view, toward, from);
-    if (!bone) return place;
-    const beside = boneOffset(bone, view.facing), { row, up } = effects.stage.projection.lean(beside.up);
-    return { ...place, x: view.x + beside.x, y: view.y + row, row: view.y, h: view.z + (view.hover ?? 0) + up };
+    return bone ? { ...place, ...this.boneSpot(view, bone) } : place;
+  }
+  /** Where a bone of a body is over the board. */
+  boneSpot(view, bone) {
+    const beside = boneOffset(bone, view.facing), { row, up } = this.effects.stage.projection.lean(beside.up);
+    return { x: view.x + beside.x, y: view.y + row, row: view.y, h: view.z + (view.hover ?? 0) + up };
   }
   boardFrame(spec, at, view, toward, from) {
     const { unit } = view, { effects } = this;
@@ -171,6 +174,7 @@ export class ClientActs {
     return !clip || !never?.includes(clip) && (!only || only.includes(clip));
   }
   keepOn(key, name, view, hover = 0) {
+    if (!name) return false;
     if (!this.fits(name, view)) { this.drop(`${view.id}:${key}`); return true; }
     return this.keep(`${view.id}:${key}`, name, () => { const frame = this.frame(name, view, null, null, true, hover); return name === CONDITIONS.stun ? swirl(frame, this.effects.stage.projection) : frame; });
   }
@@ -276,9 +280,9 @@ export class ClientActs {
   showsInvulnerable(unit) { return !!unit.buffs?.some(({ key, flags, source }) => { const name = flags?.invulnerable && buffShow(this.art.table, key, source, unit)?.show; return name && !SHARED.has(name) && !!this.art.spec(name); }); }
   /** Whether an effect that is here goes from one unit to another. */
   linked(name) { const spec = this.art.spec(name); return !!spec && spans(spec); }
-  /** The frame of a beam from one body to another. */
+  /** The frame of a beam from one body to another: like any shot it leaves the muzzle. */
   between(name, view, target) {
-    const { spec } = this.art.specs.get(name) ?? {}, from = this.frame(name, view, target), to = this.effects.bodyPlace(target, SHOT_HEIGHT.aim), start = spec?.at ? from : this.effects.bodyPlace(view, SHOT_HEIGHT.launch);
+    const from = this.frame(name, view, target), to = this.effects.bodyPlace(target, SHOT_HEIGHT.aim), muzzle = this.bone(view, 3), start = muzzle ? this.boneSpot(view, muzzle) : this.effects.bodyPlace(view, SHOT_HEIGHT.launch);
     return { ...from, ends: [[start.x, start.y, start.h], [to.x, to.y, to.h]] };
   }
   /** A point over the board where shots fly. */

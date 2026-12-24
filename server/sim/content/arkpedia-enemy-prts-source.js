@@ -3,6 +3,7 @@
 // the reviewed contract (shared/arkpedia/enemy-prts-source-features.js). The hand that holds the Mimic in the air is
 // b.stagePrts (arkpedia-stage-prts-control.js); the Weakening Nodes its beams aim at are b.stageWeakeningNodes.
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const pair = b => (b.prtsBossPair ??= { source: null, mimic: null });
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
@@ -33,7 +34,7 @@ export function prtsSource(p) {
         a.cast.t += dt;
         if (a.cast.t + 1e-9 < a.cast.length) return;
         const kind = a.cast.kind; a.cast = null;
-        if (kind === 'begin') { a.mode = 'dizzy'; a.sp = 0; a.spT = 0; b.removeBuff(e, INV); } else a.mode = 'default';
+        if (kind === 'begin') { a.mode = 'dizzy'; inPhase(e, 'Dizzy'); a.sp = 0; a.spT = 0; b.removeBuff(e, INV); } else { a.mode = 'default'; inPhase(e, 'Default'); }
         return;
       }
       if (a.mode === 'default') {
@@ -68,6 +69,7 @@ export function mimicMachine(p) {
   const hand = b => b.stagePrts?.hand?.alive && b.stagePrts.p?.hold ? b.stagePrts : null;
   const nodes = b => [...(b.stageWeakeningNodes?.entries?.values() ?? [])].filter(d => d.unit?.alive && !(d.state === 'active' && d.mode === 'ally')).slice(0, p.ray.maxNodes);
   const targets = b => b.allies().filter(live);
+  const onGround = (e, a) => inPhase(e, a.phase2 ? 'Normal_P2' : 'Default');
   const still = (b, e, on) => {
     e.profile.noAttack = on; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
     if (on) b.addBuff(e, { key: STILL, persist: true, flags: { noMove: true } }); else b.removeBuff(e, STILL);
@@ -139,7 +141,7 @@ export function mimicMachine(p) {
   };
   const takeFlight = (b, e, a) => {
     const kind = a.take.kind, spec = kind === 'ray' ? p.ray : p.fly[a.phase2 ? 1 : 0];
-    a.take = null; a.mode = 'fly'; a.flights += 1;
+    a.take = null; a.mode = 'fly'; a.flights += 1; inPhase(e, kind === 'ray' ? 'FlyMode_Ray_P2' : a.phase2 ? 'FlyMode_P2' : 'FlyMode_P1');
     // The take-off skill lasts until the hand has hold of it (`_waitForAttachFinishEvent`); its cooldown is counted
     // from there [inference], which leaves cooldown - duration seconds on the ground between flights.
     if (kind === 'ray') a.rayAt = b.time + p.ray.cooldown; else a.flyAt = b.time + spec.cooldown;
@@ -179,7 +181,7 @@ export function mimicMachine(p) {
     killed(c, b, e, a) {
       if (a.gone || !pair(b).source?.unit.alive || a.mode === 'down' || a.mode === 'reviving') return false;
       b.stagePrts?.releaseHold(e); // enemy_mpprme_mark: the pending hold order is dropped
-      grounded(b, e, a);
+      grounded(b, e, a); onGround(e, a); // it falls in its old phase; Reborn begins once it is down
       a.cast = null; a.take = null; a.mode = 'down'; a.t = 0; a.downStarted = false; a.downs += 1;
       e.hp = e.s.maxHp; e.skillAnimUntil = b.time + p.die;
       b.removeBuff(e, STILL);
@@ -199,7 +201,7 @@ export function mimicMachine(p) {
       if (a.mode === 'down') {
         a.t += dt;
         if (!a.downStarted && a.t + 1e-9 >= p.die) {
-          a.downStarted = true; a.stacks = Math.min(p.stack.max, a.stacks + 1);
+          a.downStarted = true; inPhase(e, 'Reborn'); a.stacks = Math.min(p.stack.max, a.stacks + 1);
           b.addBuff(e, { key: STACK, persist: true, visible: true, mods: { atkFlat: p.stack.atk * a.stacks } });
           dpBoost(b, e, true); pair(b).source?.dizzy();
         }
@@ -208,7 +210,7 @@ export function mimicMachine(p) {
       if (a.mode === 'reviving') {
         a.t += dt;
         if (a.t + 1e-9 < p.revive) return;
-        a.mode = 'ground'; a.phase2 = true; b.removeBuff(e, DOWN);
+        a.mode = 'ground'; a.phase2 = true; onGround(e, a); b.removeBuff(e, DOWN);
         e.profile.noAttack = false; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1; e.atkCd = 0;
         clocks(b, a); // its skills start over [inference: the card seal is cast again after each recovery]
         return;
@@ -233,7 +235,7 @@ export function mimicMachine(p) {
       }
       if (a.mode === 'landing') {
         a.t += dt;
-        if (a.t + 1e-9 >= a.landFor) { a.mode = 'ground'; still(b, e, false); }
+        if (a.t + 1e-9 >= a.landFor) { a.mode = 'ground'; onGround(e, a); still(b, e, false); }
         return;
       }
       if (a.cast) {

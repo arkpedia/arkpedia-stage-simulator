@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { inPhase } from './arkpedia-enemy-presentation.js';
+import { prefabOf } from '../../../shared/arkpedia/enemy-kits.js';
+
+// The phase each enters as its last layer breaks, by its first form. The others that use this look the same or name their own.
+const BROKEN = { enemy_1060_emouse: 'SpeedUp', enemy_1509_mousek: 'NoShield' };
 /** Source layers share the ordinary post-mitigation shield pipeline. Overflow
  * crosses the original layers in this packet; newly created buffs never absorb
  * the packet again. Only depletion of the final layer changes the mode. */
@@ -15,6 +20,7 @@ export function layeredBarrier({ layers, amount, defense, speed, type, mods, aft
         if (i !== layers - 1) return;
         b.removeBuff(e, 'ab:barrierDefense');
         b.addBuff(e, { key: 'ab:barrierBroken', persist: true, visible: true, mods: afterMods ?? (speed == null ? {} : { moveMul: speed }) });
+        const phase = BROKEN[prefabOf(e)?.replace(/_\d$/, '')]; if (phase) inPhase(e, phase);
         b.fx('shieldBreak', { x: e.x, y: e.y, id: e.id });
       },
     });

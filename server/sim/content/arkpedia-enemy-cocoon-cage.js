@@ -37,7 +37,7 @@ export function cocoonStill() {
   return {
     spawn(b, e) {
       const [row, col] = tileOf(e); e.x = col; e.y = row;
-      e.profile.noAttack = true; e.profile.cannotExit = true; e.mem.noLeak = true;
+      e.profile.noAttack = true; e.profile.cannotExit = true; e.mem.noLeak = e.mem.scenery = true;
       b.addBuff(e, { key: 'enemy_lrccon_2_immune', persist: true, flags: { disarm: true, unblockable: true, selfBound: true, noMove: true, noDisplace: true, healFree: true, invulnerable: true, targetFree: true, isolated: true } });
     },
   };

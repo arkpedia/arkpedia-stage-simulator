@@ -2,6 +2,7 @@
 // "Emperor's Blade", Pursuer (enemy_1520_empgrd). Every number arrives in `p`
 // from the reviewed contract (shared/arkpedia/enemy-emperors-blade-features.js).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { canTargetAlly, areaSelectable, aggroCmp } from '../targeting.js';
 import { bodyInKeys } from '../body.js';
 import { ALLY_COLLIDER_RADIUS, ROWS, COLS } from '../constants.js';
@@ -117,7 +118,7 @@ export function emperorsBlade(p) {
       }, { owner: e });
     },
     onReborn(b, e, a) {
-      form = 2;
+      form = 2; inPhase(e, 'Reborn');
       a.tally.clear();
       b.addBuff(e, { key: 'reborn_up', persist: true, visible: true, mods: { atkPct: p.rebornAtk } });
       // reborn() restores HP only after this callback: count from the restored ratio.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { holdDeploymentCard } from './arkpedia-card-locks.js';
 import { ordinaryMeleeSequence } from './arkpedia-enemy-melee-sequence.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 const eligible = (e, u) => u && e.blockedBy === u && u.alive && u.deployed && !u.hidden
   && !u.isFlying && !u.s.flags.liftoff && u.kind !== 'device' && u.def.profession !== 'TRAP'
   && !u.tags.has('DEVOUR_IMMU');
@@ -46,7 +47,7 @@ export function witherDevourer(p) {
           // InstantKill deliberately keeps the core rebirth path.
           b.kill(u, e);
           if (!e.alive) return;
-          a.strong = true;
+          a.strong = true; inPhase(e, 'S1');
           b.addBuff(e, { key: 'enemy_nhkodo_buff', persist: true, mods: { defFlat: p.def, movePct: p.move } });
           e.def = { ...e.def, attackAnim: { dur: p.attacks[1].duration, hit: p.attacks[1].releases[0] } };
           // Native switch_mode_no_restore restarts the FSM at release.

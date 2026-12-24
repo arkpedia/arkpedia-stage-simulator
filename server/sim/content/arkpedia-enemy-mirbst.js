@@ -32,6 +32,7 @@
 import { ALLY_COLLIDER_RADIUS, PROJECTILE_SPEEDS } from '../constants.js';
 import { canTargetAlly, targetableNeutrals, sortAllyTargets } from '../targeting.js';
 import { compileRoute } from '../ai.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const RAGE = 'ab:beastRage', RAGE2 = 'ab:beastRage2', LOCK = 'ab:beastHpLock', SAFE = 'ab:beastInvulnerable';
 const FLEE = 'ab:beastFlee', HOLD = 'ab:beastHunting', SWING = 'ab:beastSwing';
@@ -101,7 +102,7 @@ export function rampagingBeast(p) {
     .sort((x, y) => Math.hypot(x[1] - e.x, x[0] - e.y) - Math.hypot(y[1] - e.x, y[0] - e.y) || x[0] - y[0] || x[1] - y[1]);
   const flee = (b, e, a) => {
     endHunt(b, e, a);
-    a.form = 'flee';
+    a.form = 'flee'; inPhase(e, 'M1');
     b.removeBuff(e, RAGE); b.removeBuff(e, SWING);
     b.addBuff(e, { key: FLEE, persist: true, flags: { unblockable: true, disarm: true } });
     if (e.blockedBy) b._unblock(e);
@@ -111,7 +112,7 @@ export function rampagingBeast(p) {
     R.legIdx = 0; R.pts = null; R.waitLeft = null;
   };
   const secondForm = (b, e, a) => {
-    a.form = 2; a.stone = p.stone.init; a.rageUntil = b.time + p.second.duration;
+    a.form = 2; inPhase(e, 'M2'); a.stone = p.stone.init; a.rageUntil = b.time + p.second.duration;
     for (const key of [FLEE, LOCK, SAFE]) if (e.findBuff(key)) b.removeBuff(e, key);
     b.addBuff(e, { key: RAGE2, duration: p.second.duration, visible: true, mods: { atkPct: p.second.atk } });
     e.atkCd = 0;

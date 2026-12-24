@@ -4,6 +4,7 @@
 // Default (the floating cannon), Pose (the revive and its closing Revive clip)
 // and Reborn (the sword with the cannon's bouncing shot).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { beginCast, endCast, inPhase } from './arkpedia-enemy-presentation.js';
 import { elem } from './arkpedia-enemy-effects.js';
 import { areaSelectable } from '../targeting.js';
 
@@ -71,7 +72,7 @@ export function manfred(p) {
   const rebirth = rebornAbility({
     dur: p.rebirth.dur, hpRatio: 1, invincible: p.rebirth.invincible,
     onKo(b, e, a) {
-      stopTimer(a); b.removeBuff(e, EVADE); setFocus(b, e, a, 0); a.focusTarget = null;
+      stopTimer(a); b.removeBuff(e, EVADE); setFocus(b, e, a, 0); a.focusTarget = null; beginCast(b, e, 'Reborn', p.rebirth.dur);
       b.stageWaveScheduler?.releaseCurrentWave(e, { trackSourceAtNextWave: true });
       a.rage = b.every(p.rebirth.interval, () => {
         if (!e.alive || a.state !== 'reborn') return;
@@ -84,11 +85,11 @@ export function manfred(p) {
     onReborn(b, e, a) {
       a.rage?.cancel(); a.rage = null;
       // Pose mode: the Revive clip plays before the sword form; nothing else acts meanwhile.
-      a.posing = true; e.profile.noAttack = true; e.skillAnimUntil = b.time + p.rebirth.pose;
+      a.posing = true; inPhase(e, 'Pose'); beginCast(b, e, 'Pose', p.rebirth.pose); e.profile.noAttack = true; e.skillAnimUntil = b.time + p.rebirth.pose;
       b.addBuff(e, { key: POSE, duration: p.rebirth.pose, persist: true, flags: { noMove: true } });
       b.after(p.rebirth.pose, () => {
         if (!e.alive) return;
-        a.posing = false; a.form = 2; e.profile.noAttack = false; e.atkCd = 0;
+        a.posing = false; a.form = 2; inPhase(e, 'Reborn'); endCast(e); e.profile.noAttack = false; e.atkCd = 0;
         e.def.attackAnim = p.form2.anim;
         stopTimer(a); grantEvade(b, e);
       }, { owner: e });
