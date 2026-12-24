@@ -43,7 +43,10 @@ export class StageSwordBearer {
     // Her SP: each hit Ascalon (the holder of enemy_mpascl_mark) lands on her, though it is cancelled.
     b.on('beforeTargetModifier', c => {
       const m = this.theresis?.mem.swordBearer;
-      if (!m || c.target !== this.theresis || !c.source?.mem?.ascalon || m.casting) return;
+      if (!m || c.target !== this.theresis || !c.source?.mem?.ascalon) return;
+      // Every strike on her shield shows, whether or not it counts (public/arkpedia/client-acts.js).
+      this.theresis.mem.shieldStruck = (this.theresis.mem.shieldStruck ?? 0) + 1;
+      if (m.casting) return;
       m.sp = Math.min(m.spec.skill.spCost, m.sp + 1); m.hits++;
     });
     b.on('tick', ({ dt }) => this.tick(dt));

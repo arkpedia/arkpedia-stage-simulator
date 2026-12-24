@@ -2,6 +2,7 @@
 // FrostNova, "Winter's Scar" (enemy_1510_frstar2). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-wintersscar-features.js).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase, moment } from './arkpedia-enemy-presentation.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
 import { canTargetAlly } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
@@ -95,10 +96,10 @@ export function wintersScar(p) {
     onImpact: (b, e, target) => { if (target?.alive) b.applyStatus(target, 'cold', { duration: p.attack.cold, source: e }); } });
   const rebirth = rebornAbility({
     dur: p.revive.dur, hpRatio: 1, invincible: p.revive.invincible,
-    onKo(b, e, a) { if (a.cast) finishCast(b, e, a); },
+    onKo(b, e, a) { if (a.cast) finishCast(b, e, a); moment(b, e, 'Reborn'); },
     onReborn(b, e, a) {
       b.addBuff(e, { key: REBORN_UP, persist: true, visible: true, mods: { atkPct: p.revive.atkPct } });
-      a.mode = 1; armForm(a, p.forms[1]); a.frostsPending = true;
+      a.mode = 1; inPhase(e, 'Reborn'); armForm(a, p.forms[1]); a.frostsPending = true;
     },
   });
   return {

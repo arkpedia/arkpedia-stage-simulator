@@ -41,6 +41,7 @@ export function crimsonFormation({duration,first,interval}) {
    e.profile.noAttack=true;e.profile.cannotExit=true;if(!e.counted)e.profile.holdsBattle=false;e.mem.noLeak=true;
    e.def={...e.def,immune:new Set([...e.def.immune,'stun','frozen','cold','silence','levitate','sleep'])};
    b.addBuff(e,{key:'enemy_ltseal_t',persist:true,flags:{noMove:true,noDisplace:true,unblockable:true,hitCount:true}});
+   b.addBuff(e,{key:'enemy_ltseal_effect[1]',persist:true}); // what the client draws it with
    a.targets=new Map();a.expires=b.time+duration;a.keys=new Set(absoluteRangeKeys([[0,0]],Math.round(e.y),Math.round(e.x),'RIGHT'));
    b.stageMagicCircuit?.exclude(e,cross.map(([r,c])=>[Math.round(e.y)+r,Math.round(e.x)+c]));
    update(b,e,a);

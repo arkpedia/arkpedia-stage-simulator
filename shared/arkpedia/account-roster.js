@@ -140,6 +140,21 @@ export function siteAccount(storage, roster) {
   } catch { return null; }
 }
 
+/** What the simulator keeps of an account: a copy of an imported one, only the level choice for the site's own, a mark for one removed. */
+export function accountText(account) {
+  return JSON.stringify(!account ? { version: 1, none: true } : account.site ? { version: 1, site: true, levels: account.levels } : account);
+}
+/** The account to start with: the kept one; without one, or with only its level choice kept, the site's as it is now. */
+export function openAccount(storage, key, roster) {
+  let kept = null;
+  try { kept = JSON.parse(storage.getItem(key)); } catch { /* Unreadable, or storage is unavailable. */ }
+  if (kept?.none) return null;
+  const copy = kept && !kept.site ? parseAccountRecord(JSON.stringify(kept)) : null;
+  if (copy) return copy;
+  const own = siteAccount(storage, roster);
+  return own && { ...own, site: true, levels: kept?.levels === 'max' ? 'max' : 'account' };
+}
+
 /** The rank an owned operator has a skill at: 1 to 7, then 8 to 10 for masteries 1 to 3. */
 export function accountSkillRank(op, entry, skillId, elite = entry.elite) {
   const mastery = entry.masteries?.[op.skills.findIndex(skill => skill.id === skillId)] ?? 0;

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { projectileSingleAttack, projectileBoxAttack, taggedArtsBonus } from './arkpedia-enemy-projectiles.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
+import { prefabOf } from '../../../shared/arkpedia/enemy-kits.js';
 
 /** A bounded enemy ammunition account, reusable by future native reloaders. */
 export function enemyAmmo(max, initial) {
@@ -37,6 +39,9 @@ export function validateAmmoHit({ cost, buffKey, mods }) {
     || !Number.isFinite(mods.defFlat) || Math.abs(mods.defFlat) > 1e6) throw Error('Invalid ammunition hit buff');
 }
 
+// The phase in which each attacks with ammunition, by its first form.
+const LOADED = { enemy_1213_mtrsnp: 'HeadShot', enemy_1214_mtrmgc: 'FireShot', enemy_1216_cansld: 'HeadShot', enemy_1219_mtrbty: 'HeadShot' };
+const showLoaded = (e, loaded) => { const phase = LOADED[prefabOf(e)?.replace(/_\d$/, '')]; if (phase) inPhase(e, loaded ? phase : 'Default'); };
 export function ammoAttack({ max, initial, type, lifetime, meleeWhenEmpty, damageScale, elementRatio,
   rangedOnlyWithAmmo = false, area = null, bonus = null, disarmDuration = 0 }) {
   const normal = projectileSingleAttack({ speed: 10, lifetime, type, noAir: true, meleeWhenBlocked: meleeWhenEmpty });
@@ -64,9 +69,11 @@ export function ammoAttack({ max, initial, type, lifetime, meleeWhenEmpty, damag
       }
     },
     tick(b, e, a) {
-      if (rangedOnlyWithAmmo && !e.blockedBy && !(e.atkStandUntil > b.time)) e.profile.melee = a.account.current < 1;
+      if (rangedOnlyWithAmmo && !e.blockedBy && !(e.atkStandUntil > b.time)) {
+        e.profile.melee = a.account.current < 1; showLoaded(e, !e.profile.melee);
+      }
     },
-    before(_c, _b, _e, a) { a.powered = a.account.current >= 1; },
+    before(_c, _b, e, a) { a.powered = a.account.current >= 1; showLoaded(e, a.powered); },
     attack(c, b, e, a) {
       // Select before the attack. Payload owns that mode even after expenditure
       // or a later reload; a projectile already born survives its source.

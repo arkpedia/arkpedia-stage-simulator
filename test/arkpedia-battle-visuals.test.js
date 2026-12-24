@@ -94,7 +94,7 @@ test('an enemy without a body in the client is drawn as an object, not as a plai
   for (const entry of stages.filter(stage => stage.mode === 'main' && stage.availability === 'available'))
     for (const id of Object.keys((await loader.load(entry)).enemies ?? {})) story.add(id);
   const plain = Object.keys(enemies).filter(id => story.has(id) && !deviceShape(id));
-  assert.deepEqual(plain.filter(id => enemies[id] !== 'not-yet-published'), []);
+  assert.deepEqual(plain.filter(id => !['not-yet-published', 'effects-only'].includes(enemies[id])), []);
 });
 test('a story device has a model, a shape on the board, or a reason to stay a named diamond', async () => {
   const library = await read('data/arkpedia-library.json'), { models } = await read('data/arkpedia-operators.json');

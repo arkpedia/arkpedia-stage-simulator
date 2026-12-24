@@ -29,6 +29,8 @@ export function joinTables(tables, links = {}) {
   const joined = {}, parts = ['units', 'projectiles', 'acts', 'skills', 'drones', 'wears', 'mounts', 'effects'];
   for (const part of parts) joined[part] = Object.assign({}, ...tables.map(table => table[part] ?? {}).reverse());
   for (const part of parts) for (const [key, value] of Object.entries(links[part] ?? {})) joined[part][key] = { ...value, ...joined[part][key], ...(part === 'acts' ? value : {}) };
+  // Only the leading client's enemies are read.
+  joined.kits = tables.find(table => table.kits)?.kits ?? { units: {}, buffs: {} };
   return joined;
 }
 /** One checked effect and a function that fetches one of its pictures as bytes. */

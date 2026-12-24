@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Draws the client's own shot and impact effects (shared/arkpedia/client-effect.js) on the battle overlay. Every frame
 // the triangles of all running effects are gathered by picture and drawn together, in the client's sorting order.
-import { ClientEffect } from '/shared/arkpedia/client-effect.js';
+import { ClientEffect, loops } from '/shared/arkpedia/client-effect.js';
 import { again, actEffects, fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
-const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4;
+const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4, ENDING = 20;
 
 // The client's particle shaders: picture times colour times two (the two is in the colour already). An added pixel
 // leaves the alpha alone, so covering and adding share one blend mode and keep their order. A `ready` picture (2) is
-// already dimmed by its own transparency.
+// already dimmed by its own transparency. A pixel is at most fully bright before it blends, as on the client's screen: a doubled
+// colour fills out a thin rim and leaves a bubble see-through.
 const VERTEX = `precision highp float; attribute vec2 aPosition; attribute vec4 aUv; attribute vec4 aColor; attribute float aAdd;
 uniform mat3 translationMatrix; uniform mat3 projectionMatrix; varying vec4 vUv; varying vec4 vColor; varying float vAdd;
 void main() { gl_Position = vec4((projectionMatrix * translationMatrix * vec3(aPosition, 1.)).xy, 0., 1.); vUv = aUv; vColor = aColor; vAdd = aAdd; }`;
 const FRAGMENT = `precision mediump float; varying vec4 vUv; varying vec4 vColor; varying float vAdd; uniform sampler2D uMap; uniform sampler2D uRam; uniform float uChannel;
 void main() { vec4 t = texture2D(uMap, vUv.xy); if (uChannel > .5) t = vec4(uChannel < 1.5 ? t.r : uChannel < 2.5 ? t.g : t.b);
   vec4 c = t * texture2D(uRam, vUv.zw) * vColor; float a = clamp(c.a, 0., 1.), ready = step(1.5, vAdd);
-  gl_FragColor = vec4(clamp(c.rgb, 0., 4.) * mix(a, clamp(vColor.a, 0., 1.), ready), a * (1. - vAdd * (1. - ready))); }`;
+  gl_FragColor = vec4(clamp(c.rgb, 0., 1.) * mix(a, clamp(vColor.a, 0., 1.), ready), a * (1. - vAdd * (1. - ready))); }`;
 
 // The same for a material with a soft mask, a ripple or scrolling pictures (tools/arkpedia/export-shot-effects.py, `form_of`).
 // A mask shows what is brighter than its amount, over an edge; a ripple moves the picture, and the mask with it if it says so.
@@ -35,7 +36,7 @@ void main() { vec2 off = (one(look(uWave, vWave, uStops[4]), uChannels.w) - uBy.
   vec4 c = part(look(uMap, vMapRam.xy + off * uTo.xy, uStops[0]), uChannels.x) * part(look(uRam, vMapRam.zw, uStops[1]), uChannels.y) * uTint;
   float amount = uEdge.x + vDrive.x, d = one(look(uCut, vCut.xy + off * uTo.zw, uStops[2]), uChannels.z);
   c.rgb *= vColor.rgb; float a = uFade > .5 ? c.a * clamp((d - 1. + vColor.a) / uEdge.y + vColor.a, 0., 1.) : c.a * vColor.a * mask(d, amount, uEdge.y);
-  a = clamp(a * mask(one(look(uCut2, vCut.zw, uStops[3]), uCut2Channel), uEdge.z, uEdge.w), 0., 1.); gl_FragColor = vec4(clamp(c.rgb, 0., 4.) * a, a * (1. - uAdd)); }`;
+  a = clamp(a * mask(one(look(uCut2, vCut.zw, uStops[3]), uCut2Channel), uEdge.z, uEdge.w), 0., 1.); gl_FragColor = vec4(clamp(c.rgb, 0., 1.) * a, a * (1. - uAdd)); }`;
 const NONE = [0, 0, 0, 0, 0, 0, 0, 0], PLAIN = [1, 1, 0, 0], FORMED_FLOATS = 16;
 
 /** One draw call's triangles. */
@@ -117,13 +118,16 @@ function repaint(m, paint, number) {
 const formed = (m, pictures) => !!(m.cut || m.cut2 || m.wave || m.flow || m.keyed || m.ramChannel || [m.map, m.ram].some(name => [1, 2].includes(pictures[name]?.stops)));
 
 export class ClientShots {
-  /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen. */
-  constructor(layer, project, { sd = null, under = layer, table = () => fetchShotTable(sd), effect = fetchShotEffect, most } = {}) {
+  /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen;
+   * `seen(row)` tells whether what stands on a row is shown. */
+  constructor(layer, project, { sd = null, under = layer, table = () => fetchShotTable(sd), effect = fetchShotEffect, most, seen = () => true } = {}) {
+    this.seen = seen;
     this.fetchEffect = effect; this.most = most;
     this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.formedBatches = []; this.time = 0; this.parts = 0; this.asked = new Set();
-    this.waiting = []; this.wanted = []; this.ready = [];
-    again(table).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
+    // `pending` until the table is here, or will not come.
+    this.waiting = []; this.wanted = []; this.ready = []; this.pending = true;
+    again(table).then(table => { this.table = table; this.pending = false; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => { this.pending = false; console.warn('Could not load the original shot effects', error); });
   }
   /** The effects of a unit's shot, or null. `skill` is `s1` to `s3`, or `skill` for an enemy's. */
   shot(unitId, skill) { return this.table && projectileOf(this.table, unitId, skill); }
@@ -171,14 +175,15 @@ export class ClientShots {
       const map = pictures.get(m.map), ram = pictures.get(m.ram), k = m.double ? 2 : 1;
       m.view = { map: map.texture, ram: ram?.texture ?? P.Texture.WHITE, key: `${map.path}|${ram?.path ?? ''}|${m.channel ?? 0}`, tint: (m.tint ?? [1, 1, 1, 1]).map(v => v * k) };
     };
-    for (const node of spec.nodes) { const part = node.particles ?? node.trail ?? node.solid; dress(part.material); if (part.trail) dress(part.trail.material); }
+    for (const node of spec.nodes) { const part = node.particles ?? node.trail ?? node.solid ?? node.line; dress(part.material); if (part.trail) dress(part.trail.material); }
     return spec;
   }
   /** Starts an effect that is here, or returns null. `frame` is { x, y, h, angle }. */
   play(name, frame) {
     const spec = name && this.spec(name);
     if (!spec) return null;
-    const effect = new ClientEffect(spec, { most: this.most }); effect.frame = frame; this.running.add(effect);
+    // One that goes round and round is cut off if nothing holds it; the others end by themselves, some of them late.
+    const effect = new ClientEffect(spec, { most: this.most }); effect.frame = frame; effect.longest = loops(spec) ? LONGEST : ENDING; this.running.add(effect);
     return effect;
   }
   update(dt) {
@@ -186,7 +191,7 @@ export class ClientShots {
     for (const effect of this.running) {
       if (effect.track) effect.frame = effect.track();
       effect.update(dt, effect.frame);
-      if (effect.done || !effect.held && effect.time > LONGEST) this.running.delete(effect);
+      if (effect.done || !effect.held && effect.time > effect.longest) this.running.delete(effect);
     }
     const groups = new Map(), used = [];
     const batch = (material, order, part) => {
@@ -196,7 +201,12 @@ export class ClientShots {
       if (!b) { groups.set(key, b = material.view.formed ? (this.formedBatches.pop() ?? new FormedBatch()).begin(material, this.time) : (this.batches.pop() ?? new Batch()).begin(material)); b.order = order; used.push(b); }
       return b.use(material);
     };
-    for (const effect of this.running) effect.draw(effect.frame.project ?? this.project, batch);
+    for (const effect of this.running) {
+      // `row` is that of the unit or shot it belongs to: the effect itself may lie further back, on a body that leans.
+      if (!this.seen(effect.frame.row ?? effect.frame.y)) continue;
+      // One effect that cannot be drawn is given up; the others, and the fight, go on.
+      try { effect.draw(effect.frame.project ?? this.project, batch); } catch (error) { this.running.delete(effect); console.warn('An effect could not be drawn', error); }
+    }
     this.root.removeChildren(); this.under.removeChildren();
     for (const b of used.sort((a, b) => a.order - b.order)) { if (b.size) { b.end(); (b.order < 0 ? this.under : this.root).addChild(b.mesh); } (b instanceof FormedBatch ? this.formedBatches : this.batches).push(b); }
     this.root.visible = used.length > 0;

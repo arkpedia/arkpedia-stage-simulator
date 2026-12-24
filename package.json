@@ -58,6 +58,7 @@
     "content:operators:check": "node tools/arkpedia/operator-library.mjs --check",
     "content:runtime": "node tools/arkpedia/operator-runtime-index.mjs",
     "content:runtime:check": "node tools/arkpedia/operator-runtime-index.mjs --check",
+    "content:art": "node tools/arkpedia/update-enemy-art.mjs",
     "content:devices": "node tools/arkpedia/device-runtime.mjs",
     "content:devices:check": "node tools/arkpedia/device-runtime.mjs --check",
     "content:rules": "node tools/arkpedia/stage-rule-receipt.mjs",

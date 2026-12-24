@@ -33,7 +33,6 @@ const SHAPES = {
   bomb: [base(DARK, .34, .08), ['cylinder', [.2, .24, .4, 10], [0, 0, .28], { color: RED }], ['cylinder', [.25, .25, .07, 10], [0, 0, .28], { color: BRASS }], ['gem', [.11, .26], [0, 0, .58], { color: 0xffc45a, glow: true }]],
   flame: [['cylinder', [.3, .36, .06, 10], [0, 0, .03], { color: 0x3a2420 }], ['gem', [.26, .9], [0, 0, .5], { color: 0xff7a2e, glow: true }], ['gem', [.15, .56], [.2, .14, .32], { color: 0xffb547, glow: true }], ['gem', [.14, .5], [-.2, -.12, .3], { color: 0xffb547, glow: true }], ['gem', [.12, .42], [.06, -.24, .26], { color: 0xffd98a, glow: true }]],
   storm: [['cylinder', [.42, .3, .05, 14], [0, 0, .03], { color: 0x4a3526 }], ...[[.26, .06, .3], [-.1, .26, .46], [-.24, -.12, .62], [.1, -.24, .78], [.12, .14, .92], [-.06, -.02, 1.08]].map(([x, y, z]) => ['gem', [.11, .24], [x, y, z], { color: ORE, glow: true }])],
-  cocoon: [base(DARK, .38, .08), ['gem', [.32, 1], [0, 0, .54], { color: 0xd9d2e6 }], ['cylinder', [.33, .33, .05, 10], [0, 0, .54], { color: 0x7d6a9c }], ['gem', [.09, .2], [0, 0, 1.08], { color: 0xb36bff, glow: true }]],
   leak: [['cylinder', [.4, .46, .08, 12], [0, 0, .04], { color: STONE }], ['cylinder', [.3, .3, .02, 12], [0, 0, .09], { color: 0x160d1f }], ['gem', [.15, .56], [0, 0, .36], { color: 0xb36bff, glow: true }], ['gem', [.09, .32], [.18, .1, .24], { color: 0xb36bff, glow: true }], ['gem', [.08, .28], [-.16, -.12, .22], { color: 0xb36bff, glow: true }]],
 };
 const OF_DEVICE = {
@@ -44,7 +43,7 @@ const OF_DEVICE = {
   trap_229_mpcata: 'machine', trap_230_mpcatab: 'machine', trap_160_lrlgun: 'cannon', trap_164_lrsiege: 'cannon',
   // Enemies the client draws as an effect or an object, without a body.
   enemy_1370_bmbcar2: 'bomb', enemy_1177_dufrbl: 'flame', enemy_1177_dufrbl_2: 'flame', enemy_1553_lrdead_2: 'flame', enemy_1420_lrmm: 'storm',
-  enemy_1432_lrccon: 'cocoon', enemy_1432_lrccon_2: 'cocoon', enemy_10082_mpweak: 'node', enemy_10211_murad: 'leak',
+  enemy_10082_mpweak: 'node', enemy_10211_murad: 'leak',
 };
 /** The device's own id in any of the forms a stage or a unit uses (`device:trap_…`, `trap_…#2`). */
 export const deviceKey = id => String(id ?? '').replace(/^device:/, '').replace(/#\d+$/, '');

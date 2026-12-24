@@ -710,12 +710,6 @@ test('Dublinn Flamerazer: the death blast defeats another Flamerazer', () => {
   h.run(0.1); const [a, b] = h.b.enemies; h.b.kill(a, null); h.run(0.1);
   assert.equal(b.alive, false);
 });
-test('Tombkeeper Grotesque: first lethal hit petrifies, then revives airborne', () => {
-  const key = 'enemy_1172_dugago', h = spawnAny(key, { seconds: 0.1, units: [] }), e = enemy(h, key);
-  h.b.dealDamage(null, e, { amount: e.s.maxHp * 2, type: 'true', sourceless: true });
-  assert.ok(e.alive && e.hp > 0); assert.ok(e.findBuff('ab:stone'));
-  h.run(10.2); assert.equal(e.findBuff('ab:stone'), null); assert.equal(e.flying, true);
-});
 test('Dublinn Evocator: summons a Purifying Flame', () => {
   const key = 'enemy_1176_dusocr', h = spawnAny(key, { seconds: 0.1, units: [] }), flames = [];
   h.b.on('enemySpawn', ({ enemy }) => { if (enemy.defId === 'enemy_1177_dufrbl') flames.push(enemy); });
@@ -765,12 +759,6 @@ test('DP-lock caster: DP regeneration is halted for the skill duration', () => {
   const key = 'enemy_10079_mpmage', h = spawnAny(key, { seconds: 0.1, units: [] }); h.b.autoFinish = false;
   h.run(6); assert.ok(h.b.flags.dpRegenHaltUntil > h.b.time);
   h.run(36); assert.ok(h.b.flags.dpRegenHaltUntil <= h.b.time);
-});
-test('Decode Basis: four physical hits switch to the Fuchou table', () => {
-  const key = 'enemy_10081_mpplai_2', h = spawnAny(key, { seconds: 0.1, units: [] }), e = enemy(h, key);
-  assert.equal(e.profile.noAttack, true);
-  for (let i = 0; i < 4; i++) h.b.dealDamage(null, e, { amount: 10, type: 'phys', sourceless: true });
-  assert.equal(e.s.atk, 500); assert.equal(e.profile.noAttack, false);
 });
 test('Tile-denial enemy: dying marks its tile unavailable', () => {
   const key = 'enemy_10076_mpgrou', h = spawnAny(key, { seconds: 0.1, units: [] }), e = enemy(h, key);

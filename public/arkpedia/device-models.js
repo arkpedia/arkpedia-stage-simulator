@@ -83,7 +83,7 @@ export class DeviceModels {
       const state = `${device.x},${device.y},${device.z},${dr},${dc},${charge},${!!device.dim}`;
       if (model.state === state) continue;
       model.state = state; changed = true;
-      model.group.position.set(device.x, device.y, device.z);
+      model.group.position.set(device.x, device.y, device.z); model.group.visible = this.seen?.(device.y) ?? true;
       model.group.rotation.z = Math.atan2(dr, dc);
       for (const mesh of model.pieces) {
         const { glow, loaded } = mesh.userData;
@@ -95,6 +95,8 @@ export class DeviceModels {
     for (const [id, model] of this.models) if (!live.has(id)) { this.drop(id, model); changed = true; }
     return changed;
   }
+  /** Shows only the devices on rows for which `seen(row)` holds. */
+  show(seen) { this.seen = seen; for (const { group } of this.models.values()) group.visible = seen(group.position.y); }
   drop(id, { group, pieces }) {
     group.removeFromParent();
     for (const mesh of pieces) { if (!mesh.userData.art) mesh.geometry.dispose(); mesh.material.dispose(); }

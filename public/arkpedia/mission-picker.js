@@ -39,10 +39,12 @@ const baseId = stage => stage.id.replace(/_(?:challenge_mode|adverse_environment
 export function missionDirectory(stages, experimental) {
   const published = stages.filter(stage => experimental || !stage.testOnly);
   const available = stage => stage.availability !== 'blocked';
-  const story = published.filter(stage => available(stage) && episode(stage) !== null && !variant(stage))
+  // A harder mode whose own stage is not published (H10-1 to H14-4 exist only as Adverse) stands for itself.
+  const ids = new Set(published.map(stage => stage.id)), alone = stage => !variant(stage) || !ids.has(baseId(stage));
+  const story = published.filter(stage => available(stage) && episode(stage) !== null && alone(stage))
     .sort((a, b) => episode(a) - episode(b) || order.compare(a.code, b.code));
   const chapters = [...new Set(story.map(episode))];
-  const training = published.filter(stage => available(stage) && /^TR-\d+$/i.test(stage.code) && !variant(stage))
+  const training = published.filter(stage => available(stage) && /^TR-(?:S-)?\d+$/i.test(stage.code) && alone(stage))
     .sort((a, b) => order.compare(a.code, b.code));
   // "All stages": story episodes first, in numerical order, each stage followed by its harder modes; the rest after.
   const rank = stage => episode(stage) ?? Infinity;
@@ -69,10 +71,12 @@ export function missionDirectory(stages, experimental) {
       const query = search.trim().toLowerCase();
       if (query) {
         const words = query.split(/\s+/);
+        // A code that is typed out comes first, then those that begin with it.
+        const rank = stage => { const code = stage.code.toLowerCase(); return code === query ? 0 : code.startsWith(query) ? 1 : 2; };
         return published.filter(stage => {
           const label = [stage.code, stage.name, variant(stage) && modeLabel(stage)].join(' ').toLowerCase();
           return words.every(word => label.includes(word));
-        });
+        }).sort((a, b) => rank(a) - rank(b));
       }
       if (group === 'all') return everything;
       return group === 'training' ? training : story.filter(stage => episode(stage) === Number(group));

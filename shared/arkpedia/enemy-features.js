@@ -37,6 +37,7 @@ import { SORROW_FEATURES, SORROW_SHARED_FEATURES, THERESIA, AMIYA, isSorrow, isT
 import { ARMY_FEATURES, engageNative } from './enemy-army-features.js';
 import { isAbnormalSlug, abnormalBarrierFeature } from './enemy-abnormal-features.js';
 import { RAMPAGING_BEAST_FEATURES } from './enemy-mirbst-features.js';
+import { decodeBasisParams, stoneStatueParams } from './enemy-transform-features.js';
 import { STUPOR_FEATURES } from './enemy-stupor-features.js';
 import { YURODSTVO_FEATURES } from './enemy-folchr-features.js';
 import { LEAK_FEATURES, SEEKER_CHARGE, isSeeker } from './enemy-leak-features.js';
@@ -488,7 +489,7 @@ const NATIVE_ONLY_FEATURES = Object.freeze({
   enemy_1541_wdslms:'native:damaztiDisguise',
   enemy_1109_uabone:'native:neutralPreference',enemy_1109_uabone_2:'native:neutralPreference',
   enemy_1284_sgprst:'native:fatherAgenirLog',
-  enemy_1432_lrccon:'native:cocoonCage',
+  enemy_1432_lrccon:'native:cocoonCage',enemy_1432_lrccon_2:'native:cocoonStill',
   enemy_1184_cadkgt_3:'native:vivianaLog',
   enemy_2125_dylnpp:'native:dylnppLog',
   enemy_1281_sgcar:'native:famigliaLimoMelee',enemy_1281_sgcar_2:'native:famigliaLimoMelee',
@@ -955,7 +956,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
   // Tombkeeper Grotesque: the first lethal hit turns it into a stone statue, then it revives airborne.
   'talent:stone': { covers: r => sig(r, 'stone', ['def', 'duration', 'magic_resistance'])
       && r.abilities.some(a => a.text === 'After first defeat, temporarily transforms into a stone statue with extremely high DEF, then revives as an aerial unit'),
-    ability: { kind: 'stoneRevive', params: r => ({ def: r.talents.bb['stone.def'], res: r.talents.bb['stone.magic_resistance'], duration: r.talents.bb['stone.duration'] }) },
+    ability: { kind: 'stoneRevive', params: stoneStatueParams },
     nativeClaim: () => ({ active: 1 }), note: 'first lethal hit becomes a stone statue, then an airborne revive',
     explains: /^After first defeat, temporarily transforms into a stone statue with extremely high DEF, then revives as an aerial unit$/ },
   // Dublinn Flamerazer: a 10.6 s burning aura every 6 s, and a death blast that also kills other Flamerazers.
@@ -1012,14 +1013,7 @@ export const ENEMY_FEATURES = Object.freeze(withFamily(withFamily(withFamily(wit
       && r.abilities.some(a => a.text === 'When affected by the pulse of a Bloodcalling Altar, will be reborn as a Bloodborn Spawn at the altar.'))
       || (sig(r, 'Passive', ['magic_max_count', 'phy_max_count'])
         && r.abilities.some(a => a.text === 'Does not initially attack; transforms into different forms when certain conditions are met')),
-    ability: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isBombCart(r)||isSiracusanCivilian(r)?null:isAssaultPowerArmor(r) ? ASSAULT_POWER_ARMOR_ABILITY : { kind: 'decodeBasis', params: r => sig(r, 'Passive', ['magic_max_count', 'phy_max_count']) ? {
-      fuchou: { hp: r.talents.bb['Mode_Fuchou_Passive.max_hp'], atk: r.talents.bb['Mode_Fuchou_Passive.atk'], def: r.talents.bb['Mode_Fuchou_Passive.def'],
-        res: r.talents.bb['Mode_Fuchou_Passive.magic_resistance'], move: r.talents.bb['Mode_Fuchou_Passive.move_speed'], bat: r.talents.bb['Mode_Fuchou_Passive.base_attack_time'] },
-      youling: { hp: r.talents.bb['Mode_Youling_Passive.max_hp'], atk: r.talents.bb['Mode_Youling_Passive.atk'], def: r.talents.bb['Mode_Youling_Passive.def'],
-        res: r.talents.bb['Mode_Youling_Passive.magic_resistance'], move: r.talents.bb['Mode_Youling_Passive.move_speed'], bat: r.talents.bb['Mode_Youling_Passive.base_attack_time'] },
-      shushi: { hp: r.talents.bb['Mode_Shushi_Passive.max_hp'], atk: r.talents.bb['Mode_Shushi_Passive.atk'], def: r.talents.bb['Mode_Shushi_Passive.def'],
-        res: r.talents.bb['Mode_Shushi_Passive.magic_resistance'], move: r.talents.bb['Mode_Shushi_Passive.move_speed'], bat: r.talents.bb['Mode_Shushi_Passive.base_attack_time'] },
-    } : {} },
+    ability: r => isFatherAgenir(r)||isFamigliaSilencer(r)||isBombCart(r)||isSiracusanCivilian(r)?null:isAssaultPowerArmor(r) ? ASSAULT_POWER_ARMOR_ABILITY : { kind: 'decodeBasis', params: r => sig(r, 'Passive', ['magic_max_count', 'phy_max_count']) ? decodeBasisParams(r) : {} },
     note: 'Reviewed conditional stat polling, Assault Power Armor modes, inert Blood Amber, or Decode Basis modes', nativeClaim: (p,n) => n.enemy_1284_sgprst||n.enemy_1283_sgkill||n.enemy_1283_sgkill_2||n.enemy_1369_bmbcar1||p?.rootName==='enemy_3004_speople'?{}:({ active: 1 }),
     explains: (text, r) => isAssaultPowerArmor(r) && text === 'Attacks 4 enemies simultaneously'
       || /^When affected by the pulse of a Bloodcalling Altar, will be reborn as a Bloodborn Spawn at the altar\.$/.test(text)

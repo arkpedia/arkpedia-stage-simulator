@@ -62,7 +62,7 @@ test('the Ursus War Sorcerer is reviewed (its 17-16 record too: arkpedia-stage-1
   assert.deepEqual([support.enemies[WAR_SORCERER].policy, support.enemies[WAR_SORCERER].reasons], ['stats-attacks-and-features', []]);
   assert.equal(warSorcererNative(record(WAR_SORCERER), nat(WAR_SORCERER)), true);
   assert.deepEqual(warSorcererParams(record(WAR_SORCERER)), { attack: { speed: 8, radius: 1 }, shield: { threshold: 1200, def: .2, res: -20 },
-    renew: { duration: Math.fround(26 / 15), windup: Math.fround(8 / 15) }, lock: { cooldown: 15, init: 15, duration: 7, every: 1, scale: .4, range: 2.8, steal: 50, max: 2050 } });
+    renew: { duration: Math.fround(26 / 15), windup: Math.fround(8 / 15) }, lock: { cooldown: 15, init: 15, duration: 7, after: Math.fround(.667), every: 1, scale: .4, range: 2.8, steal: 50, max: 2050 } });
   const edit = fn => { const r = clone(record(WAR_SORCERER)); fn(r); return r; };
   for (const [name, fn] of Object.entries({ 'no threshold': r => { r.talents.bb['Shiled.max_damage'] = 0; }, 'a limit below one theft': r => { r.talents.bb['StealAtk.steal_atk_max'] = 10; },
     'a third skill': r => { r.skills.push(clone(r.skills[0])); }, 'another lock time': r => { r.skills[1].bb.projectile_life_time = 3; }, 'melee': r => { r.applyWay = 'MELEE'; },
@@ -136,7 +136,7 @@ test('its attack hits its target and everyone within 1.0 of it; its lock deals 4
   assert.ok(ticks.some(h => Math.abs(h.amount - 300) < 1e-6), 'the first second: 40% of 750');
   assert.ok(ticks.some(h => Math.abs(h.amount - (750 + 50) * .4) < 1e-6), 'the next uses the ATK it stole');
   assert.ok(until(b, () => !a.cast, start + 8));
-  near(b.time - start, 7, 'the lock', .15);
+  near(b.time - start, 7 + .667, 'the lock, and the clip that ends it', .15);
   // Seven thefts of 50, or all the target had but 1.
   near(a.stolen, Math.min(350, atk0 - 1), 'over the whole lock', 1e-6);
   // Fallen, what it took goes back.

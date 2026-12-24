@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { ordinaryMeleeSequence } from './arkpedia-enemy-melee-sequence.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 export function epochGuard(p) {
   const sequence = ordinaryMeleeSequence((_b, _e, a) => p.animations[a.mode]);
   const animation = (e, a) => {
@@ -13,7 +14,7 @@ export function epochGuard(p) {
         a.next += p.interval;
         const mode = b.stageEpoch?.has(e) ? 1 : 0;
         if (mode !== a.mode) {
-          sequence.cancel(b, e, a); a.mode = mode; animation(e, a);
+          sequence.cancel(b, e, a); a.mode = mode; animation(e, a); inPhase(e, mode ? 'M1' : 'Default');
           if (mode) b.addBuff(e, { key: 'skzwdd_a[effect]' }); else b.removeBuff(e, 'skzwdd_a[effect]');
         }
       }

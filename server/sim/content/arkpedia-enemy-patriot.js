@@ -3,6 +3,7 @@
 // (shared/arkpedia/enemy-patriot-features.js). Native modes: Default (Marching Stance)
 // and Rage (Ruination Stance).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { endCast, paceCast, riseAs } from './arkpedia-enemy-presentation.js';
 import { OwnedStageAura } from './arkpedia-stage-auras.js';
 import { areaSelectable } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
@@ -36,12 +37,15 @@ export function patriot(p) {
     onKo(b, e, a) {
       // patrt_t_state_1[release_wave] finishes with the Marching Stance: the current wave is released.
       b.removeBuff(e, MARCH); b.removeBuff(e, TAUNT);
+      riseAs(b, e, 'Rage', 'immo_trigger[reborning]', p.revive.dur);
+      // Its last effects come as the channel finishes, not as it begins.
+      paceCast(b, e, 1, p.revive.dur, p.revive.dur);
       b.stageWaveScheduler?.releaseCurrentWave(e);
       b.addBuff(e, { key: REVIVING, duration: p.revive.dur, persist: true, mods: { atkPct: p.revive.atkPct, defFlat: p.revive.defFlat } });
       a.sacrifice = b.every(p.revive.interval, () => { if (e.alive) sacrifice(b, e); }, { owner: e });
     },
     onReborn(b, e, a) {
-      a.form = 2;
+      a.form = 2; endCast(e);
       b.removeBuff(e, REVIVING);
       e.def = { ...e.def, attackAnim: p.ruin.anim, immune: new Set([...e.def.immune, 'stun', 'frozen', 'levitate']) };
       b.addBuff(e, { key: RUIN, persist: true, visible: true,

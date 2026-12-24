@@ -62,12 +62,16 @@ export function createOperatorLibrary(index, fetchImpl = fetch, options = {}) {
       ...Object.entries(data.enemies).map(([id, record]) => enemyModelKey(id, record)),
       ...stageDeviceModelKeys(data.stage),
     ])].filter(key => index.models[key]);
-    const records = await Promise.all(keys.map(async key => {
+    const load = keys => Promise.all(keys.map(async key => {
+      if (!index.models[key]) throw Error(`Missing animation model: ${key}`);
       const model = await store.component(index.models[key]);
       if (`${model.kind}/${model.id}/${model.variant}/${model.facing}` !== key) throw Error(`Model identity mismatch: ${key}`);
       return [key, structuredClone(model)];
     }));
-    Object.assign(data.sd.models, Object.fromEntries(records));
+    const records = await load(keys);
+    // A record that borrows the body of another one (`assetAlias`) needs that record too, on this stage or not.
+    const lenders = [...new Set(records.map(([, model]) => model.assetAlias).filter(key => key && !keys.includes(key)))];
+    Object.assign(data.sd.models, Object.fromEntries([...records, ...await load(lenders)]));
   }
   return { data, ensureOperators, prepareBattle, ensureModels, stats: store.stats };
 }

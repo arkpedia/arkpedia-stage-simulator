@@ -81,25 +81,34 @@ export const isShown = (node, time) => { if (!node.shown) return true; const t =
 export const paintAt = (node, time) => node.paint ? Object.fromEntries(Object.entries(node.paint).map(([field, points]) => { const v = along(points, within(node.clip, time)); return [field, Array.isArray(v) ? v : [v]]; })) : null;
 const times = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]];
 
+/** Whether an effect goes on until it is stopped. */
+export const loops = spec => spec.nodes.some(node => node.particles?.loop);
+/** Whether an effect goes from one unit to another, so that both its ends have to be named. */
+export const spans = spec => spec.nodes.some(node => node.line && !node.line.points);
+
 export class ClientEffect {
   /** `spec` is an effect from `parseClientEffect`. */
   constructor(spec, { random = Math.random, most = MAX_PARTICLES } = {}) {
     this.spec = spec; this.most = most; this.random = random; this.time = 0; this.stopped = null; this.wait = spec.wait ?? 0;
     this.nodes = spec.nodes.map(node => ({ node, matrix: node.matrix, list: [], line: [], owed: 0, fired: [], delay: node.particles ? valueAt(node.particles.delay, 0, random()) + (node.shown?.find(s => s[1])?.[0] ?? 0) : 0 }));
   }
+  /** Whether a beam still fades by a clip of its own, which it does even if its shot has landed. */
+  fading(node) { return !!node.line && !!node.clip && !node.clip[1] && this.time < node.clip[0]; }
   /** Lets what is in the air fade and starts nothing new. */
   stop() { this.stopped ??= this.time; }
   /** Whether nothing of it is left to see. */
   get done() {
-    if (this.wait > 0) return this.stopped !== null;
+    // One that a number of its buff sizes is gone the moment that number is.
+    if (this.stopped !== null && (this.wait > 0 || this.spec.cut)) return true;
+    if (this.wait > 0) return false;
     // What only stands there or trails along ends with the particles around it.
     const quiet = this.stopped !== null || !this.held && this.nodes.every(({ node, delay }) => !node.particles || !node.particles.loop && this.time > delay + node.particles.length / node.particles.speed);
     const life = Math.max(this.spec.life, .05);
     if (this.stopped !== null && this.time - this.stopped > life + .6) return true;
     if (this.stopped === null && this.time < (this.spec.span ?? 0)) return false;
-    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) );
+    return quiet && this.nodes.every(n => !n.list.length && (!n.node.trail || n.line.length < 2) && !this.fading(n.node));
   }
-  /** Moves the effect to a frame ({ x, y, h, angle, pitch }, or with a `matrix` of its own) and plays `dt` seconds. */
+  /** Moves the effect to a frame ({ x, y, h, angle, pitch }, or with a `matrix` of its own) and plays `dt` seconds. A beam goes from one of its `ends` to the other. */
   update(dt, frame) {
     if (!dt && this.at) return;
     if (this.wait > 0) { this.wait -= dt; return; } // The client starts some effects a moment late.
@@ -107,7 +116,10 @@ export class ClientEffect {
     this.at = { ...frame }; this.time += dt;
     for (const n of this.nodes) {
       const last = n.matrix; n.matrix = multiply(root, n.node.move ? along(n.node.move, within(n.node.turns, this.time)) : n.node.matrix);
-      if (n.node.particles) this.particles(n, dt * n.node.particles.speed, step, this.time === dt ? n.matrix : last);
+      if (n.node.particles) {
+        if (!this.warm(n)) continue;
+        this.particles(n, dt * n.node.particles.speed, step, this.time === dt ? n.matrix : last);
+      }
       else if (n.node.trail) this.follow(n.line, [n.matrix[3], n.matrix[7], n.matrix[11]], n.node.trail.time, this.stopped === null);
     }
   }
@@ -119,25 +131,41 @@ export class ClientEffect {
     }
     while (line.length && now - line.at(-1).born > time) line.pop();
   }
+  /** One that is prewarmed starts as if a whole round of it had passed already, without its delay. Whether it runs yet. */
+  warm(n) {
+    const p = n.node.particles;
+    if (!p.prewarm || !p.loop || n.warm) return true;
+    if (this.stopped !== null || !isShown(n.node, this.time)) return false;
+    n.warm = true; n.delay = 0;
+    const steps = Math.min(60, Math.ceil(p.length * 30)) || 1;
+    for (let i = 0; i < steps; i++) this.particles(n, p.length / steps, 0, n.matrix);
+    return true;
+  }
   particles(n, dt, step, last) {
     const p = n.node.particles, { random } = this, before = n.clock ?? -n.delay, clock = n.clock = before + dt;
     if (clock >= 0 && this.stopped === null && isShown(n.node, this.time)) {
       const alive = p.loop || before < p.length, t = Math.min(1, (p.loop ? clock % p.length : clock) / p.length);
       if (alive) {
-        n.owed += valueAt(p.rate ?? 0, t, random()) * Math.min(dt, clock) + valueAt(p.perTile ?? 0, t, random()) * step;
+        const flow = valueAt(p.rate ?? 0, t, random()), owed = n.owed;
+        n.owed += flow * Math.min(dt, clock) + valueAt(p.perTile ?? 0, t, random()) * step;
+        // Those of a steady flow alone are as old as the moment they were due; one that dies now makes room for the next.
+        const steady = flow > 0 && n.owed - owed <= flow * dt + 1e-9; let bursts = 0;
         for (const [i, burst] of (p.bursts ?? []).entries()) {
           const round = p.loop ? Math.floor(clock / p.length) : 0, cycles = burst.cycles || Infinity;
           if (n.fired[i]?.round !== round) n.fired[i] = { round, count: 0 };
           while (n.fired[i].count < cycles && round * p.length + burst.at + n.fired[i].count * Math.max(.01, burst.every) <= clock) {
             n.fired[i].count++;
-            if (burst.chance >= 1 || random() < burst.chance) n.owed += Math.round(valueAt(burst.count, t, random()));
+            if (burst.chance >= 1 || random() < burst.chance) { const count = Math.round(valueAt(burst.count, t, random())); n.owed += count; bursts += count; }
           }
         }
-        for (let whole = Math.floor(n.owed), i = 0; i < whole; i++) {
+        const whole = Math.floor(n.owed + 1e-6), room = Math.min(p.max, this.most) - n.list.filter(q => q.age + dt < q.life - 1e-6).length;
+        for (let i = 0; i < whole; i++) {
           // Along a fast flight the births are spread between the last place and this one.
-          if (n.list.length < Math.min(p.max, this.most)) this.bear(n, p, t, step > .02 ? mix(last, n.matrix, (i + 1) / whole) : n.matrix);
+          if (i >= room) break;
+          this.bear(n, p, t, step > .02 ? mix(last, n.matrix, (i + 1) / whole) : n.matrix);
+          if (steady && !bursts) n.list.at(-1).age = Math.min(0, (n.owed - i - 1) / flow - dt);
         }
-        n.owed -= Math.floor(n.owed);
+        n.owed -= whole;
       }
     }
     for (let i = n.list.length - 1; i >= 0; i--) {
@@ -183,20 +211,25 @@ export class ClientEffect {
       const { node } = n;
       n.paint = paintAt(node, this.time);
       if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, (material, order) => batch(material, order, n), node.order);
-      else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, (x, y, z) => { const m = n.matrix; return project(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]); }, WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
+      else if (node.line) {
+        const ends = node.line.points?.map(p => place(n.matrix, ...p)) ?? this.at.ends;
+        if (ends && (this.stopped === null || this.fading(node)) && isShown(node, this.time)) this.ribbon(ends.map(at => ({ at })), 0, k => along(node.line.width.c, k), k => along(node.line.color, k), node.line.material, project, (material, order) => batch(material, order, n), node.order, node.line.tile);
+      } else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, (x, y, z) => { const m = n.matrix; return project(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]); }, WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
       else this.sprites(n, node.particles, project, n.paint ? (material, order) => batch(material, order, material === node.particles.material ? n : null) : batch, node.order);
     }
   }
-  ribbon(line, time, width, color, material, project, batch, order) {
+  /** `tile`: the picture repeats on every tile of the way instead of stretching along it. */
+  ribbon(line, time, width, color, material, project, batch, order, tile = 0) {
     if (line.length < 2) return;
     const points = line.map(({ at }) => project(...at)), out = batch(material, order), lengths = [0];
     for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
     const whole = lengths.at(-1);
     if (whole < .5) return;
+    const reach = tile ? line.slice(1).reduce((sum, { at }, i) => sum + Math.hypot(...at.map((v, a) => v - line[i].at[a])), 0) : 1;
     let one, two;
     for (let i = 0; i < points.length; i++) {
       const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, k = lengths[i] / whole, w = width(k) * points[i].s / 2, c = color(k);
-      const nx = -(b.y - a.y) / d * w, ny = (b.x - a.x) / d * w, p = out.vertex(points[i].x + nx, points[i].y + ny, k, 0, c), q = out.vertex(points[i].x - nx, points[i].y - ny, k, 1, c);
+      const nx = -(b.y - a.y) / d * w, ny = (b.x - a.x) / d * w, p = out.vertex(points[i].x + nx, points[i].y + ny, k * reach, 0, c), q = out.vertex(points[i].x - nx, points[i].y - ny, k * reach, 1, c);
       if (i) { out.triangle(one, two, p); out.triangle(two, q, p); }
       one = p; two = q;
     }
@@ -274,7 +307,7 @@ export function parseClientEffect(value) {
     if (m.uv.length !== count * 2 || m.color && m.color.length !== count * 4 || m.index.length % 3 || m.index.some(i => i >= count)) throw Error('Invalid client effect mesh');
   }
   for (const node of value.nodes) {
-    const part = node.particles ?? node.trail ?? node.solid;
+    const part = node.particles ?? node.trail ?? node.solid ?? node.line;
     if (node.matrix?.length !== 12 || !node.matrix.every(Number.isFinite) || !part) throw Error('Invalid client effect node');
     for (const material of [part.material, part.trail?.material]) if (material) for (const map of [material.map, material.ram, material.cut?.map, material.cut2?.map, material.wave?.map]) if (map && !value.textures[map]) throw Error('Missing client effect texture');
     if (part.mesh && !meshes[part.mesh]) throw Error('Missing client effect mesh');

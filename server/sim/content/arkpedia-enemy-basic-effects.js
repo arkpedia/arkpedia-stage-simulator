@@ -2,6 +2,7 @@
 // Reusable selected-stage effects; shared with the legacy public factory map.
 import {areaAlliesInTiles} from './arkpedia-enemy-effects.js';
 import {watchDeaths} from './arkpedia-enemy-ability-runtime.js';
+import {inPhase} from './arkpedia-enemy-presentation.js';
 export const basicEnemyAbilities=Object.freeze({
   buildingAttack: ({ scale }) => [
     { spawn(_b, e) { e.profile.deferHit = true; e.profile.shot = 'none'; e.profile.targetPriority = 'tag'; e.profile.priorityTag = 'building'; },
@@ -57,6 +58,8 @@ export const basicEnemyAbilities=Object.freeze({
       if (!u || u === e || u.side !== 'enemy' || c.reason !== 'killed') return;
       b.addBuff(e, { key: 'ab:enhance', refresh: 'stack', stacks: 1, maxStacks: max, persist: true, visible: true, mods: { atkPct: atk, aspd } });
     },
+    // With every stack it changes phase, but only as it next attacks.
+    before(_c, _b, e) { if (e.findBuff('ab:enhance')?.stacks >= max) inPhase(e, 'Rage'); },
   }),
   moveSpeedBonus: ({ mul }) => ({ spawn(b, e) { b.addBuff(e, { key: 'ab:moveSpeed', persist: true, visible: true, mods: { moveMul: mul } }); } }),
   // Ursus patrol: prioritize allies whose record name matches the reviewed names.

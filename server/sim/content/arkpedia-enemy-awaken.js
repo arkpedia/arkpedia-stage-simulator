@@ -3,6 +3,7 @@
 // contract (shared/arkpedia/enemy-awaken-boss-features.js). Her damage sharing
 // stays with the separately reviewed markedEnemyDamageShare (talent:DamageSplit).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { areaSelectable } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
@@ -91,7 +92,7 @@ export function awaken(p) {
     dur: p.rebirth, hpRatio: p.rebornHp, invincible: 0,
     onKo(b, e, a) { finishCast(b, e, a); a.blinkAt = null; },
     onReborn(b, e, a) {
-      form = 2;
+      form = 2; inPhase(e, 'S2');
       b.addBuff(e, { key: 'bbrain_passive[M2_attack_up]', persist: true, visible: true, mods: { atkPct: p.form2Atk } });
       // At the revive's end: the current wave is released (tracking her at the next), and every R-Series Power Armor
       // still marked inactive gets its SP filled.

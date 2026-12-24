@@ -2,6 +2,7 @@
 // Multicellular and Allotropic Heralds (enemy_1438_dspred[_2]). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-herald-features.js).
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const pos = v => Number.isFinite(v) && v > 0;
 
@@ -17,7 +18,7 @@ export function heraldDevour(p) {
     // dspred_tr_1[switch_mode_2]: mode 1 (the B_ clips), MAX_HP and ATK MULTIPLIER, and the mark.
     b.addBuff(e, { key: 'dspred_tr_1[attribute]', persist: true, mods: { hpPct: p.hpPct, atkPct: p.atkPct } });
     b.addBuff(e, { key: MARK, persist: true });
-    e.mem.heraldMode = 1;
+    e.mem.heraldMode = 1; inPhase(e, '1');
   };
   return {
     spawn(b, e, a) { e.def = { ...e.def, attackAnim: p.attackAnim }; a.used = false; a.cast = null; a.ate = false; },

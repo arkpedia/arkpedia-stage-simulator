@@ -22,7 +22,8 @@ export function prepareFiveStarVanguardSquad(records) {
   if (zima?.arkpedia.elite >= 2 && zima.talents.length) {
     for (const [id, record] of Object.entries(records))
       if (id !== 'char_115_headbr' && record.profession === 'PIONEER')
-        record.stats.cost += zima.talents[0].bb.cost;
+        // Beside the card's own cost, not in it: some kits check their record against its source.
+        record.squadCost = (record.squadCost ?? 0) + zima.talents[0].bb.cost;
   }
   return records.char_102_texas?.talents[0]?.bb.cost ?? 0;
 }

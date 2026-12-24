@@ -32,6 +32,17 @@ export function summonCocoon(b, row, col) {
   return cage;
 }
 
+/** 14-22's cocoons (enemy_1432_lrccon_2): scenery with a body. Their one buff has the client's name, which shows its effect. */
+export function cocoonStill() {
+  return {
+    spawn(b, e) {
+      const [row, col] = tileOf(e); e.x = col; e.y = row;
+      e.profile.noAttack = true; e.profile.cannotExit = true; e.mem.noLeak = e.mem.scenery = true;
+      b.addBuff(e, { key: 'enemy_lrccon_2_immune', persist: true, flags: { disarm: true, unblockable: true, selfBound: true, noMove: true, noDisplace: true, healFree: true, invulnerable: true, targetFree: true, isolated: true } });
+    },
+  };
+}
+
 export function cocoonCage(p) {
   const locked = (b, e) => b.allies(null, { includeTargetableDevices: true }).filter(u => u.buffs.some(x => x.key === LOCK && x.source === e));
   const release = (b, e) => { for (const u of locked(b, e)) b.removeBuff(u, LOCK); };

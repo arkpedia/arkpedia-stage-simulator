@@ -11,7 +11,7 @@
  },
  "models": {
   "path": "data/arkpedia-mvp.json",
-  "sha256": "10a1db276e3428fd96fe95a255fe6182c3a0f076fb20bf893415b6b808807365"
+  "sha256": "fb6682fdbe0f7aca7747388f8b46647c0490de80632f62927f79bd02ea7fdf81"
  },
  "clocks": {
   "enemy_10011_sgshot": {
@@ -5538,11 +5538,27 @@
     "maxAnimScale": 1.0
    }
   },
+  "enemy_3008_lramiy": {
+   "attack": {
+    "clip": "Attack",
+    "duration": 1.6,
+    "hit": 0.7,
+    "maxAnimScale": 1.0
+   }
+  },
   "enemy_3010_mcreep": {
    "attack": {
     "clip": "Attack",
     "duration": 1.533,
     "hit": 0.567,
+    "maxAnimScale": 1.0
+   }
+  },
+  "enemy_3011_dyegrd": {
+   "attack": {
+    "clip": "Attack02",
+    "duration": 1.867,
+    "hit": 0.767,
     "maxAnimScale": 1.0
    }
   },
@@ -5780,8 +5796,8 @@
   }
  },
  "skipped": {
-  "no event-released ability with one hit": 356,
-  "no pinned model": 1215,
+  "no event-released ability with one hit": 359,
+  "no pinned model": 1210,
   "no single default mode": 29
  }
 }

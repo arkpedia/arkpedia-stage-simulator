@@ -55,6 +55,7 @@ test('Ascalon\'s 13 hits charge Theresis; the skill slash breaks the shield, the
   assert.equal(b.stageSwordBearer.error(entry.id), 'The skill is charging.');
   assert.ok(until(b, () => m.sp >= 13, 150), 'charged by Ascalon');
   assert.equal(m.hits, 13);
+  assert.equal(t.mem.shieldStruck, 13, 'each of them shows on her shield');
   assert.equal(t.hp, t.s.maxHp, 'nothing harms her');
   const a = ascalonOf(b);
   assert.equal(a.hp, a.s.maxHp, 'the shield cancels everything');

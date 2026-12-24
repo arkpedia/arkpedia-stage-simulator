@@ -126,6 +126,8 @@ import { stackingDamageRamp } from './arkpedia-enemy-damage-ramp.js';
 import { lancerCharge } from './arkpedia-enemy-charge.js';
 import { chargedStatusProjectile } from './arkpedia-enemy-charged-projectile.js';
 import { layeredBarrier } from './arkpedia-enemy-barriers.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
+import { prefabOf } from '../../../shared/arkpedia/enemy-kits.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // constants (numbers that exist nowhere in the data)
@@ -246,6 +248,8 @@ const ELK_FAIL_SCALE = 2;
 // ---------------------------------------------------------------------------------------------------------------
 // per-battle state + installation
 
+// What the client calls the phase a hovering enemy falls into.
+const GROUND_PHASE = { enemy_1171_durokt: 'Normal', enemy_1171_durokt_2: 'Normal', enemy_2070_skzfbx: 'Walk' };
 /** Shared ability builders for data-driven features (each documented at its definition below). */
 export const featureAbilities = Object.freeze({
   ...basicEnemyAbilities,
@@ -319,31 +323,13 @@ export const featureAbilities = Object.freeze({
   }, status(c, b, e, a) {
     if (!dropOnControl || a.grounded || !['stun', 'freeze', 'sleep', 'levitate', 'groundBound'].includes(c.status)) return;
     a.grounded = true; e.flying = false; setFloat(b, e, false);
+    const phase = GROUND_PHASE[prefabOf(e)]; if (phase) inPhase(e, phase);
     if (groundVisual) e.mem.regularFormVisual = { ...groundVisual };
     e.profile.melee = true;
     if (passiveAir) e.profile.noAttack = false;
     if (groundSpeed) b.addBuff(e, { key: 'ab:groundSpeed', persist: true, mods: { moveFlat: groundSpeed } });
     if (fallStun > 0) b.applyStatus(e, 'stun', { duration: fallStun, source: null });
   } }),
-  // Decode Basis: transforms after 4 physical, 4 Arts or a block.
-  decodeBasis: (modes) => {
-    const transform = (b, e, a, mode) => {
-      const m = modes[mode]; if (!m) return;
-      a.mode = mode; e.base.maxHp = m.hp; e.s.maxHp = m.hp; e.base.atk = m.atk; e.s.atk = m.atk;
-      e.base.def = m.def; e.s.def = m.def; e.base.res = m.res; e.s.res = m.res; e.s.moveSpeed = m.move; e.base.bat = m.bat; e.s.bat = m.bat;
-      e.hp = Math.min(e.hp, e.s.maxHp); e.profile.noAttack = mode === 'youling';
-      e.untargetable = mode === 'youling'; e.markDirty?.();
-    };
-    return {
-      spawn(b, e, a) { a.mode = 'base'; a.phys = 0; a.arts = 0; e.profile.noAttack = true; },
-      taken(c, b, e, a) {
-        if (a.mode !== 'base') return;
-        if (c.dmg?.type === 'phys') a.phys++; else if (c.dmg?.type === 'arts') a.arts++;
-        if (a.phys >= 4) transform(b, e, a, 'fuchou'); else if (a.arts >= 4) transform(b, e, a, 'youling');
-      },
-      blocked(c, b, e, a) { if (a.mode === 'base') transform(b, e, a, 'shushi'); },
-    };
-  },
   // Strength aura (Herald) or the Inspired movement bonus.
   strengthAura,
   pulseCharged,
@@ -416,18 +402,6 @@ export const featureAbilities = Object.freeze({
         b.addBuff(u, { key: 'ab:weaken', duration, visible: true, mods: { atkMul: 1 + atk } });
       }
       b._remove(e, 'explode');
-    },
-  }),
-  // Tombkeeper Grotesque: prevent the first lethal hit, petrify, then revive airborne.
-  stoneRevive: ({ def, res, duration }) => ({
-    spawn(b, e, a) { a.done = false; },
-    taken(c, b, e, a) {
-      if (a.done || c.prevented || e.hp > 0) return;
-      a.done = true; c.prevented = true; e.hp = 1;
-      b.addBuff(e, { key: 'ab:stone', duration, visible: true, mods: { defFlat: def, resFlat: res, moveMul: 0 }, flags: { stun: true } });
-      b.every(duration, () => {
-        b.removeBuff(e, 'ab:stone'); e.flying = true; e.moving = true; e.hp = e.s.maxHp;
-      });
     },
   }),
   // Dublinn Flamerazer: periodic burning aura and a death blast that kills other Flamerazers.
@@ -617,7 +591,9 @@ export const featureAbilities = Object.freeze({
   }),
   // Absurdist Operative: three ammo, each attack drains DP and target SP.
   dpDrain: ({ cost, sp }) => ({
-    spawn(b, e, a) { a.ammo = 3; },
+    spawn(b, e, a) { a.ammo = 3; inPhase(e, 'range'); },
+    // The last round is still fired from `range`; the client leaves it once that attack is over.
+    before(c, b, e, a) { inPhase(e, a.ammo > 0 ? 'range' : 'Default'); },
     attack(c, b, e, a) {
       if (a.ammo <= 0) return;
       a.ammo--;
@@ -1042,7 +1018,7 @@ const unblockable = () => ({ spawn(b, e) { b.addBuff(e, { key: 'ab:unblockable',
  * "受到伤害时开始奔跑，移动速度+N%" (鸭爵 `run.attack@move_speed`): the first damage it takes ⇒ move speed ×(1 + v) for good —
  * PRTS 鸭爵 天赋 "移动速度+400%" for v 4, PRTS 卫戍协议：盟约 下半/PRTS盟约记录 鸭爵 备注 "受伤后移动速度+300%" for the act2 v 3.
  */
-const runWhenHit = (v) => ({ taken(c, b, e, a) { if (a.on || !(v > 0)) return; a.on = true; b.addBuff(e, { key: 'ab:duckRun', persist: true, mods: { moveMul: 1 + v } }); } });
+const runWhenHit = (v) => ({ taken(c, b, e, a) { if (a.on || !(v > 0)) return; a.on = true; inPhase(e, 'Run'); b.addBuff(e, { key: 'ab:duckRun', persist: true, mods: { moveMul: 1 + v } }); } });
 /** 频次: maxHp = hits. */
 const times = (artsOnly = false) => ({ spawn(b, e) { setHits(e, e.def.maxHp); hitCount(b, e, true, artsOnly); } });
 /** "只能被阻挡数大于等于N的单位阻挡". */
@@ -1244,14 +1220,14 @@ function prisoner(ab, { freeAll = false } = {}) {
   const t = (k) => T(ab, k) ?? 0;
   const confine = (b, e, a) => {
     if (!e.alive || !a.free) return;
-    a.n = 0; a.free = false; b.removeBuff(e, 'ab:liberty');
+    a.n = 0; a.free = false; inPhase(e, 'Default'); b.removeBuff(e, 'ab:liberty');
     b.addBuff(e, { key: 'ab:confined', persist: true, visible: true,
       mods: { aspd: t('confinement.attack_speed'), defFlat: t('confinement.def') } });
     e.atkCd = e.s.interval;
   };
   const liberate = (b, e, a) => {
     if (a.free || !e.alive) return;
-    a.free = true;
+    a.free = true; inPhase(e, 'L');
     b.removeBuff(e, 'ab:confined');
     b.addBuff(e, { key: 'ab:liberty', persist: true, visible: true, mods: {
       atkPct: t('liberty.atk'), defIgnorePct: t('liberty.def_penetrate'), resFlat: t('liberty.magic_resistance'), hpRegen: t('liberty.hp_recovery_per_sec') } });
@@ -1271,7 +1247,12 @@ function prisoner(ab, { freeAll = false } = {}) {
       a.n = 0; a.free = false;
       b.addBuff(e, { key: 'ab:confined', persist: true, visible: true, mods: { aspd: t('confinement.attack_speed'), defFlat: t('confinement.def') } });
     },
-    attack(c, b, e, a) { if (!a.free && ++a.n >= (T(ab, 'confinement.times') ?? 4)) liberate(b, e, a); },
+    attack(c, b, e, a) {
+      if (a.free) return;
+      const times = T(ab, 'confinement.times') ?? 4;
+      // The attack before the last one warns (enemy_confinement[atk_cnt]).
+      if (++a.n >= times) liberate(b, e, a); else if (a.n === times - 1) inPhase(e, 'R');
+    },
   };
 }
 

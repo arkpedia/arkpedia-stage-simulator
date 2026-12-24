@@ -65,7 +65,9 @@
 .ep-art.plain img { object-position: center; opacity: .75; }
 .ep-band { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 9px; padding: 0 10px; background: var(--scrim); transition: background-color .2s; }
 .ep-band b { grid-row: 1 / 3; align-self: center; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; }
-.ep-name { overflow: hidden; font: 600 15px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.ep-name { display: -webkit-box; overflow: hidden; font: 600 15px/1.1 var(--display); -webkit-box-orient: vertical; -webkit-line-clamp: 2; hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 1240px) { .ep-name { font-size: 13px; -webkit-line-clamp: 4; } }
+@media (max-width: 1080px) { .ep-name { font-size: 12px; line-height: 1.05; } .ep-band { column-gap: 6px; padding: 0 7px; } .ep-band small { display: none; } .ep-band b { grid-row: auto; font-size: 24px; } }
 .ep-band small { color: #a9bac2; font: 11px/1.3 var(--mono); }
 .ep-tile::after { content: ""; position: absolute; inset: 0; border: 2px solid transparent; border-radius: 4px; pointer-events: none; }
 .ep-tile:is(:hover, :focus-visible) { flex-grow: 1.7; outline: none; }
@@ -163,7 +165,7 @@ a.op-card:is(:hover, :focus-visible) .op-art img { transform: scale(1.06); }
   .step-operation:not([hidden]) { grid-template-columns: minmax(0, 1fr) 280px; }
   .op-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .act { grid-template-columns: 112px minmax(0, 1fr); }
-  .ep-name { display: -webkit-box; font-size: 13px; line-height: 1.1; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ep-name { font-size: 12px; line-height: 1.05; -webkit-line-clamp: 4; }
   .ep-band small { display: none; }
   .ep-band b { grid-row: auto; font-size: 25px; }
 }

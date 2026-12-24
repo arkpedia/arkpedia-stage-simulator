@@ -51,7 +51,8 @@ export class BattleActor extends SpineActor {
     const whole = resting?.height > 0 && Number.isFinite(resting.y) && resting.y < 0 ? -resting.y : 0;
     // That box counts parts the pose hides, such as the faces of a skill parked above the head (Blaze, Nian).
     const seen = visibleHeight(this.spine.skeleton);
-    this.gaugeHeight = whole && seen ? Math.min(whole, seen) : whole || seen || entry.bounds?.height || 380;
+    // PRTS hangs from cables that reach far above the machine; no body itself is taller than this.
+    this.gaugeHeight = Math.min(1400, whole && seen ? Math.min(whole, seen) : whole || seen || entry.bounds?.height || 380);
   }
 
   setRegularSkin(name) {

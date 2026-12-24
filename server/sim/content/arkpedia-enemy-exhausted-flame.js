@@ -20,7 +20,7 @@ export function exhaustedFlame({hpRatio,elementRatio},ab){
  return{
   spawn(b,e,a){
    a.bound=new Map();a.elapsed=0;a.cleaning=false;(ab.immune??=new Set()).add('cold');
-   b.addBuff(e,{key:'ab:exhaustedFlameBody',persist:true,flags:{noMove:true,noDisplace:true}});e.profile.noAttack=true;
+   b.addBuff(e,{key:'enemy_duchns_kill_source',persist:true,flags:{noMove:true,noDisplace:true}});e.profile.noAttack=true;
    // All handlers are attached before the no-host start action can kill it.
    b.after(0,()=>{if(e.alive)bind(b,e,a);},{owner:e});
   },
