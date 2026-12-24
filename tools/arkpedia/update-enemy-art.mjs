@@ -11,6 +11,7 @@
 //
 // Both end with a report of what still needs a person. Commit, push and merge stay with whoever runs it.
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -73,8 +74,11 @@ async function pin() {
   node(at('tools/arkpedia/shot-art-pin.mjs'), [assets, commit]);
   node(at('tools/arkpedia/asset-pins.mjs'), ['--write']);
   run('python3', [at('tools/arkpedia/extract-enemy-attack-clocks.py')]); // When a strike lands is read from the models.
+  run('npm', ['run', '-s', 'content:enemy-native-runtime']);
   run('npm', ['run', '-s', 'content:devices']); node(at('tools/arkpedia/enemy-support.mjs'));
-  run(process.execPath, ['--test', 'test/arkpedia-enemy-kits.test.js', 'test/arkpedia-enemy-artwork-coverage.test.js', 'test/arkpedia-battle-visuals.test.js']);
+  const contentSource = process.env.ARKPEDIA_CONTENT_SOURCE ? path.resolve(process.env.ARKPEDIA_CONTENT_SOURCE) : at('../arkpedia-data/source/data');
+  if (existsSync(contentSource)) run('npm', ['run', '-s', 'content:inventory', '--', '--write']);
+  run(process.execPath, ['--test', 'test/arkpedia-enemy-kits.test.js', 'test/arkpedia-enemy-artwork-coverage.test.js', 'test/arkpedia-battle-visuals.test.js', 'test/arkpedia-enemy-native-runtime.test.js', 'test/arkpedia-enemy-support.test.js', 'test/arkpedia-remaining-doc.test.js']);
 }
 
 const added = await (options.pin ? pin() : publish()) ?? [];
