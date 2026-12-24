@@ -74,7 +74,7 @@ function clone(v) {
 }
 
 const FALLBACK_ENEMY = Object.freeze({
-  type: 'enemy', id: 'enemy_unknown', key: 'enemy_unknown', name: '未知敌人', rank: 'NORMAL', maxHp: 2000, atk: 200, def: 100, res: 0,
+  type: 'enemy', id: 'enemy_unknown', key: 'enemy_unknown', name: 'Unknown enemy', rank: 'NORMAL', maxHp: 2000, atk: 200, def: 100, res: 0,
   aspd: 100, bat: 2, rangeRadius: 0, moveSpeed: 1, massLevel: 1, lpr: 1, motion: 'WALK', applyWay: 'MELEE', dmgType: 'phys',
   immune: new Set(), tauntLevel: 0, blockCnt: 1, epResistance: 0, epDamageResistance: 0, hpRecoveryPerSec: 0, notCountInTotal: false,
   tags: [], abilities: [], skills: [], talent: {}, spine: 'unknown', avatar: 'unknown', raw: {},

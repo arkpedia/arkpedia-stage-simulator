@@ -2,16 +2,18 @@
 // Minimal battlefield marker for records whose chibi skeleton is absent from the SD snapshot.
 // Keeps the simulation playable while the original artwork streams in (or stays unavailable).
 // The marker carries the record's name, so a device or an enemy without artwork is still told apart:
-// a round marker is a unit, a diamond is a stage device. A device with a solid shape on the board (device-models.js) keeps
+// a standing figure is a unit, a diamond is a stage device. A device with a solid shape on the board (device-models.js) keeps
 // only its name and its charge.
 const P = globalThis.PIXI;
 
 const DEVICE_ID = /^(device:)?trap_/;
 const COLORS = { neutral: [0xd1c58c, 0x655d3c], enemy: [0xd16a6a, 0x6e2d2d], ally: [0x63c7ef, 0x235c73] };
+/** A cloaked figure, feet at (0, 0), as [control x, control y, x, y] curves up its left side; the right side mirrors them. */
+const CLOAK = [[-104, 4, -98, -34], [-88, -150, -62, -196], [-50, -222, -26, -228]];
 
 export class FallbackActor {
-  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does); `modelled`: its body is on the board; `name` replaces the record's. */
-  constructor(unit, { tone = null, modelled = false, name = null } = {}) {
+  /** `tone` overrides the side colour (a tile-bound device is coloured by what it does); `modelled`: its body is on the board; `name` replaces the record's; `waiting`: its own body is still on its way, so it goes unnamed. */
+  constructor(unit, { tone = null, modelled = false, name = null, waiting = false } = {}) {
     this.modelled = modelled;
     this.spine = new P.Container();
     this.spine.sortableChildren = true;
@@ -20,16 +22,16 @@ export class FallbackActor {
     this.device = DEVICE_ID.test(String(unit.defId ?? ''));
     this.tone = tone;
     this.label = new P.Text(String(name ?? unit.name ?? unit.def?.name ?? '').replace('((dummy text))', ''), { // the client's name for what it leaves unnamed
-      fontFamily: 'system-ui, sans-serif', fontSize: modelled ? 76 : 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
+      fontFamily: 'system-ui, sans-serif', fontSize: modelled || !this.device ? 76 : 104, fontWeight: '600', fill: 0xf2f6f6, align: 'center',
       stroke: 0x10181c, strokeThickness: 22, lineJoin: 'round', wordWrap: true, wordWrapWidth: 900, lineHeight: 112,
     });
     this.label.anchor.set(.5, 0);
-    this.label.position.set(0, modelled ? 110 : this.device ? 205 : 215);
+    this.label.position.set(0, modelled ? 110 : this.device ? 205 : 125);
     if (modelled) this.label.alpha = .8;
-    this.label.visible = !!this.label.text;
+    this.waiting = waiting; this.label.visible = !waiting && !!this.label.text;
     this.spine.addChild(this.body, this.ring, this.label);
     this.setSide(unit.side);
-    this.gaugeHeight = modelled ? 300 : 38; // over a solid shape, across a flat marker
+    this.gaugeHeight = modelled ? 300 : this.device ? 38 : 330; // over a solid shape or a figure, across a flat marker
     this.mode = 'idle';
   }
   setSide(side) {
@@ -47,9 +49,17 @@ export class FallbackActor {
       body.lineStyle(0).beginFill(color, 0.9).drawPolygon(diamond(88)).endFill();
       return;
     }
-    body.beginFill(dark, 0.95).lineStyle(22, color, 1).drawCircle(0, 0, 170).endFill();
-    body.beginFill(color, 0.85).drawCircle(0, 0, 118).endFill();
+    // The bar at its feet tells whose it is; the figure itself has no colour.
+    body.beginFill(0x000000, 0.35).drawEllipse(0, 0, 120, 38).endFill();
+    body.beginFill(0x27333a, 0.96).lineStyle({ width: 9, color: 0xb9c8ce, alpha: .9, join: 'round' }).moveTo(-98, 0);
+    for (const [cx, cy, x, y] of CLOAK) body.quadraticCurveTo(cx, cy, x, y);
+    body.lineTo(26, -228);
+    for (let i = CLOAK.length - 1; i >= 0; i--) { const [cx, cy] = CLOAK[i], [x, y] = i ? CLOAK[i - 1].slice(2) : [-98, 0]; body.quadraticCurveTo(-cx, cy, -x, y); }
+    body.closePath().endFill();
+    body.beginFill(0x27333a, 1).drawCircle(0, -266, 48).endFill();
   }
+  /** Its body will not come: its name tells what it is. */
+  nameIt() { this.waiting = false; this.label.visible = !!this.label.text; }
   /** How full a charging device is, 0 to 1; null hides the ring. */
   setCharge(charge) {
     if (charge === this.charge) return;

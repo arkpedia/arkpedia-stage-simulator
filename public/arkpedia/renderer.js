@@ -68,6 +68,8 @@ export class StageRenderer {
     this.views = new Map();
     this.currentBattle = null;
     this.preloaded = new Map();
+    /** Models that could not be loaded. */
+    this.missing = new Set();
     this.nativeEffects = nativeEffects;
     this.externalNativeEffects = nativeEffects !== null;
     // Further owner-loaded passes beside the legacy Tragodia slot above; an
@@ -288,6 +290,8 @@ export class StageRenderer {
           } catch (error) {
             if (entry) models.spine.release(entry);
             if (!this.destroyed) console.warn(`Chibi artwork unavailable: ${key}`, error);
+            this.missing.add(key);
+            for (const view of this.views.values()) if (view.key === key) view.actor.nameIt?.();
           }
           onProgress?.(++done, keys.length);
         }
@@ -573,10 +577,10 @@ export class StageRenderer {
   /** Solid shapes for the devices without a model of their own: units and tile-bound ones alike. Returns whether one changed. */
   syncDevices(battle) {
     const devices = this.deviceMarkers.map(({ id, key, row, col, dir, charge }) => ({ id, key, x: col, y: row, dir, charge }));
-    // Devices of one name have one shape: naming the first of them is enough.
+    // Devices of one name have one shape, and figures are all alike: naming the first of them is enough.
     const named = new Set();
     for (const actor of [...this.deviceViews?.values() ?? [], ...[...this.views.values()].map(view => view.actor)]) {
-      if (!(actor instanceof FallbackActor) || !actor.modelled) continue;
+      if (!(actor instanceof FallbackActor) || actor.waiting || actor.device && !actor.modelled) continue;
       actor.label.visible = !named.has(actor.label.text); named.add(actor.label.text);
     }
     for (const [id, view] of this.views) {
@@ -732,7 +736,7 @@ export class StageRenderer {
             : loaded ? new BattleActor(loaded.skeleton, loaded.entry,
               skillIndex >= 0 ? skillIndex : null,
               { attackDrivenSkill: u.profile?.attackDrivenSkill === true })
-            : new FallbackActor(u, { modelled: !!deviceShape(u.defId), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
+            : new FallbackActor(u, { modelled: !!deviceShape(u.defId), waiting: !!this.data.sd.models[key] && !this.missing.has(key), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
           const hp = new Sketch();
           this.pixi.stage.addChild(actor.spine, hp);
           if (!sameLife && !this.standing) actor.deploy();
