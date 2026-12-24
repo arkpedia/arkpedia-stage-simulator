@@ -34,9 +34,9 @@ and a few others.
   from the pinned front Spine model. 332 operators; 119 are skipped (multi-hit
   clips, pre-delay timed abilities, custom ability classes, missing models).
 * `data/arkpedia-enemy-attack-clocks.json`
-  (`tools/arkpedia/extract-enemy-attack-clocks.py`): each enemy prefab's
+  (`tools/arkpedia/extract-enemy-attack-clocks.mjs`): each enemy prefab's
   default mode `_combat` (used while blocked) and `_attack` (ranged) abilities.
-  554 prefabs.
+  703 prefabs (including 186 enriched from SHA-256-verified pinned SD skeletons).
 
 Only abilities that wait for a single `OnAttack` event, have no pre-delay and
 use the default time mode are kept.

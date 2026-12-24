@@ -11,6 +11,7 @@ import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effects
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
 import { boneOffset, bonePlace, bodyFrame, feetOf, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
 import { buffShow, castOf, deathOf, kitEffects, kitOf, kitShot, prefabOf, risesOf, shownBuffs, shownEffects, strikesOf } from '/shared/arkpedia/enemy-kits.js';
+import { resolveEnemyAttackMode, scaleAttackClock } from '/shared/arkpedia/enemy-attack-profile.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -104,7 +105,10 @@ export class ClientActs {
     // One strike at several targets is still one flash.
     if (!act || this.last.get(key) === battle.time) return;
     this.last.set(key, battle.time);
-    const close = near(source, target), later = (seconds, entry, view, toward, from) => this.due.push({ at: battle.time + seconds, name: this.named(entry, view.unit), source: view, target: toward, from, deployment: view.unit.deploySeq });
+    const close = near(source, target), later = (seconds, entry, view, toward, from) => this.due.push({
+      at: battle.time + seconds, name: this.named(entry, view.unit), source: view, target: toward, from,
+      deployment: view.unit.deploySeq, actor: source.unit, actorDeployment: source.unit.deploySeq, epoch: source.unit.attackControlEpoch,
+    });
     for (const entry of (close ? act.nearCast ?? act.cast : act.cast ?? act.nearCast) ?? []) {
       if (entry.end) later(windup + afterStrike(source.unit), entry, source, target);
       else if (entry.late && windup > 0) later(windup, entry, source, target);
@@ -311,9 +315,12 @@ export class ClientActs {
   }
   /** Every frame, before the marks ask for theirs: blows that are due and the glow of running skills. */
   update(battle) {
-    this.due = this.due.filter(({ at, name, source, target, from, deployment }) => {
+    this.due = this.due.filter(({ at, name, source, target, from, deployment, actor, actorDeployment, epoch }) => {
+      if (actor && (!actor.alive || actor.hidden || actor.deploySeq !== actorDeployment || actor.attackControlEpoch !== epoch
+        || actor.s?.flags?.stun || actor.s?.flags?.fear || actor.s?.flags?.disarm)) return false;
+      if (!source.unit.alive || source.unit.deploySeq !== deployment) return false;
       if (battle.time < at) return true;
-      if (source.unit.alive && source.unit.deploySeq === deployment) this.play(name, source, target, from);
+      this.play(name, source, target, from);
       return false;
     });
     for (const unit of battle.units) {
@@ -335,8 +342,9 @@ export class ClientActs {
   clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); this.held.clear(); this.shields.clear(); }
 }
 /** How long the clip of an enemy's usual attack goes on once it has struck. */
-const afterStrike = ({ mem, blockedBy, s }) => {
-  const clocks = mem?.nativeAttackClocks, clock = blockedBy ? clocks?.combat ?? clocks?.attack : clocks?.attack ?? clocks?.combat; if (!(clock?.duration > 0)) return .4;
-  const pace = Math.max(.1, s.interval / clock.duration); return Math.max(0, clock.duration - clock.hit) * (clock.maxAnimScale >= 0 ? Math.min(pace, clock.maxAnimScale) : pace);
+const afterStrike = unit => {
+  const scaled = scaleAttackClock(resolveEnemyAttackMode(unit)?.clock, unit.s.interval);
+  if (!(scaled?.duration > 0)) return .4;
+  return scaled.rest / Math.max(0.001, unit.s.slowDownRate ?? 1);
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;

@@ -81,10 +81,19 @@ local source changes remain distinguishable even at the same commit.
 
 ## Enemies
 
+See [the enemy combat model](ENEMY-COMBAT-MODEL.md) for the unified data-driven
+ordinary enemy path (`shared/arkpedia/enemy-attack-profile.js`, `ordinaryEnemyAttack`
+and `tools/arkpedia/extract-enemy-attack-clocks.mjs`). Ordinary enemies with no
+unique mechanics need only their model, stats and verified attack clocks/parameters—do
+not write custom attack loops, duplicate clock scaling or mutate `e.def` for basic
+melee/ranged behavior.
+
 1. `npm run content -- plan enemy <id>` reports missing skill/talent/handbook and
    native component coverage. Records and database levels live in
    `data/arkpedia-enemy-records.json`.
-2. Prefer a reusable feature in `shared/arkpedia/enemy-features.js`. Its `covers`
+2. Prefer a reusable feature in `shared/arkpedia/enemy-features.js`—using
+   `ordinaryEnemyAttack` when only ordinary melee/ranged timing, projectile
+   transport or targeting parameters are needed. Its `covers`
    predicate must recognize the reviewed parameter signature and native behavior,
    not simply a matching skill name. Native claims account only for components
    the implementation actually handles.

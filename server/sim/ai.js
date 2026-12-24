@@ -26,11 +26,12 @@
 // both re-plan the route when released (恐惧 outranks 诱导).
 
 import { ATTACK_PAUSE, ALLY_COLLIDER_RADIUS, MOVE_SCALE, PROJECTILE_SPEEDS, PROJECTILE_SPEED, BOOMERANG_RETURN_SPEED, COLS, CHAIN_RADIUS } from './constants.js';
-import { sortEnemyTargets, sortAllyTargets, canTargetEnemy, canTargetAlly, enemyAttackTargets, enemyAttackRadius, targetableNeutrals, tileKeyOf, characterLikeTarget } from './targeting.js';
-import { reduceElement } from './damage.js';
+import { sortEnemyTargets, sortAllyTargets, canTargetEnemy, canTargetAlly, enemyAttackTargets, enemyAttackRadius, targetableNeutrals, areaSelectable, tileKeyOf, characterLikeTarget } from './targeting.js';
+import { reduceElement, makeDamageInfo } from './damage.js';
 import { straightClear } from './grid.js';
 import { moveFeared, endFear } from './fear.js';
 import { observeEnemyMove } from './movement-observer.js';
+import { scaleAttackClock, resolveEnemyAttackMode } from '../../shared/arkpedia/enemy-attack-profile.js';
 
 // ---------------------------------------------------------------------------------------------------------------
 // profiles
@@ -638,11 +639,18 @@ export function updateEnemy(b, e, dt) {
   // hidden (teleporting) enemies only advance wait legs
   const stunned = e.s.flags.stun;
   if (e.atkCd > 0 && !stunned && !e.hidden) e.atkCd = Math.max(0, e.atkCd - dt);
+  // Advance any in-flight timed ordinary enemy attack (single-hit or multi-hit), respecting slowDownRate & control cancellation.
+  if (e.mem?._pendingAttack) advancePendingEnemyAttack(b, e, dt);
+  if (!e.alive) return;
   // true: an unblocked ranged enemy in the wind-up of its next attack with a target in range (it stands)
   const winding = !e.hidden && !stunned && enemyAttack(b, e);
   if (!e.alive) return;
   // a stun / freeze / sleep cuts the attack clip short: no stand left once it ends [ASSUMED]
-  if (stunned && !e.hidden) { e.atkStandUntil = -Infinity; return; }
+  if (stunned && !e.hidden) {
+    if (e.mem?._pendingAttack) e.mem._pendingAttack = null;
+    e.atkStandUntil = -Infinity;
+    return;
+  }
   if (e.blockedBy) {
     const bl = e.blockedBy;
     // (unblockable/levitate/fear may also arrive through a plain addBuff, which does not unblock by itself; a
@@ -820,30 +828,127 @@ function advanceRoute(b, e, dt, R, standing = false) {
  */
 export function attackStand(e, out = { wind: 0, rest: 0 }) {
   out.wind = 0; out.rest = 0;
-  if (e.profile?.attackMoves ?? e.def?.attackMoves) return out;
-  const a = e.def?.attackAnim;
-  if (!a || !(a.dur > 0)) {
-    // Native combat: the prefab's default combat (blocked) / attack (ranged) clip, scaled to the attack interval
-    // and capped by the ability's _maxAnimScale (content/arkpedia-enemy-attack-clock.js).
-    const c = e.mem?.nativeAttackClocks && (e.blockedBy ? e.mem.nativeAttackClocks.combat ?? e.mem.nativeAttackClocks.attack
-      : e.mem.nativeAttackClocks.attack ?? e.mem.nativeAttackClocks.combat);
-    if (c && c.duration > 0 && e.s.interval > 0) {
-      let scale = Math.max(0.1, e.s.interval / c.duration);
-      if (c.maxAnimScale >= 0) scale = Math.min(scale, c.maxAnimScale);
-      out.wind = c.hit * scale;
-      out.rest = Math.max(0, c.duration - c.hit) * scale;
-      return out;
-    }
-    out.rest = ATTACK_PAUSE; return out;
+  const mode = resolveEnemyAttackMode(e);
+  if (mode?.attackMoves ?? e.profile?.attackMoves ?? e.def?.attackMoves) return out;
+  const scaled = mode?.clock ? scaleAttackClock(mode.clock, e.s.interval) : null;
+  if (!scaled || !(scaled.duration > 0)) {
+    out.rest = ATTACK_PAUSE;
+    return out;
   }
-  const iv = e.s.interval;
-  const speed = iv > 0 && iv < a.dur ? a.dur / iv : 1;
-  const hit = Number.isFinite(a.hit) ? Math.min(a.dur, Math.max(0, a.hit)) : a.dur / 2;
-  out.wind = hit / speed;
-  out.rest = (a.dur - hit) / speed;
+  out.wind = scaled.wind;
+  out.rest = scaled.rest;
   return out;
 }
 const STAND = { wind: 0, rest: 0 };
+
+function inEnemyBoxArea(unit, x, y, width, height) {
+  const dx = Math.max(0, Math.abs(unit.x - x) - width / 2);
+  const dy = Math.max(0, Math.abs(unit.y - y) - height / 2);
+  return Math.hypot(dx, dy) <= ALLY_COLLIDER_RADIUS + 1e-9;
+}
+
+/** Shared ranged projectile delivery for ordinary enemies (single target or circle/box/tile area). */
+export function fireEnemyProjectile(b, e, target, {
+  amount, type, attackId, speed = PROJECTILE_SPEEDS.enemy, lifetime = 10, visual = 'enemy', explodeKind = visual,
+  hitDead = false, area = null, noAir = false, damageScale = 1, element = null,
+  onImpact = null, onAcceptedImpact = null, onTileImpact = null, resolveHit = null,
+}) {
+  const singleTarget = !area;
+  const snapshot = amount;
+  b.addProjectile({
+    from: e, target, speed, maxAge: lifetime, visual, source: e, hitDead: hitDead || !singleTarget,
+    onHit({ target: locked, x, y }) {
+      if (singleTarget && !area && !element && !onImpact && !onAcceptedImpact && !onTileImpact && !resolveHit) {
+        if (!locked || !locked.alive || locked.deployed === false || locked.hidden || (noAir && locked.isFlying)) return;
+        b.dealDamage(e, locked, makeDamageInfo({ amount: e.alive ? e.s.atk * (e.profile?.atkScale ?? 1) * damageScale : snapshot,
+          type, isAttack: true, attackId, applyWay: 'ranged', tags: ['enemyProjectile'] }));
+        return;
+      }
+      const victims = new Set();
+      if (!singleTarget) {
+        for (const unit of b.allies(null, { includeTargetableDevices: true })) {
+          if (!areaSelectable(e, unit) || (noAir && unit.isFlying)) continue;
+          if (area.kind === 'tiles') {
+            if (area.offsets.some(({ row, col }) => unit.tileR === Math.round(y) + row && unit.tileC === Math.round(x) + col)) victims.add(unit);
+          } else if (area.kind === 'circle') {
+            if (Math.hypot(unit.x - x, unit.y - y) <= area.radius + 1e-9) victims.add(unit);
+          } else if (area.kind === 'box') {
+            if (inEnemyBoxArea(unit, x, y, area.width, area.height)) victims.add(unit);
+          }
+        }
+      }
+      if (locked?.alive && locked.deployed !== false && !locked.hidden && !(noAir && locked.isFlying)) victims.add(locked);
+      const liveAmount = e.alive ? e.s.atk * (e.profile?.atkScale ?? 1) * damageScale : snapshot;
+      if (!singleTarget) {
+        const fxR = area.kind === 'circle' ? area.radius
+          : area.kind === 'tiles' ? 1 : Math.max(area.width, area.height) / 2;
+        b.fx('explode', { x, y, r: fxR, kind: explodeKind });
+      }
+      for (const unit of victims) {
+        if (resolveHit) { resolveHit(b, e, unit, { amount: liveAmount, attackId }); continue; }
+        const life = unit.deploySeq;
+        const packet = makeDamageInfo({
+          amount: liveAmount, type, isAttack: true, attackId, applyWay: 'ranged',
+          tags: [singleTarget ? 'enemyProjectile' : 'enemyProjectileArea'],
+        });
+        let accepted = false;
+        const off = element || onAcceptedImpact
+          ? b.on('calculatedDamage', receipt => { if (receipt.dmg === packet) accepted = true; }) : null;
+        try { b.dealDamage(e, unit, packet); } finally { if (off) b.off(off); }
+        if (element && accepted && unit.alive && unit.deployed !== false && unit.deploySeq === life) {
+          const baseAtk = damageScale > 0 ? liveAmount / damageScale : (e.alive ? e.s.atk : 0);
+          b.dealDamage(e, unit, {
+            type: 'element', element: element.type, amount: baseAtk * element.ratio,
+            isAttack: true, attackId, applyWay: 'ranged', tags: ['enemyProjectileElement'],
+          });
+        }
+        if (accepted && unit.alive && unit.deployed !== false && !unit.hidden && unit.deploySeq === life) {
+          onAcceptedImpact?.(b, e, unit);
+        }
+        if (unit.alive && unit.deployed !== false && !unit.hidden && unit.deploySeq === life) {
+          onImpact?.(b, e, unit, { amount: liveAmount, attackId });
+        }
+      }
+      onTileImpact?.(b, e, { x, y, target: locked, attackId });
+    },
+  });
+}
+
+function advancePendingEnemyAttack(b, e, dt) {
+  const swing = e.mem?._pendingAttack;
+  if (!swing) return;
+  if (!e.alive || e.hidden || e.s.flags.stun || e.s.flags.fear || e.s.flags.disarm
+    || e.attackControlEpoch !== swing.epoch) {
+    e.mem._pendingAttack = null;
+    e.atkStandUntil = -Infinity;
+    return;
+  }
+  swing.elapsed += dt * e.s.slowDownRate;
+  while (e.mem._pendingAttack === swing && swing.index < swing.releases.length
+    && swing.elapsed + 1e-7 >= swing.releases[swing.index]) {
+    swing.index++;
+    const liveTargets = swing.targets
+      .filter(({ unit, life }) => unit.alive && unit.deployed !== false && !unit.hidden && unit.deploySeq === life)
+      .map(({ unit }) => unit);
+    if (liveTargets.length) {
+      deliverEnemyStrike(b, e, liveTargets, swing, {
+        emitAtk: false,
+        recordStats: !swing.startedStats,
+        emitHook: !swing.emittedHook,
+      });
+      swing.startedStats = true;
+      swing.emittedHook = true;
+    }
+    if (!e.alive) { e.mem._pendingAttack = null; return; }
+  }
+  if (e.mem._pendingAttack !== swing) return;
+  if (!e.blockedBy && swing.radius > 0 && !swing.attackMoves) {
+    e.atkStandUntil = b.time + Math.max(0, swing.duration - swing.elapsed) / Math.max(0.001, e.s.slowDownRate);
+  }
+  if (swing.elapsed + 1e-7 >= swing.duration && swing.index >= swing.releases.length) {
+    e.mem._pendingAttack = null;
+  }
+}
 
 /**
  * One tick of an enemy's attack: attacks when its cooldown is over and a target is in reach. Returns true while an
@@ -853,7 +958,8 @@ const STAND = { wind: 0, rest: 0 };
 function enemyAttack(b, e) {
   const def = e.def;
   if (e.profile && e.profile.noAttack) return false;
-  const dmgType = (e.profile && e.profile.dmgType) || def.dmgType;
+  const mode = resolveEnemyAttackMode(e);
+  const dmgType = mode?.dmgType || (e.profile && e.profile.dmgType) || def.dmgType;
   if (dmgType === 'none' || e.s.atk <= 0 && !e.profile?.allowZeroAtkAttack) return false;
   if (e.s.flags.fear || e.s.flags.disarm) return false;
   if (e.s.flags.tremble && e.blockedBy) return false; // 战栗: 被阻挡后无法进行普通攻击
@@ -861,17 +967,25 @@ function enemyAttack(b, e) {
   // applyWay MELEE enemies only ever hit their blocker, even when their data carries a rangeRadius (粉碎攻坚手 2.5,
   // 宿主士兵 2.5, 深池伙友卫队 1.4 … — that radius belongs to their abilities/splash, handled by content).
   // Content may flip it with `e.profile.melee = false`.
-  const melee = e.profile?.melee ?? def.applyWay === 'MELEE';
+  const melee = mode?.applyWay ? mode.applyWay === 'melee' : (e.profile?.melee ?? def.applyWay === 'MELEE');
   const radius = enemyAttackRadius(e);
+  const attackMoves = !!(mode?.attackMoves ?? e.profile?.attackMoves ?? def.attackMoves);
+  const pending = e.mem?._pendingAttack;
+  if (pending) {
+    if (pending.index < pending.releases.length || e.atkCd > 0) {
+      return !e.blockedBy && radius > 0 && !attackMoves;
+    }
+    e.mem._pendingAttack = null;
+  }
   // the range circle takes an ally whose 0.25 collider touches it (PRTS 作战机制 §碰撞体积: 索敌 uses the colliders)
   const reach = radius > 0 ? radius + ALLY_COLLIDER_RADIUS : 0;
   // `e.profile.canTarget(ally)`: the enemy's own target rule (只攻击地面单位, 不会攻击飞行单位 …; content/enemies.js),
   // applied to the candidates before the priority sort and the target count
   const own = e.profile && typeof e.profile.canTarget === 'function' ? e.profile.canTarget : null;
   if (e.atkCd > 0) {
-    // the wind-up of the next attack (GitHub #58): an unblocked ranged enemy stands once a target is in range.
-    // Native combat plays the wind-up after the swing starts instead (enemyStrikeDelay).
-    if (b.nativeCombat || e.blockedBy || radius <= 0 || !(e.atkCd <= attackStand(e, STAND).wind + 1e-9)) return false;
+    // Legacy non-native wind-up stand (GitHub #58): an unblocked ranged enemy stands once a target is in range.
+    // Native combat and managed data-driven attack profiles play the wind-up after the swing starts instead.
+    if (b.nativeCombat || mode?.managed || e.blockedBy || radius <= 0 || !(e.atkCd <= attackStand(e, STAND).wind + 1e-9)) return false;
     return b.alliesInRadius(e.x, e.y, reach, null).some((a) => canTargetAlly(e, a, true) && (!own || own(a)))
       || targetableNeutrals(b, e, e.x, e.y, reach).some(a => !own || own(a));
   }
@@ -885,14 +999,15 @@ function enemyAttack(b, e) {
     if (--palsy.stacks <= 0) b.removeBuff(e, palsy); else e.markDirty();
     e.atkCd = e.s.interval;
     // the interrupted attack ends its clip: the old short stand after it (PRTS 异常效果 麻痹: 0.5 s 麻痹震颤 — not modelled)
-    if (!e.blockedBy && radius > 0 && !(e.profile?.attackMoves ?? def.attackMoves)) e.atkStandUntil = b.time + ATTACK_PAUSE;
+    if (!e.blockedBy && radius > 0 && !attackMoves) e.atkStandUntil = b.time + ATTACK_PAUSE;
     b.fx('palsy', { x: e.x, y: e.y, id: e.id });
     // A consumed stack interrupts an eligible attack. Granting/decaying stacks
     // does not model the native PALSYING edge and must not trigger this bridge.
     if (b._hooks.palsyTriggered) b.emit('palsyTriggered', { unit: e, source: triggerSource });
     return false;
   }
-  const n = Math.max(1, Math.floor(e.profile?.maxTargets ?? 1) + Math.floor(e.s.maxTargets));
+  const baseMaxTargets = mode?.maxTargets ?? e.profile?.maxTargets ?? 1;
+  const n = Math.max(1, Math.floor(baseMaxTargets) + Math.floor(e.s.maxTargets));
   if (targets.length > n) targets = targets.slice(0, n);
   if (b._hooks.beforeAttack) {
     const ctx = { attacker: e, targets, isSkill: false, profile: e.profile };
@@ -901,67 +1016,143 @@ function enemyAttack(b, e) {
     if (!targets.length || !e.alive) return false;
   }
   const deferred = !!(e.profile && e.profile.deferHit);
-  // Native combat: the swing starts now and its damage lands at the clip's OnAttack event (attackStand wind-up,
-  // the clip scaled to the attack interval), as the client's animated attack ability does. The cooldown runs from
-  // the swing start; control effects that stop the enemy acting cancel an unreleased swing.
-  const delay = enemyStrikeDelay(b, e, deferred);
-  if (delay > 0) {
+  const strikeInReach = !!(mode?.strikeInReach ?? e.profile?.strikeInReach);
+  const scaled = (!deferred && !strikeInReach && !e.profile?.instantStrike && (b.nativeCombat || mode?.managed) && mode?.clock)
+    ? scaleAttackClock(mode.clock, e.s.interval) : null;
+  if (scaled && (scaled.wind > 0 || scaled.releases.length > 1)) {
+    const attackId = ++b._attackSeq;
+    const rangedShot = isEnemyRangedShot(e, targets, { melee, radius, mode, strikeInReach });
+    const vis = rangedShot ? (mode?.projectile?.visual ?? (mode?.projectile?.area ? 'lob' : 'enemy')) : 'none';
+    const clip = e.profile?.attackVisual ?? scaled.clip ?? null;
+    const slowRate = Math.max(0.001, e.s.slowDownRate);
+    const visual = {
+      ...(scaled.wind > 0 ? { windup: scaled.wind / slowRate } : {}),
+      ...(clip ? { animation: clip } : {}),
+      ...(Number.isFinite(scaled.playbackScale) && scaled.playbackScale > 0 ? { playbackScale: scaled.playbackScale } : {}),
+      projectile: rangedShot ? 'tracked' : 'none',
+    };
+    // Emit 'atk' at swing start with windup + clip so the renderer winds up into the release frame.
+    for (const t of targets) b._ev(['atk', e.id, t.id, vis, visual]);
     e.atkCd = e.s.interval;
-    if (!e.blockedBy && radius > 0) e.atkStandUntil = b.time + delay + attackStand(e, STAND).rest;
-    const epoch = e.attackControlEpoch;
-    let pending = true;
-    const valid = () => e.alive && !e.hidden && !e.s.flags.stun && !e.s.flags.fear && !e.s.flags.disarm
-      && e.attackControlEpoch === epoch;
-    const monitor = b.every(b.dt, () => { if (pending && !valid()) { pending = false; release.cancel(); monitor.cancel(); } }, { owner: e });
-    const release = b.after(delay, () => {
-      monitor.cancel();
-      if (!pending || !valid()) return;
-      pending = false;
-      enemyStrike(b, e, targets.filter(t => t.alive && t.deployed !== false && !t.hidden), { melee, radius, dmgType, deferred, interval: false });
-    }, { owner: e });
-    return false;
+    if (!e.blockedBy && radius > 0 && !attackMoves) {
+      e.atkStandUntil = b.time + scaled.duration / Math.max(0.001, e.s.slowDownRate);
+    }
+    const swing = {
+      targets: targets.map(unit => ({ unit, life: unit.deploySeq })),
+      attackId,
+      epoch: e.attackControlEpoch,
+      melee,
+      radius,
+      dmgType,
+      mode,
+      strikeInReach,
+      attackMoves,
+      releases: scaled.releases,
+      duration: scaled.duration,
+      elapsed: 0,
+      index: 0,
+      startedStats: false,
+      emittedHook: false,
+    };
+    // Handle an immediate 0 s release cleanly before queuing any later hits.
+    while (swing.index < swing.releases.length && swing.releases[swing.index] <= 1e-7) {
+      swing.index++;
+      const liveTargets = swing.targets
+        .filter(({ unit, life }) => unit.alive && unit.deployed !== false && !unit.hidden && unit.deploySeq === life)
+        .map(({ unit }) => unit);
+      if (liveTargets.length) {
+        deliverEnemyStrike(b, e, liveTargets, swing, {
+          emitAtk: false,
+          recordStats: !swing.startedStats,
+          emitHook: !swing.emittedHook,
+        });
+        swing.startedStats = true;
+        swing.emittedHook = true;
+      }
+      if (!e.alive) return false;
+    }
+    if (swing.index < swing.releases.length || scaled.duration > 1e-7) {
+      e.mem._pendingAttack = swing;
+    }
+    return !e.blockedBy && radius > 0 && !attackMoves;
   }
-  enemyStrike(b, e, targets, { melee, radius, dmgType, deferred, interval: true });
+  const attackId = ++b._attackSeq;
+  deliverEnemyStrike(b, e, targets, { melee, radius, dmgType, mode, strikeInReach, deferred, attackId }, {
+    emitAtk: true, recordStats: true, emitHook: true,
+  });
+  e.atkCd = e.s.interval;
+  // stands for the rest of its attack clip (attackStand; the wind-up was stood before the strike)
+  if (!e.blockedBy && radius > 0 && !attackMoves) e.atkStandUntil = b.time + attackStand(e, STAND).rest;
   return false;
 }
 
-/** Native-combat release delay of an enemy's ordinary attack (0: strike at once, the legacy order). */
-function enemyStrikeDelay(b, e, deferred) {
-  if (!b.nativeCombat || deferred || e.profile?.strikeInReach || e.profile?.instantStrike) return 0;
-  const wind = attackStand(e, { wind: 0, rest: 0 }).wind;
-  return wind > 0 && Number.isFinite(wind) ? wind : 0;
+// `e.profile.strikeInReach`: an attack with a radius and no projectile (chapter 16's soldiers striking a Miner
+// Guerrilla beside them) lands at once. `e.profile.noProjectile`: one that strikes from afar without a shot, after its wind-up.
+function isEnemyRangedShot(e, targets, { melee, radius, mode, strikeInReach }) {
+  if (melee || strikeInReach || e.profile?.noProjectile) return false;
+  if (mode?.projectile) return true;
+  return radius > 0 && !(e.blockedBy && targets[0] === e.blockedBy && radius < 1);
 }
 
-function enemyStrike(b, e, targets, { melee, radius, dmgType, deferred, interval }) {
+function deliverEnemyStrike(b, e, targets, { melee, radius, dmgType, mode = null, strikeInReach = false, deferred = false, attackId }, { emitAtk = true, recordStats = true, emitHook = true } = {}) {
   if (!targets.length) return;
-  e.lastAttackAt = b.time;
-  e.stats.attacks++;
-  const attackId = ++b._attackSeq;
+  if (recordStats) {
+    e.lastAttackAt = b.time;
+    e.stats.attacks++;
+  }
   const type = dmgType === 'heal' ? 'arts' : dmgType;
-  // `e.profile.strikeInReach`: an attack with a radius and no projectile (chapter 16's soldiers striking a Miner
-  // Guerrilla beside them) lands at once. `e.profile.noProjectile`: one that strikes from afar without a shot, after its wind-up.
-  const rangedShot = radius > 0 && !e.profile?.strikeInReach && !e.profile?.noProjectile && !(e.blockedBy && targets[0] === e.blockedBy && radius < 1);
+  const rangedShot = isEnemyRangedShot(e, targets, { melee, radius, mode, strikeInReach });
+  const proj = mode?.projectile ?? null;
+  const scale = (e.profile?.atkScale ?? 1) * (mode?.damageScale ?? 1);
   // content-resolved attacks (`e.profile.deferHit`: 帝国炮火先兆者's shell landing 3 s later): the attack itself happens
   // — the 'atk' event (kind `e.profile.shot`, drawn by the content's own fx), cooldown, pause, the 'attack' hook — and
   // the content's 'attack' handler deals its damage
   for (const t of targets) {
-    b._ev(['atk', e.id, t.id, deferred ? (e.profile.shot || 'none') : rangedShot ? 'enemy' : 'none',
-      ...(e.profile?.attackVisual ? [e.profile.attackVisual] : [])]);
+    if (emitAtk) {
+      const vis = deferred ? (e.profile.shot || 'none') : rangedShot ? (proj?.visual ?? (proj?.area ? 'lob' : 'enemy')) : 'none';
+      const clip = e.profile?.attackVisual ?? mode?.clock?.clip ?? null;
+      b._ev(['atk', e.id, t.id, vis, ...(clip ? [clip] : [])]);
+    }
     if (deferred) continue;
-    const hit = (tt) => {
-      if (!tt || !tt.alive || !e.alive && !rangedShot) return;
-      b.dealDamage(e, tt, { amount: e.s.atk * (e.profile?.atkScale ?? 1), type, isAttack: true, attackId,
+    const hitDirect = (tt) => {
+      if (!tt || !tt.alive || (!e.alive && !rangedShot)) return;
+      const life = tt.deploySeq;
+      const amount = e.s.atk * scale;
+      const packet = makeDamageInfo({ amount, type, isAttack: true, attackId,
         applyWay: melee ? 'melee' : 'ranged' });
+      let accepted = false;
+      const off = proj?.element
+        ? b.on('calculatedDamage', receipt => { if (receipt.dmg === packet) accepted = true; }) : null;
+      try { b.dealDamage(e, tt, packet); } finally { if (off) b.off(off); }
+      if (proj?.element && accepted && tt.alive && tt.deployed !== false && tt.deploySeq === life) {
+        const dmgScale = mode?.damageScale ?? 1;
+        const baseAtk = dmgScale > 0 ? amount / dmgScale : (e.alive ? e.s.atk : 0);
+        b.dealDamage(e, tt, {
+          type: 'element', element: proj.element.type, amount: baseAtk * proj.element.ratio,
+          isAttack: true, attackId, applyWay: melee ? 'melee' : 'ranged', tags: ['enemyProjectileElement'],
+        });
+      }
     };
-    if (rangedShot && Math.hypot(t.x - e.x, t.y - e.y) > 0.75) {
-      b.addProjectile({ from: e, target: t, speed: PROJECTILE_SPEEDS.enemy, visual: 'enemy', source: e, onHit: (c) => hit(c.target) });
-    } else hit(t);
+    const minDist = proj?.minDistance ?? (proj?.area ? 0 : 0.75);
+    const useProjectile = rangedShot && (proj?.area || (proj && minDist === 0) || Math.hypot(t.x - e.x, t.y - e.y) > minDist);
+    if (useProjectile) {
+      fireEnemyProjectile(b, e, t, {
+        amount: e.s.atk * scale,
+        type,
+        attackId,
+        speed: proj?.speed ?? PROJECTILE_SPEEDS.enemy,
+        lifetime: proj?.lifetime ?? 10,
+        visual: proj?.visual ?? (proj?.area ? 'lob' : 'enemy'),
+        explodeKind: proj?.explodeKind ?? proj?.visual ?? (proj?.area ? 'lob' : 'enemy'),
+        hitDead: proj?.hitDead ?? !!proj?.area,
+        area: proj?.area ?? null,
+        noAir: !!(mode?.noAir),
+        damageScale: mode?.damageScale ?? 1,
+        element: proj?.element ?? null,
+      });
+    } else hitDirect(t);
   }
-  if (b._hooks.attack) b.emit('attack', { attacker: e, targets, isSkill: false });
-  if (!interval) return;
-  e.atkCd = e.s.interval;
-  // stands for the rest of its attack clip (attackStand; the wind-up was stood before the strike)
-  if (!e.blockedBy && radius > 0) e.atkStandUntil = b.time + attackStand(e, STAND).rest;
+  if (emitHook && b._hooks.attack) b.emit('attack', { attacker: e, targets, isSkill: false });
 }
 
 /** Enemy healers (dmgType 'heal'): heal the lowest-HP% other enemy within their radius. */

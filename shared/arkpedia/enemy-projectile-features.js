@@ -38,7 +38,19 @@ export const PROJECTILE_ENEMY_FEATURES = Object.freeze({
   },
   'ability:Shells deal area damage to target and any allied units in the surrounding 8 tiles': {
     covers: mortarProjectile,
-    ability: { kind: 'projectileBoxAttack', params: () => ({ speed: 4, lifetime: 10, width: 3, height: 3 }) },
+    ability: {
+      kind: 'ordinaryEnemyAttack',
+      params: () => ({
+        attack: {
+          applyWay: 'ranged',
+          dmgType: 'phys',
+          projectile: {
+            speed: 4, lifetime: 10, visual: 'lob', explodeKind: 'mortar', minDistance: 0, hitDead: true,
+            area: { kind: 'box', width: 3, height: 3 },
+          },
+        },
+      }),
+    },
     note: 'One homing shell, then physical ordinary-attack damage across the retained rectangular collider.',
   },
 });

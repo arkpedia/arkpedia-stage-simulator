@@ -2,6 +2,7 @@
 // Fixed import paths only. Register a reusable kind once, then reference it from
 // compiled enemy plans. No source predicates or native evidence ship here.
 export const ENEMY_RUNTIME_INDEX=Object.freeze([
+  {key:'arkpedia-enemy-attack-clock',load:()=>import('./arkpedia-enemy-attack-clock.js'),exports:{ordinaryEnemyAttack:'ordinaryEnemyAttack'}},
   {key:'arkpedia-enemy-big-ugly-thing',load:()=>import('./arkpedia-enemy-big-ugly-thing.js'),exports:{bigUglyThing:'bigUglyThing'}},
   {key:'arkpedia-enemy-manfred',load:()=>import('./arkpedia-enemy-manfred.js'),exports:{manfred:'manfred'}},
   {key:'arkpedia-enemy-cocoon-cage',load:()=>import('./arkpedia-enemy-cocoon-cage.js'),exports:{cocoonCage:'cocoonCage',cocoonStill:'cocoonStill'}},

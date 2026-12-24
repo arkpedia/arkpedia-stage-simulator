@@ -39,7 +39,16 @@ export function burnSlugNative(r,n){
   &&clock.durations.Attack===CLOCK.durations.Attack&&same(clock.events.Attack?.filter(x=>x.name==="OnAttack").map(x=>x.time),CLOCK.events.Attack);
 }
 /** Runtime parameters from the talent, the projectile and the clip. */
-export const burnSlugParams=r=>({type:"arts",speed:5,lifetime:10,element:{type:"burn",ratio:r.talents.bb["EpDamage.attack@ep_damage_ratio"]},
- animation:{clip:"Attack",duration:CLOCK.durations.Attack,releases:CLOCK.events.Attack}});
-export const BURN_SLUG_ABILITY={kind:"animatedProjectileAttack",params:burnSlugParams};
+export const burnSlugParams=r=>({
+ attack:{
+  clock:{clip:"Attack",duration:CLOCK.durations.Attack,releases:CLOCK.events.Attack},
+  applyWay:"ranged",
+  dmgType:"arts",
+  projectile:{
+   speed:5,lifetime:10,visual:"lob",minDistance:0,hitDead:true,
+   element:{type:"burn",ratio:r.talents.bb["EpDamage.attack@ep_damage_ratio"]},
+  },
+ },
+});
+export const BURN_SLUG_ABILITY={kind:"ordinaryEnemyAttack",params:burnSlugParams};
 export const BURN_SLUG_EXPLAINS=text=>BURN_SLUG_ABILITIES.some(x=>x.text===text);
