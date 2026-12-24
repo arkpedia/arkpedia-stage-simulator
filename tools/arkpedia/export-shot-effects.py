@@ -26,8 +26,6 @@ from PIL import Image
 from UnityPy.helpers.MeshHelper import MeshHandler
 
 TEXTURE_SIZE, JOBS = 256, 4
-# export-stage-effects.py sets this: it also reads the scripts that scroll a picture and the two particle shaders that do not double the colour.
-SCRIPTED = False
 EMPTY = (None, '', 'none')
 # Devices whose projectile is named in their skill's logic, not on the unit.
 NAMED = [['trap_007_ballis', 'projectile_ballis', False, True], ['trap_214_dqballis', 'projectile_ballis', False, True]]
@@ -157,7 +155,8 @@ def material_of(renderer, textures, index=0, over=None):
         if 'CustomData' in name: tint = [*tint[:3], tint[3] * number('_Opacity', 1)]
         if 'VertexColor Major' in name: tint = [1, 1, 1, tint[3] / 2]
         result['tint'] = [r3(v) for v in tint]
-    plain = SCRIPTED and name in ('Particles/Standard Unlit', 'Legacy Shaders/Particles/Alpha Blended Premultiply')
+    # Two particle shaders do not double the colour.
+    plain = name in ('Particles/Standard Unlit', 'Legacy Shaders/Particles/Alpha Blended Premultiply')
     if plain:
         if 'Unlit' in name: result['tint'] = [r3(v) for v in colours.get('_Color', [1, 1, 1, 1])]
         # Its picture holds light that is already dimmed by its own transparency.
@@ -233,14 +232,23 @@ def shape_of(mesh):
                    'index': pack('H', [i for part in handler.get_triangles() for f in part for i in f]), **({'color': pack('B', [min(255, max(0, round(v * unit))) for p in colours for v in p[:4]])} if colours else {})}
 def mesh_of(mesh, meshes): return named('mesh', mesh, meshes, shape_of)
 def square(): return [(-.5, -.5, 0), (.5, -.5, 0), (-.5, .5, 0), (.5, .5, 0)], [(0, 0), (1, 0), (0, 1), (1, 1)], [0, 3, 1, 3, 0, 2]
-def capsule(around=12, rings=4):
+def plane(cells=10):
+    row = cells + 1; at = [(i * row + k) for i in range(cells) for k in range(cells)]
+    return [(5 - k, 0, 5 - i) for i in range(row) for k in range(row)], [(k / cells, i / cells) for i in range(row) for k in range(row)], [v for a in at for v in (a, a + row, a + 1, a + 1, a + row, a + row + 1)]
+def cube():
+    # Six squares, each with the way its picture goes: to the right, up, and out of the cube.
+    sides = [((-1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 0, -1), (0, 1, 0)), ((-1, 0, 0), (0, -1, 0), (0, 0, -1)), ((-1, 0, 0), (0, 0, 1), (0, -1, 0)), ((0, 0, -1), (0, 1, 0), (-1, 0, 0)), ((0, 0, 1), (0, 1, 0), (1, 0, 0))]
+    corners = [(-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)]
+    return [tuple(u * r[i] + v * t[i] + n[i] / 2 for i in range(3)) for r, t, n in sides for u, v in corners], [(u + .5, v + .5) for _ in sides for u, v in corners], [k * 4 + v for k in range(6) for v in (0, 1, 2, 2, 1, 3)]
+def ball(): return capsule(20, 6, 0)
+def capsule(around=12, rings=4, apart=.5):
     # Two halves of a ball, half a unit wide and moved half a unit up and down.
-    turns = [(math.pi * (i / (2 * rings) - .5), .5) for i in range(rings, 2 * rings + 1)]; turns = [(-a, -h) for a, h in turns[::-1]] + turns
+    turns = [(math.pi * (i / (2 * rings) - .5), apart) for i in range(rings, 2 * rings + 1)]; turns = [(-a, -h) for a, h in turns[::-1]] + turns
     places = [(math.cos(a) * math.cos(t) / 2, math.sin(a) / 2 + h, math.cos(a) * math.sin(t) / 2) for a, h in turns for t in (math.tau * k / around for k in range(around + 1))]
     row = around + 1; at = [(i * row + k, i * row + k + 1, i * row + k + row, i * row + k + row + 1) for i in range(len(turns) - 1) for k in range(around)]
-    return places, [(k / around, (y + 1) / 2) for (x, y, z), k in zip(places, list(range(row)) * len(turns))], [v for a, b, c, d in at for v in (a, c, b, b, c, d)]
+    return places, [(k / around, (y + .5 + apart) / (1 + 2 * apart)) for (x, y, z), k in zip(places, list(range(row)) * len(turns))], [v for a, b, c, d in at for v in (a, c, b, b, c, d)]
 # The engine's own shapes, which are in none of the game's files, by their fixed numbers.
-BUILT_IN = {10210: ('unity_quad', square), 10208: ('unity_capsule', capsule)}
+BUILT_IN = {10210: ('unity_quad', square), 10209: ('unity_plane', plane), 10208: ('unity_capsule', capsule), 10207: ('unity_sphere', ball), 10202: ('unity_cube', cube)}
 def mesh_at(pointer, meshes):
     """The mesh a part refers to, or None (and a line at the end) where it is not here."""
     try: return mesh_of(pointer.read(), meshes)
@@ -418,7 +426,7 @@ def export_effect(root, textures):
                 mesh = mesh_at(f.m_Mesh, meshes)
                 if mesh: node = {'solid': {'mesh': mesh, 'material': material}, 'order': r.m_SortingOrder}
         if node:
-            if SCRIPTED: scroll([component(c).deref() for c in go.m_Component], next(v for k, v in node.items() if k != 'order')['material'])
+            scroll([component(c).deref() for c in go.m_Component], next(v for k, v in node.items() if k != 'order')['material'])
             kind = next(k for k in node if k != 'order'); moving = next((c for _, c, _ in chain if c), None)
             if 'paint' in curves and (found := painted(clip, curves['paint'], parts['ParticleSystemRenderer' if kind == 'particles' else 'TrailRenderer' if kind == 'trail' else 'MeshRenderer'].read(), textures, node)):
                 node[kind]['material'], paint = found; span = max(span, clip.length)
@@ -767,8 +775,10 @@ def main():
             images[file] = images.get(file) or stamp(args.out / file); stops = effect.get('stops', {}).get(texture)
             effect['textures'][texture] = {**images[file], **({'stops': stops} if stops else {})}
         effect.pop('stops', None)
-        path = args.out / (re.sub(r'[^a-z0-9_]+', '_', name) + '.json'); path.write_text(json.dumps(effect, separators=(',', ':'), allow_nan=False) + '\n'); listed[name] = stamp(path)
-    manifest = {'schemaVersion': 1, 'provider': 'official-cn-android' if own else 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
+        path = args.out / (re.sub(r'[^a-z0-9_]+', '_', name) + '.json'); path.write_text(json.dumps(effect, separators=(',', ':'), allow_nan=False) + '\n')
+        # Every battle reads the whole list, so an entry is only what it needs: size, start of the checksum, and the file if it is not called as the effect.
+        entry = stamp(path); listed[name] = [entry['bytes'], entry['sha256'][:16], *([path.stem] if path.stem != name else [])]
+    manifest = {'schemaVersion': 2, 'provider': 'official-cn-android' if own else 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
                 'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()})}, 'acts': {}, 'effects': listed}
     for unit, slots in sorted(acts.items()):
         kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
@@ -776,7 +786,7 @@ def main():
         if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
     manifest['skills'] = manifest['acts'].pop('skills', {}); manifest['drones'] = dict(sorted(drones.items())); manifest['wears'] = dict(sorted(wears.items())); manifest['mounts'] = mounts
     (args.out / ('part.json' if args.only else 'manifest.json')).write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
-    print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i['bytes'] for i in listed.values()) // 1024, 'KB of effects')
+    print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i[0] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])
     for name, why in sorted(failed.items())[:40]: print('  not exported:', name, why)
 
