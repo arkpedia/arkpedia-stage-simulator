@@ -109,7 +109,7 @@ test('every pose of an enemy is a clip of its model, and what is missing is list
   const { problems, notes } = await artWork(fileURLToPath(root));
   // The client's own tables name these, and its skeletons do not have them. No behaviour plays them.
   assert.deepEqual(notes.map(line => line.split(':')[0]).sort(), ['enemy_1323_wdbshd', 'enemy_1572_folchr']);
-  assert.deepEqual(problems.filter(line => !line.startsWith('enemy_3004_speople ')), []);
+  assert.deepEqual(problems, []);
   // What the list of open phases explains has to be open still.
   const { enemies: open } = await json('data/arkpedia-enemy-phase-gaps.json'), { units } = await json('data/arkpedia-enemy-kits.json');
   for (const [prefab, phases] of Object.entries(open)) for (const phase of Object.keys(phases)) assert.ok(units[prefab]?.other?.includes(phase), `${prefab} ${phase} is no longer open`);
