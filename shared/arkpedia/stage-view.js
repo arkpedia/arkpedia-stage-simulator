@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Where the camera of a battle stands: the client's own place for each level (data/arkpedia-stage-views.json), and the
+// Where the camera of a battle stands: the client's own place for each level (data/arkpedia-level-views.json), and the
 // parts of a stage that is fought on one map after the other. Pure math, no PIXI and no three.
-import views from '../../data/arkpedia-stage-views.json' with { type: 'json' };
+import views from '../../data/arkpedia-level-views.json' with { type: 'json' };
 import { sceneLevel } from './stage-scenes.js';
 
 const RAD = Math.PI / 180, PITCH = 30, HIGH = 40;

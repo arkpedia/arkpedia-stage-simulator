@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Read from the client's scenes how far from the map each level's camera stands: data/arkpedia-stage-views.json.
+"""Read from the client's scenes how far from the map each level's camera stands: data/arkpedia-level-views.json.
 
 Newer levels give the place themselves: `camera_offset`, [columns, rows, height] from their first tile. The others name one
 of four views (`_mapSettings.cameraView`); where a view stands, from the middle of the map, is kept in the camera that part

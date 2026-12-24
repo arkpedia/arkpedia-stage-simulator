@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
-import views from '../data/arkpedia-stage-views.json' with { type: 'json' };
+import views from '../data/arkpedia-level-views.json' with { type: 'json' };
 import { arenaCamera, battlePart, battleView, inArena, stageParts, usedRect } from '../shared/arkpedia/stage-view.js';
 import { sceneLevel } from '../shared/arkpedia/stage-scenes.js';
 import { releaseLibrary } from '../shared/arkpedia/release-scope.js';
