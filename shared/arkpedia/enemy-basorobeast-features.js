@@ -7,10 +7,8 @@
 // Every component reachable from the retained abilities and both templates are pinned below with local references
 // reduced to null/local; the two variants differ only in their skeleton.
 import clocks from "../../data/arkpedia-basorobeast-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isBasorobeast=r=>r?.prefabKey==="enemy_1307_mhrhcr"||r?.prefabKey==="enemy_1307_mhrhcr_2";
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

@@ -303,7 +303,7 @@ node tools/arkpedia/stages/fetch-bundles.mjs --version 26-09-23-17-49-43_b9cc4a 
 .cache/map-env/bin/python tools/arkpedia/stages/export-dp-effect.py --bundles .cache/arkpedia/map-source/ab --manifest .cache/arkpedia/map-source/hot_update_list.json --out .cache/arkpedia/dp-pack --version 26-09-23-17-49-43_b9cc4a
 ```
 
-The exporter verifies four original bundles and rejects new enabled modules, weighted curves and unknown material variants. Publish the pack in the sibling asset repository before rebuilding the simulator's pin. A source-effect preview at `/arkpedia/effect-preview.html` uses the same renderer and actual Fang/Vanilla skill activation events, with replay and timeline scrubbing for visual review. It is separate from gameplay.
+The exporter verifies four original bundles and rejects new enabled modules, weighted curves and unknown material variants. Publish the pack in the sibling asset repository before rebuilding the simulator's pin.
 
 Routes come from the existing Arkpedia stage browser's `buildPlaybackPaths` output: public points, cumulative distances, waits and movement scale, not private app source. The simulator generator retains that export only while its geometry hash matches. After a geometry refresh it requires a new export, rather than silently using different routes:
 
@@ -2190,15 +2190,12 @@ The source export now retains authored mesh colors and all eight UV channels. `t
 
 `shared/arkpedia/native-effect-pose.js` applies an explicitly selected original clip to its resolved transform, activation and material properties. Renderer material instances are isolated, parent activation propagates, and every sample resets the baseline so backwards scrubbing cannot retain stale values. This is clip inspection rather than Animator transition execution.
 
-The isolated loopback inspection server checksum-checks a narrow allowlist of source-cache artifacts. Start it after rebuilding the pinned inputs:
-
 ```sh
 .cache/map-env/bin/python tools/arkpedia/extract-lappland-effect-shaders.py
 .cache/map-env/bin/python tools/arkpedia/audit-lappland-effect-shaders.py
-node tools/arkpedia/preview-lappland-effects.mjs
 ```
 
-Open `http://127.0.0.1:3183/`. The battle preview at port 3182 is independent. This page draws original mesh templates, including constant mesh-particle templates, and explicit clip poses using the recovered shader programs. It honors the supported original repeat/clamp/mirror sampler settings and bilinear filtering. Unsupported billboard particles, trails, varying particle templates and unresolved source references remain unplayed and are recorded in the diagnostic API. Mesh templates are **not particle lifecycle simulation**.
+The inspection pages for these sources were removed on 2026-12-24: battles draw the published effects (`shared/arkpedia/client-effect.js`), and the pages remain in the git history.
 
 The independent shader audit compares programs directly with native bundle bytes, actual player links, pass states and property defaults; both outputs reproduce identically and eight altered semantic records are rejected after artifact hashes are recomputed. The refreshed original animation audit still checks 10,336 scalar values, reproduces four files and rejects thirteen altered records. The original mesh audit compares the new colors/UV channels alongside all existing geometry and textures.
 
@@ -2380,24 +2377,6 @@ Validation:
 - Evidence: `player-focused-tests.log`, `player-cache-absent-tests.log`, `player-render-review.log`, `player-browser-review.json` and `player-multi-{desktop,mobile}.png` in `.cache/arkpedia/lappland-alter-source/`.
 
 Public coverage remains **360/431 forms, 774 skills and 71 remaining forms**. No public operator, source manifest, SD asset revision or battle rule changes in this step. The separate local battle preview remains available.
-
-### Original effects in the private stage fixture
-
-`native-stage-camera.js` maps the existing board camera into original Unity effect coordinates without transforming the source geometry. Board `(column,row,height)` maps to source `(x,y,z) = (column,height,row)`. The camera retains the exact reflected view matrix: Three's camera scale decomposition would otherwise remove the Y/Z reflection. View-facing particles retain that matrix basis, and face tests account for the reflected camera. This matches the existing board's clip-space coordinates and depth; it does not recover the game's camera.
-
-`lappland-stage-effects.js` observes active cruise segments from the source-bound controller recorder. Each segment owns an independent original S3 root and follows the last observed motion sample. Attachment retires its root; reappearance creates a fresh path and clock. Skill end, retreat, reset and shutdown retire the corresponding instances. Pending asset loads cannot resurrect retired roots. The layer changes no combat, skill charge, event or RNG state, and preserves the caller's render clearing policy and board depth buffer. Original materials using Always/disabled depth testing still ignore depth, as authored.
-
-The existing `StageRenderer` accepts this optional presentation layer; its normal public caller does not enable it. A separate review at **http://127.0.0.1:3183/arkpedia/lappland-battle-preview.html** uses original 0-1 geometry and Lappland's original animated Front/Back models from the existing immutable SD snapshot. It verifies both skeleton hashes against the controller's source evidence before loading them. It manually installs the private controller and uses stationary, disarmed, high-HP enemies. Cast adds a diagnostic charge. This bypasses public squad/factory/DP deployment and does not enable Lappland in the public roster. Mobile portrait freezes stepping and asks for landscape.
-
-Validation:
-
-- **249 focused checks passed**, zero failures/skips: 123 private runtime, 83 effect/source/importer, thirteen motion recorder, twelve player, thirteen live lifecycle and five camera checks. An additional **38 HUD/projection checks** pass.
-- Camera checks compare clip-space X/Y/depth for board tiles and three heights at desktop, portrait and landscape viewports, including an orthographic camera and reflected view-facing quad basis.
-- Software WebGL2 renders three original S3 roots / **57 components** in the actual stage. A near board occluder removes all colored pixels from the original depth-tested draws; a far occluder preserves the complete baseline exactly. Original depth-independent draws remain visible behind the near occluder. Pixel counts are recorded in `stage-browser-review.json`. This is a controlled GPU depth test, not native game-frame parity.
-- Browser checks pass for pause/resume, attachment, fresh reappearance clocks, retreat, stable reset/model ownership, skill-end cleanup and library shutdown. Desktop, mobile landscape and portrait screenshots were inspected; there is no horizontal overflow and portrait prevents stepping. Original inspector regressions still pass for 35 roots / 312 frames / 23 shader variants, six recorded segments, independent clocks and GPU cleanup.
-- Reproduce with `ARKPEDIA_REVIEW_CHROME=/absolute/path/to/chromium node tools/arkpedia/review-lappland-stage-effects.mjs` after starting `node tools/arkpedia/preview-lappland-effects.mjs`. Evidence is in `stage-browser-review.json`, `stage-preview-{desktop,landscape,portrait}.png`, `stage-combined-tests.log`, `stage-hud-tests.log`, `stage-importer-projection-tests.log` and the three `stage-*-regression.log` files under the ignored Lappland cache. The motion export receipt was regenerated after changing the recorder.
-
-The live layer currently uses the original root's **static pose** and local lifecycle mapping; it does not dispatch native Animator/FSM states or retirement tails. Native mount height, heading, intermediate flight and compiled frame parity remain unresolved. Effects remain in the ignored source cache; no new effect assets are published. Public coverage remains **360/431 forms, 774 skills and 71 remaining forms**, and the published SD pin remains `b15f375`. Public factory, squad-talent installation, complete kit presentation and immutable effect-asset publication remain open.
 
 ### Lappland public three-skill integration
 

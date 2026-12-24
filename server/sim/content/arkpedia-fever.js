@@ -18,7 +18,6 @@
 //   afterwards, except continuous-cast skills, which run their own timer and
 //   are re-cast free whenever idle.
 import source from '../../../data/arkpedia-fever-source.json' with {type: 'json'};
-export const FEVER_SOURCE = source;
 export const FEVER_MEMBERS = Object.freeze(Object.keys(source.members));
 const SP_RECOVER_STOPPED = 1;
 const live = u => !!u?.alive && u.deployed && !u.hidden;

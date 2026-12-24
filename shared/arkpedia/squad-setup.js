@@ -91,7 +91,6 @@ export function rosterMatches(operator, { text = '', professions = [], branches 
   return searchScore(operator, text, className) > 0;
 }
 
-export const ROSTER_SORTS = ['rarity', 'level', 'name'];
 /**
  * The picker's order: a typed search puts the closest names first, otherwise the chosen sort. `score` and `build`
  * describe an operator; the squad never moves anyone.

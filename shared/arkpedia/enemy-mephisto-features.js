@@ -5,7 +5,7 @@
 // reachable from the retained abilities, the templates and his projectile are
 // pinned below with local references reduced to null/local.
 import clocks from "../../data/arkpedia-mephisto-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 import {isReunionMephisto,REUNION_MEPHISTO_HEALAURA} from "./enemy-reunion-mephisto-features.js";
 export const isMephisto=r=>r?.prefabKey==="enemy_1514_smephi";
 export const MEPHISTO_ABILITIES=[
@@ -32,8 +32,6 @@ const S0=[{prefabKey:"Heal",priority:0,cooldown:10,initCooldown:0,spCost:0,bb:{a
 // overlay on level zero by skill prefab key (PRTS lists Heal and Dust Release for level one too).
 const S1=[{prefabKey:"Poison",priority:0,cooldown:9999,initCooldown:9999,spCost:0,bb:{damage:80,max_stack_cnt:5},bbStr:{}},
  {prefabKey:"blink",priority:1,cooldown:60,initCooldown:90,spCost:0,bb:{delay:.25,cooldown_0:105,cooldown_1:180,cooldown_2:120,cooldown_3:120,cooldown_4:120,cooldown_5:120},bbStr:{}}];
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){
