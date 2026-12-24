@@ -5,11 +5,11 @@
     "no-client-body": "The game client holds no Spine body for it: it is an effect, a device or a pointer to another object.",
     "straight-alpha": "Its body uses a straight-alpha shader; the registry accepts premultiplied bodies only (docs/ENEMY-DRIFTER-REVIEW.md).",
     "idle-is-hidden": "The game binds its idle to a clip that draws nothing, so a body would be invisible while it stands.",
-    "not-yet-published": "Its body is in the pinned client but not yet published to arkpedia-sd-assets; register it with tools/arkpedia/enemy-artwork.mjs."
+    "not-yet-published": "Its body is in the pinned client but not yet published to arkpedia-sd-assets; register it with tools/arkpedia/enemy-artwork.mjs.",
+    "effects-only": "The game draws it with effects alone. Its kit in the shot effect table is `bare`, and the board shows those effects without a figure (shared/arkpedia/enemy-kits.js)."
   },
   "enemies": {
     "enemy_10082_mpweak": "no-client-body",
-    "enemy_10210_muwiz_2": "not-yet-published",
     "enemy_10211_murad": "idle-is-hidden",
     "enemy_1177_dufrbl": "no-client-body",
     "enemy_1177_dufrbl_2": "no-client-body",
@@ -22,12 +22,8 @@
     "enemy_1432_lrccon_2": "no-client-body",
     "enemy_1435_dsflys": "straight-alpha",
     "enemy_1553_lrdead_2": "no-client-body",
-    "enemy_1566_mpascl": "not-yet-published",
     "enemy_2088_skzdwz": "no-client-body",
     "enemy_3004_speople": "not-yet-published",
-    "enemy_3007_lrssia": "not-yet-published",
-    "enemy_3008_lramiy": "not-yet-published",
-    "enemy_3009_mpprss": "not-yet-published",
-    "enemy_3011_dyegrd": "not-yet-published"
+    "enemy_3009_mpprss": "effects-only"
   }
 }

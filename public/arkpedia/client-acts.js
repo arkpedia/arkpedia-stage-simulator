@@ -9,6 +9,7 @@ import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
 import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
 import { boneOffset, bonePlace, bodyFrame, feetOf, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
+import { buffShow, castOf, kitEffects, kitOf, kitShot, prefabOf, shownBuffs, shownEffects } from '/shared/arkpedia/enemy-kits.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -18,6 +19,8 @@ export const PROTECTIONS = { bubble: 'haruka_talent_01_buff', shield: 'common_sh
 const MARKS = { lock: { s2: 'lemuen_skill_02_crosshair_02', s3: 'lemuen_skill_03_crosshair_02' }, impact: 'lemuen_skill_03_crosshair_range', lanes: 'ines_range_01', label: 'ines_label_01' };
 const BURSTS = { s2: 'haruka_skill_02_hit_range', s3: 'haruka_skill_03_hit' };
 const COMMON = { deploy: 'common_char_birth_01', fall: 'common_char_die_01', defeat: 'common_enemy_die_01', heal: 'common_heal_hit_01' };
+/** Effects that a condition or a protection shows already. */
+const SHARED = new Set([...Object.values(CONDITIONS), ...Object.values(PROTECTIONS)]);
 const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5;
 
 /**
@@ -31,7 +34,7 @@ function swirl(frame, projection) {
 export class ClientActs {
   constructor(effects, art) {
     this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
-    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map(); this.away = new Map(); this.turns = new Map();
+    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map(); this.away = new Map(); this.turns = new Map(); this.held = new Map();
     this.art.ask([...Object.values(COMMON), ...Object.values(CONDITIONS), PROTECTIONS.shield, PROTECTIONS.invulnerable]);
   }
   /** Asks for what an operator's skills put on the board. */
@@ -40,6 +43,8 @@ export class ClientActs {
     this.art.whenReady(table => { this.art.ask(wornEffects(table, id)); if (table.drones?.[id]) this.art.ask([...new Set([...effectsOf(table, id), ...droneEffects(table, id)])]); });
     if (LATER_CN_OPERATORS[id]) this.art.whenReady(table => this.art.ask(effectsOf(table, id)));
   }
+  /** Asks for all that an enemy of the stage may show. */
+  prepareEnemy(record, id) { this.art.whenReady(table => this.art.ask(kitEffects(table, record?.prefabKey ?? id))); }
   /** The skill a strike that is over by now belonged to: one that only changes the next attack has ended with it. */
   slot(battle, unit) { return strikingSkill(unit, skillStrike(unit) || this.struck.get(unit.id) === battle.time); }
   /** Notes an attack as it is made. */
@@ -99,6 +104,12 @@ export class ClientActs {
   knows(unit) { return !!this.art.table && knownTo(this.art.table, unit.defId); }
   /** What a shot without a flight shows on whom it strikes: the kits deal such damage without sending a shot. */
   impact(unit, slot) { const shot = this.art.table && projectileOf(this.art.table, unit.defId, slot); return shot && !shot.fly && shot.hit || []; }
+  /** What an enemy's cast shows on whom it strikes: at the strike, or for as long as a channel lasts. Its damage often is no attack. */
+  castHit(battle, source, target) {
+    const { table } = this.art, cast = source.isEnemy && table ? castOf(kitOf(table, prefabOf(source.unit)), source.unit, battle.time) : null, since = cast && battle.time - cast.at - cast.hit;
+    if (!cast || since < -1e-6 || cast.row.clip && since > .1) return false;
+    return [...cast.row.hit ?? [], ...cast.target === target.id ? cast.row.main ?? [] : []].map(name => this.play(name, target, null, source)).some(Boolean);
+  }
   /** A blow lands that no shot carried. */
   hit(battle, source, target) {
     const act = this.act(source.unit, this.slot(battle, source.unit));
@@ -114,7 +125,12 @@ export class ClientActs {
     return played || !!act?.buff?.some(name => this.art.spec(this.named(name, view.unit)));
   }
   deploy(view) { return this.play(ARRIVES[view.unit.defId] ?? COMMON.deploy, view) || this.play(COMMON.deploy, view); }
-  die(view) { return view.unit.defId?.startsWith('token_') && this.play(ARRIVES[view.unit.defId], view) || this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view); }
+  die(view) {
+    const death = view.isEnemy ? kitOf(this.art.table, prefabOf(view.unit)).death : null;
+    // Some leave without an effect.
+    if (death === 0 || death && this.play(death, view)) return true;
+    return view.unit.defId?.startsWith('token_') && this.play(ARRIVES[view.unit.defId], view) || this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view);
+  }
   heal(battle, view) {
     const key = `${view.id}:heal`, before = this.last.get(key) ?? -9;
     if (battle.time - before < HEAL_GAP) return true;
@@ -159,16 +175,49 @@ export class ClientActs {
     return this.play(strikes[turn % strikes.length], view);
   }
   /** What a unit shows all the time, or as long as a skill or its usual attack lasts. */
-  wears(unit, view) {
+  wears(unit, view, stopped) {
     if (!this.art.table || unit.hidden) return;
     const skill = this.own(unit)?.buff?.map(entry => this.named(entry, unit)) ?? [];
     const slot = unit.skill?.active ? chosenSkill(unit) : 'attack', hover = hoverPoint(this.art.table, unit.defId, slot);
     for (const name of wornEffects(this.art.table, unit.defId, slot)) {
-      if (unit.skill?.active && skill.includes(name)) continue;
+      if (unit.skill?.active && skill.includes(name) || stopped?.has(name)) continue;
       if (BEGINS[name] && !this.lasting.has(`${view.id}:wear:${name}`)) this.play(BEGINS[name], view, null, null, hover);
       this.keepOn(`wear:${name}`, name, view, hover);
     }
   }
+  /** What the client's table says of a unit's phase, cast and buffs. Buffs an enemy gives show on whoever holds them. */
+  kit(battle, unit, view) {
+    const { table } = this.art; if (!table) return;
+    const life = `${unit.id}:${unit.deploySeq ?? 0}`, kit = unit.side === 'enemy' ? kitOf(table, prefabOf(unit)) : null, before = this.held.get(life);
+    const state = before ?? { buffs: new Map(), stopped: new Set(), nth: 0, cast: null }; if (!before) this.held.set(life, state);
+    // Whoever is seen for the first time in the middle of a fight (after a skip) has these behind it.
+    const fresh = !!before || !this.effects.stage.standing, once = names => { if (fresh) for (const name of names ?? []) this.play(name, view); };
+    if (!before && kit?.birth) once([kit.birth]);
+    const now = shownBuffs(table, unit);
+    for (const [key, shows] of now) if (!state.buffs.has(key)) { for (const name of shows.stops ?? []) state.stopped.add(name); once(shows.start); }
+    for (const [key, shows] of state.buffs) if (!now.has(key)) once(shows.end);
+    state.buffs = now;
+    for (const name of shownEffects(table, unit, battle.time)) if (!SHARED.has(name) && !state.stopped.has(name)) this.keepOn(`wear:${name}`, name, view);
+    if (!kit) return state;
+    const cast = castOf(kit, unit, battle.time), key = cast && `${cast.name}:${cast.at}`;
+    if (key && key !== state.cast) for (const entry of cast.row.start ?? []) {
+      const name = this.named(entry, unit);
+      if (entry.late && cast.hit > 0) this.due.push({ at: cast.at + cast.hit, name, source: view, target: null, deployment: unit.deploySeq }); else once([name]);
+    }
+    state.cast = key;
+    for (const { nth, name, shot, x, y } of unit.mem?.enemyMoments ?? []) {
+      if (nth <= state.nth) continue;
+      state.nth = nth;
+      if (name) once(name === 'Reborn' ? kit.reborn : buffShow(table, name)?.start);
+      else if (fresh) { const flown = kitShot(table, unit, shot); for (const effect of [...flown?.hit ?? [], ...flown?.spent ?? []]) if (this.art.spec(effect)) this.art.play(effect, this.aloft(x, y)); }
+    }
+    for (const { id, shot, x, y } of unit.mem?.enemyShots ?? []) this.keep(`${unit.id}:shot:${id}`, kitShot(table, unit, shot)?.fly, () => this.aloft(x, y));
+    return state;
+  }
+  /** Whether what makes a unit invulnerable has an effect of its own, which stands for the usual one. */
+  showsInvulnerable(unit) { return !!unit.buffs?.some(({ key, flags }) => { const name = flags?.invulnerable && buffShow(this.art.table, key)?.show; return name && !SHARED.has(name) && !!this.art.spec(name); }); }
+  /** A point over the board where shots fly. */
+  aloft(x, y) { const spot = this.spot(x, y); return { ...spot, h: spot.h + SHOT_HEIGHT.aim * .8 }; }
   /** The drones of a unit: beside it, or roaming. One at a target shows in its strikes. */
   drones(battle, unit, view) {
     const { table } = this.art;
@@ -202,7 +251,7 @@ export class ClientActs {
         if (BEGINS[name] && !this.lasting.has(`${view.id}:${name}`)) this.play(BEGINS[name], view);
         this.keepOn(name, name, view);
       }
-      if (unit.alive && view) { this.wears(unit, view); this.drones(battle, unit, view); }
+      if (unit.alive && view) { const state = this.kit(battle, unit, view); this.wears(unit, view, state?.stopped); this.drones(battle, unit, view); }
       if (unit.alive && unit.mem?.tileEffects) this.tiles(unit);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
       for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, this.named(name, unit), view);
@@ -212,6 +261,6 @@ export class ClientActs {
   sweep() {
     for (const [key, entry] of this.lasting) { if (!entry.kept) { entry.effect.stop(); entry.effect.held = false; this.lasting.delete(key); } entry.kept = false; }
   }
-  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); }
+  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); this.held.clear(); }
 }
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;

@@ -203,7 +203,8 @@ export function amiyaNative(r, n) {
     && capBuff?.templateKey === 'enemy_lramia[capture]' && capBuff.lifeTime === f32(7.333000183105469) && capBuff.durationKey === 'capture_interval'
     && capBuff.triggerInterval === 1 && capBuff.waitFirstTriggerInterval === 1
     && same(owner(3).flatMap(c => c._buffs).map(buffRow), [['enemy_lramiy[win]', 'enemy_lramiy[win]', 1, 'win', 0]])
-    && same(owner(2).flatMap(c => c._buffs).map(b => b.templateKey), ['enemy_lramiy[fx]'])
+    && same(owner(2).flatMap(c => c._buffs).map(b => [b.templateKey, b.triggerCnt, b.firstTriggerInterval]), [['enemy_lramiy[fx]', 1, 11.5]])
+    && same((T('enemy_lramiy[fx]')?.ON_BUFF_TRIGGER ?? []).filter(x => x._buff).map(x => [x._buff.buffKey, x._buff.lifeTime]), [['enemy_lramiy[fx][end]', 2]])
     && types(capture) === 'CheckContainsBuff,IfNot,FixedValueDamage' && same(capture[0]._buffKeys, ['enemy_lrssia[p3_invincable]'])
     && capture[2]._damageType === 'PURE' && capture[2]._damageKey === 'value' && capture[2]._noSourceDamage === true && capture[2]._skipModifierEvent === true
     && types(T('enemy_lramiy[win]')?.ON_BUFF_FINISH) === 'FinishGame' && T('enemy_lramiy[win]').ON_BUFF_FINISH[0]._gameResult === 'WIN';
@@ -229,7 +230,7 @@ export function theresiaParams(r, clocks) {
 export function amiyaParams(r, clocks) {
   const heal = r.skills.find(s => s.prefabKey === 'Heal'), cap = r.skills.find(s => s.prefabKey === 'CaptureLrssia'), c = clocks.enemies[AMIYA];
   return { heal: { init: heal.initCooldown, cooldown: heal.cooldown, dur: c.durations.Attack, release: c.events.Attack[0].time, scale: 1 },
-    capture: { radius: cap.bb.range_radius, dur: 13, buffFor: f32(7.333000183105469), tick: 1, value: cap.bb.value, win: cap.bb.win } };
+    capture: { radius: cap.bb.range_radius, dur: 13, buffFor: f32(7.333000183105469), tick: 1, value: cap.bb.value, win: cap.bb.win, glow: 11.5, glowEnd: 2 } };
 }
 
 // The level's literal overrides of Theresia's talents: the same keys, values of the same kind.

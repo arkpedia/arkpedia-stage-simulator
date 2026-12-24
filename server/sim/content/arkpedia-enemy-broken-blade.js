@@ -14,7 +14,7 @@ export function brokenBlade(p) {
     && p.bleed && pos(p.bleed.delay) && pos(p.bleed.interval) && pos(p.bleed.ratio) && p.bleed.ratio <= 1)) throw Error('Invalid Broken Blade parameters');
   // AOE: the trigger takes one unit in its attack range; at the clip's attack event, every ground unit of the players'
   // side (a Miner Guerrilla too) within the radius of that unit takes the damage, the unit itself included.
-  const casts = timedEnemyCasts([{ initial: p.aoe.initial, cooldown: p.aoe.cooldown, clip: p.aoe.clip, duration: p.aoe.duration, release: p.aoe.release, slowDown: true,
+  const casts = timedEnemyCasts([{ initial: p.aoe.initial, cooldown: p.aoe.cooldown, ability: 'AOE', duration: p.aoe.duration, release: p.aoe.release, slowDown: true,
     select: (b, e) => sortAllyTargets(e, enemyAttackTargets(b, e, p.aoe.range)).slice(0, 1),
     fire(b, e, targets) {
       const t = targets[0];

@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What the pictures of enemies still lack, and how one published effect set differs from the last. Used by the update
+// command (update-enemy-art.mjs) and by test/arkpedia-enemy-kits.test.js.
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createStageLibraryLoader } from '../../shared/arkpedia/stage-library.js';
+import { enemyModelKey } from '../../shared/arkpedia/facing.js';
+import { prefabOf } from '../../shared/arkpedia/enemy-kits.js';
+
+/** The names of a kit that a behaviour may use, without what they show: small enough to keep in this repository. */
+export function kitNames(kit, projectiles = {}) {
+  const shots = Object.entries(kit.shots ?? {}).filter(([, key]) => projectiles[key]).map(([ability]) => ability);
+  const clips = [...Object.values(kit.poses ?? {}).flatMap(pose => Object.values(pose)), ...Object.values(kit.casts ?? {}).flatMap(cast => ['clip', 'begin', 'loop', 'end'].map(slot => cast[slot]))].filter(Boolean);
+  const row = { phases: [...new Set([...Object.keys(kit.poses ?? {}), ...Object.keys(kit.wears ?? {})])], casts: Object.keys(kit.casts ?? {}), shots, buffs: kit.buffs ?? [], clips: [...new Set(clips)] };
+  return { ...(kit.bare ? { bare: 1 } : {}), ...(kit.reborn ? { reborn: 1 } : {}), ...Object.fromEntries(Object.entries(row).filter(([, names]) => names.length)) };
+}
+/** The enemies of available stages, by id: the prefab they behave as, their record, and the first stage that has them. */
+export async function stageEnemies(root) {
+  const library = JSON.parse(await readFile(path.join(root, 'data/arkpedia-library.json'), 'utf8')), found = new Map();
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(path.join(root, String(url).replace(/^\//, '')))));
+  for (const entry of library.stages.filter(stage => stage.availability === 'available'))
+    for (const [id, record] of Object.entries((await loader.load(entry)).enemies ?? {})) if (!found.has(id)) found.set(id, { prefab: prefabOf({ defId: id, def: { raw: record } }), record, stage: entry.id });
+  return found;
+}
+/** What data/arkpedia-enemy-kits.json holds of a published effect set: the names in the kits of the enemies of available stages. */
+export async function kitIndex(root, manifest) {
+  const units = {};
+  for (const { prefab } of (await stageEnemies(root)).values()) {
+    const id = manifest.kits?.units[prefab] ? prefab : prefab.replace(/_\d$/, ''), kit = manifest.kits?.units[id];
+    if (kit) units[id] = kitNames(kit, manifest.projectiles);
+  }
+  return { note: 'What the client calls the phases, casts and buffs of the enemies of available stages. Written by tools/arkpedia/shot-art-pin.mjs.', version: manifest.version, units: Object.fromEntries(Object.entries(units).sort(([a], [b]) => a < b ? -1 : 1)) };
+}
+/** What is wrong with a battle's names for an enemy: a phase, cast, projectile or moment that its kit does not know. */
+export function unknownNames(names, id, unit) {
+  const known = names[id] ?? names[id.replace(/_\d$/, '')], mem = unit.mem ?? {}, wrong = [];
+  const check = (kind, name) => { if (name && !known?.[kind]?.includes(name)) wrong.push(`${id}: ${kind.slice(0, -1)} "${name}"`); };
+  // The first phase of an enemy without modes has no name in its kit and needs none.
+  if (mem.enemyPhase !== 'Default') check('phases', mem.enemyPhase);
+  check('casts', mem.enemyCast?.name);
+  for (const { shot } of mem.enemyShots ?? []) check('shots', shot);
+  for (const { name, shot } of mem.enemyMoments ?? []) if (name === 'Reborn') { if (!known?.reborn) wrong.push(`${id}: moment "Reborn"`); } else check(shot ? 'shots' : 'buffs', shot ?? name);
+  return wrong;
+}
+/** What is left to do. `unpublished`: enemies whose model the client has; `problems` need a person; `notes` do not. */
+export async function artWork(root) {
+  const json = async file => JSON.parse(await readFile(path.join(root, 'data', file), 'utf8'));
+  const [enemies, { sd }, gaps, kits] = [await stageEnemies(root), await json('arkpedia-mvp.json'), await json('arkpedia-enemy-artwork-gaps.json'), await json('arkpedia-enemy-kits.json')];
+  const problems = [], notes = [], unpublished = [];
+  for (const [id, { prefab, record, stage }] of enemies) {
+    const model = sd.models[enemyModelKey(id, record)], reason = gaps.enemies[id];
+    if (!model && (!reason || reason === 'not-yet-published')) { unpublished.push(id); problems.push(`${id} (${stage}) has no model yet`); }
+    // Older model records do not list their clips.
+    const clips = model?.animations && (kits.units[prefab] ?? kits.units[prefab.replace(/_\d$/, '')])?.clips?.filter(clip => !(clip in model.animations));
+    if (clips?.length) notes.push(`${id}: the client names a clip its skeleton does not have: ${clips.join(', ')}`);
+  }
+  return { problems, notes, unpublished };
+}
+/** How the next effect set differs from the last, as sentences. */
+export function setChanges(before, next) {
+  if (!before) return ['The first effect set'];
+  const lines = [], names = value => Object.keys(value ?? {});
+  const compare = (what, a = {}, b = {}) => {
+    const added = names(b).filter(key => !(key in a)), gone = names(a).filter(key => !(key in b)), changed = names(b).filter(key => key in a && JSON.stringify(a[key]) !== JSON.stringify(b[key]));
+    if (added.length || gone.length || changed.length) lines.push(`${what}: ${added.length} new, ${changed.length} changed, ${gone.length} gone${gone.length ? ` (${gone.slice(0, 8).join(', ')})` : ''}`);
+  };
+  compare('Effects', before.effects, next.effects); compare('Projectiles', before.projectiles, next.projectiles); compare('Strikes and skills', before.acts, next.acts);
+  compare('Enemies', before.kits?.units, next.kits?.units); compare('Buffs', before.kits?.buffs, next.kits?.buffs);
+  return [`From ${before.version} to ${next.version}`, ...lines, ...(lines.length ? [] : ['Nothing changed'])];
+}

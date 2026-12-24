@@ -12,7 +12,10 @@ and a particle the numbers that drive them over its life (`data`). An animator's
 --operators exports only those, from a client that has them before Global: all the effects of their own bundles, beside
 the table of their shots, strikes and skills. That client's bundles carry a short hash in their names, and every bundle
 in the folder counts as needed, so it takes no --index.
-Usage: export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --index <.idx> --out <dir> [--only <effect,...>|drones]
+`kits` tells how each enemy looks in its phases, its casts and with its buffs (tools/arkpedia/enemy_kits.py), and every
+effect it names is exported with the rest. --templates are buff_template_data.json files, the leading one first: Global's,
+then China's for what Global does not have yet.
+Usage: export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --index <.idx> --templates <json,...> --out <dir> [--only <effect,...>|drones|kits]
        export-shot-effects.py --bundles <dir> --manifest <hot_update_list.json> --operators <char_...,...> --out <dir>
 --only exports a part, listed in part.json beside it.
 """
@@ -22,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'local-extract'))
 import aklz4  # noqa: F401  (registers the LZ4AK decoder)
 import UnityPy
+from enemy_kits import ability_acts, bundle_kits, finish_kits, join_kits, kit_effects, kit_shots
 from PIL import Image
 from UnityPy.helpers.MeshHelper import MeshHandler
 
@@ -386,7 +390,8 @@ def export_effect(root, textures):
         nonlocal life, span
         clip, curves = clips.get(go.object_reader.path_id, (None, {}))
         if 'active' in curves: shows = (*shows, (clip, curves['active'][0][1][0]))
-        elif not go.m_IsActive: return
+        # The client switches an effect on as it plays it: some prefabs are stored switched off.
+        elif not go.m_IsActive and not top: return
         parts = {}
         for c in go.m_Component:
             c = component(c).deref(); parts.setdefault(c.type.name, c)
@@ -496,19 +501,6 @@ def unit_shots(path):
                 elif c.type.name == 'Transform':
                     stack += [(x.read().m_GameObject.read(), here) for x in c.read().m_Children]
     return found
-def effect_names(entry):
-    """The effects of one entry of a `_castEffects` list: a single one, or one for each way the unit may face (up, right, down, left)."""
-    names = [n.lower() if n not in EMPTY else None for n in entry['_effects']]
-    if entry['_directionType'] == 0 or len(names) < 4: return next((n for n in names if n), None)
-    side = names[1] or names[3] or names[2] or names[0]
-    names = [n or side for n in names[:4]]
-    return names[0] if len(set(names)) == 1 else names
-def ability_acts(t):
-    """What one ability plays: `cast` on whoever uses it (`late` ones as it strikes, not as it starts) and `hit` on its targets."""
-    lists = lambda key: [e for e in t.get(key) or [] if isinstance(e, dict) and '_effects' in e]
-    cast = [{'n': n, **({'late': 1} if e['_startEvent'] in (4, 5, 6) else {})} for e in lists('_castEffects') if (n := effect_names(e))]
-    hit = [n for e in lists('_hitEffects') if (n := next((x.lower() for x in e['_effects'] if x not in EMPTY), None))]
-    return {k: v for k, v in (('cast', cast), ('hit', hit)) if v}
 def children(go): return [x.read().m_GameObject.read() for c in go.m_Component for c in [component(c).deref()] if c.type.name == 'Transform' for x in c.read().m_Children]
 def behaviours(go):
     """Every (place in the prefab, its behaviours) below a prefab's root."""
@@ -670,9 +662,11 @@ def hides_colour(texture, known):
     return known[own]
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--bundles', type=Path, required=True); p.add_argument('--manifest', type=Path, required=True); p.add_argument('--index', type=Path); p.add_argument('--operators')
+    p.add_argument('--bundles', type=Path, required=True); p.add_argument('--manifest', type=Path, required=True); p.add_argument('--index', type=Path); p.add_argument('--operators'); p.add_argument('--templates')
     p.add_argument('--out', type=Path, required=True); p.add_argument('--only')
-    args = p.parse_args(); args.out.mkdir(parents=True, exist_ok=True)
+    args = p.parse_args()
+    if not args.operators and not args.templates: p.error('--templates is needed for the kits of the enemies')
+    args.out.mkdir(parents=True, exist_ok=True)
     listing = json.loads(args.manifest.read_text()); known = {r['name']: r['md5'] for r in listing['abInfos']}
     def checked(path):
         name = path.relative_to(args.bundles).as_posix()
@@ -688,6 +682,10 @@ def main():
         sent = [s for part in pool.map(unit_drones, ours_only, chunksize=8) for s in part]; worn = [s for part in pool.map(unit_wears, [u for u in units if 'charpack/char_' in u or '/enm_pfb_' in u], chunksize=8) for s in part]
         bodies = [checked(q) for q in sorted(args.bundles.glob('chararts/char_*.ab')) if '#' not in q.name and (not own or bare(q) in own)]
         mounted = [s for part in pool.map(unit_mounts, [*bodies, *(u for u in units if 'charpack/char_' not in u)], chunksize=4) for s in part]
+        kits = {}
+        if not own:
+            templates = {k: v for file in reversed(args.templates.split(',')) for k, v in json.loads(Path(file).read_text()).items()}
+            kits = join_kits([r for part in pool.map(bundle_kits, [u for u in units if '/enm_pfb_' in u]) for r in part], templates)
     if own:
         names = {i.split('_', 2)[2] for i in own}; ours = lambda unit: unit in own or unit.startswith('token_') and unit.split('_')[2] in names
         shots = [s for s in shots if ours(s[0])]; strikes = [s for s in strikes if ours(s[0])]
@@ -704,6 +702,8 @@ def main():
             named = lambda *slots: [h.lower() for slot in slots for h in t.get(slot) or [] if h not in EMPTY]
             entry['hit'] += [h for h in named('_effectsWhenHit', '_effectsWhenReached', '_effectsWhenStop') if h not in entry['hit']]
             entry['mark'] += named('_effectsToTargetWhenStart')
+            # What a shot that lives on shows as it is spent for a while.
+            if t.get('_coolDownEffect') not in EMPTY: entry['spent'] = [t['_coolDownEffect'].lower()]
             # Movement types 1 (to a target) and 4 (straight ahead) keep to a line; the others have a curve of their own.
             if t.get('_moveType') in (1, 4): entry['straight'] = 1
     # Many skills name their projectile only in their logic. Its own name says whose it is: projectile_chr_ash_s3.
@@ -757,9 +757,12 @@ def main():
     drone_names = {n for shot in drone_shots.values() for v in shot.values() for n in v} | {n for rows in drones.values() for row in rows.values() for drone in row for k, v in drone.items() if k != 'key' for n in ([v] if isinstance(v, str) else v)} | {n for rows in wears.values() for row in rows.values() for n in row}
     wanted |= {n for n in drone_names if not own or n.split('_')[0] in names}
     worn_names = {n for row in wears.values() for v in row.values() for n in v}; wanted |= worn_names
+    kit_names = kit_effects(kits) if kits else set()
+    sent_by_kits = {k for k in (kit_shots(kits) if kits else ()) if k in projectiles and (projectiles[k]['fly'] or projectiles[k]['hit'])}; used |= {k: projectiles[k] for k in sent_by_kits}
+    kit_names |= {e for k in sent_by_kits for e in [used[k]['fly'], *used[k]['hit'], *used[k]['mark'], *used[k].get('spent', [])] if e}; wanted |= kit_names
     # Where on its owner a drone hovers whose effect names no mount point.
     mounts = dict(sorted((unit, {**points, **({'hover': hovers[unit]} if unit in hovers else {})}) for unit, points in mounted if unit in acts or unit in wears or unit in drones or unit in table))
-    if args.only: wanted &= worn_names if args.only == 'wears' else drone_names if args.only == 'drones' else set(args.only.split(','))
+    if args.only: wanted &= worn_names if args.only == 'wears' else drone_names if args.only == 'drones' else kit_names if args.only == 'kits' else set(args.only.split(','))
     files = [*sorted((args.bundles / 'battle/prefabs/effects').glob('*.ab')), *sorted(args.bundles.glob('pkgrps/btl_pfb_fx_*.ab'))]; needs = {} if own else dependencies(args.index)
     if own:
         # What a skill's logic plays is named nowhere else: every effect these operators brought along is exported.
@@ -779,12 +782,13 @@ def main():
         # Every battle reads the whole list, so an entry is only what it needs: size, start of the checksum, and the file if it is not called as the effect.
         entry = stamp(path); listed[name] = [entry['bytes'], entry['sha256'][:16], *([path.stem] if path.stem != name else [])]
     manifest = {'schemaVersion': 2, 'provider': 'official-cn-android' if own else 'official-global-android', 'version': listing['versionId'], 'units': dict(sorted(table.items())),
-                'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()})}, 'acts': {}, 'effects': listed}
+                'projectiles': {k: {a: [e for e in b if e in effects] if isinstance(b, list) else b if a != 'fly' or b in effects else None for a, b in used[k].items() if b != []} for k in sorted({k for e in table.values() for k in e.values()} | sent_by_kits)}, 'acts': {}, 'effects': listed}
     for unit, slots in sorted(acts.items()):
         kept = {slot: {k: [v for v in values if all(n in effects for n in names_of(v))] for k, values in entry.items()} for slot, entry in sorted(slots.items())}
         kept = {slot: {k: v for k, v in entry.items() if v} for slot, entry in kept.items()}
         if any(kept.values()): manifest['acts'][unit] = {k: v for k, v in kept.items() if v}
     manifest['skills'] = manifest['acts'].pop('skills', {}); manifest['drones'] = dict(sorted(drones.items())); manifest['wears'] = dict(sorted(wears.items())); manifest['mounts'] = mounts
+    if kits: manifest['kits'] = finish_kits(kits, effects, manifest['projectiles'])
     (args.out / ('part.json' if args.only else 'manifest.json')).write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(table), 'units,', len(manifest['projectiles']), 'projectiles,', len(listed), 'of', len(wanted), 'effects,', len(images), 'textures,', sum(i['bytes'] for i in images.values()) // 1024, 'KB of pictures,', sum(i[0] for i in listed.values()) // 1024, 'KB of effects')
     if lost: print('  materials or pictures not found:', len(lost), sorted(lost)[:5])

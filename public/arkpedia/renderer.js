@@ -28,6 +28,7 @@ import { FallbackActor } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
 import { DeviceModels } from "./device-models.js";
 import { deviceShape } from "/shared/arkpedia/device-shapes.js";
+import { kitOf, poseOf, prefabOf } from "/shared/arkpedia/enemy-kits.js";
 import { deviceCharge, elementGauge, ELEMENT_COLOUR, protection } from "/shared/arkpedia/battle-visuals.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
@@ -703,14 +704,19 @@ export class StageRenderer {
     if (battle) {
       const live = new Set();
       for (const u of battle.units) {
-        if (!u.alive || u.mem.effectOnly) continue;
+        if (!u.alive) continue;
         live.add(u.id);
         // Reviewed original abilities can explicitly face the Front skeleton
         // while healing, even when the operator is deployed facing up.
         const back = u.side === "ally" && (u.mem?.regularVisualDirection ?? u.dir) === "UP"
           && u.mem?.regularAttackFacing !== "Front" && !u.mem?.regularFormVisual?.forceFront;
         let key = regularModelKey(u);
-        const formVisual = u.mem?.regularFormVisual;
+        // What the client's own table says of an enemy: whether it has a body and a gauge, and its pose.
+        const { table, pending } = this.battleEffects.art, kit = u.side === "enemy" ? kitOf(table, prefabOf(u)) : null;
+        const drawn = !kit || !!this.data.sd.models[key] || !!deviceShape(u.defId);
+        if (!drawn && pending) continue;
+        const formVisual = u.mem?.regularFormVisual ?? (kit && (u.mem?.enemyPhase || u.mem?.enemyCast)
+          ? poseOf(kit, u, battle.time, clip => this.preloaded.get(key)?.entry.animations?.[clip] ?? 0) : undefined);
         // Some original back skeletons omit the outgoing substitute clips. The
         // source front skeleton contains them; use it only for that transition.
         if (back && formVisual?.clip && !this.preloaded.get(key)?.entry.animations?.[formVisual.clip]) {
@@ -729,7 +735,7 @@ export class StageRenderer {
         if (!view) {
           const loaded = this.preloaded.get(key);
           const heartCandle = u.defId === 'enemy_5601_entlec' && u.mem?.entelechiaHost;
-          const effectOnly = !!u.mem?.stageSurfaceOnly || nativePasses.some(pass => pass.isActor?.(u) === true);
+          const effectOnly = !!u.mem?.stageSurfaceOnly || !drawn && !!kit.bare || nativePasses.some(pass => pass.isActor?.(u) === true);
           const skillIndex = this.data.operators[u.defId]?.skills.findIndex(skill => skill.id === u.skill?.id);
           const actor = effectOnly ? new EffectOnlyActor(P, { gaugeHeight: 280 })
             : heartCandle ? new HeartCandleActor(P)
@@ -795,7 +801,7 @@ export class StageRenderer {
           view.hp.lineStyle(1.5, 0x2a0a0a).beginFill(0xe0303a)
             .drawPolygon([-sr, sy - sr, sr, sy - sr, 0, sy + sr * .4]).endFill().lineStyle(0);
         }
-        if (!u.mem?.regularHideHp) {
+        if (!u.mem?.regularHideHp && !kit?.noGauge) {
           view.hp
             .beginFill(0x10191d, 0.9)
             .drawRect(x - 1, y - 1, w + 2, 6)
@@ -812,7 +818,7 @@ export class StageRenderer {
             .drawRect(x + i * 7, y - (guard.amount > 0 ? 11 : 7), 5, 5).endFill().lineStyle(0);
         }
         // Elemental injury: a coloured bar over the health, which empties again while its burst runs.
-        const element = u.mem?.regularHideHp ? null : elementGauge(u);
+        const element = u.mem?.regularHideHp || kit?.noGauge ? null : elementGauge(u);
         if (element) {
           const guarded = protection(u), top = y - 5 - (guarded.amount > 0 ? 4 : 0) - (guarded.hits > 0 ? 7 : 0), colour = ELEMENT_COLOUR[element.element] ?? 0xffffff;
           view.hp.beginFill(element.burst ? colour : 0x10191d, element.burst ? .45 : .9).drawRect(x - 1, top, w + 2, 4).endFill()

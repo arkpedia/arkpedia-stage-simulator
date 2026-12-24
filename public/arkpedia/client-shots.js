@@ -125,8 +125,9 @@ export class ClientShots {
     this.fetchEffect = effect; this.most = most;
     this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.formedBatches = []; this.time = 0; this.parts = 0; this.asked = new Set();
-    this.waiting = []; this.wanted = []; this.ready = [];
-    again(table).then(table => { this.table = table; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => console.warn('Could not load the original shot effects', error));
+    // `pending` until the table is here, or will not come.
+    this.waiting = []; this.wanted = []; this.ready = []; this.pending = true;
+    again(table).then(table => { this.table = table; this.pending = false; this.ask(this.wanted.splice(0)); for (const call of this.ready.splice(0)) call(table); for (const unit of this.waiting.splice(0)) this.prepare(...unit); }, error => { this.pending = false; console.warn('Could not load the original shot effects', error); });
   }
   /** The effects of a unit's shot, or null. `skill` is `s1` to `s3`, or `skill` for an enemy's. */
   shot(unitId, skill) { return this.table && projectileOf(this.table, unitId, skill); }

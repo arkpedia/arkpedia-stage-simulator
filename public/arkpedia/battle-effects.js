@@ -108,7 +108,7 @@ export class BattleEffects {
     if (!battle) return;
     // The squad and the stage's enemies are known now: their shots are fetched before the first one flies.
     for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(build?.skillId), build?.skillId), this.acts.prepare(id);
-    for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill'), this.acts.prepare(id);
+    for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill'), this.acts.prepare(id), this.acts.prepareEnemy(this.stage.data.enemies[id], id);
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
       if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
     }, { priority: -1e6 });
@@ -300,6 +300,7 @@ export class BattleEffects {
       const own = hitEffect(hit.tags);
       if (source && bitten.has(`${source.id}:${v.id}`)) continue;
       if (own && this.acts.play(own, v, null, source) && !hit.tags.some(tag => BESIDE.has(tag))) continue;
+      if (source && source !== v && !struck.has(`${source.id}:${v.id}`) && this.acts.castHit(battle, source, v)) { struck.add(`${source.id}:${v.id}`); continue; }
       if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
         const key = `${source.id}:${v.id}`;
         if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
@@ -470,7 +471,7 @@ export class BattleEffects {
     for (const unit of battle.units) {
       if (!unit.alive || unit.mem?.regularHidden) continue;
       const state = protection(unit), view = this.views.get(unit.id);
-      if (!state.kind || !view) continue;
+      if (!state.kind || !view || state.kind === 'invulnerable' && this.acts.showsInvulnerable(unit)) continue;
       seen.add(unit.id);
       const original = this.acts.keepOn('protection', PROTECTIONS[state.kind], view);
       let mark = this.bubbles.get(unit.id);

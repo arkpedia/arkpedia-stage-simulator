@@ -6,6 +6,7 @@
 // `affectedByLeakSource(b, unit)` is the one entry for "affected by a Leak Source": a ray calls it for the
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
+import { beginCast, endCast, moment } from './arkpedia-enemy-presentation.js';
 import { sourceAbilityDelta } from './arkpedia-slow-down.js';
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
 import { evadesGround, airBlockMode, sortAllyTargets } from '../targeting.js';
@@ -521,7 +522,8 @@ export function leakDrinker(p) {
 }
 
 // ----- the Ursus War Sorcerer -----
-const WAR_SHIELD = 'warSorcerer:shield', RENEWING = 'warSorcerer:cast', STOLEN = 'warSorcerer:stolen', TAKEN = 'warSorcerer:taken';
+// The client's names, so that its own effects show.
+const WAR_SHIELD = 'enemy_muwiz_shield_fx', STOLEN = 'enemy_muwiz_steal_fx', RENEWING = 'warSorcerer:cast', TAKEN = 'warSorcerer:taken';
 export function warSorcerer(p) {
   if (!(p?.attack?.speed > 0 && p.attack.radius > 0 && p.shield?.threshold > 0 && p.renew?.windup > 0 && p.renew.duration > p.renew.windup
     && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal
@@ -531,7 +533,7 @@ export function warSorcerer(p) {
   const shieldOff = (b, e, a) => { a.shield = false; a.broken += 1; b.removeBuff(e, WAR_SHIELD); };
   const endRenew = (b, e, a) => {
     if (!a.renew) return;
-    e.profile.noAttack = a.renew.previousNoAttack; a.renew = null; e.mem.regularFormVisual = null; b.removeBuff(e, RENEWING); e.skillAnimUntil = b.time;
+    e.profile.noAttack = a.renew.previousNoAttack; a.renew = null; endCast(e); b.removeBuff(e, RENEWING); e.skillAnimUntil = b.time;
   };
   /** StealAtk: what it has taken stays its own until it falls; a target that leaves the field has its ATK back. */
   const steal = (b, e, a, t) => {
@@ -547,9 +549,9 @@ export function warSorcerer(p) {
   // LockDamage: one ground unit of the players' side in its attack range, blocked or not; not once it has its limit.
   const select = (b, e, a) => a.stolen + 1e-9 >= p.lock.max || a.renew ? []
     : sortAllyTargets(e, b.alliesInRadius(e.x, e.y, p.lock.range + ALLY_COLLIDER_RADIUS).filter(u => live(u) && !u.hidden && !u.s.flags.untargetable && !airBlockMode(u) && !evadesGround(e, u))).slice(0, 1);
-  const casts = timedEnemyCasts([{ initial: p.lock.init, cooldown: p.lock.cooldown, cooldownFromEnd: true, clip: 'Skill_2_Loop', duration: p.lock.duration, release: 0,
+  const casts = timedEnemyCasts([{ initial: p.lock.init, cooldown: p.lock.cooldown, cooldownFromEnd: true, ability: 'LockDamage', duration: p.lock.duration, release: 0,
     select: (b, e) => select(b, e, e.mem.ab.list.find(x => 'stolen' in x)), fire() {},
-    start(b, e, c, a) { c.given = 0; a.locks += 1; if (e.mem.regularFormVisual) e.mem.regularFormVisual.loop = true; },
+    start(b, e, c, a) { c.given = 0; a.locks += 1; },
     visual(b, e, c, a) {
       const t = c.targets[0];
       if (!live(t) || t.hidden) { c.elapsed = p.lock.duration; return; }
@@ -582,7 +584,7 @@ export function warSorcerer(p) {
       a.renew = { t: 0, fired: false, previousNoAttack: e.profile.noAttack };
       e.profile.noAttack = true; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
       b.addBuff(e, { key: RENEWING, flags: { noMove: true } });
-      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `warSorcerer:${e.id}:${a.renews}` };
+      beginCast(b, e, 'GetShield', p.renew.duration, p.renew.windup);
       e.skillAnimUntil = b.time + p.renew.duration;
     },
     // Its attack: a shot to the target; where it lands, everyone of the players' side within the radius.
@@ -612,7 +614,7 @@ export function warSorcerer(p) {
       if (a.renew) {
         if (!e.canAct) { endRenew(b, e, a); return; }
         a.renew.t += dt;
-        if (!a.renew.fired && a.renew.t + 1e-9 >= p.renew.windup) { a.renew.fired = true; shieldOn(b, e, a); }
+        if (!a.renew.fired && a.renew.t + 1e-9 >= p.renew.windup) { a.renew.fired = true; shieldOn(b, e, a); moment(b, e, 'enemy_muwiz_get_shield'); }
         if (a.renew.t + 1e-9 >= p.renew.duration) endRenew(b, e, a);
         return;
       }
