@@ -33,6 +33,7 @@ const CHECK = process.argv.includes('--check');
 
 function findSdRoot() {
   const env = process.env.ARKPEDIA_SD_ASSETS;
+  if (env === 'none') return null;
   if (env && existsSync(resolve(env, '.git'))) return resolve(env);
   for (const rel of ['../arkpedia-sd-assets', '../../../arkpedia-sd-assets']) {
     const cand = resolve(ROOT, rel);
@@ -149,12 +150,20 @@ const result = {
 const text = JSON.stringify(result, null, 1) + '\n';
 if (CHECK) {
   if (!sdRoot) {
-    // Without sibling SD assets, still verify every committed clock validates cleanly.
+    // Without sibling SD assets, still verify input pins, inline-metadata parity, and clock schemas.
     const committed = JSON.parse(readFileSync(OUT, 'utf8'));
-    for (const entry of Object.values(committed.clocks)) {
+    if (committed.schemaVersion !== 2) throw Error(`Unexpected enemy attack clocks schemaVersion: ${committed.schemaVersion}`);
+    if (committed.prefabs?.sha256 !== result.prefabs.sha256) throw Error('enemy attack clocks prefab source sha256 differs');
+    if (committed.models?.sha256 !== result.models.sha256) throw Error('enemy attack clocks model manifest sha256 differs');
+    for (const [name, entry] of Object.entries(clocks)) {
+      if (JSON.stringify(committed.clocks?.[name]) !== JSON.stringify(entry)) {
+        throw Error(`enemy attack clock differs for inline model ${name}`);
+      }
+    }
+    for (const entry of Object.values(committed.clocks ?? {})) {
       for (const role of ['combat', 'attack']) if (entry[role]) validateEnemyAttackClock(entry[role]);
     }
-    console.log(`Validated ${Object.keys(committed.clocks).length} committed enemy attack clocks (no local arkpedia-sd-assets checkout)`);
+    console.log(`Validated ${Object.keys(committed.clocks ?? {}).length} committed enemy attack clocks (${Object.keys(clocks).length} inline parity checked; no local arkpedia-sd-assets checkout)`);
   } else {
     if (readFileSync(OUT, 'utf8') !== text) throw Error('enemy attack clocks differ');
     console.log(`Verified ${Object.keys(clocks).length} enemy attack clocks (${verifiedSdSkeletons} verified SD skeletons)`);

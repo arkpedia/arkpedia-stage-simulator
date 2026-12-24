@@ -205,5 +205,7 @@ jobs:
         run: node tools/arkpedia/review-upstream-enemies.mjs --fetch --check
       - name: Independently reproduce native hierarchy and timing records; reject altered claims and corrupt inputs
         run: python tools/arkpedia/audit-enemy-clocks.py
+      - name: Verify committed default enemy attack clocks against pinned inputs and schema
+        run: node tools/arkpedia/extract-enemy-attack-clocks.mjs --check
       - name: Keep reviewed source receipts byte-identical
         run: git diff --exit-code -- data/arkpedia-cn-enemy-native-source.json data/arkpedia-enemy-clock-source.json data/arkpedia-closur-enemy-compatibility.json data/arkpedia-upstream-enemy-review.json

@@ -757,6 +757,7 @@ export class StageRenderer {
         );
         view.actor.setRegularSkin(u.mem?.regularSpineSkin);
         view.actor.setRegularVisual(formVisual);
+        view.actor.setAttackSpeedScale?.(u.s.slowDownRate);
         // A deployment's entrance may finish while the combat clock is paused. Attacks and skills never advance then.
         // On a slow device (`light`, frame-care.js) half of the bodies are animated on this picture, the others on the next.
         view.owed = (view.owed ?? 0) + (dt || (view.actor.mode === "deploy" ? realDt : 0));

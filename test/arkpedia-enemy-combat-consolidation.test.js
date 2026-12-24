@@ -1,19 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import enemyClocks from '../data/arkpedia-enemy-attack-clocks.json' with { type: 'json' };
+import enemyRecords from '../data/arkpedia-enemy-records.json' with { type: 'json' };
 import {
   scaleAttackClock,
   validateEnemyAttackClock,
   validateEnemyAttackProfile,
   setEnemyAttackMode,
 } from '../shared/arkpedia/enemy-attack-profile.js';
+import { modelEntry } from '../shared/arkpedia/model-entry.js';
+import { compileEnemyRuntimePlan } from '../shared/arkpedia/enemy-runtime-compiler.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { attackStand } from '../server/sim/ai.js';
 import { createEnemyRuntime } from '../server/sim/content/arkpedia-enemy-runtime.js';
 import { ordinaryEnemyAttack } from '../server/sim/content/arkpedia-enemy-attack-clock.js';
+import { ordinaryEnemyAttackSequence } from '../server/sim/content/arkpedia-enemy-attack-sequence.js';
+import { projectileSingleAttack } from '../server/sim/content/arkpedia-enemy-projectiles.js';
 import { installFeatureDispatch, attach } from '../server/sim/content/arkpedia-enemy-ability-runtime.js';
 import { makeBattle, chessRec, enemyRec } from './helpers/battleHarness.js';
 import { installFakePixi } from './render/fakepixi.js';
@@ -421,4 +428,228 @@ test('ordinaryEnemyAttack runtime factory works via ENEMY_RUNTIME_INDEX with mul
   })]);
   assert.deepEqual(attackStand(e2), { wind: 0, rest: 0 }, 'attackMoves mode does not stand still');
   assert.deepEqual(h.b.errors, []);
+});
+
+test('BattleActor honors playbackScale for SD-fallback models without inline hits, slowdown, string visuals, and back-to-back swings', () => {
+  // Real mvp modelEntry for Hound and Originium Slug β have no inline `hits`: playbackScale keeps real hit frames exact.
+  for (const [id, iv] of [['enemy_1000_gopro', 1.4], ['enemy_1021_bslime', 2.5]]) {
+    const me = modelEntry(mvp.sd, `enemy/${id}/default/default`);
+    assert.equal(me.hits, undefined, `${id} exercises SD-fallback entry without inline hits`);
+    const c = enemyClocks.clocks[id].combat;
+    const skel = {
+      animations: [{ name: 'Idle', duration: 1 }, { name: c.clip, duration: c.duration }],
+      findAnimation(name) { return this.animations.find(a => a.name === name); },
+    };
+    const actor = new BattleActor(skel, me);
+    actor.attack(iv, false, { windup: c.hit, animation: c.clip, playbackScale: 1, projectile: 'none' });
+    const track = actor.spine.state.tracks[0];
+    assert.equal(track.trackTime, 0, `${id} starts at frame 0`);
+    assert.equal(track.timeScale, 1, `${id} plays at exact native playbackScale`);
+    assert.ok(Math.abs((c.hit - track.trackTime) / track.timeScale - c.hit) < 1e-6, `${id} real hit lands on windup`);
+
+    // Mid-swing slowDownRate change rescales active track and remaining deadline cleanly.
+    actor.update(0.1);
+    actor.setAttackSpeedScale(0.5);
+    assert.ok(Math.abs(actor.spine.state.tracks[0].timeScale - 0.5) < 1e-6);
+    assert.ok(Math.abs(actor.windUntil - (0.1 + (c.hit - 0.1) * 2)) < 1e-6);
+    actor.destroy();
+  }
+
+  // Same-tick multi-target deduplicates, while a new swing at exact clock === attackUntil starts cleanly.
+  const entry = { anims: { idle: 'Idle', attack: { loop: 'Attack' } }, animations: { Idle: 1, Attack: 1, Attack_2: 1 }, hits: { Attack: [0.5] } };
+  const skel = { animations: ['Idle', 'Attack', 'Attack_2'].map(name => ({ name, duration: 1 })) };
+  const actor = new BattleActor(skel, entry);
+  actor.attack(1, false, { windup: 0.5, animation: 'Attack', playbackScale: 1, projectile: 'none' });
+  const firstTrack = actor.spine.state.tracks[0];
+  actor.attack(1, false, { windup: 0.5, animation: 'Attack', playbackScale: 1, projectile: 'none' });
+  assert.equal(actor.spine.state.tracks[0], firstTrack, 'same-tick multi-target shares one swing');
+  actor.update(1.0);
+  assert.equal(actor.clock, actor.attackUntil);
+  actor.attack(1, false, { windup: 0.5, animation: 'Attack', playbackScale: 1, projectile: 'none' });
+  assert.notEqual(actor.spine.state.tracks[0], firstTrack, 'back-to-back swing at clock === attackUntil is not dropped');
+  actor.destroy();
+
+  // Bare string visual on untimed/deferred atk events still selects the clip.
+  const strActor = new BattleActor(skel, entry);
+  strActor.attack(1.5, false, 'Attack_2');
+  assert.equal(strActor.current, 'Attack_2');
+  strActor.destroy();
+});
+
+test('mode-aware radius, dual-mode blocker-only targeting without noAir, initial globalRange, and mode overrides work cleanly', () => {
+  const g1 = chessRec({ id: 'ma_g1', stats: { maxHp: 1e6, atk: 0, def: 0, blockCnt: 3 }, skill: null });
+  const g2 = chessRec({ id: 'ma_g2', stats: { maxHp: 1e6, atk: 0, def: 0, blockCnt: 3 }, skill: null });
+
+  // 1) RANGED dual-mode enemy WITHOUT noAir/groundOnly and maxTargets: 2 must hit ONLY its blocker while blocked.
+  const dualNoFilter = {
+    ...enemyRec({ key: 'e_dual_nofilter', hp: 5000, atk: 100, range: 3, bat: 2, speed: 0 }),
+    applyWay: 'RANGED',
+    attackProfile: {
+      combat: { clock: { clip: 'Combat', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'melee', dmgType: 'phys', maxTargets: 2 },
+      attack: { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', dmgType: 'arts', projectile: { speed: 12 } },
+    },
+  };
+  // 2) MELEE-base enemy with ranged attack mode must attack unblocked targets within rangeRadius.
+  const meleeBaseRanged = {
+    ...enemyRec({ key: 'e_melee_ranged', hp: 5000, atk: 100, range: 3, bat: 1, speed: 0 }),
+    applyWay: 'MELEE',
+    attackProfile: {
+      attack: { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', projectile: { speed: 15 } },
+    },
+  };
+  // 3) initialMode: 0 with globalRange: true works immediately at spawn and resets when switching to a mode omitting globalRange.
+  const initGlobal = {
+    ...enemyRec({ key: 'e_init_global', hp: 5000, atk: 100, range: 1, bat: 1, speed: 0 }),
+    applyWay: 'RANGED',
+    attackProfile: {
+      attackMoves: true,
+      strikeInReach: true,
+      initialMode: 0,
+      modes: [
+        { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', globalRange: true, attackMoves: false, strikeInReach: false, projectile: { speed: 20 } },
+        { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', projectile: { speed: 20 } },
+      ],
+    },
+  };
+
+  const h = makeBattle({
+    content: 'none', autoFinish: false,
+    defs: {
+      enemies: { e_dual_nofilter: dualNoFilter, e_melee_ranged: meleeBaseRanged, e_init_global: initGlobal },
+      chess: { [g1.chessId]: g1, [g2.chessId]: g2 },
+    },
+    units: [
+      { chessId: g1.chessId, row: 10, col: 6 },
+      { chessId: g2.chessId, row: 10, col: 8 },
+    ],
+    kits: { [g1.chessId]: () => ({ trait: { noAttack: true } }), [g2.chessId]: () => ({ trait: { noAttack: true } }) },
+  });
+  h.b.start();
+
+  const eDual = h.b.spawnEnemy('e_dual_nofilter', { pos: [10, 6] });
+  h.b._checkBlock(eDual);
+  assert.equal(eDual.blockedBy?.defId, 'ma_g1');
+  const dualHits = [];
+  h.b.on('damaged', c => { if (c.source === eDual) dualHits.push(c.target.defId); });
+
+  const eMeleeRanged = h.b.spawnEnemy('e_melee_ranged', { pos: [10, 10] });
+  const mrHits = [];
+  h.b.on('damaged', c => { if (c.source === eMeleeRanged) mrHits.push(c.target.defId); });
+
+  const eGlob = h.b.spawnEnemy('e_init_global', { pos: [10, 14] });
+  assert.equal(eGlob.profile.globalRange, true, 'initial mode globalRange applied on spawn');
+  assert.ok(attackStand(eGlob).wind > 0, 'mode attackMoves: false overrides profile default true');
+  const globHits = [];
+  h.b.on('damaged', c => { if (c.source === eGlob) globHits.push(c.target.defId); });
+
+  h.run(1.0);
+  assert.deepEqual(dualHits, ['ma_g1'], 'blocked dual-mode melee hits only its blocker, never remote allies');
+  assert.ok(mrHits.length >= 1, 'MELEE-base enemy with ranged attackProfile attacks at range');
+  assert.ok(globHits.length >= 1, 'initialMode globalRange: true hits across the map at spawn');
+
+  setEnemyAttackMode(eGlob, 1);
+  assert.equal(eGlob.profile.globalRange, false, 'switching to a mode without globalRange resets it');
+  assert.deepEqual(attackStand(eGlob), { wind: 0, rest: 0 }, 'mode 1 inherits profile attackMoves: true');
+  const beforeSwitch = globHits.length;
+  h.run(1.5);
+  assert.equal(globHits.length, beforeSwitch, 'mode 1 no longer reaches across the map');
+  assert.deepEqual(h.b.errors, []);
+});
+
+test('pending swings preserve cadence for long unscaled clips, clear atkStandUntil on epoch/disarm cancel, preserve close-range element and tags, and keep sequence preDelay', () => {
+  const g = chessRec({ id: 'lc_g', stats: { maxHp: 1e6, atk: 0, def: 0, res: 0, blockCnt: 0 }, skill: null });
+  const unscaled = {
+    ...enemyRec({ key: 'e_unscaled', hp: 5000, atk: 100, bat: 1.0, speed: 0 }),
+    attackProfile: { combat: { clock: { clip: 'Attack', duration: 2.0, releases: [0.3] } } },
+  };
+  const cancelStand = {
+    ...enemyRec({ key: 'e_cancel_stand', hp: 5000, atk: 100, range: 3, bat: 2.0, speed: 1 }),
+    applyWay: 'RANGED',
+    attackProfile: { attack: { clock: { clip: 'Attack', duration: 2.0, releases: [1.0], maxAnimScale: 1 }, applyWay: 'ranged', projectile: { speed: 10 } } },
+  };
+  const closeElem = {
+    ...enemyRec({ key: 'e_close_elem', hp: 5000, atk: 100, range: 3, bat: 2.0, speed: 0 }),
+    applyWay: 'RANGED',
+    attackProfile: { attack: { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', projectile: { speed: 10, minDistance: 0, element: { type: 'burn', ratio: 0.5 } } } },
+  };
+  const directElem = {
+    ...enemyRec({ key: 'e_direct_elem', hp: 5000, atk: 100, range: 3, bat: 2.0, speed: 0 }),
+    applyWay: 'RANGED',
+    attackProfile: { attack: { clock: { clip: 'Attack', duration: 1, releases: [0.2], maxAnimScale: 1 }, applyWay: 'ranged', projectile: { speed: 10, minDistance: 1.0, element: { type: 'burn', ratio: 0.5 } } } },
+  };
+  const plainShot = { ...enemyRec({ key: 'e_plain_shot', hp: 5000, atk: 100, range: 3, bat: 2.0, speed: 0 }), applyWay: 'RANGED' };
+  const seqPreDelay = enemyRec({ key: 'e_seq_predelay', hp: 5000, atk: 100, bat: 2.0, speed: 0 });
+  const gBlock = chessRec({ id: 'lc_gb', stats: { maxHp: 1e6, atk: 0, def: 0, res: 0, blockCnt: 5 }, skill: null });
+
+  const h = makeBattle({
+    content: 'none', autoFinish: false,
+    defs: {
+      enemies: { e_unscaled: unscaled, e_cancel_stand: cancelStand, e_close_elem: closeElem, e_direct_elem: directElem, e_plain_shot: plainShot, e_seq_predelay: seqPreDelay },
+      chess: { [g.chessId]: g, [gBlock.chessId]: gBlock },
+    },
+    units: [
+      { chessId: g.chessId, row: 10, col: 6 },
+      { chessId: gBlock.chessId, row: 10, col: 5 },
+    ],
+    kits: { [g.chessId]: () => ({ trait: { noAttack: true } }), [gBlock.chessId]: () => ({ trait: { noAttack: true } }) },
+    setup: installFeatureDispatch,
+  });
+  h.b.start();
+
+  // 1) Authored unscaled clip (duration 2.0 > bat 1.0) still fires at 1.0s cadence once releases complete.
+  const eUn = h.b.spawnEnemy('e_unscaled', { pos: [10, 5] });
+  const unTimes = [];
+  h.b.on('damaged', c => { if (c.source === eUn) unTimes.push(h.b.time); });
+
+  // 2) Epoch-only cancellation clears atkStandUntil.
+  const eCan = h.b.spawnEnemy('e_cancel_stand', { pos: [10, 8] });
+
+  // 3) Distance 0 with minDistance: 0 and direct fallback (dist <= minDistance) both deliver element buildup.
+  const eClose = h.b.spawnEnemy('e_close_elem', { pos: [10, 6] });
+  const eDirect = h.b.spawnEnemy('e_direct_elem', { pos: [10, 6.5] });
+  const elemHits = new Set();
+  h.b.on('damaged', c => {
+    if ((c.source === eClose || c.source === eDirect) && c.dmg.type === 'element') elemHits.add(c.source);
+  });
+
+  // 4) Plain projectileSingleAttack retains tags: ['enemyProjectile'].
+  const ePlain = h.b.spawnEnemy('e_plain_shot', { pos: [10, 8] });
+  attach(h.b, ePlain, [projectileSingleAttack({ speed: 10, lifetime: 5, type: 'phys' })]);
+  const plainTags = [];
+  h.b.on('damaged', c => { if (c.source === ePlain) plainTags.push([...(c.dmg.tags ?? [])]); });
+
+  // 5) ordinaryEnemyAttackSequence respects preDelay when scale === 1.
+  const eSeq = h.b.spawnEnemy('e_seq_predelay', { pos: [10, 5] });
+  const seqHitTimes = [];
+  attach(h.b, eSeq, [ordinaryEnemyAttackSequence(
+    () => ({ clip: 'Attack', duration: 1.0, releases: [0.3], preDelay: 0.4 }),
+    (b, e, u) => { seqHitTimes.push(b.time); b.dealDamage(e, u, { amount: e.s.atk, type: 'phys', isAttack: true }); },
+  )]);
+
+  h.step(); // tick 1 starts swings
+  assert.ok(eCan.mem._pendingAttack && eCan.atkStandUntil > h.b.time);
+  eCan.attackControlEpoch++;
+  h.step();
+  assert.equal(eCan.mem._pendingAttack, null);
+  assert.equal(eCan.atkStandUntil, -Infinity, 'epoch cancellation clears atkStandUntil');
+
+  h.run(2.6);
+  assert.ok(unTimes.length >= 3, `expected >= 3 hits in 2.6s at bat=1.0, got ${unTimes.length}`);
+  assert.ok(Math.abs(unTimes[1] - unTimes[0] - 1.0) <= h.b.dt * 2, `hit spacing ${unTimes[1] - unTimes[0]} matches bat 1.0`);
+  assert.ok(elemHits.has(eClose), 'minDistance: 0 at distance 0 launches projectile with element');
+  assert.ok(elemHits.has(eDirect), 'hitDirect fallback preserves projectile element');
+  assert.ok(plainTags.length >= 1 && plainTags[0].includes('enemyProjectile'), 'projectileSingleAttack retains enemyProjectile tag');
+  assert.ok(seqHitTimes.length >= 1 && seqHitTimes[0] >= 0.7 - 1e-6, `sequence preDelay 0.4 + 0.3 = 0.7s, got ${seqHitTimes[0]}`);
+  assert.deepEqual(h.b.errors, []);
+});
+
+test('migrated real enemies (Burn Slugs and Mortar Gunners) compile to ordinaryEnemyAttack and inherit native clocks cleanly', () => {
+  for (const id of ['enemy_1305_mhslim', 'enemy_1305_mhslim_2', 'enemy_1024_mortar', 'enemy_1024_mortar_2']) {
+    const plan = compileEnemyRuntimePlan(enemyRecords.enemies[id].levels[0]);
+    assert.ok(plan.entries.some(e => e.ability?.kind === 'ordinaryEnemyAttack'), `${id} uses ordinaryEnemyAttack`);
+  }
+  const sha = path => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
+  assert.equal(enemyClocks.schemaVersion, 2);
+  assert.equal(enemyClocks.prefabs.sha256, sha('../data/arkpedia-enemy-clock-source.json'));
+  assert.equal(enemyClocks.models.sha256, sha('../data/arkpedia-mvp.json'));
 });

@@ -9,7 +9,7 @@ const PRIORITIES = new Set(['lowestDef', 'lowestHp', 'named', 'tag', 'withoutBuf
 const ELEMENTS = new Set(['burn', 'neural', 'apoptosis', 'erosion', 'rampage', 'necrosis']);
 
 const CLOCK_KEYS = new Set(['clip', 'duration', 'releases', 'hit', 'maxAnimScale', 'maxScale', 'preDelay']);
-const PROJECTILE_KEYS = new Set(['speed', 'lifetime', 'visual', 'minDistance', 'hitDead', 'area', 'element']);
+const PROJECTILE_KEYS = new Set(['speed', 'lifetime', 'visual', 'explodeKind', 'minDistance', 'hitDead', 'area', 'element']);
 const MODE_KEYS = new Set([
   'clock', 'animation', 'applyWay', 'dmgType', 'damageScale', 'maxTargets',
   'noAir', 'groundOnly', 'strikeInReach', 'attackMoves', 'globalRange',
@@ -166,6 +166,9 @@ export function validateEnemyProjectile(proj) {
   if (proj.visual !== undefined && (typeof proj.visual !== 'string' || !proj.visual)) {
     throw Error('Invalid enemy projectile visual');
   }
+  if (proj.explodeKind !== undefined && (typeof proj.explodeKind !== 'string' || !proj.explodeKind)) {
+    throw Error('Invalid enemy projectile explodeKind');
+  }
   if (proj.minDistance !== undefined && (!Number.isFinite(proj.minDistance) || proj.minDistance < 0 || proj.minDistance > 32)) {
     throw Error('Invalid enemy projectile minDistance');
   }
@@ -300,8 +303,8 @@ function normalizeMode(raw, defaults = {}) {
     ...(raw.maxTargets ?? defaults.maxTargets ? { maxTargets: raw.maxTargets ?? defaults.maxTargets } : {}),
     noAir: !!(raw.noAir ?? defaults.noAir),
     groundOnly: !!(raw.groundOnly ?? defaults.groundOnly),
-    strikeInReach: !!(raw.strikeInReach ?? defaults.strikeInReach),
-    attackMoves: !!(raw.attackMoves ?? defaults.attackMoves),
+    ...(raw.strikeInReach !== undefined ? { strikeInReach: !!raw.strikeInReach } : (defaults.strikeInReach !== undefined ? { strikeInReach: !!defaults.strikeInReach } : {})),
+    ...(raw.attackMoves !== undefined ? { attackMoves: !!raw.attackMoves } : (defaults.attackMoves !== undefined ? { attackMoves: !!defaults.attackMoves } : {})),
     ...(raw.globalRange !== undefined ? { globalRange: raw.globalRange } : (defaults.globalRange !== undefined ? { globalRange: defaults.globalRange } : {})),
     ...(raw.projectile ? { projectile: { ...raw.projectile, ...(raw.projectile.area ? { area: structuredClone(raw.projectile.area) } : {}), ...(raw.projectile.element ? { element: { ...raw.projectile.element } } : {}) } } : {}),
     ...(raw.interruptOnDetach !== undefined ? { interruptOnDetach: raw.interruptOnDetach } : {}),
@@ -403,14 +406,12 @@ export function applyEnemyAttackProfile(e, rawProfile) {
   if (profile.priorityTag) e.profile.priorityTag = profile.priorityTag;
   if (profile.priorityBuff) e.profile.priorityBuff = profile.priorityBuff;
   if (profile.priorityNames) e.profile.priorityNames = profile.priorityNames;
-  if (profile.defaults?.maxTargets != null) {
-    e.profile.maxTargets = Math.max(e.profile.maxTargets ?? 1, profile.defaults.maxTargets);
-  }
-  if (profile.defaults?.attackMoves) e.profile.attackMoves = true;
-  if (profile.defaults?.strikeInReach) e.profile.strikeInReach = true;
-  if (profile.defaults?.globalRange !== undefined) e.profile.globalRange = profile.defaults.globalRange;
+  const initial = active();
+  if (initial?.globalRange !== undefined) e.profile.globalRange = initial.globalRange;
+  else if (profile.defaults?.globalRange !== undefined) e.profile.globalRange = profile.defaults.globalRange;
 
-  const needsFilter = !!(profile.defaults?.noAir || profile.defaults?.groundOnly
+  const hasDualCombat = !!(profile.combat && profile.attack && profile.combat.applyWay === 'melee');
+  const needsFilter = hasDualCombat || !!(profile.defaults?.noAir || profile.defaults?.groundOnly
     || profile.combat?.noAir || profile.combat?.groundOnly
     || profile.attack?.noAir || profile.attack?.groundOnly
     || profile.modes?.some(m => m.noAir || m.groundOnly));
@@ -420,7 +421,7 @@ export function applyEnemyAttackProfile(e, rawProfile) {
       const m = active();
       if (m?.groundOnly && unit !== e.blockedBy && unit.isFlying) return false;
       if (m?.noAir && unit !== e.blockedBy && unit.isFlying) return false;
-      if (e.blockedBy && profile.combat && profile.attack && m === profile.combat && unit !== e.blockedBy) return false;
+      if (e.blockedBy && hasDualCombat && m === profile.combat && unit !== e.blockedBy) return false;
       return !prior || prior(unit);
     };
   }
@@ -435,6 +436,9 @@ export function setEnemyAttackMode(e, index) {
   e.mem.attackModeIndex = index;
   const next = profile.modes[index];
   if (next.globalRange !== undefined) e.profile.globalRange = next.globalRange;
+  else if (prev?.globalRange !== undefined || profile.defaults?.globalRange !== undefined) {
+    e.profile.globalRange = profile.defaults?.globalRange ?? false;
+  }
   if (prev?.interruptOnDetach && e.mem._pendingAttack) {
     e.mem._pendingAttack = null;
     e.atkStandUntil = -Infinity;

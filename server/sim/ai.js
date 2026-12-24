@@ -829,7 +829,7 @@ function advanceRoute(b, e, dt, R, standing = false) {
 export function attackStand(e, out = { wind: 0, rest: 0 }) {
   out.wind = 0; out.rest = 0;
   const mode = resolveEnemyAttackMode(e);
-  if (e.profile?.attackMoves ?? mode?.attackMoves ?? e.def?.attackMoves) return out;
+  if (mode?.attackMoves ?? e.profile?.attackMoves ?? e.def?.attackMoves) return out;
   const scaled = mode?.clock ? scaleAttackClock(mode.clock, e.s.interval) : null;
   if (!scaled || !(scaled.duration > 0)) {
     out.rest = ATTACK_PAUSE;
@@ -860,8 +860,8 @@ export function fireEnemyProjectile(b, e, target, {
     onHit({ target: locked, x, y }) {
       if (singleTarget && !area && !element && !onImpact && !onAcceptedImpact && !onTileImpact && !resolveHit) {
         if (!locked || !locked.alive || locked.deployed === false || locked.hidden || (noAir && locked.isFlying)) return;
-        b.dealDamage(e, locked, { amount: e.alive ? e.s.atk * (e.profile?.atkScale ?? 1) * damageScale : snapshot,
-          type, isAttack: true, attackId, applyWay: 'ranged' });
+        b.dealDamage(e, locked, makeDamageInfo({ amount: e.alive ? e.s.atk * (e.profile?.atkScale ?? 1) * damageScale : snapshot,
+          type, isAttack: true, attackId, applyWay: 'ranged', tags: ['enemyProjectile'] }));
         return;
       }
       const victims = new Set();
@@ -920,7 +920,7 @@ function advancePendingEnemyAttack(b, e, dt) {
   if (!e.alive || e.hidden || e.s.flags.stun || e.s.flags.fear || e.s.flags.disarm
     || e.attackControlEpoch !== swing.epoch) {
     e.mem._pendingAttack = null;
-    if (e.s.flags.stun || e.hidden || !e.alive) e.atkStandUntil = -Infinity;
+    e.atkStandUntil = -Infinity;
     return;
   }
   swing.elapsed += dt * e.s.slowDownRate;
@@ -969,8 +969,14 @@ function enemyAttack(b, e) {
   // Content may flip it with `e.profile.melee = false`.
   const melee = mode?.applyWay ? mode.applyWay === 'melee' : (e.profile?.melee ?? def.applyWay === 'MELEE');
   const radius = enemyAttackRadius(e);
-  const attackMoves = !!(e.profile?.attackMoves ?? mode?.attackMoves ?? def.attackMoves);
-  if (e.mem?._pendingAttack) return !e.blockedBy && radius > 0 && !attackMoves;
+  const attackMoves = !!(mode?.attackMoves ?? e.profile?.attackMoves ?? def.attackMoves);
+  const pending = e.mem?._pendingAttack;
+  if (pending) {
+    if (pending.index < pending.releases.length || e.atkCd > 0) {
+      return !e.blockedBy && radius > 0 && !attackMoves;
+    }
+    e.mem._pendingAttack = null;
+  }
   // the range circle takes an ally whose 0.25 collider touches it (PRTS 作战机制 §碰撞体积: 索敌 uses the colliders)
   const reach = radius > 0 ? radius + ALLY_COLLIDER_RADIUS : 0;
   // `e.profile.canTarget(ally)`: the enemy's own target rule (只攻击地面单位, 不会攻击飞行单位 …; content/enemies.js),
@@ -1010,7 +1016,7 @@ function enemyAttack(b, e) {
     if (!targets.length || !e.alive) return false;
   }
   const deferred = !!(e.profile && e.profile.deferHit);
-  const strikeInReach = !!(e.profile?.strikeInReach || mode?.strikeInReach);
+  const strikeInReach = !!(mode?.strikeInReach ?? e.profile?.strikeInReach);
   const scaled = (!deferred && !strikeInReach && !e.profile?.instantStrike && (b.nativeCombat || mode?.managed) && mode?.clock)
     ? scaleAttackClock(mode.clock, e.s.interval) : null;
   if (scaled && (scaled.wind > 0 || scaled.releases.length > 1)) {
@@ -1018,10 +1024,11 @@ function enemyAttack(b, e) {
     const rangedShot = isEnemyRangedShot(e, targets, { melee, radius, mode, strikeInReach });
     const vis = rangedShot ? (mode?.projectile?.visual ?? (mode?.projectile?.area ? 'lob' : 'enemy')) : 'none';
     const clip = e.profile?.attackVisual ?? scaled.clip ?? null;
+    const slowRate = Math.max(0.001, e.s.slowDownRate);
     const visual = {
-      ...(scaled.wind > 0 ? { windup: scaled.wind } : {}),
+      ...(scaled.wind > 0 ? { windup: scaled.wind / slowRate } : {}),
       ...(clip ? { animation: clip } : {}),
-      ...(Number.isFinite(scaled.playbackScale) && scaled.playbackScale !== 1 ? { playbackScale: scaled.playbackScale } : {}),
+      ...(Number.isFinite(scaled.playbackScale) && scaled.playbackScale > 0 ? { playbackScale: scaled.playbackScale } : {}),
       projectile: rangedShot ? 'tracked' : 'none',
     };
     // Emit 'atk' at swing start with windup + clip so the renderer winds up into the release frame.
@@ -1107,11 +1114,26 @@ function deliverEnemyStrike(b, e, targets, { melee, radius, dmgType, mode = null
     if (deferred) continue;
     const hitDirect = (tt) => {
       if (!tt || !tt.alive || (!e.alive && !rangedShot)) return;
-      b.dealDamage(e, tt, { amount: e.s.atk * scale, type, isAttack: true, attackId,
+      const life = tt.deploySeq;
+      const amount = e.s.atk * scale;
+      const packet = makeDamageInfo({ amount, type, isAttack: true, attackId,
         applyWay: melee ? 'melee' : 'ranged' });
+      let accepted = false;
+      const off = proj?.element
+        ? b.on('calculatedDamage', receipt => { if (receipt.dmg === packet) accepted = true; }) : null;
+      try { b.dealDamage(e, tt, packet); } finally { if (off) b.off(off); }
+      if (proj?.element && accepted && tt.alive && tt.deployed !== false && tt.deploySeq === life) {
+        const dmgScale = mode?.damageScale ?? 1;
+        const baseAtk = dmgScale > 0 ? amount / dmgScale : (e.alive ? e.s.atk : 0);
+        b.dealDamage(e, tt, {
+          type: 'element', element: proj.element.type, amount: baseAtk * proj.element.ratio,
+          isAttack: true, attackId, applyWay: melee ? 'melee' : 'ranged', tags: ['enemyProjectileElement'],
+        });
+      }
     };
     const minDist = proj?.minDistance ?? (proj?.area ? 0 : 0.75);
-    if (rangedShot && (proj?.area || Math.hypot(t.x - e.x, t.y - e.y) > minDist)) {
+    const useProjectile = rangedShot && (proj?.area || (proj && minDist === 0) || Math.hypot(t.x - e.x, t.y - e.y) > minDist);
+    if (useProjectile) {
       fireEnemyProjectile(b, e, t, {
         amount: e.s.atk * scale,
         type,
@@ -1119,6 +1141,7 @@ function deliverEnemyStrike(b, e, targets, { melee, radius, dmgType, mode = null
         speed: proj?.speed ?? PROJECTILE_SPEEDS.enemy,
         lifetime: proj?.lifetime ?? 10,
         visual: proj?.visual ?? (proj?.area ? 'lob' : 'enemy'),
+        explodeKind: proj?.explodeKind ?? proj?.visual ?? (proj?.area ? 'lob' : 'enemy'),
         hitDead: proj?.hitDead ?? !!proj?.area,
         area: proj?.area ?? null,
         noAir: !!(mode?.noAir),

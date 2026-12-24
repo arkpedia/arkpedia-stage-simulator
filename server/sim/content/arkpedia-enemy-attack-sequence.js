@@ -20,7 +20,7 @@ export function ordinaryEnemyAttackSequence(select, fire) {
       // FROM_ATTACK_SPEED: sample the clip scale and action budget at cast start
       // via the shared clock scaler. Existing plans omit maxScale and retain authored clocks.
       const scaled = scaleAttackClock(authored, e.s.interval);
-      const animation = scaled.scale === 1
+      const animation = scaled.scale === 1 && !(authored.preDelay > 0)
         ? authored
         : { ...authored, duration: scaled.duration, releases: scaled.releases };
       if (!target) return;

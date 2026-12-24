@@ -13,12 +13,12 @@ An enemy whose combat is fully described by its stats, movement (`WALK` / `FLY`)
 3. **Default attack clocks:** Regenerate `data/arkpedia-enemy-attack-clocks.json` with:
    ```sh
    node tools/arkpedia/extract-enemy-attack-clocks.mjs
-   node tools/arkpedia/extract-enemy-attack-clocks.mjs --check
+   npm run check:arkpedia-enemy-clocks
    ```
    The extractor reads each prefab's verified `Default` `combat` (blocked) and `attack` (ranged) abilities from `data/arkpedia-enemy-clock-source.json` and joins them with Spine clip durations and `OnAttack` hit timestamps from `data/arkpedia-mvp.json` (falling back to SHA-256-verified pinned `.skel` blobs in `arkpedia-sd-assets` when inline metadata is absent). Missing clocks are never invented; multi-hit clips are not auto-admitted without review so cosmetic extra events cannot cause unintended extra strikes.
 4. **Support admission:** Regenerate `data/arkpedia-enemy-support.json` with `node tools/arkpedia/enemy-support.mjs` and verify with `npm run check:arkpedia-enemies`.
 
-At runtime in `StandardBattle(..., { nativeCombat: true })`, `installEnemyAttackClocks` attaches `{ combat, attack }` to `enemy.mem.nativeAttackClocks`. `server/sim/ai.js` automatically selects `combat` when blocked and `attack` when unblocked/ranged, scales the clip to `e.s.interval` via `scaleAttackClock`, emits `['atk', id, targetId, vis, { windup, animation, projectile }]` at swing start so `BattleActor` winds up into the strike frame, cancels pending swings on control/death, and delivers damage or ranged projectiles at the scaled release time.
+At runtime in `StandardBattle(..., { nativeCombat: true })`, `installEnemyAttackClocks` attaches `{ combat, attack }` to `enemy.mem.nativeAttackClocks`. `server/sim/ai.js` automatically selects `combat` when blocked and `attack` when unblocked/ranged, scales the clip to `e.s.interval` via `scaleAttackClock`, emits `['atk', id, targetId, vis, { windup, animation, playbackScale, projectile }]` at swing start so `BattleActor` plays at the exact scaled rate (even for SD-fallback models without inline `hits` in `arkpedia-mvp.json`) and tracks `slowDownRate`, cancels pending swings and stand locks on control/death, and delivers damage or ranged projectiles at the scaled release time.
 
 ## 2. Supplying custom ordinary attack parameters (no custom loop)
 
@@ -60,7 +60,7 @@ Supported profile parameters (strictly validated by `validateEnemyAttackProfile`
 - `combat` / `attack`: blocked and unblocked/ranged mode definitions, or `modes: [...]` + `initialMode` for multi-mode enemies.
 - `clock`: `{ clip, duration, releases: [t1, ...], maxAnimScale?, preDelay? }` (single-hit or multi-hit; omit `maxAnimScale` for unscaled authored clocks, set `-1` for uncapped native scaling, or a positive cap such as `1` / `1.1`).
 - `applyWay` (`'melee' | 'ranged'`), `dmgType` (`'phys' | 'arts' | 'true'`), `damageScale`, `maxTargets`, `noAir`, `groundOnly`, `strikeInReach`, `attackMoves`, `globalRange`, `interruptOnDetach`.
-- `projectile`: `{ speed, lifetime?, visual?, minDistance?, hitDead?, area?, element? }` where `area` is `null` (single target), `{ kind: 'circle', radius }`, `{ kind: 'box', width, height }` or `{ kind: 'tiles', offsets: [{ row, col }] }`.
+- `projectile`: `{ speed, lifetime?, visual?, explodeKind?, minDistance?, hitDead?, area?, element? }` where `area` is `null` (single target), `{ kind: 'circle', radius }`, `{ kind: 'box', width, height }` or `{ kind: 'tiles', offsets: [{ row, col }] }`.
 - Enemy-level targeting: `targetPriority` (`'lowestDef' | 'lowestHp' | 'named' | 'tag' | 'withoutBuff' | 'withBuff'`), `priorityTag`, `priorityBuff`, `priorityNames`.
 
 ## 3. Extending special skills without duplicating timing
@@ -75,6 +75,6 @@ To combine a custom skill with shared ordinary attacks:
 
 ## 4. Current boundaries & remaining gaps
 
-- **Default clock coverage:** `data/arkpedia-enemy-attack-clocks.json` covers 703 prefabs (including 186 enriched from SHA-256-verified pinned `arkpedia-sd-assets` skeletons). Remaining prefabs are skipped for unpinned models, non-zero `_preDelay`, non-zero `_timeMode`, multi-holder modes, or multi-hit clips that require explicit review.
+- **Default clock coverage:** `data/arkpedia-enemy-attack-clocks.json` covers 703 prefabs (including 186 enriched from SHA-256-verified pinned `arkpedia-sd-assets` skeletons). Remaining prefabs (including 56 of 208 currently supported basic-tier enemies) are skipped for unpinned models, non-zero `_preDelay`, non-zero `_timeMode`, multi-holder/non-event abilities, or multi-hit clips that require explicit review.
 - **Unreviewed enemies:** Enemies with unreviewed skills, talents, handbook lines or native prefab components remain gated by `shared/arkpedia/enemy-support.js` until reviewed.
-- **Legacy adapters:** Older per-family adapters that mutate `e.def.attackAnim` or rely on `regularFormVisual` remain supported for backward compatibility and are migrated incrementally rather than rewritten all at once.
+- **Migrated & legacy adapters:** Blazing/Pyric Originium Slugs (`enemy_1305_mhslim`, `enemy_1305_mhslim_2`) and Mortar Gunners (`enemy_1024_mortar`, `enemy_1024_mortar_2`) run on `ordinaryEnemyAttack`. Older per-family adapters that mutate `e.def.attackAnim` or rely on `regularFormVisual` remain supported for backward compatibility and are migrated incrementally rather than rewritten all at once.

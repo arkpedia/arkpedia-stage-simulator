@@ -43,6 +43,8 @@ export class BattleActor extends SpineActor {
     this.attackDrivenSkill = attackDrivenSkill;
     this.attackVisualRole = null;
     this.regularVisualKey = null;
+    this.attackSpeedScale = 1;
+    this.woundAt = -Infinity;
     // Some source headers include distant effect attachments (Noir Corne's
     // height exceeds 2,000 units). Measure the original resting pose once for
     // a stable gauge anchor rather than following attacks or that header box.
@@ -147,47 +149,91 @@ export class BattleActor extends SpineActor {
     return super._attackClip();
   }
 
+  setAttackSpeedScale(scale) {
+    const next = Number.isFinite(scale) ? Math.max(0.001, scale) : 1;
+    const prev = this.attackSpeedScale ?? 1;
+    this.attackSpeedScale = next;
+    if (next === prev || this.mode !== 'attack' || this.dead || this.frozen) return;
+    const track = this.spine.state.getCurrent?.(0) ?? this.spine.state.tracks?.[0];
+    const ratio = next / prev;
+    if (track) track.timeScale *= ratio;
+    if (this.windTs != null) this.windTs *= ratio;
+    if (this.windUntil != null) {
+      this.windUntil = this.clock + Math.max(0, this.windUntil - this.clock) / ratio;
+    }
+    this.attackUntil = this.clock + Math.max(0, this.attackUntil - this.clock) / ratio;
+  }
+
   attack(interval, once = false, visual = null) {
     // Original animation-free mode attacks keep their separately running stance
     // (for example Grain Buds' singing loop) while the timed projectile fires.
     // This is explicit source metadata; ordinary attacks retain their clips.
-    if (visual?.animation === 'none') return;
+    const isObj = !!visual && typeof visual === 'object';
+    const anim = typeof visual === 'string' ? visual : (isObj ? (visual.animation ?? null) : null);
+    const windup = isObj ? visual.windup : null;
+    const playbackScale = isObj && Number.isFinite(visual.playbackScale) && visual.playbackScale > 0
+      ? visual.playbackScale : null;
+    if (anim === 'none') return;
     if (this.attackBeginPending) return;
-    this.attackVisualRole = visual?.animation ?? null;
+    this.attackVisualRole = anim;
     const clip = this._attackClip();
-    if (visual?.windup > 0 && typeof visual.animation === 'object' && this.has(clip?.begin)
+    if (windup > 0 && typeof anim === 'object' && this.has(clip?.begin)
       && this.has(clip.loop) && !this.dead && !['stun', 'die', 'change'].includes(this.mode)) {
       // A reviewed source engagement can contain a one-time preparatory clip.
       // Its own duration precedes the strike clip; later attacks use only loop.
       const naturalDuration = this.dur(clip.begin);
       const duration = Number.isFinite(clip.beginDuration) && clip.beginDuration > 0
         ? clip.beginDuration : naturalDuration;
-      if (duration > 0 && visual.windup >= duration) {
+      if (duration > 0 && windup >= duration) {
         this.mode = 'attackBegin';
         this._play(clip.begin, false, { mix: .06, timeScale: naturalDuration / duration });
         this.attackBeginPending = { until: this.clock + duration, interval, once,
-          windup: visual.windup - duration };
+          windup: windup - duration };
         return;
       }
     }
-    if (Number.isFinite(visual?.windup) && visual.windup > 0) {
+    if (Number.isFinite(windup) && windup > 0) {
       // The regular-stage event starts the attack; damage is released at the
-      // source hit frame later. Multiple targets share one animation.
-      if (this.mode === 'attack' && this.wound && this.current === this._attackClip()?.loop) return;
-      if (super.windUp(interval, visual.windup, once)) return;
-      // Stretched native clips (maxAnimScale > 1 or uncapped) can have windup > natural hit time:
-      // scale playback from frame 0 so the hit frame still lands at clock + visual.windup.
+      // source hit frame later. Multiple targets in the same tick share one animation.
+      if (this.mode === 'attack' && this.wound && this.current === clip?.loop && this.woundAt === this.clock) return;
+      // Exact native playbackScale from the sim (covers SD-fallback models whose mvp entry omits `hits`,
+      // stretched clips with maxAnimScale > 1 or -1, and slowDownRate scaling without relying on dur * 0.5).
+      if (playbackScale != null && clip && !this.dead && !['stun', 'die', 'change'].includes(this.mode)) {
+        const loopDur = this.dur(clip.loop);
+        const rate = this.attackSpeedScale ?? 1;
+        const ts = Math.max(0.001, Math.min(4, playbackScale * rate));
+        this.mode = 'attack';
+        this.attackUntil = this.clock + loopDur / ts;
+        this._play(clip.loop, false, { timeScale: ts, start: 0, mix: 0.06 });
+        this.windTs = ts;
+        this.windUntil = this.clock + windup;
+        this.wound = true;
+        this.woundAt = this.clock;
+        return;
+      }
+      // Allow a new swing on a later tick (including exact clock === attackUntil) to re-enter windUp cleanly.
+      if (this.mode === 'attack' && this.wound && (this.woundAt !== this.clock || this.clock + 1e-6 >= this.attackUntil)) {
+        this.mode = 'base';
+        this.wound = false;
+      }
+      if (super.windUp(interval, windup, once)) {
+        this.woundAt = this.clock;
+        return;
+      }
+      // Stretched native clips (maxAnimScale > 1 or uncapped) without explicit playbackScale can have
+      // windup > natural hit time: scale playback from frame 0 so the hit frame lands at clock + windup.
       if (clip && !this.dead && !['stun', 'die', 'change'].includes(this.mode)) {
         const loopDur = this.dur(clip.loop);
         const hit = this._hitTime(clip.loop, loopDur);
         if (hit > 0) {
-          const ts = Math.max(0.1, Math.min(4, hit / visual.windup));
+          const ts = Math.max(0.1, Math.min(4, hit / windup));
           this.mode = 'attack';
           this.attackUntil = this.clock + loopDur / ts;
           this._play(clip.loop, false, { timeScale: ts, start: 0, mix: 0.06 });
           this.windTs = ts;
-          this.windUntil = this.clock + visual.windup;
+          this.windUntil = this.clock + windup;
           this.wound = true;
+          this.woundAt = this.clock;
           return;
         }
       }

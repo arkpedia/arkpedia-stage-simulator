@@ -18,6 +18,7 @@ import { COLS, ROWS, ALLY_COLLIDER_RADIUS } from './constants.js';
 import { normDir, rotateOffset } from './dir.js';
 import { bodyDist } from './body.js';
 import {explicitBlockMode} from './block-mode.js';
+import { resolveEnemyAttackMode } from '../../shared/arkpedia/enemy-attack-profile.js';
 export const characterLikeTarget = unit => !!unit && (unit.kind !== 'device' || unit.profile?.characterLikeDevice === true);
 
 /**
@@ -119,7 +120,11 @@ export function canTargetAlly(e, a, ranged) {
 
 /** Global selectors are runtime state; portable enemy statistics remain finite. */
 export function enemyAttackRadius(e){
- return (e.profile?.melee??e.def.applyWay==='MELEE')?0:e.profile?.globalRange?Infinity:e.base.rangeRadius;
+ const mode=resolveEnemyAttackMode(e);
+ const melee=mode?.applyWay?mode.applyWay==='melee':(e.profile?.melee??e.def.applyWay==='MELEE');
+ if(melee)return 0;
+ const globalRange=mode?.globalRange!==undefined?mode.globalRange:e.profile?.globalRange;
+ return globalRange?Infinity:e.base.rangeRadius;
 }
 
 /**
