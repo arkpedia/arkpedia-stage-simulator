@@ -3,14 +3,12 @@
 // mode, skill, selectors and projectile are pinned below with local references
 // reduced to null/local; the runtime parameters are read from the same evidence.
 import clocks from "../../data/arkpedia-rapid-crossbowmen-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 const ids=["enemy_1403_gunsho","enemy_1403_gunsho_2"];
 export const isRapidCrossbowman=r=>!!r&&ids.includes(r.prefabKey);
 export const STRAIGHT_SHOT_DESCRIPTION="Launches a Straight Shot when positioned in a straight line with an allied unit: fires 3 bolts in the target's direction";
 export const FP=v=>v._serializedValue/2**32;
 // Identity fields are dropped; a reference keeps only whether it is null, local or an external script.
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const sorted=rows=>rows.map(v=>JSON.stringify(norm(v))).sort();
 const EXPECTED={
  wrapper:{"_addEnemyIdToSignalId":1,"_castLikeAttack":0,"_checkParentActive":0,"_familyMask":1,"_ignoreSilence":0,"_immuneStunWhenAffecting":0,"_maxTriggerTime":-1,"_overwriteInitCooldown":-1,"_resetCdWaitFirstPeriod":1,"_resetMainAbilityCdWhenCastEnd":0,"_trigger":{"ref":"local"},"m_Enabled":1,"m_Script":{"ref":"ext:-5087399121287503180"}},

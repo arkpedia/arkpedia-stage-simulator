@@ -36,6 +36,16 @@ Three steps, kept in the address so Back and links work: episodes (`#episodes`),
 - **On the body** (`shared/arkpedia/body-mounts.js`): what a unit always shows (`wears` in the manifest: Exusiai the New Covenant's wings and halo, a boss's glowing eyes) and all else the client mounts on the muzzle or a special point sits on the bone that the client names (`mounts`), turns with it and is mirrored with the body. Drones hover at the point their ability names. `export-shot-effects.py --only wears` exports both tables; operators' bones need the client's `chararts` bundles. A unit missing from `mounts` keeps such effects at launch height.
 - **Lines** from an attacker to its target are ours, only for attacks from afar of a unit the client's table does not know (`needsTrace`). Auras, talents and areas never get one.
 
+## Light enough for weak devices
+
+The browser runs the whole battle, so what it downloads, draws and works out each picture is kept small.
+
+- **Pictures a second** (`public/arkpedia/frame-care.js`): at most about 90, and 4 while a paused battle is left alone. `FrameCare` lowers the picture's resolution where the graphics card cannot keep up, and takes it back if that did not help. `WorkCare` watches the page's own work and, where that is too much, animates every body on every second picture.
+- **The board** (three.js) is drawn only when something on it changed. The gates, which always pulse, are drawn over a copy of it (`board-copy.js`), so a pulse does not redraw the stage.
+- **Bars, ranges and marks** are `Sketch`es (`sketch.js`): describe them anew each picture, and they are rebuilt only if the description changed.
+- **Fires, smoke and rain** move about 30 times a second.
+- **Evidence stays out of the page.** Rules that a review compares with the client's files (devices, enemies) are compiled into small tables beforehand: `npm run content:devices`, `node tools/arkpedia/device-reviews.mjs` and `node tools/arkpedia/enemy-support.mjs`. Do not import a `*-review.json` or an `enemy-*-features.js` from code the page loads.
+
 ## What "available" means
 
 Every mechanic a stage needs is built and the stage starts. It is not a promise that a squad which clears it here clears it in the game.

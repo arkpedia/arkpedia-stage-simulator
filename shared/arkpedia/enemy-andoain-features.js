@@ -7,7 +7,7 @@
 // the six projectiles and three ranges are pinned below with local references
 // reduced to null/local; any change refuses the record.
 import clocks from "../../data/arkpedia-andoain-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isAndoain=r=>r?.prefabKey==="enemy_1527_martyr";
 export const ANDOAIN_ABILITIES=[
  {text:"Cannot be blocked.",format:"NORMAL"},
@@ -29,8 +29,6 @@ const BOUNCE={priority:0,cooldown:0,initCooldown:0,spCost:1,bb:{atk_scale:1.5,ti
 const SKILLS=[{prefabKey:"BounceAttackP1",...BOUNCE},{prefabKey:"BounceAttackP2",...BOUNCE},
  {prefabKey:"NoonArrived",priority:100,cooldown:70,initCooldown:0,spCost:0,bb:{atk_scale:2,duration:12,projectile_life_time:10,sp:5,"martyr_skill_to_wpnsts.atk_scale":10},bbStr:{}}];
 const STATS={0:{maxHp:27000,atk:750,def:550},1:{maxHp:38000,atk:900,def:600}};
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

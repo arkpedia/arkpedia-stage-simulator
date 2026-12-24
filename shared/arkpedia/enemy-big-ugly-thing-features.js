@@ -6,7 +6,7 @@
 // reachable from the retained abilities, the templates and his projectile are
 // pinned below with local references reduced to null/local.
 import clocks from "../../data/arkpedia-big-ugly-thing-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isBigUglyThing=r=>r?.prefabKey==="enemy_1512_mcmstr";
 export const BIG_UGLY_THING_ABILITIES=[
  {text:"First Form",format:"TITLE"},
@@ -25,8 +25,6 @@ const S0=[{prefabKey:"cuttree",priority:0,cooldown:30,initCooldown:30,spCost:0,b
 const S1=[{prefabKey:"cut_tree",priority:0,cooldown:30,initCooldown:30,spCost:0,bb:{max_cut:1},bbStr:{}},
  {prefabKey:"bomb[reborning]",priority:0,cooldown:9999,initCooldown:9999,spCost:0,bb:{stun:25,atk_scale:1.5},bbStr:{}}];
 const STATS={0:{maxHp:40000,atk:500,def:1000},1:{maxHp:60000,atk:700,def:1200}};
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

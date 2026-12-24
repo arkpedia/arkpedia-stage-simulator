@@ -12,13 +12,17 @@ const SETS = [art, ...art.more ?? []];
 const base = (sd, set) => artBase(withLocalArtBase(art, sd)) + set.path, json = bytes => JSON.parse(new TextDecoder().decode(bytes));
 /** The table of who fires and plays what: { units, projectiles, acts, effects }. */
 export async function fetchShotTable(sd, fetcher) {
-  const tables = await Promise.all(SETS.map(async (set, i) => {
+  const tables = await Promise.all(SETS.map(async set => {
     const table = json(await fetchArtFile(base(sd, set), set.manifest, fetcher));
-    if (table.schemaVersion !== 1 || !table.units || !table.projectiles || !table.effects) throw Error('Invalid shot effect table');
-    for (const entry of Object.values(table.effects)) entry.set = i;
+    if (table.schemaVersion !== 2 || !table.units || !table.projectiles || !table.effects) throw Error('Invalid shot effect table');
     return table;
   }));
-  return joinTables(tables, { ...LINKS, drones: DRONES });
+  return { ...joinTables(tables, { ...LINKS, drones: DRONES }), sets: tables.map(table => table.effects) };
+}
+/** Where an effect's file is, as fetchArtFile takes it. The table keeps its size, the start of its checksum and, only where it differs from the effect's, its name. */
+export function effectFile({ sets }, name) {
+  const set = sets.findIndex(effects => Object.hasOwn(effects, name)); if (set < 0) throw Error(`Unknown shot effect: ${name}`);
+  const [bytes, sha256, file = name] = sets[set][name]; return { set, path: `${file}.json`, bytes, sha256 };
 }
 /** One table of several: an earlier one wins, and `links` adds to what they say of a unit or a skill. */
 export function joinTables(tables, links = {}) {
@@ -29,7 +33,7 @@ export function joinTables(tables, links = {}) {
 }
 /** One checked effect and a function that fetches one of its pictures as bytes. */
 export async function fetchShotEffect(table, name, sd, fetcher) {
-  const at = base(sd, SETS[table.effects[name].set ?? 0]), spec = parseClientEffect(json(await fetchArtFile(at, table.effects[name], fetcher)));
+  const entry = effectFile(table, name), at = base(sd, SETS[entry.set]), spec = parseClientEffect(json(await fetchArtFile(at, entry, fetcher)));
   return { spec, texture: key => fetchArtFile(at, spec.textures[key], fetcher) };
 }
 /** What a unit shows all the time (`all`) and while it attacks as usual or uses a skill. Without a `slot`, all it may ever show. */

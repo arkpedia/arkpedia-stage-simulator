@@ -46,12 +46,12 @@ export function artBase(art) {
 }
 export async function fetchArtFile(base, entry, fetcher=fetch) {
   if (!entry?.path || entry.path.startsWith('/') || entry.path.split('/').some(p=>p==='..'||p==='.') ||
-      !/^[\w./-]+$/.test(entry.path) || !/^[a-f0-9]{64}$/.test(entry.sha256) || !Number.isSafeInteger(entry.bytes))
+      !/^[\w./-]+$/.test(entry.path) || !/^(?:[a-f0-9]{16}|[a-f0-9]{64})$/.test(entry.sha256) || !Number.isSafeInteger(entry.bytes))
     throw Error('Invalid stage artwork file');
   const response=await fetcher(deliveredUrl(base+entry.path),{signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error(`Stage artwork unavailable (${response.status})`);
   const buffer=await response.arrayBuffer();
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');
-  if (buffer.byteLength!==entry.bytes || hash!==entry.sha256) throw Error('Stage artwork checksum mismatch');
+  if (buffer.byteLength!==entry.bytes || !hash.startsWith(entry.sha256)) throw Error('Stage artwork checksum mismatch');
   return buffer;
 }

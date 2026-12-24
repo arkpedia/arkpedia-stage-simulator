@@ -6,7 +6,7 @@
 // Every component reachable from the retained abilities, the templates and the
 // four projectiles are pinned below with local references reduced to null/local.
 import clocks from "../../data/arkpedia-awaken-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isAwaken=r=>r?.prefabKey==="enemy_1531_bbrain";
 export const AWAKEN_ABILITIES=[
  {text:"Unable to move",format:"NORMAL"},
@@ -25,8 +25,6 @@ const SKILLS=[{prefabKey:"Blink",priority:1,cooldown:38,initCooldown:50,spCost:0
  {prefabKey:"AttackUDLR",priority:0,cooldown:5,initCooldown:5,spCost:0,bb:{},bbStr:{}},{prefabKey:"AttackLR",priority:0,cooldown:5,initCooldown:5,spCost:0,bb:{},bbStr:{}},
  {prefabKey:"Aoe",priority:10,cooldown:0,initCooldown:0,spCost:0,bb:{aoe_prepare_duration:3,atk_scale:5},bbStr:{}},
  {prefabKey:"AoeM2",priority:10,cooldown:0,initCooldown:0,spCost:0,bb:{aoe_prepare_duration:3,stun:15,atk_scale:5},bbStr:{}}];
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

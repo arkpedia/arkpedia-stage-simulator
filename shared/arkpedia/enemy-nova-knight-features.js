@@ -5,13 +5,11 @@
 // the skill, its parts, the passive and both projectiles are pinned below with
 // local references reduced to null/local.
 import clocks from "../../data/arkpedia-nova-knights-animations.json" with{type:"json"};
-import {sameOutcomeValue as same,nativeKillLog} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeKillLog,nativeShape as norm} from "./enemy-outcome-contracts.js";
 const ids=["enemy_1184_cadkgt","enemy_1184_cadkgt_2","enemy_1184_cadkgt_3"];
 export const isNovaKnight=r=>!!r&&ids.includes(r.prefabKey);
 export const GLIMMERING_TOUCH_DESCRIPTION="[Glimmering Touch] After charging for some time, deals a large amount of Arts damage to a target and all surrounding units";
 export const CHARGE_VISIBLE_DESCRIPTION="While charging, loses <$ba.invisible>Invisibility</>";
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const sorted=rows=>rows.map(v=>JSON.stringify(norm(v))).sort();
 const SIGNAL={"templateKey":"cadkgt_signal_buff","effectKey":"","onEventPriority":"DEFAULT","eventToActions":{"ON_ABILITY_SPELL_ON":[{"$type":"Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp","_decCntIfStack":false,"_updateOverrideMap":true}],"ON_BUFF_FINISH":[{"$type":"Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp","_buff":{"attributes":{"abnormalFlags":[],"abnormalImmunes":[],"abnormalAntis":[],"abnormalCombos":[],"abnormalComboImmunes":[],"attributeModifiers":[]},"buffKey":"cadkgt_signal_end_buff","loadFromDB":false,"isDurableBuff":false,"isDamageMissable":false,"isSilenceable":false,"isStunnable":false,"isFreezable":false,"isLevitatable":false,"statusResistable":"AUTOMATIC","templateKey":"empty","disableOverride":false,"overrideKey":"","overrideType":"DEFAULT","maxStackCnt":1,"refreshRemainingTimeWhenStackMax":false,"clearAllStackCntWhenTimeUp":false,"maxValidStackCnt":-1,"independentCharacterSource":false,"overrideEffectKey":null,"overrideOnEventPriority":false,"onEventPriority":"DEFAULT","audioSignal":"cadkgt_ability_on_or_ability_end","lifeTimeType":"IMMEDIATELY","takeSnapshotWhenExtend":false,"durationKey":null,"lifeTime":0,"triggerLifeType":"IMMEDIATELY","triggerCnt":0,"triggerInterval":-1,"waitFirstTriggerInterval":true,"firstTriggerInterval":-1,"priority":-1,"priorityBBKeys":[],"stripBlackboardParamsWithBuffKey":false,"blackboard":[]},"_buffOwner":"BUFF_OWNER","_isDerivedBuff":false,"_finishDerivedBuffIfParentFinish":false}]}};
 const X1={"id":"x-1","direction":1,"grids":[{"row":2,"col":0},{"row":1,"col":-1},{"row":1,"col":0},{"row":1,"col":1},{"row":0,"col":-2},{"row":0,"col":-1},{"row":0,"col":0},{"row":0,"col":1},{"row":0,"col":2},{"row":-1,"col":-1},{"row":-1,"col":0},{"row":-1,"col":1},{"row":-2,"col":0}]};

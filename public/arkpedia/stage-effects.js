@@ -9,6 +9,8 @@ const P = globalThis.PIXI, KEY = 'arkpedia.simulator.stage-effects';
 const CAMERA = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 /** The most particles one part of an effect has, and how long an effect has been going when a battle opens, in seconds. */
 const MOST = 160, BEFORE = 6, STEP = .1;
+/** Smoke and fire drift: thirty pictures a second show them as well as sixty, for half the work. */
+const PACE = 1 / 32;
 /** How strongly they are drawn. At full strength the smoke before the camera whitens the whole board, which the game's own previews never show. */
 const STRENGTH = { map: .8, screen: .45 };
 const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +19,7 @@ export class StageEffects {
   /** `level` is what fetchStageEffects found, `pieces` those of the scene, `project(column, row, height)` the board's camera. */
   constructor(stage, level, { sd, pieces, project }) {
     this.layer = new P.Container(); this.layer.zIndex = -10; stage.addChild(this.layer);
-    this.level = level; this.project = project; this.idle = 0; this.wanted = StageEffects.wanted; this.started = new Set();
+    this.level = level; this.project = project; this.idle = 0; this.owed = 0; this.wanted = StageEffects.wanted; this.started = new Set();
     this.art = new ClientShots(this.layer, project, { sd, most: MOST, table: async () => level.table, effect: async (table, name) => { const found = await fetchStageEffect(table, name, sd); return { ...found, spec: thinEffect(moveEffect(found.spec, pieces), name === level.screen ? STRENGTH.screen : STRENGTH.map) }; } });
   }
   static get wanted() { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } }
@@ -47,8 +49,9 @@ export class StageEffects {
     // The battle advances in steps that some frames fall between.
     this.idle = running > 0 ? 0 : this.idle + real;
     const moving = this.idle < .1 && !calm();
-    if (moving || this.dirty) this.art.update(moving ? Math.min(real, .1) : 0);
-    this.dirty = false;
+    this.owed = moving ? this.owed + real : 0;
+    if (this.owed < PACE && !this.dirty) return;
+    this.art.update(Math.min(this.owed, .1)); this.owed = 0; this.dirty = false;
   }
   destroy() { this.art.destroy(); this.layer.destroy(); }
 }

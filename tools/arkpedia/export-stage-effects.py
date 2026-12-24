@@ -17,7 +17,7 @@ def tool(name):
     if name in sys.modules: return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name.replace('_', '-') + '.py')); module = importlib.util.module_from_spec(spec); sys.modules[name] = module; spec.loader.exec_module(module); return module
 effects, scenes = tool('export_shot_effects'), tool('export_stage_scenes')
-effects.SCRIPTED, effects.TEXTURE_SIZE = True, 512
+effects.TEXTURE_SIZE = 512
 GROUPS = ['battle/prefabs/effects/map.ab', 'battle/prefabs/effects/screen.ab', *(f'pkgrps/btl_pfb_fx_mapeff_{i}.ab' for i in range(10))]
 r3 = effects.r3
 

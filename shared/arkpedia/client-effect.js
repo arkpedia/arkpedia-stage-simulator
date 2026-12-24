@@ -69,6 +69,8 @@ export function dataAt(data, k, r) {
   const at = (c, i) => c === undefined ? 0 : valueAt(c, k, r[i]), pair = (list, i) => list ? [at(list[0], i), at(list[1], i + 1)] : [0, 0];
   return [...pair(data.main, 0), ...pair(data.cut, 1), ...pair(data.wave, 2), at(data.amount, 2), at(data.by, 3)];
 }
+/** The colour of the corner that is being written; a batch copies it. */
+const TINTED = [0, 0, 0, 0];
 /** A white colour the shader leaves alone. */
 const WHITE = [1, 1, 1, 1];
 /** The moment of an animator's clip `time` seconds after it began: [its length, whether it repeats]. */
@@ -181,7 +183,7 @@ export class ClientEffect {
       const { node } = n;
       n.paint = paintAt(node, this.time);
       if (node.trail) this.ribbon(n.line, node.trail.time, k => along(node.trail.width.c, k), k => along(node.trail.color, k), node.trail.material, project, (material, order) => batch(material, order, n), node.order);
-      else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, v => project(...place(n.matrix, ...v)), WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
+      else if (node.solid) { if (this.stopped === null && isShown(node, this.time)) this.shape(node.solid.mesh, node.solid.material, (x, y, z) => { const m = n.matrix; return project(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]); }, WHITE, (material, order) => batch(material, order, n), node.order, [0, 0, 1, 1]); }
       else this.sprites(n, node.particles, project, n.paint ? (material, order) => batch(material, order, material === node.particles.material ? n : null) : batch, node.order);
     }
   }
@@ -200,12 +202,16 @@ export class ClientEffect {
     }
   }
   shape(name, material, at, color, batch, order, [u0, v0, du, dv], data) {
-    const mesh = this.spec.meshes[name], out = batch(material, order), ids = [];
-    for (let i = 0; i < mesh.position.length / 3; i++) {
-      const p = at([mesh.position[i * 3], mesh.position[i * 3 + 1], mesh.position[i * 3 + 2]]);
-      ids.push(out.vertex(p.x, p.y, u0 + mesh.uv[i * 2] * du, v0 + mesh.uv[i * 2 + 1] * dv, mesh.color ? times(color, mesh.color.subarray(i * 4, i * 4 + 4)) : color, data));
+    const { position, uv, index, color: own } = this.spec.meshes[name], out = batch(material, order), count = position.length / 3;
+    let first = 0;
+    for (let i = 0; i < count; i++) {
+      const p = at(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]);
+      if (own) for (let k = 0; k < 4; k++) TINTED[k] = color[k] * own[i * 4 + k];
+      const id = out.vertex(p.x, p.y, u0 + uv[i * 2] * du, v0 + uv[i * 2 + 1] * dv, own ? TINTED : color, data);
+      if (!i) first = id;
     }
-    for (let i = 0; i < mesh.index.length; i += 3) out.triangle(ids[mesh.index[i]], ids[mesh.index[i + 1]], ids[mesh.index[i + 2]]);
+    // A batch numbers its corners one after another.
+    for (let i = 0; i < index.length; i += 3) out.triangle(first + index[i], first + index[i + 1], first + index[i + 2]);
   }
   sprites(n, p, project, batch, order) {
     const scale = p.scale ?? [1, 1, 1], m = n.matrix;
@@ -223,8 +229,8 @@ export class ClientEffect {
       }
       if (p.mode === 'mesh') {
         const basis = p.world ? q.basis : m, unit = Math.hypot(basis[0], basis[4], basis[8]) || 1;
-        this.shape(p.mesh, p.material, v => {
-          const [x, y, z] = turned(v.map((c, a) => c * size[a]), q.turn);
+        this.shape(p.mesh, p.material, (mx, my, mz) => {
+          const [x, y, z] = turned([mx * size[0], my * size[1], mz * size[2]], q.turn);
           if (p.align === 0) return { x: at.x + x * at.s, y: at.y - y * at.s };
           if (p.align === 1) return project(centre[0] + x, centre[1] + y, centre[2] - z);
           const d = direct(basis, x / unit, y / unit, z / unit); return project(centre[0] + d[0], centre[1] + d[1], centre[2] + d[2]);

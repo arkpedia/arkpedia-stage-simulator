@@ -4,14 +4,12 @@
 // native mode, skill, selectors, resistance toggle and projectile are pinned
 // below with local references reduced to null/local, as for the crossbowmen.
 import clocks from "../../data/arkpedia-mateo-guards-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 import {STRAIGHT_SHOT} from "./enemy-rapid-crossbowman-features.js";
 const ids=["enemy_1409_bdguad","enemy_1409_bdguad_2"];
 export const isMateoGuard=r=>!!r&&ids.includes(r.prefabKey);
 export const GUARD_SHOT_DESCRIPTION="Launches a Straight Shot when positioned in a straight line with an allied unit: fires 2 explosives in the target's direction";
 export const GUARD_RESIST_DESCRIPTION="When unblocked, Physical and Arts damage taken is reduced";
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const sorted=rows=>rows.map(v=>JSON.stringify(norm(v))).sort();
 const EXPECTED={
  root:{"_allowFalldownWhenReborn":0,"_alwaysCheckCurrentPoint":0,"_alwaysHideHp":0,"_alwaysShowHp":0,"_animator":{"ref":"local"},"_blockVolume":1,"_bodyDirectionPolicy":0,"_canNotExit":0,"_commonAbilities":[],"_deadEffect":"","_defaultBodyColor":{"a":1,"b":1,"g":1,"r":1},"_delayToBorn":0,"_disableBornTweenColor":0,"_disableRenderLocateRange":0,"_dontSetEnemyFaceByCursorWhenBorn":0,"_effectTransform":{"ref":"local"},"_groundBoundHeightZOffset":0.10000000149011612,"_height":0,"_hideBulletSpModes":[],"_hideShadowOnRecycle":0,"_hideShadowOnReset":0,"_hudPluginReplacePairs":[],"_idleWhenBorn":0,"_isFixedRotation":0,"_keepMoveAnimScale":0,"_locateRange":{"ref":null},"_modes":[{"ref":"local"}],"_onlyDelayToBornOnTileStart":0,"_overrideGraphicBound":-1,"_scaleMoveAnimationRange":{"x":0,"y":0},"_scaleMoveBySpeed":0,"_shadow":{"ref":"local"},"_showDebugName":0,"_showSpAsBulletMode":0,"_sideTypeIndex":1,"_specialBlockCondition":{"_buffKeyPairs":[],"_filterTags":[],"_type":0},"_spineLikeHeightUpdateRatio":0.25,"_startEffect":"","_uiMountPoint":{"ref":null},"_useMoveDirAsFaceDir":0,"_useSpecificDeadAnim":0,"_useSpecificReachExitAnim":0,"_useSpineLikeHeightUpdate":0,"m_Enabled":1,"m_Script":{"ref":"ext:-6629209555389654693"}},
