@@ -1,40 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { alladyNativeReviewed } from './stage-allerdale.js';
-import { carapaceNativeReviewed } from './stage-carapaces.js';
-import { netherseaNativeReviewed } from './stage-nethersea.js';
-import { vgctrlNativeReviewed } from './stage-vgctrl.js';
-import { twigsNativeReviewed } from './stage-twigs.js';
-import { powerArmorDeviceNativeReviewed } from './stage-power-armor.js';
-import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativeReviewed } from './stage-magic-circuit.js';
-import { altarSelectorReviewed } from './stage-altar.js';
-import { mineNativeReviewed } from './stage-mines.js';
-import { demolitionNativeReviewed } from './stage-demolition.js';
-import { witheredAltarNativeReviewed } from './stage-withered-altars.js';
-import { sceneryNativeReviewed } from './stage-scenery.js';
-import { rewardDeviceNativeReviewed } from './stage-reward-devices.js';
-import { gramophoneNativeReviewed } from './stage-gramophones.js';
-import { flowGeneratorNativeReviewed } from './stage-flow-generators.js';
-import { turretNativeReviewed } from './stage-turrets.js';
-import { electricCoilNativeReviewed } from './stage-electric-coils.js';
-import DEVICE_SOURCE from '../../data/arkpedia-device-source.json' with { type: 'json' };
-import { manualDeviceNativeReviewed } from './stage-manual-devices.js';
-import { capturableDeviceNativeReviewed } from './stage-capturable-devices.js';
-import { shieldguardNativeReviewed } from './stage-shieldguard.js';
-import { burdenbeastNativeReviewed } from './stage-burdenbeast.js';
-import { bloodAltarNativeReviewed } from './stage-blood-altar.js';
-import { bloodThroneNativeReviewed } from './stage-blood-throne.js';
-import { lightOfGloryNativeReviewed } from './stage-light-of-glory.js';
-import { charlesLynchNativeReviewed } from './stage-charles-lynch.js';
-import { revenantCoreNativeReviewed, revenantGunNativeReviewed } from './stage-kindling-revenant.js';
-import { weakeningNodeNativeReviewed } from './stage-weakening-node.js';
-import { pollutedFacilityNativeReviewed, rockWallNativeReviewed, hiddenTunnelNativeReviewed } from './stage-mainline16-devices.js';
-import { leakMarkerNativeReviewed } from './stage-mainline17-devices.js';
-import { heatVentNativeReviewed } from './stage-heat-vent.js';
-import { cartsNativeReviewed } from './stage-carts.js';
-import { bombLoaderNativeReviewed } from './stage-bomb-loader.js';
-import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-friendly-devices.js';
-import { gasControllerNativeReviewed } from './stage-gas-controller.js';
-import { swordBearerNativeReviewed } from './stage-sword-bearer.js';
+import REVIEWS from '../../data/arkpedia-device-reviews.json' with { type: 'json' };
 
 // Reviewed stage devices. The source data only carries position and name; the
 // device parameters live here with their source descriptions.
@@ -286,51 +251,13 @@ export function stageDeviceSpec(device) {
       || spec.activatable && device.hidden === true && device.scheduledActivation === true && typeof device.alias === 'string'
       // A Loading Point a Bloodcalling Altar's ActiveOutset reveals on the Altar's tile.
       || spec.bombLoader && device.hidden === true && device.altarActivated === true && typeof device.alias === 'string')
-    || spec.carapace && !carapaceNativeReviewed()
-    || spec.netherseaBrand && !netherseaNativeReviewed()
-    || spec.vgctrl && !vgctrlNativeReviewed()
-    || spec.twigs && !twigsNativeReviewed()
-    || spec.powerArmor && !powerArmorDeviceNativeReviewed(device.key)
-    || spec.reward && !rewardDeviceNativeReviewed(device.key)
-    || spec.magicCircuit && !(spec.resonator ? resonatorNativeReviewed() : spec.reflector ? fluxReflectorNativeReviewed() : magicCircuitNativeReviewed())
-    || spec.altar && !altarSelectorReviewed()
-    || spec.frostsFriend && !frostsFriendNativeReviewed()
-    || spec.oreFriend && !oreFriendNativeReviewed()
-    || spec.mine && !mineNativeReviewed()
-    || (spec.demolition || spec.demolitionBlast) && !demolitionNativeReviewed()
-    || spec.placedAltar && !witheredAltarNativeReviewed()
-    || spec.scenery && !sceneryNativeReviewed(device.key)
-    || spec.manual && !manualDeviceNativeReviewed(device.key)
-    || spec.capturable && !capturableDeviceNativeReviewed(device.key)
-    || spec.gramophone && !gramophoneNativeReviewed()
-    || spec.flowGenerator && !flowGeneratorNativeReviewed()
-    || spec.turret && !turretNativeReviewed()
-    || spec.guard && !alladyNativeReviewed()
-    || spec.shieldguard && !shieldguardNativeReviewed()
-    || spec.burdenbeast && !burdenbeastNativeReviewed()
-    || spec.bloodAltar && !bloodAltarNativeReviewed()
-    || spec.bloodThrone && !bloodThroneNativeReviewed()
-    || spec.lightOfGlory && !lightOfGloryNativeReviewed()
-    || spec.charlesLynch && !charlesLynchNativeReviewed()
-    || spec.weakeningNode && !weakeningNodeNativeReviewed()
-    || spec.pollutedFacility && !pollutedFacilityNativeReviewed()
-    || spec.rockWall && !rockWallNativeReviewed()
-    || spec.hiddenTunnel && !hiddenTunnelNativeReviewed()
-    || spec.leakMarker && !leakMarkerNativeReviewed()
-    || spec.heatVent && !heatVentNativeReviewed()
-    || (spec.cartLaunchpoint || spec.cartRoad) && !cartsNativeReviewed()
-    || spec.revenantGun && !revenantGunNativeReviewed()
-    || spec.revenantCore && !revenantCoreNativeReviewed()
-    || spec.bombLoader && !bombLoaderNativeReviewed()
-    || spec.gasController && !gasControllerNativeReviewed()
-    || spec.swordBearer && !swordBearerNativeReviewed()
-    || spec.electricCoil && !electricCoilNativeReviewed()) return null;
+    || spec.keys && !REVIEWS.reviewed[device.name]?.includes(device.key)) return null;
   return spec;
 }
 
 /** Original x-1 grid (13 tiles), shared by altar and ice-crystal pulses. */
 export function pulseTiles(row, col) {
-  return DEVICE_SOURCE.ranges['x-1'].grids.map(p => [row + p.row, col + p.col]);
+  return REVIEWS.pulse.map(([r, c]) => [row + r, col + c]);
 }
 
 export { artilleryTiles } from './stage-device-geometry.js';
