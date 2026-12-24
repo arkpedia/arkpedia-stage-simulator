@@ -13,7 +13,7 @@ import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-
 import { regularTokenIdsFor } from "/shared/arkpedia/summons.js";
 import { modelEntry } from '/shared/arkpedia/model-entry.js';
 import { drawRoutes } from './routes.js';
-import { arenaCamera, battlePart, battleView, inArena, NOTHING, stageParts } from '/shared/arkpedia/stage-view.js';
+import { arenaCamera, battlePart, battleView, fitColumns, inArena, NOTHING, stageParts } from '/shared/arkpedia/stage-view.js';
 import { FLUX_REFLECTOR_PORTS } from '/shared/arkpedia/flux-reflector-ports.js';
 import { dirVec } from '/shared/direction.js';
 import { loadStageArt } from "./stage-art.js";
@@ -321,7 +321,7 @@ export class StageRenderer {
     if (!this.host.classList.contains('battle-board')) return fitCamera(this.rect, { width, height, padding: { top: 12, bottom: 12, left: 8, right: 8 } }, { tilt: 28, dist: 20, headroom: 1, margin: 0.2 });
     const { camera, keep } = battleView(this.data.stage, part, width, height);
     // The upper rows may reach between the counters in the corners, as in the client; the first row stays above the cards.
-    return clearHud(new Camera(camera), { top: Math.min(40, height * .09), bottom: Math.min(158, Math.max(88, height * .215)) }, keep, { width, height });
+    return fitColumns(clearHud(new Camera(camera), { top: Math.min(40, height * .09), bottom: Math.min(158, Math.max(88, height * .215)) }, keep, { width, height }), keep, width, height);
   }
   /** Points the board at `camera`: everything on it takes its place from there. */
   look(camera) {
@@ -736,7 +736,7 @@ export class StageRenderer {
           const hp = new Sketch();
           this.pixi.stage.addChild(actor.spine, hp);
           if (!sameLife && !this.standing) actor.deploy();
-          view = { actor, hp, key, unit:u, life:u.deploySeq };
+          view = { actor, hp, key, unit:u, life:u.deploySeq, effectOnly };
           this.views.set(u.id, view);
         }
         view.unit = u;

@@ -25,7 +25,7 @@ const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5
  * that it always has the shape it has in the client's middle rows, a little less than half as high as it is wide.
  */
 function swirl(frame, projection) {
-  const { y } = projection.project(frame.x, frame.y, frame.h, {}), tip = .297 - Math.atan((projection.cy - y) / projection._k), c = Math.cos(tip), s = Math.sin(tip);
+  const { y } = projection.projectSeen(frame.x, frame.y, frame.h, {}), tip = .297 - Math.atan((projection.cy - y) / projection._k), c = Math.cos(tip), s = Math.sin(tip);
   return { ...frame, matrix: [1, 0, 0, frame.x, 0, c, -s, frame.y, 0, -s, -c, frame.h] };
 }
 export class ClientActs {
@@ -63,7 +63,7 @@ export class ClientActs {
     const place = this.boardFrame(spec, at, view, toward, from);
     if (!bone) return place;
     const beside = boneOffset(bone, view.facing), { row, up } = effects.stage.projection.lean(beside.up);
-    return { ...place, x: view.x + beside.x, y: view.y + row, h: view.z + (view.hover ?? 0) + up };
+    return { ...place, x: view.x + beside.x, y: view.y + row, row: view.y, h: view.z + (view.hover ?? 0) + up };
   }
   boardFrame(spec, at, view, toward, from) {
     const { unit } = view, { effects } = this;

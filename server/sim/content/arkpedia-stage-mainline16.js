@@ -188,15 +188,21 @@ export class StageMainline16 {
     return m;
   }
 
+  /** The tile of a device that is gone is free again, unless it lies in the arena the view is not on. */
+  openTile({ row, col }) {
+    const spec = levelRelocation(this.levelBlob), k = key(row, col);
+    if (spec && (row >= spec.rows + spec.gap) !== (this.area === 1)) this.away.add(k); else this.battle.noDeployTiles.delete(k);
+  }
+
   tick(dt) {
     const b = this.battle;
     for (const d of this.facilities) if (d.state === 'standing' && !d.unit.alive) {
       // fowstn_t[shadow_tile] ON_BUFF_FINISH
       d.state = 'destroyed';
       for (const [r, c] of d.tiles) this.cover.set(key(r, c), Math.max(0, (this.cover.get(key(r, c)) ?? 0) - 1));
-      b.noDeployTiles.delete(key(d.row, d.col));
+      this.openTile(d);
     }
-    for (const d of this.walls) if (d.state === 'standing' && !d.unit.alive) { d.state = 'destroyed'; b.noDeployTiles.delete(key(d.row, d.col)); }
+    for (const d of this.walls) if (d.state === 'standing' && !d.unit.alive) { d.state = 'destroyed'; this.openTile(d); }
     // StopMcreep: a Miner Guerrilla inside a standing device's circle cannot move.
     const stops = [...this.facilities, ...this.walls].filter(d => d.unit.alive);
     for (const m of b.neutralUnits) {

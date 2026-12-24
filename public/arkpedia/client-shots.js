@@ -118,8 +118,10 @@ function repaint(m, paint, number) {
 const formed = (m, pictures) => !!(m.cut || m.cut2 || m.wave || m.flow || m.keyed || m.ramChannel || [m.map, m.ram].some(name => [1, 2].includes(pictures[name]?.stops)));
 
 export class ClientShots {
-  /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen. */
-  constructor(layer, project, { sd = null, under = layer, table = () => fetchShotTable(sd), effect = fetchShotEffect, most } = {}) {
+  /** `layer` receives the drawing and `under` what the client sorts behind the bodies; `project(column, row, height)` places a board point on screen;
+   * `seen(row)` tells whether what stands on a row is shown. */
+  constructor(layer, project, { sd = null, under = layer, table = () => fetchShotTable(sd), effect = fetchShotEffect, most, seen = () => true } = {}) {
+    this.seen = seen;
     this.fetchEffect = effect; this.most = most;
     this.under = new P.Container(); under.addChild(this.under); this.root = new P.Container(); layer.addChild(this.root); this.project = project; this.sd = sd;
     this.table = null; this.specs = new Map(); this.textures = new Map(); this.queue = []; this.loading = 0; this.running = new Set(); this.batches = []; this.formedBatches = []; this.time = 0; this.parts = 0; this.asked = new Set();
@@ -198,6 +200,8 @@ export class ClientShots {
       return b.use(material);
     };
     for (const effect of this.running) {
+      // `row` is that of the unit or shot it belongs to: the effect itself may lie further back, on a body that leans.
+      if (!this.seen(effect.frame.row ?? effect.frame.y)) continue;
       // One effect that cannot be drawn is given up; the others, and the fight, go on.
       try { effect.draw(effect.frame.project ?? this.project, batch); } catch (error) { this.running.delete(effect); console.warn('An effect could not be drawn', error); }
     }

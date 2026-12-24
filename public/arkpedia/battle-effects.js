@@ -97,7 +97,7 @@ export class BattleEffects {
       screenSize: () => ({ width: stage.host.clientWidth, height: stage.host.clientHeight }), fieldTop: () => 80,
       fieldRect: () => stage.rect });
     this.tex = this.fx.tex;
-    this.art = new ClientShots(this.layers.fxAdd, (x, y, h) => stage.projection.project(x, y, h, {}), { sd: stage.data?.sd, under: this.layers.groundFx });
+    this.art = new ClientShots(this.layers.fxAdd, (x, y, h) => stage.projection.projectSeen(x, y, h, {}), { sd: stage.data?.sd, under: this.layers.groundFx, seen: row => stage.projection.sees(row) });
     this.acts = new ClientActs(this, this.art);
   }
   /** Listens to one battle. The handlers only take notes; the fight runs the same without them. */
@@ -214,7 +214,7 @@ export class BattleEffects {
     return flight;
   }
   /** The point `share` of the way up a unit's body. */
-  bodyPlace(view, share) { const { row, up } = this.stage.projection.lean(view._headTiles * share); return { x: view.x, y: view.y + row, h: view.z + (view.hover ?? 0) + up }; }
+  bodyPlace(view, share) { const { row, up } = this.stage.projection.lean(view._headTiles * share); return { x: view.x, y: view.y + row, h: view.z + (view.hover ?? 0) + up, row: view.y }; }
   /** A shot's place on the board and the way it flies, as the client's effects need them. */
   shotFrame(shot, view, share, x, y) {
     const ahead = Math.hypot(shot.tx - x, shot.ty - y) > .05, dx = ahead ? shot.tx - x : x - shot.fromX, dy = ahead ? shot.ty - y : y - shot.fromY;
@@ -222,10 +222,10 @@ export class BattleEffects {
     const { h, row } = this.shotRise(shot, view, share), { falls, lob } = view.style;
     // A lobbed shot tips over with its curve; a shell from above comes straight down.
     const pitch = falls ? -Math.PI / 2 : lob ? Math.atan2(this.shotRise(shot, view, Math.min(1, share + .02)).h - this.shotRise(shot, view, Math.max(0, share - .02)).h, view.total * (Math.min(1, share + .02) - Math.max(0, share - .02))) : 0;
-    return { x, y: y + row, h, angle: view.angle ?? 0, pitch };
+    return { x, y: y + row, row: y, h, angle: view.angle ?? 0, pitch };
   }
   /** Where a shot is on screen, and where it was a moment earlier along its path. */
-  shotPoint(shot, view, share, x, y) { const { h, row } = this.shotRise(shot, view, share); return { ...this.stage.projection.project(x, y + row, h, {}) }; }
+  shotPoint(shot, view, share, x, y) { const { h, row } = this.shotRise(shot, view, share), cam = this.stage.projection; return cam.sees(y) ? cam.projectSeen(x, y + row, h, {}) : cam.project(x, y, h, {}); }
   /** The height of a shot, and how many rows farther back it is than its place on the board: it goes from a hand to a chest, and bodies lean. */
   shotRise(shot, view, share) {
     const target = shot.target && this.views.get(shot.target.id), ground = this.stage.heightAt(Math.round(shot.ty), Math.round(shot.tx));
@@ -316,11 +316,12 @@ export class BattleEffects {
     this.hits.length = 0;
   }
   // --- marks and areas -------------------------------------------------------------------------------------------------
-  /** The ring an operator stands on, with an arrow the way it faces; gold for as long as its skill lasts. */
+  /** The ring an operator or a summon stands on, gold for as long as its skill lasts, with an arrow the way it was made to face. */
   drawFeet(battle) {
-    const cam = this.stage.projection, list = battle.allyUnits.filter(u => u.alive && u.dir && u.kind !== 'device' && !u.mem?.regularHidden && !u.mem?.stageSurfaceOnly && !u.mem?.effectOnly);
+    const cam = this.stage.projection, list = battle.allyUnits.filter(u => u.alive && u.dir && u.kind !== 'device' && !u.mem?.regularHidden && !u.mem?.effectOnly && !this.stage.views.get(u.id)?.effectOnly);
+    const turned = u => battle.regularSummons?.get(u.mem?.regularSummonCard)?.config.chooseFacing !== false;
     const near = cam.project(0, 0, 0, {}), far = cam.project(9, 6, 0, {});
-    const standing = [near.x, near.y, far.x, far.y, ...list.flatMap(u => [u.x, u.y, u.dir, glows(u)])].join();
+    const standing = [near.x, near.y, far.x, far.y, ...list.flatMap(u => [u.x, u.y, turned(u) && u.dir, glows(u)])].join();
     if (standing === this.standing) return;
     this.standing = standing;
     const g = this.feet.clear();
@@ -329,7 +330,8 @@ export class BattleEffects {
       // `along` the way it faces, `aside` across it.
       const point = (along, aside) => { const p = cam.project(u.x + dc * along - dr * aside, u.y + dr * along + dc * aside, h, {}); return [p.x, p.y]; };
       const ring = Array.from({ length: 32 }, (_, i) => point(Math.cos(i / 16 * Math.PI) * .36, Math.sin(i / 16 * Math.PI) * .36)).flat(), arrow = [[.6, 0], [.42, .15], [.46, 0], [.42, -.15]].flatMap(([a, b]) => point(a, b));
-      g.lineStyle(4, 0x0b1416, .45).drawPolygon(ring).lineStyle(2, color, .8).drawPolygon(ring).lineStyle(1.5, 0x0b1416, .6).beginFill(color, .95).drawPolygon(arrow).endFill().lineStyle(0);
+      g.lineStyle(4, 0x0b1416, .45).drawPolygon(ring).lineStyle(2, color, .8).drawPolygon(ring).lineStyle(0);
+      if (turned(u)) g.lineStyle(1.5, 0x0b1416, .6).beginFill(color, .95).drawPolygon(arrow).endFill().lineStyle(0);
     }
   }
   /** A skill begins that the client shows nothing for. */

@@ -20,11 +20,20 @@ const PARTS = {
 export const stageParts = stage => PARTS[stage?.geometry?.slug] ?? null;
 /** Whether a thing on `row` belongs to the arena in view. */
 export const inArena = (parts, part, row) => parts?.alone === undefined || (part ? row >= parts.alone : row <= parts.alone);
-/** A camera for one of two arenas that are never seen together: it puts whatever belongs to the other one far off the screen. */
+/**
+ * A camera for one of two arenas that are never seen together: whatever lies past the empty row between them is moved off the
+ * screen, away from the arena in view and the further the deeper it lies, so that a shape across the border is not torn.
+ */
 export function arenaCamera(camera, parts, part) {
   if (parts?.alone === undefined) return camera;
-  const project = camera.project;
-  camera.project = function (x, y, z, out) { const p = project.call(this, x, y, z, out); if (!inArena(parts, part, y)) p.y = -1e5; return p; };
+  const { project } = camera;
+  camera.projectSeen = project;
+  camera.sees = row => inArena(parts, part, row);
+  camera.project = function (x, y, z, out) {
+    const p = project.call(this, x, y, z, out), past = part ? parts.alone - .5 - y : y - parts.alone - .5;
+    if (past > 0) p.y += (part ? 1 : -1) * past * 60 * p.s;
+    return p;
+  };
   return camera;
 }
 /** The part a battle has come to. */
@@ -50,5 +59,14 @@ export function battleView(stage, part, width, height) {
   const dist = up / Math.cos(tilt), focal = height / 2 / Math.tan(HIGH * RAD / 2);
   const used = usedRect(stage.geometry, place ?? {});
   return { camera: { tx: x + (place?.col ?? 0), ty: y + (place?.row ?? 0) - 1.4 * narrow + up * Math.tan(tilt), tz: 0,
-    tilt: PITCH, dist, scale: focal / dist, cx: width / 2, cy: height / 2 }, keep: { near: used.r0 - .25, far: used.r1 + .3, zFar: .4 } };
+    tilt: PITCH, dist, scale: focal / dist, cx: width / 2, cy: height / 2 }, keep: { near: used.r0 - .25, far: used.r1 + .3, zFar: .4, left: used.c0 - .5, right: used.c1 + .5 } };
+}
+/** The client is never played in a window squarer than 4:3. There the view is drawn smaller, until every column in use fits. */
+export function fitColumns(camera, { near, left, right }, width, height) {
+  if (height / width <= 3 / 4) return camera;
+  const y = near, l = camera.project(left, y, 0, {}), r = camera.project(right, y, 0, {}), share = (width / 2 - 8) / Math.max(width / 2 - l.x, r.x - width / 2);
+  if (share >= 1) return camera;
+  // The front row is the widest on screen; it keeps its height above the cards.
+  camera.scale *= share; camera.cx = width / 2 + share * (camera.cx - width / 2); camera.cy = l.y + share * (camera.cy - l.y);
+  return camera.update();
 }

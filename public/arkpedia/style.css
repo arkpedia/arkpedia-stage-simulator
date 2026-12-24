@@ -260,7 +260,8 @@ a {
 .battle-settings p { font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; }
 .battle-settings button { min-height: 44px; border: 1px solid #82929b77; }
 .battle-time { font-variant-numeric: tabular-nums; color: var(--muted); }
-.battle-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+/* Over the operator panel (6): beside the settings button the counters lie on its empty top. */
+.battle-hud { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .battle-status-plate { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; padding: 3px 0; background: var(--hud); }
 .battle-status-plate, .dp-panel, .deployment-limit { border-radius: 3px; }
 .battle-status-plate { border-bottom: 2px solid var(--hud-edge); }
@@ -768,3 +769,15 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 @media (max-width: 960px) and (min-height: 551px), (max-width: 839px) { .battle-brand { display: none; } .brand-short { display: inline; } }
 .workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .battle-brand { display: none; }
 .workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .brand-short { display: inline; }
+/* With the name in it the line of stage and time is too wide to be centred: it ends before the buttons on the right. */
+@media (max-width: 960px) and (min-height: 551px) { .simulation-label { left: auto; right: calc(max(18px, env(safe-area-inset-right)) + 404px); transform: none; } }
+@media (max-width: 1100px) and (min-height: 551px) { .workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .simulation-label { left: auto; right: calc(max(18px, env(safe-area-inset-right)) + 404px); transform: none; } }
+@media (max-width: 839px) and (max-height: 550px) { .simulation-label { left: auto; right: calc(max(8px, env(safe-area-inset-right)) + 300px); transform: none; } }
+@media (max-height: 550px) and (orientation: landscape) { .workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .simulation-label { left: auto; right: calc(max(8px, env(safe-area-inset-right)) + 300px); transform: none; } }
+/* What stands in the upper left corner moves beside the operator panel while that is open (its portrait is 16% wider). */
+.battle-board:has(.command:not([hidden]):is([data-alive="true"], .expanded)) .artillery-hud { top: 86px; left: calc(var(--inspector-width) * 1.16 + 8px); }
+@media (max-height: 550px) and (orientation: landscape) { .battle-board:has(.command:not([hidden]):is([data-alive="true"], .expanded)) .artillery-hud { top: 62px; } }
+@media (max-height: 550px) and (max-width: 839px) and (orientation: landscape) {
+  .token-strip { z-index: 8; }
+  .battle-board:has(.command:not([hidden]):is([data-alive="true"], .expanded)) .token-strip { top: 62px; left: calc(var(--inspector-width) * 1.16 + 8px); }
+}

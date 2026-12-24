@@ -5,14 +5,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import mvp from '../data/arkpedia-mvp.json' with { type: 'json' };
 import views from '../data/arkpedia-level-views.json' with { type: 'json' };
-import { arenaCamera, battlePart, battleView, inArena, stageParts, usedRect } from '../shared/arkpedia/stage-view.js';
+import { arenaCamera, battlePart, battleView, fitColumns, inArena, stageParts, usedRect } from '../shared/arkpedia/stage-view.js';
 import { sceneLevel } from '../shared/arkpedia/stage-scenes.js';
 import { releaseLibrary } from '../shared/arkpedia/release-scope.js';
 import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
 import { feetOf } from '../shared/arkpedia/body-mounts.js';
 import { protection, statusIcons } from '../shared/arkpedia/battle-visuals.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
-import { Camera } from '../public/js/render/projection.js';
+import { Camera, clearHud } from '../public/js/render/projection.js';
 import { StandardBattle } from '../server/sim/arkpedia.js';
 
 const DATA = new URL('../data/', import.meta.url), json = file => JSON.parse(readFileSync(new URL(file, DATA)));
@@ -48,17 +48,62 @@ test('a stage of two arenas shows one at a time, and 17-18 moves on to its upper
   assert.equal(stageParts(await load('1-7')), null);
 });
 
-test('in 16-16 operators go only where the camera is, and the view follows the boss to the second arena', async () => {
-  const stage = await load('16-16'), ids = ['char_123_fang', 'char_208_melan'];
-  const battle = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: ids.map(id => defaultBuild(mvp.operators[id])) }, { seed: 1 });
-  battle.setViewport('fullscreen-workspace'); battle.step(); battle.addDp('arkpedia', 99);
-  const { rows, cols } = stage.geometry, parts = stageParts(stage);
-  const free = () => { const out = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!battle.placementError(ids[0], r, c)) out.push(r); return out; };
-  assert.equal(battlePart(battle), 0);
-  assert.ok(free().length && free().every(row => row < parts.alone), 'only the first arena');
-  battle.stageMainline16.enterSecondArena();
-  assert.equal(battlePart(battle), 1);
-  assert.ok(free().length && free().every(row => row > parts.alone), 'only the second arena');
+test('in 16-16 operators go only where the camera is, and a wall that falls with the move opens nothing behind it', async () => {
+  for (const id of ['16-16', 'h16-4']) {
+    const stage = await load(id), ids = ['char_123_fang', 'char_124_kroos'];
+    const battle = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: ids.map(id => defaultBuild(mvp.operators[id])) }, { seed: 1 });
+    battle.setViewport('fullscreen-workspace'); battle.step(); battle.addDp('arkpedia', 99);
+    const { rows, cols } = stage.geometry, parts = stageParts(stage), rule = battle.stageMainline16;
+    const free = who => { const out = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!battle.placementError(who, r, c)) out.push(r); return out; };
+    for (const who of ids) assert.ok(free(who).length && free(who).every(row => row < parts.alone), `${id} ${who}: only the first arena`);
+    const standing = [...rule.walls, ...rule.facilities].filter(d => d.unit?.alive);
+    assert.ok(standing.length, id);
+    for (const d of standing) battle._remove(d.unit, 'withdraw', null, true);
+    rule.enterSecondArena(); battle.step(); battle.step();
+    assert.equal(battlePart(battle), 1);
+    for (const who of ids) assert.ok(free(who).length && free(who).every(row => row > parts.alone), `${id} ${who}: only the second arena`);
+  }
+});
+
+test('a shape across the border of two arenas is not torn, and nothing of the other arena is on screen', async () => {
+  for (const id of ['16-16', 'h16-4']) for (const [w, h] of [[1920, 1080], [844, 390], [1024, 768]]) {
+    const stage = await load(id), parts = stageParts(stage), { cols } = stage.geometry;
+    for (const part of [0, 1]) {
+      const plain = camera(stage, part, w, h), cam = arenaCamera(camera(stage, part, w, h), parts, part);
+      for (let c = 0; c < cols; c++) for (let y = 0; y <= 18; y += .25) {
+        const p = { ...cam.project(c, y, 0, {}) }, q = plain.project(c, y, 0, {});
+        // Up to the border nothing moves; past it a point goes further away from the arena in view, never across it.
+        if (part ? y >= parts.alone - .5 : y <= parts.alone + .5) close(p.y, q.y, 1e-6, `${id} ${part} ${y}`);
+        else assert.ok(part ? p.y > q.y : p.y < q.y, `${id} ${part} ${y}`);
+        // Half a tile into the other arena it is beyond the height of any body.
+        if (part ? y <= parts.alone - 1 : y >= parts.alone + 1) assert.ok(part ? p.y > h + 4 * p.s : p.y < -4 * p.s, `${id} ${part} row ${y}: ${p.y}`);
+        close(p.s, q.s, 1e-6, 'size');
+      }
+      // What belongs to a unit in view is drawn whole, though it lies further back on a body that leans.
+      const row = part ? parts.alone + 1 : parts.alone - 1, { row: back, up } = cam.lean(2);
+      assert.ok(cam.sees(row)); close(cam.projectSeen(3, row + back, up, {}).y, plain.project(3, row + back, up, {}).y, 1e-6);
+      assert.ok(!cam.sees(part ? parts.alone - 1 : parts.alone + 1));
+    }
+  }
+});
+
+test('in a window squarer than 4:3 every tile an operator can stand on is on screen', async () => {
+  let seen = 0;
+  for (const entry of story) {
+    const stage = await loader.load(entry), { rows, cols, tileGrid, tileLegend } = stage.geometry;
+    for (const [w, h] of [[1920, 1080], [1024, 768], [1000, 900], [960, 930]]) for (const [part, place] of (stageParts(stage)?.parts ?? [{ r0: 0, r1: rows - 1 }]).entries()) {
+      const { camera: at, keep } = battleView(stage, part, w, h), hud = { top: Math.min(40, h * .09), bottom: Math.min(158, Math.max(88, h * .215)) };
+      const cam = fitColumns(clearHud(new Camera(at), hud, keep, { width: w, height: h }), keep, w, h);
+      for (let r = place.r0; r <= place.r1; r++) for (let c = 0; c < cols; c++) {
+        const tile = tileLegend[tileGrid[r][c]];
+        if (!tile || tile.deployable === 'none') continue;
+        seen++;
+        const { x } = cam.project(c, r, 0, {});
+        assert.ok(x >= 0 && x <= w, `${entry.id} ${w}x${h}: tile ${r},${c} at ${x}`);
+      }
+    }
+  }
+  assert.ok(seen > 10000, `${seen}`);
 });
 
 test('a point on a body is right above its feet on the screen, as large as they are', async () => {
