@@ -31,8 +31,19 @@ export const GRAMOPHONE_ENEMY_FEATURES = {
     explains: /^Upon death, deals (Arts damage|a large amount of Arts damage) to all surrounding units and immediately seizes control of any 'Gramophones'$/ },
   'talent:occupy': { covers: shamanNative, note: 'The shared delayed death payload drains a full control-SP bar and immediately switches the affected Gramophones.' },
   "ability:Prioritizes attacking units that are vying for control of a 'Gramophone.'": { covers: matterllurgistNative,
-    ability: { kind: 'projectileBurst', params: r => ({ count: 1, spacing: 0, speed: 10, lifetime: 5, type: 'phys',
-      maxTargets: r.prefabKey.endsWith('_2') ? 2 : 1, priorityBuff: 'tower_t_1[charge_range]' }) },
+    ability: {
+      kind: 'ordinaryEnemyAttack',
+      params: r => ({
+        targetPriority: 'withBuff',
+        priorityBuff: 'tower_t_1[charge_range]',
+        attack: {
+          applyWay: 'ranged',
+          dmgType: 'phys',
+          maxTargets: r.prefabKey.endsWith('_2') ? 2 : 1,
+          projectile: { speed: 10, lifetime: 5, visual: 'lob', minDistance: 0, hitDead: true },
+        },
+      }),
+    },
     note: 'Native charging marker priority, shared blocker/taunt ordering, one or two original homing targets.' },
 };
 

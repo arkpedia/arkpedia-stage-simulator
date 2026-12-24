@@ -643,11 +643,29 @@ test('pending swings preserve cadence for long unscaled clips, clear atkStandUnt
   assert.deepEqual(h.b.errors, []);
 });
 
-test('migrated real enemies (Burn Slugs and Mortar Gunners) compile to ordinaryEnemyAttack and inherit native clocks cleanly', () => {
-  for (const id of ['enemy_1305_mhslim', 'enemy_1305_mhslim_2', 'enemy_1024_mortar', 'enemy_1024_mortar_2']) {
+test('migrated real enemies (Burn Slugs, Mortar Gunners, Matterllurgists, Abandoned) compile cleanly without mutating e.def', () => {
+  for (const id of ['enemy_1305_mhslim', 'enemy_1305_mhslim_2', 'enemy_1024_mortar', 'enemy_1024_mortar_2', 'enemy_1090_mdsnpr', 'enemy_1090_mdsnpr_2']) {
     const plan = compileEnemyRuntimePlan(enemyRecords.enemies[id].levels[0]);
     assert.ok(plan.entries.some(e => e.ability?.kind === 'ordinaryEnemyAttack'), `${id} uses ordinaryEnemyAttack`);
   }
+  // Abandoned keeps frozen e.def and switches Combat/Attack clips via attackProfile without per-tick cloning.
+  const abRec = structuredClone(enemyRecords.enemies.enemy_1440_dselec.levels[0]);
+  const g = chessRec({ id: 'ab_guard', stats: { maxHp: 1e6, atk: 0, def: 0, res: 0, blockCnt: 2 }, skill: null });
+  const h = makeBattle({
+    content: 'none', autoFinish: false,
+    defs: { enemies: { enemy_1440_dselec: abRec }, chess: { [g.chessId]: g } },
+    units: [{ chessId: g.chessId, row: 10, col: 6 }],
+    kits: { [g.chessId]: () => ({ trait: { noAttack: true } }) },
+    setup: installFeatureDispatch,
+  });
+  h.b.start();
+  const ab = h.b.spawnEnemy('enemy_1440_dselec', { pos: [10, 7] });
+  const defRef = ab.def;
+  assert.equal(Object.isFrozen(defRef), true);
+  h.run(0.2);
+  assert.equal(ab.def, defRef, 'e.def is never cloned during ticks');
+  assert.deepEqual(h.b.errors, []);
+
   const sha = path => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
   assert.equal(enemyClocks.schemaVersion, 2);
   assert.equal(enemyClocks.prefabs.sha256, sha('../data/arkpedia-enemy-clock-source.json'));

@@ -82,7 +82,8 @@ export class ClientActs {
     this.last.set(key, battle.time);
     for (const entry of (near(source, target) ? act.nearCast ?? act.cast : act.cast ?? act.nearCast) ?? []) {
       const name = this.named(entry, source.unit);
-      if (entry.late && windup > 0) this.due.push({ at: battle.time + windup, name, source, target, deployment: source.unit.deploySeq });
+      if (entry.late && windup > 0) this.due.push({ at: battle.time + windup, name, source, target,
+        deployment: source.unit.deploySeq, epoch: source.unit.attackControlEpoch });
       else this.play(name, source, target);
     }
   }
@@ -182,9 +183,12 @@ export class ClientActs {
   }
   /** Every frame, before the marks ask for theirs: blows that are due and the glow of running skills. */
   update(battle) {
-    this.due = this.due.filter(({ at, name, source, target, deployment }) => {
+    this.due = this.due.filter(({ at, name, source, target, deployment, epoch }) => {
+      const u = source.unit;
+      if (!u.alive || u.hidden || u.deploySeq !== deployment || u.attackControlEpoch !== epoch
+        || u.s.flags.stun || u.s.flags.fear || u.s.flags.disarm) return false;
       if (battle.time < at) return true;
-      if (source.unit.alive && source.unit.deploySeq === deployment) this.play(name, source, target);
+      this.play(name, source, target);
       return false;
     });
     for (const unit of battle.units) {
