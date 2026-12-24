@@ -123,7 +123,7 @@ class AphrissaOrdinary {
     const ray = aphrissaRayCells(this.b, this.u, {contract: APHRISSA_RAY_CONTRACT, includePath: true});
     const targets = this.b.enemies.filter(t => this.legal(t)).map(target => ({target,
       index: ray.cells.findIndex(cell => bodyOnTile(target, cell.row, cell.col))}))
-      .filter(row => row.index >= 0).sort((a, z) => a.index - z.index || a.target.id.localeCompare(z.target.id))
+      .filter(row => row.index >= 0).sort((a, z) => a.index - z.index || a.target.id - z.target.id)
       .map(row => row.target);
     return {ray, targets};
   }

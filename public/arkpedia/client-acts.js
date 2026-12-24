@@ -8,7 +8,7 @@ import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill, w
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
 import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
-import { boneOffset, bonePlace, bodyFrame, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
+import { boneOffset, bonePlace, bodyFrame, feetOf, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -20,6 +20,14 @@ const BURSTS = { s2: 'haruka_skill_02_hit_range', s3: 'haruka_skill_03_hit' };
 const COMMON = { deploy: 'common_char_birth_01', fall: 'common_char_die_01', defeat: 'common_enemy_die_01', heal: 'common_heal_hit_01' };
 const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5;
 
+/**
+ * The swirl of a stun lies almost flat, and seen from low rows it would be a mere line. It is tipped towards the viewer so
+ * that it always has the shape it has in the client's middle rows, a little less than half as high as it is wide.
+ */
+function swirl(frame, projection) {
+  const { y } = projection.project(frame.x, frame.y, frame.h, {}), tip = .297 - Math.atan((projection.cy - y) / projection._k), c = Math.cos(tip), s = Math.sin(tip);
+  return { ...frame, matrix: [1, 0, 0, frame.x, 0, c, -s, frame.y, 0, -s, -c, frame.h] };
+}
 export class ClientActs {
   constructor(effects, art) {
     this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
@@ -50,18 +58,19 @@ export class ClientActs {
     const { spec } = this.art.specs.get(name) ?? {}, { unit } = view, at = spec?.at || hover, { effects } = this, bone = this.bone(view, at);
     if (bone && spec && spec.turns !== 2 && (held || at >= 8)) {
       const body = effects.stage.views.get(view.id).actor.spine;
-      return bodyFrame({ x: view.x, y: view.y, h: view.z, facing: view.facing, bone, size: this.art.table.mounts[unit.defId].size, feet: () => ({ x: body.position.x, y: body.position.y, s: body.scale.y * 400 }) });
+      return bodyFrame({ x: view.x, y: view.y, h: view.z, facing: view.facing, bone, size: this.art.table.mounts[unit.defId].size, feet: feetOf(body) });
     }
     const place = this.boardFrame(spec, at, view, toward, from);
     if (!bone) return place;
-    const beside = boneOffset(bone, view.facing), z = view.z + (view.hover ?? 0), { projection } = effects.stage;
-    return { ...place, x: view.x + beside.x, h: z + projection.liftFor(view.x, view.y, z, beside.up * projection.scaleAt(view.x, view.y, z)) };
+    const beside = boneOffset(bone, view.facing), { row, up } = effects.stage.projection.lean(beside.up);
+    return { ...place, x: view.x + beside.x, y: view.y + row, h: view.z + (view.hover ?? 0) + up };
   }
   boardFrame(spec, at, view, toward, from) {
     const { unit } = view, { effects } = this;
-    const h = at === 2 ? effects.bodyHeight(view, SHOT_HEIGHT.aim) : at === 4 ? effects.bodyHeight(view, 1) : at === 3 || at >= 8 ? effects.bodyHeight(view, SHOT_HEIGHT.launch) : view.z + (view.hover ?? 0) + .02;
+    const share = at === 2 ? SHOT_HEIGHT.aim : at === 4 ? 1 : at === 3 || at >= 8 ? SHOT_HEIGHT.launch : 0;
+    const spot = share ? effects.bodyPlace(view, share) : { x: view.x, y: view.y, h: view.z + (view.hover ?? 0) + .02 };
     // The client mirrors one kind of effect left and right, turns another all the way, and leaves the rest as they are.
-    const place = { x: view.x, y: view.y, h, angle: 0, mirror: spec?.turns === 1 && (from ? from.x > view.x + .01 : view.facing < 0) };
+    const place = { ...spot, angle: 0, mirror: spec?.turns === 1 && (from ? from.x > view.x + .01 : view.facing < 0) };
     if (spec?.turns !== 2) return place;
     const [a, b] = from ? [from, view] : [view, toward], [dr, dc] = a && b ? [b.y - a.y, b.x - a.x] : unit.side !== 'enemy' && unit.dir ? dirVec(unit.dir) : [0, view.facing < 0 ? -1 : 1];
     return { ...place, angle: Math.atan2(dr, dc) };
@@ -71,7 +80,7 @@ export class ClientActs {
     const spec = name && this.art.spec(name);
     if (!spec || !spec.span && !spec.nodes.some(node => node.particles)) return false;
     const place = () => this.frame(name, view, toward, from, !!hover, hover), effect = this.art.play(name, place());
-    effect.track = () => view.alive === false ? effect.frame : place();
+    effect.track = () => view.unit.alive ? place() : effect.frame;
     return true;
   }
   /** A unit begins a strike at another. Flashes of the blow itself wait for the end of its wind-up. */
@@ -122,7 +131,7 @@ export class ClientActs {
     this.lasting.set(key, { name, effect, kept: true });
     return true;
   }
-  keepOn(key, name, view, hover = 0) { return this.keep(`${view.id}:${key}`, name, () => this.frame(name, view, null, null, true, hover)); }
+  keepOn(key, name, view, hover = 0) { return this.keep(`${view.id}:${key}`, name, () => { const frame = this.frame(name, view, null, null, true, hover); return name === CONDITIONS.stun ? swirl(frame, this.effects.stage.projection) : frame; }); }
   /** A point of the board, for what lies on it. */
   spot(x, y, dir) { const [dr, dc] = dir ? dirVec(dir) : [0, 1]; return { x, y, h: this.effects.stage.heightAt(Math.round(y), Math.round(x)) + .02, angle: Math.atan2(dr, dc) }; }
   /** A mark of a skill (see skillMarks). `nth` counts the locks on one target: one crosshair stands for them all. */
@@ -131,7 +140,7 @@ export class ClientActs {
     if (mark.kind === 'field') { const place = () => this.spot(mark.x, mark.y, mark.dir); this.keep(`${mark.id}:label`, MARKS.label, place); return this.keep(mark.id, MARKS.lanes, place); }
     if (mark.kind !== 'lock' || nth) return false;
     const view = mark.target && this.effects.views.get(mark.target.id), name = MARKS.lock[chosenSkill(mark.source)];
-    return this.keep(mark.id, name, () => view ? { ...this.spot(view.x, view.y), h: this.effects.bodyHeight(view, SHOT_HEIGHT.aim) } : { ...this.spot(mark.x, mark.y), h: this.spot(mark.x, mark.y).h + .4 });
+    return this.keep(mark.id, name, () => view ? { ...this.spot(view.x, view.y), ...this.effects.bodyPlace(view, SHOT_HEIGHT.aim) } : { ...this.spot(mark.x, mark.y), h: this.spot(mark.x, mark.y).h + .4 });
   }
   /** What lies on the ground for a time. */
   area(zone) { return !!zone.effect && this.keep(`zone:${zone.effect}:${zone.x}:${zone.y}:${zone.start}`, AREAS[zone.effect], () => this.spot(zone.x, zone.y)); }

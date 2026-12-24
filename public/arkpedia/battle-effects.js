@@ -2,7 +2,7 @@
 // Draws what shared/arkpedia/battle-visuals.js reads from a battle: shots in flight, hits, barriers, conditions and the
 // marks of skills. Shots follow the engine's own projectiles, so an arrow lands when its damage does. Everything runs on
 // battle time: it stands still in a pause and keeps pace at 2x. Bursts, rings and numbers come from /js/render/fx.js.
-import { FxSystem, bodyZ, SHOT_HEIGHT } from '/js/render/fx.js';
+import { FxSystem, SHOT_HEIGHT } from '/js/render/fx.js';
 import { statusTexture } from '/js/render/textures.js';
 import { regionEdges } from '/shared/arkpedia/placement.js';
 import { dirVec } from '/shared/direction.js';
@@ -77,6 +77,8 @@ function cloak() {
   return bank;
 }
 
+const glows = unit => !!unit.skill?.active && unit.skill.kind !== 'passive';
+
 export class BattleEffects {
   /** `stage` is the StageRenderer: its projection, tile heights and preloaded bodies are used, never changed. */
   constructor(stage) {
@@ -84,6 +86,7 @@ export class BattleEffects {
     const layer = zIndex => { const c = new P.Container(); c.zIndex = zIndex; stage.pixi.stage.addChild(c); return c; };
     // Ground effects lie under the bodies (1000 and up), shots over them, icons over the bars (3000).
     this.layers = { groundFx: layer(500), fxNormal: layer(2600), fxAdd: layer(2700), text: layer(3600), screen: layer(4900) };
+    this.feet = new P.Graphics(); this.layers.groundFx.addChild(this.feet); this.standing = '';
     this.marks = new P.Graphics(); this.layers.groundFx.addChild(this.marks);
     this.over = new P.Graphics(); this.layers.fxNormal.addChild(this.over);
     this.settings = { quality: 'high', damageNumbers: false };
@@ -136,6 +139,7 @@ export class BattleEffects {
     this.handle && this.report(battle, events);
     this.fx.update(step);
     this.acts.update(battle);
+    this.drawFeet(battle);
     this.drawMarks(battle);
     this.drawProtection(battle, step);
     this.drawIcons(battle);
@@ -183,7 +187,7 @@ export class BattleEffects {
     root.core.texture = this.tex[style.look === 'arrow' ? 'dot' : 'orb']; root.core.tint = style.look === 'shadow' ? 0x20142e : 0xfffaf0;
     const source = shot.source && this.views.get(shot.source.id);
     const total = Math.max(.01, Math.hypot(shot.tx - shot.fromX, shot.ty - shot.fromY));
-    this.shots.set(shot, { root, style, source, total, frames: 0, z0: source ? this.bodyHeight(source, SHOT_HEIGHT.launch) : this.stage.heightAt(Math.round(shot.fromY), Math.round(shot.fromX)) + .5 });
+    this.shots.set(shot, { root, style, source, total, frames: 0, z0: source ? source.z + source.hover : this.stage.heightAt(Math.round(shot.fromY), Math.round(shot.fromX)) + .5, body0: source ? source._headTiles * SHOT_HEIGHT.launch : 0 });
     const view = this.shots.get(shot);
     view.flight = this.takeOff(shot, view);
     // The client's own effect has its own light at the muzzle.
@@ -209,23 +213,26 @@ export class BattleEffects {
     if (flight) flight.held = true;
     return flight;
   }
-  bodyHeight(view, share) { return bodyZ(this.stage.projection, view, share); }
+  /** The point `share` of the way up a unit's body. */
+  bodyPlace(view, share) { const { row, up } = this.stage.projection.lean(view._headTiles * share); return { x: view.x, y: view.y + row, h: view.z + (view.hover ?? 0) + up }; }
   /** A shot's place on the board and the way it flies, as the client's effects need them. */
   shotFrame(shot, view, share, x, y) {
     const ahead = Math.hypot(shot.tx - x, shot.ty - y) > .05, dx = ahead ? shot.tx - x : x - shot.fromX, dy = ahead ? shot.ty - y : y - shot.fromY;
     if (dx || dy) view.angle = Math.atan2(dy, dx);
-    const h = this.shotHeight(shot, view, share), { falls, lob } = view.style;
+    const { h, row } = this.shotRise(shot, view, share), { falls, lob } = view.style;
     // A lobbed shot tips over with its curve; a shell from above comes straight down.
-    const pitch = falls ? -Math.PI / 2 : lob ? Math.atan2(this.shotHeight(shot, view, Math.min(1, share + .02)) - this.shotHeight(shot, view, Math.max(0, share - .02)), view.total * (Math.min(1, share + .02) - Math.max(0, share - .02))) : 0;
-    return { x, y, h, angle: view.angle ?? 0, pitch };
+    const pitch = falls ? -Math.PI / 2 : lob ? Math.atan2(this.shotRise(shot, view, Math.min(1, share + .02)).h - this.shotRise(shot, view, Math.max(0, share - .02)).h, view.total * (Math.min(1, share + .02) - Math.max(0, share - .02))) : 0;
+    return { x, y: y + row, h, angle: view.angle ?? 0, pitch };
   }
   /** Where a shot is on screen, and where it was a moment earlier along its path. */
-  shotPoint(shot, view, share, x, y) { return { ...this.stage.projection.project(x, y, this.shotHeight(shot, view, share), {}) }; }
-  shotHeight(shot, view, share) {
+  shotPoint(shot, view, share, x, y) { const { h, row } = this.shotRise(shot, view, share); return { ...this.stage.projection.project(x, y + row, h, {}) }; }
+  /** The height of a shot, and how many rows farther back it is than its place on the board: it goes from a hand to a chest, and bodies lean. */
+  shotRise(shot, view, share) {
     const target = shot.target && this.views.get(shot.target.id), ground = this.stage.heightAt(Math.round(shot.ty), Math.round(shot.tx));
-    const z1 = target ? this.bodyHeight(target, SHOT_HEIGHT.aim) : ground + (view.style.lob ? 0 : .5);
-    return view.style.falls ? ground + 4.5 * (1 - share) ** 1.4
-      : view.z0 + (z1 - view.z0) * share + (view.style.lob ? 4 * share * (1 - share) * Math.min(1.8, .5 + view.total * .2) : 0);
+    if (view.style.falls) return { h: ground + 4.5 * (1 - share) ** 1.4, row: 0 };
+    const z1 = target ? target.z + target.hover : ground + (view.style.lob ? 0 : .5), body1 = target ? target._headTiles * SHOT_HEIGHT.aim : 0;
+    const { row, up } = this.stage.projection.lean(view.body0 + (body1 - view.body0) * share);
+    return { row, h: view.z0 + (z1 - view.z0) * share + up + (view.style.lob ? 4 * share * (1 - share) * Math.min(1.8, .5 + view.total * .2) : 0) };
   }
   placeShot(shot, view) {
     const { root, style } = view;
@@ -278,7 +285,7 @@ export class BattleEffects {
         if (source.isEnemy && d?.windup > 0 && skillStrike(source.unit) && Math.hypot(source.x - target.x, source.y - target.y) > 1)
           this.traces.push({ target: target.unit, source: source.unit, start: battle.time, end: battle.time + d.windup });
       } else if (kind === 'heal') { const v = unitOf(a); if (v && !this.healed.has(a) && !this.acts.heal(battle, v)) fx.heal(v, b); }
-      else if (kind === 'skill') { const v = unitOf(a); if (v && !(b && this.acts.skill(battle, v))) fx.skill(v, !!b); }
+      else if (kind === 'skill') { const v = unitOf(a); if (v && b && !this.acts.skill(battle, v)) this.begin(v); }
       else if (kind === 'deploy') { const v = unitOf(a); if (v && !this.acts.deploy(v)) fx.deploy(v); }
       else if (kind === 'die') { const v = unitOf(a); if (v && !this.acts.die(v)) fx.death(v); }
       else if (kind === 'fx' && a === 'explode') fx.explosion(b, c, this.stage.heightAt(Math.round(c), Math.round(b)), d?.r ?? 1, BLAST[d?.kind] ?? BLAST.default, { smoke: 0x2e2824 });
@@ -309,6 +316,24 @@ export class BattleEffects {
     this.hits.length = 0;
   }
   // --- marks and areas -------------------------------------------------------------------------------------------------
+  /** The ring an operator stands on, with an arrow the way it faces; gold for as long as its skill lasts. */
+  drawFeet(battle) {
+    const cam = this.stage.projection, list = battle.allyUnits.filter(u => u.alive && u.dir && u.kind !== 'device' && !u.mem?.regularHidden && !u.mem?.stageSurfaceOnly && !u.mem?.effectOnly);
+    const near = cam.project(0, 0, 0, {}), far = cam.project(9, 6, 0, {});
+    const standing = [near.x, near.y, far.x, far.y, ...list.flatMap(u => [u.x, u.y, u.dir, glows(u)])].join();
+    if (standing === this.standing) return;
+    this.standing = standing;
+    const g = this.feet.clear();
+    for (const u of list) {
+      const h = this.stage.heightAt(Math.round(u.y), Math.round(u.x)) + .02, [dr, dc] = dirVec(u.dir), color = glows(u) ? 0xffc94a : 0x66d6c7;
+      // `along` the way it faces, `aside` across it.
+      const point = (along, aside) => { const p = cam.project(u.x + dc * along - dr * aside, u.y + dr * along + dc * aside, h, {}); return [p.x, p.y]; };
+      const ring = Array.from({ length: 32 }, (_, i) => point(Math.cos(i / 16 * Math.PI) * .36, Math.sin(i / 16 * Math.PI) * .36)).flat(), arrow = [[.6, 0], [.42, .15], [.46, 0], [.42, -.15]].flatMap(([a, b]) => point(a, b));
+      g.lineStyle(4, 0x0b1416, .45).drawPolygon(ring).lineStyle(2, color, .8).drawPolygon(ring).lineStyle(1.5, 0x0b1416, .6).beginFill(color, .95).drawPolygon(arrow).endFill().lineStyle(0);
+    }
+  }
+  /** A skill begins that the client shows nothing for. */
+  begin(view) { this.fx.ring(view.x, view.y, view.z, .3, .8, 0xffc94a, .45, 'hex'); }
   drawMarks(battle) {
     const g = this.marks, o = this.over, cam = this.stage.projection, field = this.stage.data.stage.geometry;
     g.clear(); o.clear();
@@ -421,7 +446,7 @@ export class BattleEffects {
       this.shadow = { key, actor };
     }
     const p = this.stage.projection.project(mark.x, mark.y, this.stage.heightAt(Math.round(mark.y), Math.round(mark.x)), {}), spine = this.shadow.actor.spine;
-    spine.scale.set((mark.dir === 'LEFT' ? -1 : 1) * p.s / 400, p.s / 400); spine.position.set(p.x, p.y); spine.zIndex = 1000 + p.y - .5;
+    spine.scale.set((mark.dir === 'LEFT' ? -1 : 1) * p.s / 400, p.s / 400); spine.position.set(p.x, p.y); spine.zIndex = this.stage.depth(p.y) - .25;
   }
   /** Faust's cloak at a moment of the battle's clock, so it stands still in a pause and is the same after a skip. `s` is the size of a tile. */
   drawCloak({ sprite, unit }, view, time) {
@@ -464,7 +489,7 @@ export class BattleEffects {
       if (state.kind === 'cloak') this.drawCloak(mark, view, battle.time);
       else mark.sprite.scale.set(size * (1 + shake + .02 * Math.sin(battle.time * 3)) / 256, size * (1 - shake) / 256);
       mark.sprite.alpha = Math.min(1, (state.kind === 'sanctuary' ? .5 : state.kind === 'cloak' ? 1 : .72) + mark.flash * .4);
-      mark.sprite.zIndex = 1000 + this.stage.projection.project(unit.x, unit.y, view.z, {}).y + .5;
+      mark.sprite.zIndex = this.stage.depth(this.stage.projection.project(unit.x, unit.y, view.z, {}).y) + .25;
       mark.sprite.visible = !original; mark.owner = state.owner;
     }
     for (const [id, mark] of this.bubbles) if (!seen.has(id)) {
@@ -514,7 +539,7 @@ export class BattleEffects {
     for (const row of this.icons.values()) row.root.destroy({ children: true });
     this.bubbles.clear(); this.icons.clear(); this.views.clear();
     this.shadow?.actor.destroy(); this.shadow = null;
-    this.marks.clear(); this.over.clear();
+    this.marks.clear(); this.over.clear(); this.feet.clear(); this.standing = '';
     this.fx.clear(); this.acts.clear(); this.art.clear();
   }
   destroy() { this.clear(); this.fx.destroy(); this.art.destroy(); }

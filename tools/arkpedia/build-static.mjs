@@ -31,6 +31,7 @@ const FETCHED = ['arkpedia-library.json', 'arkpedia-stages.json', 'arkpedia-stag
   'arkpedia-lappland-alter-prefabs.json', 'arkpedia-asset-delivery.json'];
 /** Loaded as classic scripts (app.js script()), not imported. */
 const SCRIPTS = ['pixi.min.js', 'pixi-spine.js'];
+export const LEGAL = ['LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md'];
 
 async function dataShim() {
   const source = await readFile(join(ROOT, 'server/index.js'), 'utf8'), m = source.match(/export const DATA_SHIM_JS = `([\s\S]*?)`;/);
@@ -92,6 +93,15 @@ const imported = new Set(Object.values(result.metafile.outputs).flatMap(o => o.i
 const rooted = (await Promise.all(Object.keys(result.metafile.inputs).filter(f => /^(?:public|shared)\/arkpedia\//.test(f))
   .map(async f => rootedAddresses(await readFile(join(ROOT, f), 'utf8')).map(line => `${f}:${line}`)))).flat();
 if (rooted.length) throw Error(`Addresses without SITE_BASE (shared/arkpedia/site-paths.js): ${rooted.join(', ')}`);
+// A source map names its files as seen from itself. Built outside the checkout that would publish the builder's folders.
+const local = ROOT.split(sep).slice(0, -1).join('/');
+for (const file of Object.keys(result.metafile.outputs).filter(f => f.endsWith('.map'))) {
+  const path = resolve(file), map = JSON.parse(await readFile(path, 'utf8'));
+  map.sources = map.sources.map(source => source.includes(':') ? source : relative(ROOT, resolve(dirname(path), source)).split(sep).join('/'));
+  const text = JSON.stringify(map);
+  if (map.sources.some(source => source.startsWith('..')) || text.includes(local)) throw Error(`A source map names a folder of this computer: ${file}`);
+  await writeFile(path, text);
+}
 if (codeOnly) return { result, imported, out: OUT };
 
 // The page, pointed at the hashed entry.
@@ -105,6 +115,8 @@ const page = base ? `${base}/` : '/arkpedia/';
 await writeFile(join(OUT, page, 'index.html'), html);
 await writeFile(join(OUT, 'index.html'), `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${page}"><a href="${page}">Stage simulator</a>\n`);
 for (const css of (await readdir(join(ROOT, 'public/arkpedia'))).filter(f => f.endsWith('.css'))) await cp(join(ROOT, 'public/arkpedia', css), join(SITE, 'arkpedia', css));
+// The texts that the GPL and the licences of its parts ask to go along with every copy.
+for (const text of LEGAL) await cp(join(ROOT, text), join(SITE, 'legal', text.replace(/\.md$/, '') + '.txt'));
 await mkdir(join(SITE, 'vendor'), { recursive: true });
 for (const s of SCRIPTS) await cp(join(ROOT, 'public/vendor', s), join(SITE, 'vendor', s));
 

@@ -137,6 +137,7 @@ export function yurodstvo(p) {
     }
     b.stageMainline16?.setSource(`${source(e)}:arena`, arena(b));
     clearField(b, e);
+    b.stageMainline16?.enterSecondArena();
   };
   const second = (b, e, a) => {
     a.form = 2; a.summon = p.summon.init; a.hits = null;

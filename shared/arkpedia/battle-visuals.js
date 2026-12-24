@@ -41,6 +41,9 @@ const live = u => !!u?.alive && u.deployed !== false && !u.hidden;
 /** Invulnerability that the client draws as a flickering cloak: Faust's, for the first minutes of his fight. */
 const CLOAKS = new Set(['faust_t_invi']);
 
+/** Whether nothing can hurt a unit for now, where that is worth showing: an operator is safe only during its own cuts and changes, which the client leaves unmarked. */
+const seenInvulnerable = unit => !!unit.s?.flags?.invulnerable && unit.side === 'enemy' && unit.kind !== 'device';
+
 /** A unit's barriers. `amount` is a share of its maximum HP, `hits` the number of whole hits still blocked. */
 /** Bar colours of elemental injury. */
 export const ELEMENT_COLOUR = Object.freeze({ neural: 0x1fc4a4, erosion: 0x4a9ce0, burn: 0xf0702c, apoptosis: 0xa98fd0, necrosis: 0xa98fd0, rampage: 0xe8405f });
@@ -63,7 +66,7 @@ export function protection(unit) {
     if (buff.status === 'sanctuary') sanctuary = buff;
     if (CLOAKS.has(buff.key)) cloaked = true;
   }
-  const amount = Math.max(0, unit.s?.shield ?? 0) / max, invulnerable = !!unit.s?.flags?.invulnerable && unit.kind !== 'device';
+  const amount = Math.max(0, unit.s?.shield ?? 0) / max, invulnerable = seenInvulnerable(unit);
   // Haruka's bubble bursts a set time after its first hit; `burst` is when.
   const owner = sanctuary?.source?.mem?.harukaOwner, burst = owner?.bubbles?.get?.(unit)?.burstAt ?? null;
   const kind = owner && sanctuary ? 'bubble' : invulnerable ? cloaked ? 'cloak' : 'invulnerable' : amount > 0 ? 'shield' : hits > 0 ? 'hits' : sanctuary ? 'sanctuary' : null;
@@ -79,7 +82,8 @@ export function statusIcons(unit, limit = 4) {
   const flags = unit.s?.flags ?? {}, found = new Set();
   if (flags.freeze) found.add('freeze'); else if (flags.sleep) found.add('sleep');
   else if (flags.levitate) found.add('levitate'); else if (flags.stun) found.add('stun');
-  for (const key of ['cold', 'bind', 'silence', 'fear', 'invulnerable']) if (flags[key]) found.add(key);
+  for (const key of ['cold', 'bind', 'silence', 'fear']) if (flags[key]) found.add(key);
+  if (seenInvulnerable(unit)) found.add('invulnerable');
   if (flags.stealth || flags.camou) found.add('stealth');
   for (const buff of unit.buffs ?? []) {
     const key = STATUS_OF[buff.status] ?? buff.status;

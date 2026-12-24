@@ -34,3 +34,8 @@ export function bodyFrame({ x, y, h, facing = 1, bone, size = USUAL, feet }) {
 }
 /** How far beside its feet a bone is, in tiles, and how high above them on the screen, in tiles too. */
 export const boneOffset = (bone, facing = 1) => ({ x: (facing < 0 ? -1 : 1) * bone.x * DRAWN, up: bone.y * DRAWN });
+/** Where a body stands on the screen. A glow may outlast the body that carries it: it fades where that stood last. */
+export function feetOf(body) {
+  const at = { x: 0, y: 0, s: 1 }, look = () => { if (body.transform) { at.x = body.position.x; at.y = body.position.y; at.s = body.scale.y * 400; } return at; };
+  look(); return look;
+}

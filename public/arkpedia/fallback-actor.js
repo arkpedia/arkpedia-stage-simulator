@@ -24,7 +24,7 @@ export class FallbackActor {
       stroke: 0x10181c, strokeThickness: 22, lineJoin: 'round', wordWrap: true, wordWrapWidth: 900, lineHeight: 112,
     });
     this.label.anchor.set(.5, 0);
-    this.label.position.set(0, modelled ? 110 : this.device ? 205 : 285);
+    this.label.position.set(0, modelled ? 110 : this.device ? 205 : 215);
     if (modelled) this.label.alpha = .8;
     this.label.visible = !!this.label.text;
     this.spine.addChild(this.body, this.ring, this.label);
@@ -47,8 +47,8 @@ export class FallbackActor {
       body.lineStyle(0).beginFill(color, 0.9).drawPolygon(diamond(88)).endFill();
       return;
     }
-    body.beginFill(dark, 0.95).lineStyle(22, color, 1).drawCircle(0, 0, 240).endFill();
-    body.beginFill(color, 0.85).drawCircle(0, 0, 170).endFill();
+    body.beginFill(dark, 0.95).lineStyle(22, color, 1).drawCircle(0, 0, 170).endFill();
+    body.beginFill(color, 0.85).drawCircle(0, 0, 118).endFill();
   }
   /** How full a charging device is, 0 to 1; null hides the ring. */
   setCharge(charge) {

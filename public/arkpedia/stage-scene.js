@@ -168,6 +168,8 @@ export async function loadStageScene(stage, sd, anisotropy = 1) {
   if (!found) return null;
   if (effects?.haze) found.scene.haze = effects.haze;
   const { scene, buffer, file } = found, group = new THREE.Group(), textures = new Map(), made = [];
+  // Two arenas are never seen together: each is drawn whole, with all that lies around it in the client, and the other one is left out.
+  const sides = scene.pieces?.map(({ by }) => ({ by, from: [-1e6, -1e6], to: [1e6, 1e6] })) ?? [null];
   const dispose = () => { for (const thing of [...textures.values(), ...made]) thing.dispose(); };
   try {
     const pictures = new Map(await Promise.all(Object.entries(scene.files).map(async ([path, entry]) =>
@@ -188,13 +190,15 @@ export async function loadStageScene(stage, sd, anisotropy = 1) {
       const arrays = sceneMesh(mesh, buffer), geometry = new THREE.BufferGeometry(); made.push(geometry);
       for (const [name, axes] of [['position', 3], ['uv', 2], ['uv1', 2], ['normal', 3], ['colour', 4]]) if (arrays[name]) geometry.setAttribute(name, new THREE.BufferAttribute(arrays[name], axes));
       geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1));
-      for (const piece of scene.pieces ?? [null]) {
+      for (const [side, piece] of sides.entries()) {
         const look = material(scene.materials[mesh.material], mesh, scene, texture, around, screen, piece), part = new THREE.Mesh(geometry, look); made.push(look);
         if (piece) part.position.set(...piece.by, 0);
+        part.userData.side = side; part.visible = !side;
         part.renderOrder = i; if (scene.edge) part.onBeforeRender = renderer => renderer.getDrawingBufferSize(screen);
         group.add(part);
       }
     });
-    return { group, heights: scene.heights, effects, pieces: scene.pieces, dispose };
+    const show = side => { if (scene.pieces) for (const part of group.children) part.visible = part.userData.side === side; };
+    return { group, show, heights: scene.heights, effects, pieces: scene.pieces, dispose };
   } catch (error) { dispose(); throw error; }
 }

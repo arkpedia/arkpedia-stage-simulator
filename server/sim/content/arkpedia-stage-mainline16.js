@@ -12,6 +12,7 @@
 //   out the ones waiting; used again it goes back to gathering.
 import { stageCharacterAdditions } from '../../../shared/arkpedia/stage-character-attributes.js';
 import { pollutedFacilityDefinition, rockWallDefinition, hiddenTunnelDefinition, stageDeviceSpec } from '../../../shared/arkpedia/device-runtime.js';
+import { levelRelocation } from '../../../shared/arkpedia/stage-relocation.js';
 import { MINER_BODY } from './arkpedia-enemy-miner-guerrilla.js';
 
 const CHECK = .3; // mainline16_enemy_target_free[trigger]
@@ -43,7 +44,21 @@ export class StageMainline16 {
       if (spec.hiddenTunnel) this.placeTunnel(d, id); else this.placeEnemyDevice(d, id, spec);
       b.noDeployTiles.add(key(d.row, d.col));
     }
+    this.area = 0; this.away = new Set(); this.syncView();
     b.on('tick', ({ dt }) => this.tick(dt));
+  }
+  /** The view goes to the second arena. */
+  enterSecondArena() { if (this.area === 1) return; this.area = 1; this.syncView(); }
+  /** With two arenas, only the one the view is on can be deployed on: the game shows no other. */
+  syncView() {
+    const b = this.battle, spec = levelRelocation(this.levelBlob), g = b.grid.rect;
+    if (!spec) return;
+    for (const k of this.away) b.noDeployTiles.delete(k);
+    this.away = new Set();
+    const second = spec.rows + spec.gap;
+    for (let r = g.r0; r <= g.r1; r++) if ((r >= second) !== (this.area === 1)) for (let c = g.c0; c <= g.c1; c++) {
+      const k = key(r, c); if (!b.noDeployTiles.has(k)) { this.away.add(k); b.noDeployTiles.add(k); }
+    }
   }
   /** ACTIVATE_PREDEFINED on a hidden device's alias: a facility appears and pollutes from then on; a tunnel appears and
    * starts gathering. */

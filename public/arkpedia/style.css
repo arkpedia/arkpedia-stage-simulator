@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap");
 :root {
   color-scheme: dark;
   --bg: #10171b;
@@ -238,7 +237,7 @@ a {
 /* Battle overlays share one fixed map; opening an inspector never changes projection. */
 .workspace, .workspace:fullscreen { position: fixed; inset: 0; z-index: 20; padding: 0; background: var(--bg); }
 .battle-content, .battle-board { width: 100%; height: 100%; min-height: 0; border-radius: 0; }
-.workspace { --shelf-height: clamp(100px, 18vh, 150px); --inspector-width: clamp(280px, 30vw, 410px); user-select: none; -webkit-user-select: none; }
+.workspace { --hud: #10211fdb; --hud-edge: #66d6c759; --shelf-height: clamp(100px, 18vh, 150px); --inspector-width: clamp(280px, 30vw, 410px); user-select: none; -webkit-user-select: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .orientation-gate { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: var(--bg); text-align: center; }
 .rotate-device { width: 100px; height: 100px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px; }
@@ -246,9 +245,13 @@ a {
 .orientation-gate button { min-height: 44px; background: var(--bg); color: var(--text); }
 .battle-header { position: absolute; inset: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) auto max(18px, env(safe-area-inset-left)); z-index: 9; display: flex; justify-content: space-between; pointer-events: none; }
 .battle-header button, .battle-settings { pointer-events: auto; }
-.battle-header button { border: 0; border-radius: 0; color: #fff; background: #202326ca; }
+.battle-header button { border: 0; border-bottom: 2px solid var(--hud-edge); border-radius: 3px; color: #fff; background: var(--hud); }
 #settings { width: 64px; height: 64px; padding: 0; font: 44px system-ui; }
 .battle-controls { display: flex; gap: 4px; }
+/* Whose simulator this is stays in sight during a fight, and on every picture of one. */
+.battle-brand { align-self: flex-start; margin: 4px auto 0 14px; display: grid; gap: 3px; color: #e9f4f2; text-shadow: 0 1px 3px #000, 0 0 2px #000; line-height: 1; }
+.battle-brand b { font: 700 19px/1 Rajdhani, system-ui, sans-serif; letter-spacing: .1em; }
+.battle-brand span { font-size: 12px; }
 .battle-controls #damage { font-size: 16px; }
 .battle-controls button { height: 64px; width: 76px; padding: 0; font: 600 32px Rajdhani, sans-serif; }
 .battle-controls #speed.slowed { border: 1px solid #f3c46b; color: #f3c46b; }
@@ -258,7 +261,9 @@ a {
 .battle-settings button { min-height: 44px; border: 1px solid #82929b77; }
 .battle-time { font-variant-numeric: tabular-nums; color: var(--muted); }
 .battle-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.battle-status-plate { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; padding: 3px 0; background: #1c2027a8; }
+.battle-status-plate { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; padding: 3px 0; background: var(--hud); }
+.battle-status-plate, .dp-panel, .deployment-limit { border-radius: 3px; }
+.battle-status-plate { border-bottom: 2px solid var(--hud-edge); }
 .battle-reading { display: flex; align-items: center; gap: 12px; padding: 0 20px; }
 .battle-reading + .battle-reading { border-left: 1px solid #ffffff70; }
 .battle-reading img { width: 36px; height: 36px; object-fit: contain; }
@@ -266,24 +271,24 @@ a {
 .life-reading strong { color: #eb6d51; }
 .simulation-label { position: absolute; z-index: 5; left: 50%; top: 58px; transform: translateX(-50%); width: 310px; padding: 2px; text-align: center; font: 500 13px Rajdhani, sans-serif; letter-spacing: .1em; background: #952724b0; color: #fff; pointer-events: none; }
 .battle-resources { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: calc(var(--shelf-height) + 26px); display: grid; justify-items: end; gap: 4px; }
-.dp-panel { width: 125px; padding: 0 8px; background: #202326bc; }
+.dp-panel { width: 125px; padding: 0 8px; background: var(--hud); }
 .dp-reading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dp-reading img { width: 30px; height: 30px; object-fit: contain; }
 .dp-reading strong { font: 500 50px Rajdhani, sans-serif; color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
 .dp-recovery { height: 4px; background: #ffffff26; overflow: hidden; }
 .dp-recovery span { display: block; width: 100%; height: 100%; background: #fff; transform-origin: left; }
 .dp-rate { display: block; font-size: 10px; line-height: 1.6; text-align: right; color: #dce2e6; }
-.deployment-limit { padding: 5px 8px; background: #202326bc; color: #fff; font-size: 13px; min-width: 12ch; text-align: right; }
+.deployment-limit { padding: 5px 8px; background: var(--hud); color: #fff; font-size: 13px; min-width: 12ch; text-align: right; }
 .blood-debt { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 74px); left: 50%; transform: translateX(-50%); width: min(360px, 60vw); display: flex; flex-direction: column; gap: 3px; padding: 4px 10px 6px; background: #1c2027c4; color: #f0c9c3; font-size: 13px; text-align: center; }
 .blood-debt-bar { display: block; height: 6px; background: #ffffff22; overflow: hidden; }
 .blood-debt-bar span { display: block; height: 100%; background: #b3261e; transform-origin: left; transform: scaleX(0); }
 .blood-debt.warning .blood-debt-bar span { background: #e5433a; }
 .blood-debt.active { color: #fff; background: #6e1410d9; font-weight: 600; }
 .blood-debt.active .blood-debt-bar span { background: #f2c24e; }
-.fever-reading { padding: 5px 8px; background: #202326bc; color: #f2b8dd; font-size: 13px; min-width: 12ch; text-align: right; }
+.fever-reading { padding: 5px 8px; background: var(--hud); color: #f2b8dd; font-size: 13px; min-width: 12ch; text-align: right; }
 .fever-reading.full { color: #fff; background: #8a2c6bcc; }
 .fever-reading.active { color: #fff; background: #b8338fe0; font-weight: 600; }
-.pause-label { position: absolute; z-index: 5; top: 86px; right: 22px; padding: 3px 8px; background: #202326ca; color: #fff; font: 600 15px Rajdhani, sans-serif; pointer-events: none; }
+.pause-label { position: absolute; z-index: 5; top: 86px; right: 22px; padding: 3px 8px; background: var(--hud); color: #fff; font: 600 15px Rajdhani, sans-serif; pointer-events: none; }
 .command { position: absolute; z-index: 6; left: 0; top: 0; bottom: calc(var(--shelf-height) + 18px); width: var(--inspector-width); display: flex; flex-direction: column; padding: 110px 22px 0; color: #fff; background: linear-gradient(90deg,#0a1016eb,#0a101698 80%,transparent); }
 .command.placing { pointer-events: none; }
 .operator-portrait { position: absolute; inset: 0 -16% 0 0; overflow: hidden; pointer-events: none; }
@@ -514,17 +519,36 @@ footer {
 .stage-art-status:empty { display:none; }
 .battle-settings .stage-art-status { position: static; background: transparent; line-height: 1.4; }
 
+/* Londinium artillery (BossHudTrap): boss-style SP bars beside the settings button, off the field. */
+.artillery-hud { position:absolute; top:max(12px, env(safe-area-inset-top)); left:calc(max(18px, env(safe-area-inset-left)) + 76px); display:flex; flex-direction:column; gap:6px; pointer-events:none; z-index:5; }
+.artillery-hud:empty { display:none; }
+.artillery-hud-row { min-width:260px; padding:6px 10px; background:#10191de6; border:1px solid #e5574a66; border-radius:4px; color:#f2e6e4; font-size:12px; display:grid; gap:4px; }
+.artillery-hud-row b { font-weight:600; letter-spacing:.02em; }
+.artillery-hud-bar { height:6px; background:#263238; border-radius:3px; overflow:hidden; }
+.artillery-hud-fill { display:block; height:100%; background:#e5574a; transition:width .2s linear; }
+.artillery-hud-row small { color:#c9b3af; }
+.artillery-hud-row.warning { border-color:#ff3b30; animation:artillery-warn .5s ease-in-out infinite alternate; }
+/* Black while the view changes to another part of the stage; the counters and the cards stay. */
+.battle-curtain { position: absolute; z-index: 1; inset: 0; background: #000; pointer-events: none; }
+/* What is still on its way when a battle opens. */
+.loading-note { position: absolute; z-index: 6; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 6px 14px; background: #10191de6; color: #e9eff2; font-size: 14px; pointer-events: none; }
+/* Narrower than this the counters would run into the buttons on the right: they stand beside the settings button instead. */
+@media (max-width: 1100px) {
+  .battle-status-plate { left: calc(max(18px, env(safe-area-inset-left)) + 76px); transform: none; }
+  .artillery-hud { top: 86px; left: max(18px, env(safe-area-inset-left)); }
+}
+
 @media (max-height: 550px) and (orientation: landscape) {
   .workspace { --shelf-height: 78px; --inspector-width: clamp(235px,32vw,310px); }
   .battle-header { top: max(7px,env(safe-area-inset-top)); left: max(8px,env(safe-area-inset-left)); right: max(8px,env(safe-area-inset-right)); }
   #settings { width: 44px; height: 44px; font-size: 31px; }
   .battle-controls button { width: 54px; height: 44px; min-height: 44px; font-size: 26px; }
   .battle-controls #damage { width: 60px; font-size: 15px; }
-  .battle-status-plate { top: 7px; }
+  .battle-status-plate { top: 7px; left: 50%; transform: translateX(-50%); }
   .blood-debt { top: 64px; width: min(280px, 70vw); font-size: 11px; }
   /* The artillery bar: one line of text over a thin bar, so it hides as little of the field as it can. */
-  .artillery-hud { top: 58px; gap: 3px; }
-  .artillery-hud-row { min-width: 0; width: min(240px, 46vw); padding: 3px 8px 4px; font-size: 10px; gap: 2px;
+  .artillery-hud { top: 7px; left: calc(max(8px, env(safe-area-inset-left)) + 52px); gap: 3px; }
+  .artillery-hud-row { min-width: 0; width: min(240px, 26vw); padding: 3px 8px 4px; font-size: 10px; gap: 2px;
     grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; }
   .artillery-hud-row .artillery-hud-bar { grid-column: 1 / -1; grid-row: 2; height: 4px; }
   .artillery-hud-row b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -589,6 +613,17 @@ footer {
 .token-strip button:disabled b { color: #c5b681; }
 .token-strip b { font-weight: 500; color: #f3d27a; }
 
+@media (max-height: 550px) and (orientation: landscape) {
+  /* On a phone the strip has no room between field and cards; it stands beside the settings button. */
+  .token-strip { bottom: auto; top: max(7px, env(safe-area-inset-top)); left: calc(max(8px, env(safe-area-inset-left)) + 52px); transform: none; max-width: calc(50vw - 172px); }
+  .token-strip button { min-height: 44px; padding: 4px 8px; font-size: 11px; line-height: 1.15; white-space: normal; text-align: left; }
+}
+@media (max-height: 550px) and (max-width: 839px) and (orientation: landscape) {
+  .battle-status-plate { left: calc(max(8px, env(safe-area-inset-left)) + 50px); transform: none; }
+  .artillery-hud, .token-strip { top: 56px; left: max(8px, env(safe-area-inset-left)); }
+  .token-strip { max-width: 40vw; }
+}
+
 /* Mission selection and briefing share the battle catalogue, without a live renderer. */
 .frame {
   --paper: #1b262c;
@@ -606,6 +641,7 @@ footer {
 .topline { justify-content: start; gap: 14px; margin-bottom: 26px; padding-bottom: 16px; border-color: var(--hairline); }
 .wordmark { color: var(--ink); font: 700 23px/1 Rajdhani, system-ui, sans-serif; letter-spacing: .10em; }
 .app-name { color: var(--muted); border-left: 1px solid var(--hairline); padding-left: 14px; font-size: 13px; }
+.fan-label { padding: 3px 8px; border: 1px solid currentColor; border-radius: 3px; color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .release-label { padding: 3px 8px; border-radius: 3px; background: var(--active-surface); color: var(--ink); font-size: 12px; font-weight: 600; }
 .release-notice { margin: -12px 0 22px; color: var(--muted); font-size: 13px; }
 .release-notice a { color: var(--accent); white-space: nowrap; }
@@ -673,6 +709,7 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 .battle-controls #routes[aria-pressed=true] { color: var(--accent); background: #183633e8; }
 .simulation-label { width: max-content; max-width: 60%; padding: 3px 9px; background: #142127db; }
 .bench-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 9px 3px 3px; background: linear-gradient(transparent,#10171be8 65%); color: white; font: 600 12px/1.15 Rajdhani,system-ui,sans-serif; overflow-wrap: anywhere; }
+@media (max-height: 550px) and (orientation: landscape) { .bench-name { font-size: 10px; line-height: 1.05; overflow-wrap: normal; word-break: normal; } }
 .next-mission { display: inline-flex; align-items: center; padding: 8px 14px; min-height: 40px; color: #102522; background: #66d6c7; border-radius: 3px; text-decoration: none; font-weight: 700; }
 .result .panel { color: #c8d4da; background: #1a252b; }
 .result .panel h2 { color: #f0f4f4; }
@@ -681,6 +718,7 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
   :root { color-scheme: light; --bg: #edf1f1; --text: #26373b; --muted: #495e65; --edge: #96a9ad; --accent: #00685d; }
   .frame { --paper: #e1e8e8; --control: #f6f8f8; --hairline: #bac8ca; --ink: #182b2e; --active-surface: #d3ebe5; }
   .frame button.primary { color: white; }
+  .frame .error, dialog .error { color: #a3271b; }
   .workspace { color-scheme: dark; --bg: #10171b; --panel: #1a252b; --text: #c8d4da; --muted: #91a8b3; --edge: #43555f; --accent: #66d6c7; color: var(--text); }
 }
 @media (max-width: 720px) {
@@ -695,15 +733,6 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 .status-note:empty { display: none; }
 .battle-board:has(.command[data-alive="false"]:not(.expanded)) .status-note { left: 12px; max-width: 44%; }
 
-/* Londinium artillery (BossHudTrap): boss-style SP bars at the top of the field. */
-.artillery-hud { position:absolute; top:86px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; pointer-events:none; z-index:5; }
-.artillery-hud:empty { display:none; }
-.artillery-hud-row { min-width:260px; padding:6px 10px; background:#10191de6; border:1px solid #e5574a66; border-radius:4px; color:#f2e6e4; font-size:12px; display:grid; gap:4px; }
-.artillery-hud-row b { font-weight:600; letter-spacing:.02em; }
-.artillery-hud-bar { height:6px; background:#263238; border-radius:3px; overflow:hidden; }
-.artillery-hud-fill { display:block; height:100%; background:#e5574a; transition:width .2s linear; }
-.artillery-hud-row small { color:#c9b3af; }
-.artillery-hud-row.warning { border-color:#ff3b30; animation:artillery-warn .5s ease-in-out infinite alternate; }
 @keyframes artillery-warn { from { box-shadow:0 0 0 #ff3b3000; } to { box-shadow:0 0 12px #ff3b30aa; } }
 
 /* The replay's timeline sits on the operator cards, which stay usable: the first command the player gives ends the replay. */
@@ -731,3 +760,11 @@ a.strategic-option:hover, a.strategic-option:focus-visible { color: var(--ink); 
 #replay { font-size: 34px; }
 #replay:disabled { opacity: .4; }
 @media (max-height: 500px) { #replay { font-size: 26px; } .replay-bar { gap: 4px; min-height: 44px; } .replay-bar .replay-play { padding: 0 10px; font-size: 14px; } .replay-time { min-width: 78px; font-size: 14px; } .workspace.replaying .status-note, .workspace.replaying .battle-resources { margin-bottom: 48px; } }
+/* The name moves with the counters; where the corner is taken it stands in the line under them. */
+.brand-short { display: none; color: #8fe0d4; font-weight: 700; }
+.drag-ghost[hidden] { display: none; }
+@media (max-width: 1100px) { .battle-brand { margin-left: 322px; } .battle-brand b { font-size: 17px; } }
+@media (max-width: 960px), (max-height: 550px) and (orientation: landscape) { .battle-brand { margin: 5px auto 0 10px; } .battle-brand b { font-size: 16px; } }
+@media (max-width: 960px) and (min-height: 551px), (max-width: 839px) { .battle-brand { display: none; } .brand-short { display: inline; } }
+.workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .battle-brand { display: none; }
+.workspace:has(.token-strip:not([hidden]), .artillery-hud > *) .brand-short { display: inline; }

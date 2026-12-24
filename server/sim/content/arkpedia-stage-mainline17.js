@@ -45,8 +45,7 @@ export class StageMainline17 {
     if (unit?.defId === BOSS_ROOM_OPENER && this.rules?.mainline17BossRoom === true) this.enterBossRoom();
   }
   /** enemy_mutwin_move_camera (`Mainline17MoveCameraWithWithdraw`, then `MoveNextLevelBranch`): the view moves to the
-   * second area and the level's branch brings the last boss on. The board here shows both areas, so nothing moves on
-   * screen. What the node does is compiled code; from its name, every unit of the players' side is withdrawn as the
+   * second area (shared/arkpedia/stage-view.js) and the level's branch brings the last boss on. What the node does is compiled code; from its name, every unit of the players' side is withdrawn as the
    * view leaves [inference]. A scripted withdrawal gives no DP back (as WITHDRAW_PREDEFINED). Enemies stay. Leak
    * Sources are put on the second area from now on, and only that area can be deployed on. */
   enterBossRoom() {
