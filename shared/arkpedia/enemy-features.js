@@ -488,7 +488,7 @@ const NATIVE_ONLY_FEATURES = Object.freeze({
   enemy_1541_wdslms:'native:damaztiDisguise',
   enemy_1109_uabone:'native:neutralPreference',enemy_1109_uabone_2:'native:neutralPreference',
   enemy_1284_sgprst:'native:fatherAgenirLog',
-  enemy_1432_lrccon:'native:cocoonCage',
+  enemy_1432_lrccon:'native:cocoonCage',enemy_1432_lrccon_2:'native:cocoonStill',
   enemy_1184_cadkgt_3:'native:vivianaLog',
   enemy_2125_dylnpp:'native:dylnppLog',
   enemy_1281_sgcar:'native:famigliaLimoMelee',enemy_1281_sgcar_2:'native:famigliaLimoMelee',

@@ -4,12 +4,13 @@
 // whether it played something, so the caller can draw its own effect where the client's is not here.
 import { dirVec } from '/shared/direction.js';
 import { SHOT_HEIGHT } from '/js/render/fx.js';
+import { loops, spans } from '/shared/arkpedia/client-effect.js';
 import { actOf, chosenSkill, knownTo, projectileOf, skillActOf, strikingSkill, wornEffects } from '/shared/arkpedia/shot-art.js';
 import { skillStrike } from '/shared/arkpedia/battle-visuals.js';
 import { AREAS, ARRIVES, BEGINS, TILES, carriedEffects, conditionEffect, effectsOf } from '/shared/arkpedia/later-cn-effects.js';
 import { BANGS, droneEffects, droneRow, dronesOf } from '/shared/arkpedia/drones.js';
 import { boneOffset, bonePlace, bodyFrame, feetOf, hoverPoint, mountBones, onBone } from '/shared/arkpedia/body-mounts.js';
-import { buffShow, castOf, kitEffects, kitOf, kitShot, prefabOf, shownBuffs, shownEffects } from '/shared/arkpedia/enemy-kits.js';
+import { buffShow, castOf, deathOf, kitEffects, kitOf, kitShot, prefabOf, risesOf, shownBuffs, shownEffects, strikesOf } from '/shared/arkpedia/enemy-kits.js';
 import { LATER_CN_OPERATORS } from '/shared/arkpedia/later-cn-operators.js';
 
 /** The client's effect of each condition that shared/arkpedia/battle-visuals.js names. */
@@ -21,6 +22,8 @@ const BURSTS = { s2: 'haruka_skill_02_hit_range', s3: 'haruka_skill_03_hit' };
 const COMMON = { deploy: 'common_char_birth_01', fall: 'common_char_die_01', defeat: 'common_enemy_die_01', heal: 'common_heal_hit_01' };
 /** Effects that a condition or a protection shows already. */
 const SHARED = new Set([...Object.values(CONDITIONS), ...Object.values(PROTECTIONS)]);
+/** What a strike of Ascalon's shows on Theresis' shield, in turn. */
+const SHIELD_STRUCK = ['enemy_mpascl_hit_01', 'enemy_mpascl_hit_02', 'enemy_mpascl_hit_04', 'enemy_mpascl_hit_03'];
 const FACES = ['UP', 'RIGHT', 'DOWN', 'LEFT'], HEAL_GAP = .4, STRIKE_AFTER = 1.5;
 
 /**
@@ -34,7 +37,7 @@ function swirl(frame, projection) {
 export class ClientActs {
   constructor(effects, art) {
     this.board = { char_4193_lemuen: [MARKS.lock.s2, MARKS.lock.s3, MARKS.impact], char_4087_ines: [MARKS.lanes, MARKS.label], char_4202_haruka: [PROTECTIONS.bubble, 'haruka_talent_01_buff_hit', ...Object.values(BURSTS)] };
-    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map(); this.away = new Map(); this.turns = new Map(); this.held = new Map();
+    this.effects = effects; this.art = art; this.lasting = new Map(); this.due = []; this.last = new Map(); this.struck = new Map(); this.away = new Map(); this.turns = new Map(); this.held = new Map(); this.shields = new Map();
     this.art.ask([...Object.values(COMMON), ...Object.values(CONDITIONS), PROTECTIONS.shield, PROTECTIONS.invulnerable]);
   }
   /** Asks for what an operator's skills put on the board. */
@@ -44,12 +47,16 @@ export class ClientActs {
     if (LATER_CN_OPERATORS[id]) this.art.whenReady(table => this.art.ask(effectsOf(table, id)));
   }
   /** Asks for all that an enemy of the stage may show. */
-  prepareEnemy(record, id) { this.art.whenReady(table => this.art.ask(kitEffects(table, record?.prefabKey ?? id))); }
+  prepareEnemy(record, id) { this.art.whenReady(table => this.art.ask([...kitEffects(table, record?.prefabKey ?? id), .../_mpascl(_\d)?$/.test(id) ? SHIELD_STRUCK : []])); }
   /** The skill a strike that is over by now belonged to: one that only changes the next attack has ended with it. */
   slot(battle, unit) { return strikingSkill(unit, skillStrike(unit) || this.struck.get(unit.id) === battle.time); }
   /** Notes an attack as it is made. */
   note(battle, unit, isSkill) { if (isSkill) this.struck.set(unit.id, battle.time); }
-  act(unit, skill) { return this.art.table && actOf(this.art.table, unit?.defId, skill); }
+  act(unit, skill) {
+    const { table } = this.art; if (!table) return null;
+    const usual = unit?.side === 'enemy' ? strikesOf(kitOf(table, prefabOf(unit)), unit) : null, act = actOf(table, unit?.defId, skill);
+    return usual ? { ...usual, ...act } : act;
+  }
   own(unit) { return this.art.table && skillActOf(this.art.table, unit?.skill?.def?.id); }
   /** The effect an entry names for the way a unit faces. */
   named(entry, unit) { const n = entry.n ?? entry; return Array.isArray(n) ? n[Math.max(0, FACES.indexOf(unit.dir ?? 'RIGHT'))] : n; }
@@ -72,7 +79,7 @@ export class ClientActs {
   }
   boardFrame(spec, at, view, toward, from) {
     const { unit } = view, { effects } = this;
-    const share = at === 2 ? SHOT_HEIGHT.aim : at === 4 ? 1 : at === 3 || at >= 8 ? SHOT_HEIGHT.launch : 0;
+    const share = at === 2 ? SHOT_HEIGHT.aim : at === 4 ? 1 : onBone(at) ? SHOT_HEIGHT.launch : 0;
     const spot = share ? effects.bodyPlace(view, share) : { x: view.x, y: view.y, h: view.z + (view.hover ?? 0) + .02 };
     // The client mirrors one kind of effect left and right, turns another all the way, and leaves the rest as they are.
     const place = { ...spot, angle: 0, mirror: spec?.turns === 1 && (from ? from.x > view.x + .01 : view.facing < 0) };
@@ -94,19 +101,23 @@ export class ClientActs {
     // One strike at several targets is still one flash.
     if (!act || this.last.get(key) === battle.time) return;
     this.last.set(key, battle.time);
-    for (const entry of (near(source, target) ? act.nearCast ?? act.cast : act.cast ?? act.nearCast) ?? []) {
-      const name = this.named(entry, source.unit);
-      if (entry.late && windup > 0) this.due.push({ at: battle.time + windup, name, source, target, deployment: source.unit.deploySeq });
-      else this.play(name, source, target);
+    const close = near(source, target), later = (seconds, entry, view, toward, from) => this.due.push({ at: battle.time + seconds, name: this.named(entry, view.unit), source: view, target: toward, from, deployment: view.unit.deploySeq });
+    for (const entry of (close ? act.nearCast ?? act.cast : act.cast ?? act.nearCast) ?? []) {
+      if (entry.end) later(windup + afterStrike(source.unit), entry, source, target);
+      else if (entry.late && windup > 0) later(windup, entry, source, target);
+      else this.play(this.named(entry, source.unit), source, target);
     }
+    // What shows on whom it aims at; the blows of this attack are counted from here.
+    for (const entry of (close ? act.nearTarget ?? act.target : act.target ?? act.nearTarget) ?? []) if (entry.late && windup > 0) later(windup, entry, target, null, source); else this.play(this.named(entry, target.unit), target, null, source);
+    if (act.groups || act.nearGroups) for (const key of this.turns.keys()) if (key.startsWith(`${source.id}>`)) this.turns.delete(key);
   }
   /** Whether the client has effects for the strikes of a unit. One it has none for gets our line. */
-  knows(unit) { return !!this.art.table && knownTo(this.art.table, unit.defId); }
+  knows(unit) { const { table } = this.art; return !!table && (knownTo(table, unit.defId) || unit.side === 'enemy' && !!strikesOf(kitOf(table, prefabOf(unit)), unit)); }
   /** What a shot without a flight shows on whom it strikes: the kits deal such damage without sending a shot. */
   impact(unit, slot) { const shot = this.art.table && projectileOf(this.art.table, unit.defId, slot); return shot && !shot.fly && shot.hit || []; }
-  /** What an enemy's cast shows on whom it strikes: at the strike, or for as long as a channel lasts. Its damage often is no attack. */
-  castHit(battle, source, target) {
-    const { table } = this.art, cast = source.isEnemy && table ? castOf(kitOf(table, prefabOf(source.unit)), source.unit, battle.time) : null, since = cast && battle.time - cast.at - cast.hit;
+  /** What an enemy's cast shows on whom it struck at `time`: at the strike, or for as long as a channel lasts. Its damage often is no attack. */
+  castHit(source, target, time) {
+    const { table } = this.art, cast = source.isEnemy && table ? castOf(kitOf(table, prefabOf(source.unit)), source.unit, time) : null, since = cast && time - cast.at - cast.hit;
     if (!cast || since < -1e-6 || cast.row.clip && since > .1) return false;
     return [...cast.row.hit ?? [], ...cast.target === target.id ? cast.row.main ?? [] : []].map(name => this.play(name, target, null, source)).some(Boolean);
   }
@@ -114,7 +125,10 @@ export class ClientActs {
   hit(battle, source, target) {
     const act = this.act(source.unit, this.slot(battle, source.unit));
     const instant = battle.time - (source.skillAt ?? -9) < STRIKE_AFTER && this.own(source.unit)?.strike;
-    const names = instant || (near(source, target) ? act?.nearHit ?? act?.hit : act?.hit ?? act?.nearHit) || this.impact(source.unit, this.slot(battle, source.unit));
+    const close = near(source, target), pick = (one, other) => close ? act?.[one] ?? act?.[other] : act?.[other] ?? act?.[one], blows = pick('nearGroups', 'groups'), turn = `${source.id}>${target.id}`, nth = this.turns.get(turn) ?? 0;
+    // Each blow of one attack may have its own.
+    if (blows) this.turns.set(turn, nth + 1);
+    const usual = pick('nearHit', 'hit'), names = instant || (blows || usual) && [...usual ?? [], ...blows?.[Math.min(nth, blows.length - 1)] ?? []] || this.impact(source.unit, this.slot(battle, source.unit));
     return names.map(name => this.play(name, target, null, source)).some(Boolean);
   }
   /** A skill starts. Whether the client shows something for it. */
@@ -126,7 +140,7 @@ export class ClientActs {
   }
   deploy(view) { return this.play(ARRIVES[view.unit.defId] ?? COMMON.deploy, view) || this.play(COMMON.deploy, view); }
   die(view) {
-    const death = view.isEnemy ? kitOf(this.art.table, prefabOf(view.unit)).death : null;
+    const death = view.isEnemy ? deathOf(kitOf(this.art.table, prefabOf(view.unit)), view.unit) : null;
     // Some leave without an effect.
     if (death === 0 || death && this.play(death, view)) return true;
     return view.unit.defId?.startsWith('token_') && this.play(ARRIVES[view.unit.defId], view) || this.play(view.isEnemy ? COMMON.defeat : COMMON.fall, view);
@@ -147,7 +161,19 @@ export class ClientActs {
     this.lasting.set(key, { name, effect, kept: true });
     return true;
   }
-  keepOn(key, name, view, hover = 0) { return this.keep(`${view.id}:${key}`, name, () => { const frame = this.frame(name, view, null, null, true, hover); return name === CONDITIONS.stun ? swirl(frame, this.effects.stage.projection) : frame; }); }
+  /** Takes a kept effect away at once: another takes its place. */
+  drop(key) { const old = this.lasting.get(key); if (old) { this.art.running.delete(old.effect); this.lasting.delete(key); } }
+  /** Whether an effect that is here goes on until it is stopped. */
+  goesOn(name) { const spec = this.art.spec(name); return !!spec && loops(spec); }
+  /** Whether an effect shows with the clip that a body plays right now: the client leaves some out during others. */
+  fits(name, view) {
+    const { only, never } = this.art.spec(name) ?? {}, clip = (only || never) && this.effects.stage.views.get(view.id)?.actor.current;
+    return !clip || !never?.includes(clip) && (!only || only.includes(clip));
+  }
+  keepOn(key, name, view, hover = 0) {
+    if (!this.fits(name, view)) { this.drop(`${view.id}:${key}`); return true; }
+    return this.keep(`${view.id}:${key}`, name, () => { const frame = this.frame(name, view, null, null, true, hover); return name === CONDITIONS.stun ? swirl(frame, this.effects.stage.projection) : frame; });
+  }
   /** A point of the board, for what lies on it. */
   spot(x, y, dir) { const [dr, dc] = dir ? dirVec(dir) : [0, 1]; return { x, y, h: this.effects.stage.heightAt(Math.round(y), Math.round(x)) + .02, angle: Math.atan2(dr, dc) }; }
   /** A mark of a skill (see skillMarks). `nth` counts the locks on one target: one crosshair stands for them all. */
@@ -189,7 +215,7 @@ export class ClientActs {
   kit(battle, unit, view) {
     const { table } = this.art; if (!table) return;
     const life = `${unit.id}:${unit.deploySeq ?? 0}`, kit = unit.side === 'enemy' ? kitOf(table, prefabOf(unit)) : null, before = this.held.get(life);
-    const state = before ?? { buffs: new Map(), stopped: new Set(), nth: 0, cast: null }; if (!before) this.held.set(life, state);
+    const state = before ?? { buffs: new Map(), stopped: new Set((unit.mem?.enemyStops ?? []).flatMap(name => buffShow(table, name)?.stops ?? [])), nth: 0, cast: null, ends: [] }; if (!before) this.held.set(life, state);
     // Whoever is seen for the first time in the middle of a fight (after a skip) has these behind it.
     const fresh = !!before || !this.effects.stage.standing, once = names => { if (fresh) for (const name of names ?? []) this.play(name, view); };
     if (!before && kit?.birth) once([kit.birth]);
@@ -200,22 +226,61 @@ export class ClientActs {
     for (const name of shownEffects(table, unit, battle.time)) if (!SHARED.has(name) && !state.stopped.has(name)) this.keepOn(`wear:${name}`, name, view);
     if (!kit) return state;
     const cast = castOf(kit, unit, battle.time), key = cast && `${cast.name}:${cast.at}`;
-    if (key && key !== state.cast) for (const entry of cast.row.start ?? []) {
-      const name = this.named(entry, unit);
-      if (entry.late && cast.hit > 0) this.due.push({ at: cast.at + cast.hit, name, source: view, target: null, deployment: unit.deploySeq }); else once([name]);
+    const aim = cast?.target != null ? this.effects.views.get(cast.target) : null, aimed = aim?.unit.alive ? aim : null;
+    if (key !== state.cast) {
+      once(state.ends); state.ends = [];
+      if (key) for (const entry of cast.row.start ?? []) {
+        const name = this.named(entry, unit);
+        if (entry.end) state.ends.push(name);
+        else if (entry.late && cast.hit > 0) this.due.push({ at: cast.at + cast.hit, name, source: view, target: null, deployment: unit.deploySeq }); else once([name]);
+      }
+      if (key && aimed && fresh) for (const entry of cast.row.target ?? []) {
+        const name = this.named(entry, aimed.unit);
+        if (this.goesOn(name)) continue;
+        if (entry.late && cast.hit > 0) this.due.push({ at: cast.at + cast.hit, name, source: aimed, target: null, from: view, deployment: aimed.unit.deploySeq }); else this.play(name, aimed, null, view);
+      }
     }
     state.cast = key;
-    for (const { nth, name, shot, x, y } of unit.mem?.enemyMoments ?? []) {
+    // A channel holds on to its target: with a mark on it, and with a beam between the two.
+    if (aimed && battle.time < cast.at + (cast.ends ?? cast.for)) {
+      for (const entry of cast.row.target ?? []) { const name = this.named(entry, aimed.unit); if (this.goesOn(name)) this.keepOn(`aim:${unit.id}:${name}`, name, aimed); }
+      const beam = kitShot(table, unit, cast.name);
+      if (beam?.fly && this.linked(beam.fly)) {
+        this.keep(`${unit.id}:beam`, beam.fly, () => this.between(beam.fly, view, aimed));
+        for (const name of beam.mark ?? []) this.keepOn(`aim:${unit.id}:${name}`, name, aimed);
+      }
+    }
+    for (const { nth, name, id, shot, x, y, at } of unit.mem?.enemyMoments ?? []) {
       if (nth <= state.nth) continue;
       state.nth = nth;
-      if (name) once(name === 'Reborn' ? kit.reborn : buffShow(table, name)?.start);
-      else if (fresh) { const flown = kitShot(table, unit, shot); for (const effect of [...flown?.hit ?? [], ...flown?.spent ?? []]) if (this.art.spec(effect)) this.art.play(effect, this.aloft(x, y)); }
+      // What goes on until it is stopped lasts as long as the cast that raises it.
+      if (name === 'Reborn') { state.rising = cast?.at === at ? at : null; once(risesOf(kit, unit).filter(effect => state.rising === null || !this.goesOn(effect))); }
+      else if (name) once(buffShow(table, name, unit)?.start);
+      else if (fresh) {
+        const flown = kitShot(table, unit, shot);
+        if (flown?.spent) this.drop(`${unit.id}:shot:${id}`);
+        for (const effect of [...flown?.hit ?? [], ...flown?.spent ?? []]) if (this.art.spec(effect)) this.art.play(effect, this.aloft(x, y));
+      }
     }
+    if (cast && cast.at === state.rising) for (const name of risesOf(kit, unit)) if (this.goesOn(name)) this.keepOn(`wear:${name}`, name, view);
     for (const { id, shot, x, y } of unit.mem?.enemyShots ?? []) this.keep(`${unit.id}:shot:${id}`, kitShot(table, unit, shot)?.fly, () => this.aloft(x, y));
     return state;
   }
+  /** Strikes on the shield of a stage's figure, which its behaviour counts. */
+  shieldStruck(unit, view) {
+    const count = unit.mem?.shieldStruck ?? 0, before = this.shields.get(unit.id) ?? (this.effects.stage.standing ? count : 0);
+    this.shields.set(unit.id, count);
+    for (let i = before; i < count; i++) this.play(SHIELD_STRUCK[i % SHIELD_STRUCK.length], view);
+  }
   /** Whether what makes a unit invulnerable has an effect of its own, which stands for the usual one. */
-  showsInvulnerable(unit) { return !!unit.buffs?.some(({ key, flags }) => { const name = flags?.invulnerable && buffShow(this.art.table, key)?.show; return name && !SHARED.has(name) && !!this.art.spec(name); }); }
+  showsInvulnerable(unit) { return !!unit.buffs?.some(({ key, flags, source }) => { const name = flags?.invulnerable && buffShow(this.art.table, key, source, unit)?.show; return name && !SHARED.has(name) && !!this.art.spec(name); }); }
+  /** Whether an effect that is here goes from one unit to another. */
+  linked(name) { const spec = this.art.spec(name); return !!spec && spans(spec); }
+  /** The frame of a beam from one body to another. */
+  between(name, view, target) {
+    const { spec } = this.art.specs.get(name) ?? {}, from = this.frame(name, view, target), to = this.effects.bodyPlace(target, SHOT_HEIGHT.aim), start = spec?.at ? from : this.effects.bodyPlace(view, SHOT_HEIGHT.launch);
+    return { ...from, ends: [[start.x, start.y, start.h], [to.x, to.y, to.h]] };
+  }
   /** A point over the board where shots fly. */
   aloft(x, y) { const spot = this.spot(x, y); return { ...spot, h: spot.h + SHOT_HEIGHT.aim * .8 }; }
   /** The drones of a unit: beside it, or roaming. One at a target shows in its strikes. */
@@ -240,9 +305,9 @@ export class ClientActs {
   }
   /** Every frame, before the marks ask for theirs: blows that are due and the glow of running skills. */
   update(battle) {
-    this.due = this.due.filter(({ at, name, source, target, deployment }) => {
+    this.due = this.due.filter(({ at, name, source, target, from, deployment }) => {
       if (battle.time < at) return true;
-      if (source.unit.alive && source.unit.deploySeq === deployment) this.play(name, source, target);
+      if (source.unit.alive && source.unit.deploySeq === deployment) this.play(name, source, target, from);
       return false;
     });
     for (const unit of battle.units) {
@@ -251,7 +316,7 @@ export class ClientActs {
         if (BEGINS[name] && !this.lasting.has(`${view.id}:${name}`)) this.play(BEGINS[name], view);
         this.keepOn(name, name, view);
       }
-      if (unit.alive && view) { const state = this.kit(battle, unit, view); this.wears(unit, view, state?.stopped); this.drones(battle, unit, view); }
+      if (unit.alive && view) { const state = this.kit(battle, unit, view); this.wears(unit, view, state?.stopped); this.drones(battle, unit, view); if (unit.mem?.shieldStruck) this.shieldStruck(unit, view); }
       if (unit.alive && unit.mem?.tileEffects) this.tiles(unit);
       if (!unit.alive || !view || !skill?.active || skill.kind === 'passive') continue;
       for (const [i, name] of (this.own(unit)?.buff ?? []).entries()) this.keepOn(`skill${i}`, this.named(name, unit), view);
@@ -261,6 +326,11 @@ export class ClientActs {
   sweep() {
     for (const [key, entry] of this.lasting) { if (!entry.kept) { entry.effect.stop(); entry.effect.held = false; this.lasting.delete(key); } entry.kept = false; }
   }
-  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); this.held.clear(); }
+  clear() { this.lasting.clear(); this.due.length = 0; this.last.clear(); this.struck.clear(); this.away.clear(); this.turns.clear(); this.held.clear(); this.shields.clear(); }
 }
+/** How long the clip of an enemy's usual attack goes on once it has struck. */
+const afterStrike = ({ mem, blockedBy, s }) => {
+  const clocks = mem?.nativeAttackClocks, clock = blockedBy ? clocks?.combat ?? clocks?.attack : clocks?.attack ?? clocks?.combat; if (!(clock?.duration > 0)) return .4;
+  const pace = Math.max(.1, s.interval / clock.duration); return Math.max(0, clock.duration - clock.hit) * (clock.maxAnimScale >= 0 ? Math.min(pace, clock.maxAnimScale) : pace);
+};
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) <= 1.1;

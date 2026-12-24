@@ -4,8 +4,8 @@
 
 /** How a body stands on the board: a skeleton unit is 1/400 of a tile (public/arkpedia/renderer.js). */
 const DRAWN = 1 / 400, USUAL = .0027, ROWS_SEEN = .87;
-/** Whether a mount point follows a bone: the muzzle (3) and the special points (8 and up). */
-export const onBone = at => at === 3 || at >= 8;
+/** Whether a mount point follows a bone: the muzzle (3) and the special points (8 and up), but not the ground (17). */
+export const onBone = at => at === 3 || at >= 8 && at !== 17;
 /** The bone names of a mount point, that of the shown side first; [] when the client's table has none. */
 export function mountBones(table, unitId, at, back = false) {
   const bones = table?.mounts?.[unitId]?.[at];

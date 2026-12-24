@@ -33,7 +33,8 @@
 // - Heal (first after `initCooldown`, then every `cooldown`): the Attack clip; at its attack event (0.7 s) ATK x1 to one
 //   unit of either side that does not hold Theresia's mark.
 // - CaptureLrssia (SelectorTrigger: Theresia within `range_radius`): a 13 s channel. At its start Theresia gets
-//   `enemy_lramia[capture]` for 7.333 s: every 1 s, unless she holds p3_invincable, Pure `value` (no source). At its
+//   `enemy_lramia[capture]`, which has no end of its own (lifeTimeType 2; its 7.333 s are not used): every 1 s, unless
+//   she holds p3_invincable, Pure `value` (no source). At its
 //   end Amiya gets `enemy_lramiy[win]` for `win` (3 s); when that finishes the game is won (FinishGame WIN).
 import SORROW_CLOCKS from '../../data/arkpedia-sorrow-blooms-animations.json' with { type: 'json' };
 
@@ -200,7 +201,7 @@ export function amiyaNative(r, n) {
     // CaptureLrssia: a SelectorTrigger on Theresia's mark; the 13 s channel; capture, fx at the start, win at the end.
     && capWrapper?._familyMask === 3 && capTrigger?._minTargetNum === 1 && capSelect?._buffKey === 'enemy_lrssia[mark]' && capSelect._targetSide === 1
     && capCast._cooldown === 13 && capCast._escapeTime === 13 && capCast._timeMode === 2 && capCast._affectedBySlowDown === 0
-    && capBuff?.templateKey === 'enemy_lramia[capture]' && capBuff.lifeTime === f32(7.333000183105469) && capBuff.durationKey === 'capture_interval'
+    && capBuff?.templateKey === 'enemy_lramia[capture]' && capBuff.lifeTimeType === 2 && capBuff.triggerLifeType === 2
     && capBuff.triggerInterval === 1 && capBuff.waitFirstTriggerInterval === 1
     && same(owner(3).flatMap(c => c._buffs).map(buffRow), [['enemy_lramiy[win]', 'enemy_lramiy[win]', 1, 'win', 0]])
     && same(owner(2).flatMap(c => c._buffs).map(b => [b.templateKey, b.triggerCnt, b.firstTriggerInterval]), [['enemy_lramiy[fx]', 1, 11.5]])
@@ -230,7 +231,7 @@ export function theresiaParams(r, clocks) {
 export function amiyaParams(r, clocks) {
   const heal = r.skills.find(s => s.prefabKey === 'Heal'), cap = r.skills.find(s => s.prefabKey === 'CaptureLrssia'), c = clocks.enemies[AMIYA];
   return { heal: { init: heal.initCooldown, cooldown: heal.cooldown, dur: c.durations.Attack, release: c.events.Attack[0].time, scale: 1 },
-    capture: { radius: cap.bb.range_radius, dur: 13, buffFor: f32(7.333000183105469), tick: 1, value: cap.bb.value, win: cap.bb.win, glow: 11.5, glowEnd: 2 } };
+    capture: { radius: cap.bb.range_radius, dur: 13, tick: 1, value: cap.bb.value, win: cap.bb.win, glow: 11.5, glowEnd: 2 } };
 }
 
 // The level's literal overrides of Theresia's talents: the same keys, values of the same kind.

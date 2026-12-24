@@ -96,7 +96,8 @@
 // - LockDamage (first after 15 s, then every 15 s; a ground unit of the players' side in its attack range; not while
 //   it has stolen its limit): a link `projectile_enemy_muwiz_line` for `hit_duration` (7) s, each second `atk_scale`
 //   (0.4) x ATK as Arts damage; when that dealt damage StealAtk takes up to `steal_atk` (50) ATK from the target (it
-//   keeps at least 1) and adds it to its own, up to `steal_atk_max` (2050) in all.
+//   keeps at least 1) and adds it to its own, up to `steal_atk_max` (2050) in all. Once the link is gone it stands for
+//   another 0.667 s.
 // - Leave (`_2` only; priority 1, `initCooldown` 120): its wrapper fires once (`_maxTriggerTime` 1) and ignores Silence;
 //   the cast adds `enemy_muwiz_s_leave`, whose start swaps its Die clip for Leave and kills it on the spot (InstantKill,
 //   not marked as reaching the exit): it is gone as a defeated enemy, without a Life Point lost. It runs as soon as the
@@ -325,6 +326,8 @@ const SORCERER_TEXTS = ['攻击造成法术溅射伤害', '拥有可以抵挡物
 const SORCERER_TALENTS = ['Shiled.def', 'Shiled.hp_ratio', 'Shiled.magic_resistance', 'Shiled.max_damage', 'StealAtk.steal_atk', 'StealAtk.steal_atk_max'];
 export const isWarSorcerer = r => WAR_SORCERERS.includes(r?.prefabKey) && r.key === r.prefabKey;
 const leaves = r => r.prefabKey === WAR_SORCERER_LEAVING;
+/** How long LockDamage goes on once its link is gone (`_minPostDelayWhenProjectileInvalid`): its closing clip. */
+const LINK_AFTER = f32(.667);
 const sorcererClock = (c = clocks) => { const e = c.enemies?.[WAR_SORCERER], at = e?.events?.Skill; return { duration: e?.durations?.Skill, windup: at?.length === 1 && at[0].name === 'OnAttack' ? at[0].time : NaN }; };
 const leaveClip = (c = clocks) => c.enemies?.[WAR_SORCERER]?.durations?.Leave;
 export function warSorcererNative(r, n, c = clocks) {
@@ -356,7 +359,7 @@ export function warSorcererNative(r, n, c = clocks) {
     && types(react) === 'CheckContainsBuff,IfNot,CheckEnemySkillAffecting,IfNot,TriggerEnemySkill' && same(react[0]._buffKeys, ['enemy_muwiz_shield_fx']) && react[4]._skillName === 'GetShield'
     && types(again) === 'AddBuffBlackboard,CreateEffect' && again[0]._blackboardKey === 'dynamic' && again[0]._buffKey === 'enemy_muwiz_t[shield]' && again[0]._additionKey === 'dynamic_add'
     && wraps('GetShield')?._maxTriggerTime === -1 && wraps('LockDamage')?._maxTriggerTime === -1 && (!leaves(r) || leaveNative(n, wraps('Leave'), buffs('Leave'), T('enemy_muwiz_s_leave')) && leaveClip(c) > 0)
-    && cast?._projectileKey === 'projectile_enemy_muwiz_line' && cast._damageType === 2 && cast._selectTargetSource === 1 && cast._waitForProjectileInvalid === 1
+    && cast?._projectileKey === 'projectile_enemy_muwiz_line' && cast._damageType === 2 && cast._selectTargetSource === 1 && cast._waitForProjectileInvalid === 1 && f32(cast._minPostDelayWhenProjectileInvalid) === LINK_AFTER
     && line.some(x => x._keepHitTarget === 1 && x._lifeTimeType === 2 && x._getLifeTimeFromBB === 1)
     // (The component that attaches `enemy_muwiz_steal[atk]` to the lock is not kept by the native view; its template is.)
     && types(T('enemy_muwiz_steal[atk]')?.ON_BEFORE_TARGET_APPLY_MODIFIER) === 'TriggerAbility' && T('enemy_muwiz_steal[atk]').ON_BEFORE_TARGET_APPLY_MODIFIER[0]._abilityName === 'StealAtk'
@@ -376,7 +379,7 @@ function leaveNative(n, wrap, buffs, start) {
 export const warSorcererParams = r => { const bb = r.talents.bb, lock = r.skills.find(s => s.prefabKey === 'LockDamage'), exit = r.skills.find(s => s.prefabKey === 'Leave'); return {
   ...(exit ? { leave: { at: exit.initCooldown, clip: leaveClip() } } : {}),
   attack: { speed: 8, radius: 1 }, shield: { threshold: bb['Shiled.max_damage'], def: bb['Shiled.def'], res: bb['Shiled.magic_resistance'] }, renew: sorcererClock(),
-  lock: { cooldown: lock.cooldown, init: lock.initCooldown, duration: lock.bb.hit_duration, every: 1, scale: lock.bb.atk_scale, range: r.stats.rangeRadius,
+  lock: { cooldown: lock.cooldown, init: lock.initCooldown, duration: lock.bb.hit_duration, after: LINK_AFTER, every: 1, scale: lock.bb.atk_scale, range: r.stats.rangeRadius,
     steal: bb['StealAtk.steal_atk'], max: bb['StealAtk.steal_atk_max'] } }; };
 const sorcererPart = note => ({ matchesRecord: isWarSorcerer, covers: warSorcererNative, note });
 

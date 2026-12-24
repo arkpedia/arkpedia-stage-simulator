@@ -3,6 +3,7 @@
 // Reviewed in shared/arkpedia/enemy-ink-features.js. The printing itself is arkpedia-stage-ink.js.
 //
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { ordinaryEnemyAttackSequence, validateEnemyAttackAnimation } from './arkpedia-enemy-attack-sequence.js';
 
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
@@ -27,7 +28,8 @@ export function inkGiver(p) {
       boost.layers += 1; a.given = true;
       b.addBuff(u, { key: BOOST, persist: true, visible: true, refresh: 'replace', source: e,
         mods: { atkFlat: boost.atk * boost.layers, defFlat: boost.def * boost.layers, resFlat: boost.res * boost.layers } });
-      b.kill(e, null);
+      // It goes as the phase that it enters for this, with the effect of that one.
+      inPhase(e, '2'); b.kill(e, null);
     },
   };
 }

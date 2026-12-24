@@ -10,6 +10,7 @@ import { needsTrace, protection, shotStyle, skillMarks, skillStrike, statusIcons
 import { chosenSkill, skillSlot, strikingSkill } from '/shared/arkpedia/shot-art.js';
 import { BattleActor } from './battle-actor.js';
 import { ClientShots } from './client-shots.js';
+import { OWN_SHOT } from '/shared/arkpedia/enemy-kits.js';
 import { ClientActs, PROTECTIONS } from './client-acts.js';
 import { droneRow } from '/shared/arkpedia/drones.js';
 import { AREAS, BESIDE, SHOTS, healEffect, hitEffect } from '/shared/arkpedia/later-cn-effects.js';
@@ -110,7 +111,7 @@ export class BattleEffects {
     for (const [id, { build }] of Object.entries(battle.bench ?? {})) this.art.prepare(id, skillSlot(build?.skillId), build?.skillId), this.acts.prepare(id);
     for (const id of Object.keys(this.stage.data?.enemies ?? {})) this.art.prepare(id, 'skill'), this.acts.prepare(id), this.acts.prepareEnemy(this.stage.data.enemies[id], id);
     this.handle = battle.on('damaged', ({ source, target, amount, type, dmg }) => {
-      if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay });
+      if (amount >= .5) this.hits.push({ source, target, amount, type: dmg?.type === 'element' ? dmg.element : type, tags: dmg?.tags ?? [], applyWay: dmg?.applyWay, at: battle.time });
     }, { priority: -1e6 });
     this.notes = [battle.on('droneStrike', strike => { this.strikes.push(strike); }, { priority: -1e6 }), battle.on('lapplandS3Attach', ({ target }) => { this.latched.push(target); }, { priority: -1e6 }), battle.on('attack', ({ attacker, isSkill }) => this.acts.note(battle, attacker, isSkill), { priority: -1e6 }),
       battle.on('healed', ({ target, actual, opts }) => { const name = actual >= .5 && healEffect(opts?.tags); if (name) this.heals.push([target.id, name]); }, { priority: -1e6 })];
@@ -297,18 +298,19 @@ export class BattleEffects {
     for (const hit of this.hits) {
       const v = hit.target && unitOf(hit.target.id), source = hit.source && unitOf(hit.source.id);
       if (!v) continue;
-      const own = hitEffect(hit.tags);
+      // A projectile that a behaviour moves itself has struck, not whoever sent it.
+      const own = hitEffect(hit.tags), flown = hit.tags.includes(OWN_SHOT) || this.arrived.has(source?.id);
       if (source && bitten.has(`${source.id}:${v.id}`)) continue;
       if (own && this.acts.play(own, v, null, source) && !hit.tags.some(tag => BESIDE.has(tag))) continue;
-      if (source && source !== v && !struck.has(`${source.id}:${v.id}`) && this.acts.castHit(battle, source, v)) { struck.add(`${source.id}:${v.id}`); continue; }
-      if (source && hit.applyWay !== 'none' && !this.arrived.has(source.id) && source !== v) {
+      if (source && source !== v && !hit.tags.includes(OWN_SHOT) && !struck.has(`${source.id}:${v.id}`) && this.acts.castHit(source, v, hit.at)) { struck.add(`${source.id}:${v.id}`); continue; }
+      if (source && hit.applyWay !== 'none' && !flown && source !== v) {
         const key = `${source.id}:${v.id}`;
         if (struck.has(key) || this.acts.hit(battle, source, v)) { struck.add(key); continue; }
       }
-      const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !this.arrived.has(source.id);
+      const close = source && hit.applyWay !== 'none' && Math.hypot(source.x - v.x, source.y - v.y) <= 1.6 && !flown;
       if (close) fx._slashAt = source.id;
       fx.damage(v, hit.amount, hit.type, close ? source : null);
-      if (!hit.tags?.some(tag => AREAS[tag]) && source && !this.acts.knows(source.unit) && needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
+      if (!hit.tags?.some(tag => AREAS[tag]) && source && !flown && !this.acts.knows(source.unit) && needsTrace(hit, this.arrived) && !melee.has(`${source.id}:${v.id}`)) {
         melee.set(`${source.id}:${v.id}`, true);
         const strong = skillStrike(source.unit), color = shotStyle({ source: source.unit, target: v.unit, visual: 'arrow' }).color;
         fx._beam(source, v, color, strong ? .28 : .16, strong ? .25 : 0);

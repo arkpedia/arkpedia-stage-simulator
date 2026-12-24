@@ -28,7 +28,7 @@ import { FallbackActor } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
 import { DeviceModels } from "./device-models.js";
 import { deviceShape } from "/shared/arkpedia/device-shapes.js";
-import { kitOf, poseOf, prefabOf } from "/shared/arkpedia/enemy-kits.js";
+import { comesIn, kitOf, poseOf, prefabOf } from "/shared/arkpedia/enemy-kits.js";
 import { deviceCharge, elementGauge, ELEMENT_COLOUR, protection } from "/shared/arkpedia/battle-visuals.js";
 import { stageTileView } from '/shared/arkpedia/stage-tile-view.js';
 import { tileDeviceMarkers, DEVICE_MARKER_TONES } from '/shared/arkpedia/stage-device-markers.js';
@@ -704,7 +704,7 @@ export class StageRenderer {
     if (battle) {
       const live = new Set();
       for (const u of battle.units) {
-        if (!u.alive) continue;
+        if (!u.alive || u.mem?.effectOnly) continue;
         live.add(u.id);
         // Reviewed original abilities can explicitly face the Front skeleton
         // while healing, even when the operator is deployed facing up.
@@ -745,7 +745,7 @@ export class StageRenderer {
             : new FallbackActor(u, { modelled: !!deviceShape(u.defId), waiting: !!this.data.sd.models[key] && !this.missing.has(key), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
           const hp = new Sketch();
           this.pixi.stage.addChild(actor.spine, hp);
-          if (!sameLife && !this.standing) actor.deploy();
+          if (!sameLife && !this.standing && (!kit || comesIn(kit))) actor.deploy();
           view = { actor, hp, key, unit:u, life:u.deploySeq, effectOnly };
           this.views.set(u.id, view);
         }

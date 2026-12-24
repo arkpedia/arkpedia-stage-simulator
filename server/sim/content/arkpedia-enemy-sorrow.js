@@ -10,7 +10,7 @@
 // - Capture checks Theresia's centre within `range_radius` of Amiya's; Amiya stays put while she channels.
 // - Theresia revives with full HP; RebornP2 runs with her untouchable.
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
-import { beginCast, endCast, inPhase, moment, shotStrikes } from './arkpedia-enemy-presentation.js';
+import { OWN_SHOT, beginCast, effectStops, endCast, inPhase, moment, riseAs, shotStrikes } from './arkpedia-enemy-presentation.js';
 
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
@@ -21,9 +21,9 @@ const CHANGING = 'enemy_lrssia[switchMode][fx]', SHIELDED = 'enemy_lrssia[summon
 const hold = (b, e, dur, key) => { e.skillAnimUntil = b.time + dur; b.addBuff(e, { key, duration: dur, flags: { noMove: true } }); };
 const touch = (u, x, y, r) => Math.hypot(u.x - x, u.y - y) <= r + (u.side === 'ally' ? ALLY_COLLIDER_RADIUS : 0) + 1e-9;
 
-/** All units of both sides but `except`. */
+/** All units of both sides but `except` and those out of a selector's reach, as the cocoons are. */
 function everyone(b, except) {
-  return [...b.allies().filter(u => live(u) && u.kind !== 'device'), ...b.enemies.filter(live)].filter(u => u !== except);
+  return [...b.allies().filter(u => live(u) && u.kind !== 'device'), ...b.enemies.filter(live)].filter(u => u !== except && !u.s.flags.targetFree);
 }
 
 export function sorrowTheresia(p) {
@@ -35,7 +35,7 @@ export function sorrowTheresia(p) {
 
   // A mote's effects on the unit it touches: ATK x1 Arts, the push (enemy side) and the move speed change.
   const strike = (b, e, u, fx) => {
-    b.dealDamage(e, u, { amount: e.s.atk * p.mote.atkScale, type: 'arts', isAttack: false, isSkill: true, applyWay: 'ranged', tags: ['lrssia:shield'] });
+    b.dealDamage(e, u, { amount: e.s.atk * p.mote.atkScale, type: 'arts', isAttack: false, isSkill: true, applyWay: 'ranged', tags: ['lrssia:shield', OWN_SHOT] });
     if (!u.alive) return;
     if (u.side === 'enemy') b.push(u, fx.force, { from: e });
     b.addBuff(u, { key: SLOW, duration: fx.slowFor, mods: { moveFlat: fx.slow } });
@@ -65,7 +65,7 @@ export function sorrowTheresia(p) {
         const d = Math.hypot(amiya.x - m.x, amiya.y - m.y), step = Math.min(d, p.burst.fly * dt);
         if (d > 1e-9) { m.x += (amiya.x - m.x) / d * step; m.y += (amiya.y - m.y) / d * step; }
         const hit = everyone(b, e).find(u => touch(u, m.x, m.y, p.burst.collider)) ?? (d <= step + 1e-9 ? amiya : null);
-        if (hit) { m.until = b.time; shotStrikes(b, e, m.shot, m.x, m.y); strike(b, e, hit, p.burst); }
+        if (hit) { m.until = b.time; shotStrikes(b, e, m, m.x, m.y); strike(b, e, hit, p.burst); }
         continue;
       }
       if (b.time < m.back) continue;
@@ -73,7 +73,7 @@ export function sorrowTheresia(p) {
       const { x, y } = around(e, m, b.time);
       const hit = everyone(b, e).find(u => touch(u, x, y, p.mote.collider));
       if (!hit) continue;
-      m.back = b.time + m.ring.cooldown; shotStrikes(b, e, m.shot, x, y);
+      m.back = b.time + m.ring.cooldown; shotStrikes(b, e, m, x, y);
       strike(b, e, hit, m.ring);
     }
   };
@@ -117,10 +117,10 @@ export function sorrowTheresia(p) {
       b.addBuff(e, { key: REVIVE, duration: p.reborn.dur, persist: true, flags: { invulnerable: true, untargetable: true } });
       b.removeBuff(e, 'enemy_lrssia[cast]'); hold(b, e, p.reborn.dur, 'enemy_lrssia[cast]');
       for (const key of [CHANGING, SHIELDED, CAPTURED]) b.removeBuff(e, key);
-      beginCast(b, e, 'RebornP2', p.reborn.dur); moment(b, e, 'Reborn');
+      riseAs(b, e, 's2', 'RebornP2', p.reborn.dur);
       b.after(p.reborn.dur, () => {
         if (!e.alive) return;
-        b.removeBuff(e, REVIVE); e.hp = e.s.maxHp; a.mode = 's2'; inPhase(e, 's2'); endCast(e);
+        b.removeBuff(e, REVIVE); e.hp = e.s.maxHp; a.mode = 's2'; endCast(e);
         b.addBuff(e, { key: P3, persist: true, visible: true, flags: { invulnerable: true } });
       }, { owner: e });
       return true;
@@ -145,7 +145,7 @@ export function sorrowTheresia(p) {
 export function sorrowAmiya(p) {
   const pos = v => Number.isFinite(v) && v > 0;
   if (!(p?.heal && p.heal.init >= 0 && pos(p.heal.cooldown) && pos(p.heal.dur) && p.heal.release >= 0 && p.heal.release <= p.heal.dur
-    && pos(p.capture?.radius) && pos(p.capture.dur) && pos(p.capture.buffFor) && pos(p.capture.tick) && pos(p.capture.value) && pos(p.capture.win) && pos(p.capture.glow) && pos(p.capture.glowEnd)))
+    && pos(p.capture?.radius) && pos(p.capture.dur) && pos(p.capture.tick) && pos(p.capture.value) && pos(p.capture.win) && pos(p.capture.glow) && pos(p.capture.glowEnd)))
     throw Error('Invalid Amiya parameters');
   const theresia = b => b.enemies.find(u => live(u) && u.mem.lrssia);
   return {
@@ -168,14 +168,15 @@ export function sorrowAmiya(p) {
         // CaptureLrssia: the 13 s channel; the capture ticks on Theresia; the win buff at its end.
         a.captured = true;
         a.cast = { start: b.time, dur: p.capture.dur, hit: 0, done: false, run: () => {
-          for (let k = 1; k * p.capture.tick < p.capture.buffFor + 1e-9; k++) b.after(k * p.capture.tick, () => {
+          // The buff has no end of its own: it goes on until she rises again.
+          for (let k = 1; k * p.capture.tick < p.capture.dur + p.capture.win + 1e-9; k++) b.after(k * p.capture.tick, () => {
             const v = theresia(b);
             if (!v || v.mem.lrssia?.mode === 's2' || v.mem.lrssia?.mode === 'revive') return;
             b.dealDamage(null, v, { amount: p.capture.value, type: 'true', unmodified: true, sourceless: true, canDodge: false, applyWay: 'none', tags: ['lramiy:capture'] });
           }, { owner: e });
         }, end: () => b.after(p.capture.win, () => b._finish?.('cleared'), { holdsBattle: true }) };
         hold(b, e, p.capture.dur, 'enemy_lramiy[cast]'); beginCast(b, e, 'CaptureLrssia', p.capture.dur);
-        b.addBuff(t, { key: CAPTURED, persist: true }); b.addBuff(e, { key: CAPTURING, persist: true });
+        b.addBuff(t, { key: CAPTURED, persist: true }); b.addBuff(e, { key: CAPTURING, persist: true }); effectStops(e, CAPTURING);
         b.after(p.capture.glow, () => { if (!e.alive) return; b.removeBuff(e, CAPTURING); b.addBuff(e, { key: WON, duration: p.capture.glowEnd }); }, { owner: e });
         return;
       }

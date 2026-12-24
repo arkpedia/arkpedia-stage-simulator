@@ -36,7 +36,9 @@ NAMED = [['trap_007_ballis', 'projectile_ballis', False, True], ['trap_214_dqbal
 # Lemuen's third skill has three projectiles: the crosshair, the lock and this one, the shell that falls.
 FIXED = {('char_4193_lemuen', 's3'): 'projectile_chr_lemuen_s3_attack'}
 # Effects that a talent or a skill's logic puts on the board, not named in the lists read here.
-EXTRA = ['buff_ fragile_01', *(f'buff_{n}' for n in 'stun frozen frozen_to_enemy sleep cold silence sluggish slowdown defdown defup atkup burn poison weak'.split()),
+# What a buff of a device shows by a condition: Theresis' shield under Ascalon's strikes, one after the other.
+STRUCK = [f'enemy_mpascl_hit_{n:02}' for n in (1, 2, 4, 3)]
+EXTRA = [*STRUCK, 'buff_ fragile_01', *(f'buff_{n}' for n in 'stun frozen frozen_to_enemy sleep cold silence sluggish slowdown defdown defup atkup burn poison weak'.split()),
          *(f'common_{n}' for n in 'root_01 levitate_01 buff_fear shield_01 invincible_01 invisible disarm_01 locked_01 char_birth_01 char_die_01 enemy_die_01 heal_hit_01 hit_01 magic_hit_01 ranger_hit_01 enemy_hit_01 slow_01 trap_broken'.split()),
          *(f'haruka_{n}' for n in 'talent_01_buff talent_01_buff_hit talent_02_hit skill_02_hit skill_02_hit_range skill_03_hit skill_03_hit_buff skill_03_range'.split()),
          *(f'ines_{n}' for n in 'range_01 range_02 label_01 label_start_01 skill_01_debuff_01 skill_03_buff_01 skill_03_getlabel_range_01 imprison_01'.split()),
@@ -404,6 +406,10 @@ def export_effect(root, textures):
                     if t['_isLoop']: about['loop'] = 1
                     if t['_rotateType']: about['turns'] = t['_rotateType']
                     if t['_delayToPlay'] > 0: about['wait'] = r3(t['_delayToPlay'])
+                # One that depends on the clip its owner plays, and one that a buff's number sizes: at nought it is gone at once.
+                for key, slot in (('_validAnimation', 'only'), ('_invalidAnimation', 'never')):
+                    if t.get(key): about[slot] = [*about.get(slot, []), *(n for n in t[key] if n and n not in about.get(slot, []))]
+                if t.get('_blackboardKey') and '_minScale' in t: about['cut'] = 1
         t = parts['Transform'].read()
         if not top: chain = (*chain, (t, clip, curves) if {'place', 'turn', 'size', 'angles'} & set(curves) else (t, None, None))
         local = IDENTITY if top else trs(t.m_LocalPosition, t.m_LocalRotation, t.m_LocalScale)
@@ -425,6 +431,12 @@ def export_effect(root, textures):
             if r['m_Enabled'] and material:
                 width = curve_points(p['widthCurve'], p['widthMultiplier'])
                 node = {'trail': {'time': r3(r['m_Time']), 'width': {'c': width}, 'color': gradient_points(p['colorGradient']), 'tile': int(p['textureMode'] == 1), 'material': material}, 'order': r['m_SortingOrder']}
+        elif 'LineRenderer' in parts:
+            # A beam: the client puts its two ends on whoever sends it and whom it is aimed at. One in its own space stands as it is.
+            r = parts['LineRenderer'].read_typetree(); material = material_of(parts['LineRenderer'].read(), textures); p = r['m_Parameters']
+            if r['m_Enabled'] and material and len(r['m_Positions']) > 1:
+                node = {'line': {'width': {'c': curve_points(p['widthCurve'], p['widthMultiplier'])}, 'color': gradient_points(p['colorGradient']), 'tile': int(p['textureMode'] == 1), 'material': material,
+                                 **({} if r['m_UseWorldSpace'] else {'points': [[r3(q[a]) for a in 'xyz'] for q in r['m_Positions']]})}, 'order': r['m_SortingOrder']}
         elif 'MeshRenderer' in parts and 'MeshFilter' in parts:
             r = parts['MeshRenderer'].read(); f = parts['MeshFilter'].read(); material = material_of(r, textures)
             if r.m_Enabled and material and f.m_Mesh.path_id:
@@ -433,7 +445,7 @@ def export_effect(root, textures):
         if node:
             scroll([component(c).deref() for c in go.m_Component], next(v for k, v in node.items() if k != 'order')['material'])
             kind = next(k for k in node if k != 'order'); moving = next((c for _, c, _ in chain if c), None)
-            if 'paint' in curves and (found := painted(clip, curves['paint'], parts['ParticleSystemRenderer' if kind == 'particles' else 'TrailRenderer' if kind == 'trail' else 'MeshRenderer'].read(), textures, node)):
+            if 'paint' in curves and (found := painted(clip, curves['paint'], parts['ParticleSystemRenderer' if kind == 'particles' else 'TrailRenderer' if kind == 'trail' else 'LineRenderer' if kind == 'line' else 'MeshRenderer'].read(), textures, node)):
                 node[kind]['material'], paint = found; span = max(span, clip.length)
                 if paint: node['paint'] = paint; node['clip'] = [r3(clip.length), clip.loop]
             if moving:
@@ -524,6 +536,8 @@ def unit_acts(path):
                 acts = ability_acts(t)
                 if not acts: continue
                 mode = re.match(r'/Modes/([^/]+)', here)
+                # What an enemy shows as it rises again is in its kit, as is its usual attack where one is named so.
+                if unit.startswith('enemy') and re.search('reborn', here, re.I): continue
                 if unit.startswith('enemy'): slot = 'skill' if re.search(r'skill', f"{here}/{t.get('_animKey') or ''}", re.I) else 'attack'
                 elif mode: slot = (modes.index(mode[1]), mode[1])
                 elif re.search(r'/(Attack|Combat)', here): slot = (0, 'Default')
@@ -533,7 +547,7 @@ def unit_acts(path):
 def names_in(*lists): return [n.lower() for values in lists for n in values or [] if n not in EMPTY]
 def bone_point(kind):
     """The mount point (see `unit_mounts`) an ability names: 2 is the muzzle, 5 and up the special points."""
-    return 3 if kind == 2 else 3 + kind + (kind > 8) if kind and kind >= 5 else None
+    return 3 if kind == 2 else 3 + kind + (kind > 8) + (kind > 12) if kind and kind >= 5 else None
 def unit_drones(path):
     """[unit, mode, drone]: the drones a unit sends out, in the client's order. `idle` (or `back`, seen from behind) hovers beside
     its owner, `show` and `hide` play as it returns and leaves; `key` is the projectile that stands for it at its target."""
@@ -575,7 +589,7 @@ def unit_wears(path):
 def unit_mounts(path):
     """
     [unit, mounts]: the bone that each mount point of a body follows, by the number an effect names it with (its `at`): 3 is
-    the muzzle, 8 to 11 and 13 on the special points (12 is the camera). A pair is the front and the back body. `size` is a
+    the muzzle, 8 to 11, 13 to 16 and 18 on the special points (12 is the camera, 17 the ground). A pair is the front and the back body. `size` is a
     skeleton unit's length in tiles where it is not the usual .0027, `still` lists the points that do not turn with their bone.
     """
     bones, bodies = {}, []
@@ -589,7 +603,7 @@ def unit_mounts(path):
     rows = []
     for o, t in bodies:
         sides = [t['_front'], t['_back']] if isinstance(t.get('_front'), dict) else [{k.lstrip('_').replace('muzzleT', 'muzzlaT'): v for k, v in t.items()}]; mounts, size = {}, None
-        for number, slot in [(3, 'muzzlaTransform'), *((8 + i + (i > 3), f'specialPoint{i}') for i in range(12))]:
+        for number, slot in [(3, 'muzzlaTransform'), *((8 + i + (i > 3) + (i > 7), f'specialPoint{i}') for i in range(13))]:
             found = [bones.get((side.get(slot) or {}).get('m_PathID')) for side in sides]
             if not any(found): continue
             names = [f and f[0] for f in found]; mounts[str(number)] = names[0] if len(set(names)) == 1 else names
@@ -633,7 +647,7 @@ def export_group(job):
         except Exception as error: failed[name[:-7]] = repr(error)[:160]; continue
         if not effect['nodes']: failed[name[:-7]] = 'nothing to draw'; continue
         effect['textures'] = {}
-        parts = [next(v for k, v in n.items() if k in ('particles', 'solid', 'trail'))['material'] for n in effect['nodes']]; parts += [n['particles']['trail']['material'] for n in effect['nodes'] if n.get('particles', {}).get('trail')]
+        parts = [next(v for k, v in n.items() if k in ('particles', 'solid', 'trail', 'line'))['material'] for n in effect['nodes']]; parts += [n['particles']['trail']['material'] for n in effect['nodes'] if n.get('particles', {}).get('trail')]
         masks = {m[k]['map'] for m in parts for k in ('cut', 'cut2', 'wave') if 'map' in m.get(k, {})} | {m['map'] for m in parts if 'map' in m and m.get('channel')}
         for key, (_, texture) in own.items():
             full = key in masks and hides_colour(texture, hidden); mark = marks.get(texture.object_reader.path_id) or marks.setdefault(texture.object_reader.path_id, hashlib.sha256(bytes(texture.get_image_data())).hexdigest()[:6])
@@ -738,6 +752,8 @@ def main():
         for slot in slots: add(unit, slot, {'near' + k.capitalize() if near else k: v for k, v in found.items()})
     for skill, _, found in skills: add('skills', skill, {'start' if k == 'cast' else 'strike' if k == 'hit' else k: v for k, v in found.items()})
     names_of = lambda v: [v] if isinstance(v, str) else names_of(v['n']) if isinstance(v, dict) else v
+    for unit, slots in acts.items():
+        if kits and 'strikes' in kits['units'].get(unit, {}): slots.pop('attack', None)
     wanted |= {n for unit in acts.values() for entry in unit.values() for values in entry.values() for v in values for n in names_of(v)} | set(EXTRA_OWN if own else EXTRA)
     drones, hovers = {}, {}
     for unit, slot, drone in sent:

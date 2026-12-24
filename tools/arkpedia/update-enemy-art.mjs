@@ -34,14 +34,16 @@ async function publish() {
   if (client.missing) { console.log(`\n${client.missing} files of client ${client.version} are not here (${(client.bytes / 1e6).toFixed(0)} MB from the official server, and two tables of 37 MB each). Run it again with --fetch to download them.`); return; }
 
   // Models first: they come from the pinned Chinese client, which has every body before Global (extract-native-enemy-models.py).
+  let models = [];
   const { unpublished } = await artWork(root), work = await mkdtemp(path.join(tmpdir(), 'enemy-art-'));
   try {
     if (unpublished.length) {
-      const ids = path.join(work, 'ids.json'), models = path.join(work, 'models'); await writeFile(ids, JSON.stringify(unpublished));
-      try { python('extract-native-enemy-models.py', ['--ids', ids, '--out', models]); } catch { console.log('Some models could not be read; the reasons are above.'); }
-      const { batches = [], pending = unpublished } = await json(path.join(models, 'extraction.json')).catch(() => ({}));
-      for (const { metadata, bundle } of batches) node(path.join(assets, 'scripts/import-original-models.mjs'), ['--metadata', metadata, '--bundle', path.join(options.cache, 'cn-native-source/bundles', bundle), '--extracted-root', models], { cwd: assets });
-      console.log(`Models: ${batches.flatMap(batch => batch.ids).join(', ') || 'none'} added${pending.length ? `; not readable: ${pending.join(', ')}` : ''}`);
+      const ids = path.join(work, 'ids.json'), folder = path.join(work, 'models'); await writeFile(ids, JSON.stringify(unpublished));
+      try { python('extract-native-enemy-models.py', ['--ids', ids, '--out', folder]); } catch { console.log('Some models could not be read; the reasons are above.'); }
+      const { batches = [], pending = unpublished } = await json(path.join(folder, 'extraction.json')).catch(() => ({}));
+      for (const { metadata, bundle } of batches) node(path.join(assets, 'scripts/import-original-models.mjs'), ['--metadata', metadata, '--bundle', at('.cache/arkpedia/cn-native-source/bundles', bundle), '--extracted-root', folder], { cwd: assets });
+      models = batches.flatMap(batch => batch.ids);
+      console.log(`Models: ${models.join(', ') || 'none'} added${pending.length ? `; not readable: ${pending.join(', ')}` : ''}`);
     }
     const out = path.join(work, 'effects'); await mkdir(out);
     python('export-shot-effects.py', ['--bundles', client.folder, '--manifest', path.join(client.folder, 'hot_update_list.json'), '--index', client.index, '--templates', client.templates, '--out', out]);
@@ -54,6 +56,7 @@ async function publish() {
     run('npm', ['run', '-s', 'validate'], { cwd: assets }); run('npm', ['test', '-s'], { cwd: assets, quiet: true });
     console.log(setChanges(before, next).join('\n'));
     console.log(`\nReady in ${assets}. Look at the changed effects, commit, and open its pull request; when that is merged run this again with --pin <commit>.`);
+    return models;
   } finally { await rm(work, { recursive: true }); }
 }
 
@@ -73,6 +76,6 @@ async function pin() {
   run(process.execPath, ['--test', 'test/arkpedia-enemy-kits.test.js', 'test/arkpedia-enemy-artwork-coverage.test.js', 'test/arkpedia-battle-visuals.test.js']);
 }
 
-await (options.pin ? pin() : publish());
-const { problems, notes } = await artWork(root);
+const added = await (options.pin ? pin() : publish()) ?? [];
+const { problems, notes } = await artWork(root, added);
 console.log(['', problems.length ? 'Needs a person:' : 'Nothing is missing.', ...problems.map(line => `- ${line}`), ...(notes.length ? ['For your information:', ...notes.map(line => `- ${line}`)] : [])].join('\n'));

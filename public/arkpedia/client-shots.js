@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Draws the client's own shot and impact effects (shared/arkpedia/client-effect.js) on the battle overlay. Every frame
 // the triangles of all running effects are gathered by picture and drawn together, in the client's sorting order.
-import { ClientEffect } from '/shared/arkpedia/client-effect.js';
+import { ClientEffect, loops } from '/shared/arkpedia/client-effect.js';
 import { again, actEffects, fetchShotEffect, fetchShotTable, projectileOf } from '/shared/arkpedia/shot-art.js';
-const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4;
+const P = globalThis.PIXI, FLOATS = 11, LOADS = 6, LONGEST = 4, ENDING = 20;
 
 // The client's particle shaders: picture times colour times two (the two is in the colour already). An added pixel
 // leaves the alpha alone, so covering and adding share one blend mode and keep their order. A `ready` picture (2) is
@@ -175,14 +175,15 @@ export class ClientShots {
       const map = pictures.get(m.map), ram = pictures.get(m.ram), k = m.double ? 2 : 1;
       m.view = { map: map.texture, ram: ram?.texture ?? P.Texture.WHITE, key: `${map.path}|${ram?.path ?? ''}|${m.channel ?? 0}`, tint: (m.tint ?? [1, 1, 1, 1]).map(v => v * k) };
     };
-    for (const node of spec.nodes) { const part = node.particles ?? node.trail ?? node.solid; dress(part.material); if (part.trail) dress(part.trail.material); }
+    for (const node of spec.nodes) { const part = node.particles ?? node.trail ?? node.solid ?? node.line; dress(part.material); if (part.trail) dress(part.trail.material); }
     return spec;
   }
   /** Starts an effect that is here, or returns null. `frame` is { x, y, h, angle }. */
   play(name, frame) {
     const spec = name && this.spec(name);
     if (!spec) return null;
-    const effect = new ClientEffect(spec, { most: this.most }); effect.frame = frame; this.running.add(effect);
+    // One that goes round and round is cut off if nothing holds it; the others end by themselves, some of them late.
+    const effect = new ClientEffect(spec, { most: this.most }); effect.frame = frame; effect.longest = loops(spec) ? LONGEST : ENDING; this.running.add(effect);
     return effect;
   }
   update(dt) {
@@ -190,7 +191,7 @@ export class ClientShots {
     for (const effect of this.running) {
       if (effect.track) effect.frame = effect.track();
       effect.update(dt, effect.frame);
-      if (effect.done || !effect.held && effect.time > LONGEST) this.running.delete(effect);
+      if (effect.done || !effect.held && effect.time > effect.longest) this.running.delete(effect);
     }
     const groups = new Map(), used = [];
     const batch = (material, order, part) => {

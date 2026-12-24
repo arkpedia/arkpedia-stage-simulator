@@ -27,7 +27,7 @@ export function brokenBlade(p) {
     } }]);
   return {
     spawn(b, e, a) {
-      casts.spawn(b, e, a);
+      casts.spawn(b, e, a); e.profile.noProjectile = true; // its Attack names none: the blow lands as it strikes
       Object.assign(a, { aoes: 0, bleedIn: p.bleed.delay, bleeding: false, bleedT: 0, bled: 0 });
     },
     tick(b, e, a, dt) {

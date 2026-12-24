@@ -11,7 +11,7 @@ import { prefabOf } from '../../shared/arkpedia/enemy-kits.js';
 export function kitNames(kit, projectiles = {}) {
   const shots = Object.entries(kit.shots ?? {}).filter(([, key]) => projectiles[key]).map(([ability]) => ability);
   const clips = [...Object.values(kit.poses ?? {}).flatMap(pose => Object.values(pose)), ...Object.values(kit.casts ?? {}).flatMap(cast => ['clip', 'begin', 'loop', 'end'].map(slot => cast[slot]))].filter(Boolean);
-  const row = { phases: [...new Set([...Object.keys(kit.poses ?? {}), ...Object.keys(kit.wears ?? {})])], casts: Object.keys(kit.casts ?? {}), shots, buffs: kit.buffs ?? [], clips: [...new Set(clips)] };
+  const row = { phases: [...new Set(['poses', 'wears', 'strikes', 'deaths', 'rebornIn'].flatMap(part => Object.keys(kit[part] ?? {})))].filter(name => name !== '*'), casts: Object.keys(kit.casts ?? {}), shots, buffs: kit.buffs ?? [], clips: [...new Set(clips)] };
   return { ...(kit.bare ? { bare: 1 } : {}), ...(kit.reborn ? { reborn: 1 } : {}), ...Object.fromEntries(Object.entries(row).filter(([, names]) => names.length)) };
 }
 /** The enemies of available stages, by id: the prefab they behave as, their record, and the first stage that has them. */
@@ -42,14 +42,15 @@ export function unknownNames(names, id, unit) {
   for (const { name, shot } of mem.enemyMoments ?? []) if (name === 'Reborn') { if (!known?.reborn) wrong.push(`${id}: moment "Reborn"`); } else check(shot ? 'shots' : 'buffs', shot ?? name);
   return wrong;
 }
-/** What is left to do. `unpublished`: enemies whose model the client has; `problems` need a person; `notes` do not. */
-export async function artWork(root) {
+/** What is left to do. `unpublished`: enemies whose model the client has; `problems` need a person; `notes` do not.
+ * `added`: models that are ready in the asset repository, but not pinned here yet. */
+export async function artWork(root, added = []) {
   const json = async file => JSON.parse(await readFile(path.join(root, 'data', file), 'utf8'));
   const [enemies, { sd }, gaps, kits] = [await stageEnemies(root), await json('arkpedia-mvp.json'), await json('arkpedia-enemy-artwork-gaps.json'), await json('arkpedia-enemy-kits.json')];
   const problems = [], notes = [], unpublished = [];
   for (const [id, { prefab, record, stage }] of enemies) {
     const model = sd.models[enemyModelKey(id, record)], reason = gaps.enemies[id];
-    if (!model && (!reason || reason === 'not-yet-published')) { unpublished.push(id); problems.push(`${id} (${stage}) has no model yet`); }
+    if (!model && !added.includes(id) && (!reason || reason === 'not-yet-published')) { unpublished.push(id); problems.push(`${id} (${stage}) has no model yet`); }
     // Older model records do not list their clips.
     const clips = model?.animations && (kits.units[prefab] ?? kits.units[prefab.replace(/_\d$/, '')])?.clips?.filter(clip => !(clip in model.animations));
     if (clips?.length) notes.push(`${id}: the client names a clip its skeleton does not have: ${clips.join(', ')}`);

@@ -22,7 +22,11 @@ READS = ['charpack/char_*.ab', 'charpack/trap_*.ab', 'charpack/token_*.ab', 'bat
 EFFECTS = ['battle/prefabs/effects/*.ab', 'pkgrps/btl_pfb_fx_*.ab']
 
 def get(url): return subprocess.run(['curl', '-sSfL', '-m', '180', '--retry', '2', url], check=True, capture_output=True).stdout
-def md5(path): return hashlib.md5(path.read_bytes()).hexdigest()
+def intact(row, data):
+    """Whether these are the bytes the client lists. Nameless files (anon/*.bin) have no full checksum there: their size and kind have to do."""
+    return len(data) == row['abSize'] and (hashlib.md5(data).hexdigest() == row['md5'] if len(row['md5']) == 32 else data.startswith(b'UnityFS'))
+def listed(folder):
+    path = folder / 'hot_update_list.json'; return {r['name']: r for r in json.loads(path.read_text())['abInfos']} if path.exists() else {}
 def dependencies(index):
     spec = importlib.util.spec_from_file_location('effects', Path(__file__).with_name('export-shot-effects.py')); module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     return module.dependencies(index)
@@ -44,12 +48,13 @@ def main():
         path = (folder / re.sub(r'\.bin$', '.ab', name)).resolve()
         if not path.is_relative_to(folder.resolve()): raise ValueError(f'Unexpected file name: {name}')
         return path
+    lists = {d: listed(d) for d in older}
     def ready(name):
-        path, want = place(name), rows[name]['md5']
-        if path.exists() and md5(path) == want: return True
+        path, row = place(name), rows[name]
+        if path.exists() and intact(row, path.read_bytes()): return True
         for old in older:
-            had = old / path.relative_to(folder.resolve())
-            if had.exists() and md5(had) == want:
+            had, was = old / path.relative_to(folder.resolve()), lists[old].get(name, {})
+            if was.get('md5') == row['md5'] and had.exists() and intact(row, had.read_bytes()):
                 if preview: return True
                 path.unlink(missing_ok=True); path.parent.mkdir(parents=True, exist_ok=True)
                 # A second name for the same bytes, so an unchanged file takes no more room.
@@ -59,7 +64,7 @@ def main():
         row = rows[name]; packed = zipfile.ZipFile(io.BytesIO(get(source(name)))); inside = packed.namelist()
         if len(inside) != 1: raise ValueError(f'Unexpected contents: {name}')
         data = packed.read(inside[0])
-        if len(data) != row['abSize'] or hashlib.md5(data).hexdigest() != row['md5']: raise ValueError(f'Checksum mismatch: {name}')
+        if not intact(row, data): raise ValueError(f'Checksum mismatch: {name}')
         path = place(name); path.parent.mkdir(parents=True, exist_ok=True); part = path.with_name(path.name + '.part'); part.write_bytes(data); part.replace(path)
     index = next(name for name in rows if '/' not in name and name.endswith('.idx'))
     if not ready(index) or not place(index).exists(): fetch(index)
@@ -67,10 +72,10 @@ def main():
     while stack:
         if (name := stack.pop()) not in seen: seen.add(name); stack += needs.get(name, [])
     wanted |= seen & rows.keys()
-    # The body of an operator is needed only where an effect hangs on it. One that an older folder knew and left out stays
+    # The body of an operator is needed only where an effect hangs on it. One that an earlier run knew and left out stays
     # out; one that is new to the client comes along.
-    known = {r['name'] for d in older if (d / 'hot_update_list.json').exists() for r in json.loads((d / 'hot_update_list.json').read_text())['abInfos']}
-    wanted -= {n for n in wanted if n.startswith('chararts/') and n in known and not any((d / n).exists() for d in older)}
+    kept = [*older, *([home] if (home / 'tables.json').exists() else [])]; known = {name for d in kept for name in (lists.get(d) or listed(d))}
+    wanted -= {n for n in wanted if n.startswith('chararts/') and n in known and not any((d / n).exists() for d in kept)}
     with ThreadPoolExecutor(6) as pool:
         names = sorted(wanted); missing = [n for n, there in zip(names, pool.map(ready, names)) if not there]
         size = sum(rows[n]['totalSize'] for n in missing); print(f'{version}: {len(names)} files, {len(missing)} to download, {size / 1e6:.1f} MB', file=sys.stderr)
