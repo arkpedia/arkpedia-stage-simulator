@@ -78,5 +78,6 @@ async function pin() {
 }
 
 const added = await (options.pin ? pin() : publish()) ?? [];
-const { problems, notes } = await artWork(root, added);
+const { problems, notes, silent } = await artWork(root, added), quiet = Object.entries(silent);
+if (quiet.length) notes.push(`${quiet.length} enemies hold buffs whose effect nothing shows yet, ${quiet.reduce((n, [, { buffs }]) => n + buffs.length, 0)} in all: ${quiet.map(([id, { buffs }]) => `${id} (${buffs.join(', ')})`).join('; ')}`);
 console.log(['', problems.length ? 'Needs a person:' : 'Nothing is missing.', ...problems.map(line => `- ${line}`), ...(notes.length ? ['For your information:', ...notes.map(line => `- ${line}`)] : [])].join('\n'));

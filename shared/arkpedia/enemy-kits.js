@@ -37,7 +37,8 @@ export function castOf(kit, unit, time) {
 export function poseOf(kit, unit, time, lengthOf) {
   const phase = kit.poses?.[unit.mem?.enemyPhase], now = castOf(kit, unit, time), cast = now && (now.row.clip || now.row.begin || now.row.loop) ? now : null;
   const rest = phase && { ...(phase.Idle ? { idle: phase.Idle } : {}), ...(phase.Move ? { move: phase.Move } : {}), ...(phase.Attack ? { attack: phase.Attack } : {}), ...(phase.Die ? { die: phase.Die } : {}) };
-  if (!cast) return rest?.idle ? { ...rest, clip: rest.idle, loop: true, speed: kit.rates?.[unit.mem.enemyPhase]?.Idle ?? 1 } : null;
+  // A phase may change only how the enemy walks, attacks or dies: it then rests as ever.
+  if (!cast) return rest && Object.keys(rest).length ? { ...rest, ...(rest.idle ? { clip: rest.idle } : {}), loop: true, speed: kit.rates?.[unit.mem.enemyPhase]?.Idle ?? 1 } : null;
   const { row, name, at, speed = 1 } = cast, rate = slot => (row.rate?.[slot] ?? 1) * speed, idle = rest?.idle ?? 'Idle';
   const once = (slot, then) => ({ ...rest, clip: row[slot], loop: false, idle: then, speed: rate(slot), playId: `${name}:${slot}:${at}` });
   if (row.clip) return once('clip', idle);

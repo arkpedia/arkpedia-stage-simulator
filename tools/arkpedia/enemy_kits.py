@@ -79,8 +79,9 @@ def dicts(value):
         for v in value: yield from dicts(v)
 
 def buff_effects(templates):
-    """{buff name: what its template plays}, and every buff a template creates with an effect of its own."""
-    plays, made, stops, given, ended = {}, defaultdict(list), {}, set(), set()
+    """{buff name: what its template plays}, every buff a template creates with an effect of its own, and what may end early:
+    the buffs that something takes away by name (`ended`) and the templates that end themselves (`spent`: a shield that breaks)."""
+    plays, made, stops, given, ended, spent = {}, defaultdict(list), {}, set(), set(), set()
     for key, template in templates.items():
         entry = {}
         for event, actions in (template.get('eventToActions') or {}).items():
@@ -97,10 +98,11 @@ def buff_effects(templates):
                     if str(action.get('$type', '')).split('+')[-1].startswith('FinishBuffsById') and action.get('_targetType') in HOLDER: stops.setdefault(key, []).extend([k for k in [action.get('_buffKey'), *(action.get('_buffKeys') or [])] if k])
             for d in dicts(actions):
                 if 'FinishBuff' in str(d.get('$type', '')): ended.update(k for k in [d.get('_buffKey'), *(d.get('_buffKeys') or [])] if isinstance(k, str) and k)
+                if '+FinishBuff,' in str(d.get('$type', '')): spent.add(key)
                 if d.get('buffKey') and named(d.get('overrideEffectKey')): made[key].append((d['buffKey'], named(d['overrideEffectKey'])))
         if named(template.get('effectKey')): entry['show'] = named(template['effectKey'])
         if entry: plays[key] = entry
-    return plays, made, stops, given, ended
+    return plays, made, stops, given, ended, spent
 
 def read_kit(asset):
     """One enemy, with its buffs as [name, template, effect or None, the `effect` it brings along]."""
@@ -174,7 +176,7 @@ def read_kit(asset):
             passive = '_buffs' in t and {k for k in t if k.startswith('_')} - {'_metadata', '_interruptAbilityOnDetach', '_attachPassiveBuffsOnDummy', '_buffs'} == {'_forceAsDmgOrHealAbility', '_ignoreIfOwnerDead', '_selector'} and not t['_selector'].get('m_PathID')
             sure = '_buffs' in t and not any(k in t for k in ('_runActionOnEvent', '_selectTargetSource', '_maxTarget')) and not (t.get('_checker') or {}).get('m_PathID')
             if passive and not mode and not any('_timeMode' in other for other in found):
-                kit.setdefault('_always', []).extend([b['buffKey'], named(b['overrideEffectKey'])] for b in t['_buffs'] if isinstance(b, dict) and named(b.get('overrideEffectKey')) and b.get('lifeTimeType') == 2)
+                kit.setdefault('_always', []).extend([b['buffKey'], b.get('templateKey') or '', named(b['overrideEffectKey'])] for b in t['_buffs'] if isinstance(b, dict) and named(b.get('overrideEffectKey')) and b.get('lifeTimeType') == 2)
             if sure and mode:
                 wear(mode, [named(b['overrideEffectKey']) for b in t['_buffs'] if isinstance(b, dict) and named(b.get('overrideEffectKey')) and b.get('lifeTimeType') == 2 and b.get('templateKey') in ('empty', '')])
         # One without a clip of its own counts for what it shows.
@@ -195,7 +197,7 @@ def bundle_kits(path):
 def join_kits(rows, templates):
     """All kits as one table. A buff that carries different effects on different enemies, or one only sometimes, is left out of
     `buffs` and named in `unclear`: a phase or a cast of its own shows it."""
-    plays, made, stops, given, ended = buff_effects(templates); shows, users, own = defaultdict(set), defaultdict(set), defaultdict(lambda: defaultdict(set))
+    plays, made, stops, given, ended, spent = buff_effects(templates); shows, users, own = defaultdict(set), defaultdict(set), defaultdict(lambda: defaultdict(set))
     def give(unit, name, effect, seen):
         shows[name].add(effect); users[name].add(unit); own[unit][name].add(effect)
     units = {}
@@ -212,8 +214,8 @@ def join_kits(rows, templates):
         # A buff is usually named as its template; one that is not still plays what the template plays.
         for name, template, *_ in buffs:
             if template in plays or template in stops: kit.setdefault('_plays', {})[name] = {**plays.get(template, {}), **({'stops': stops[template]} if template in stops else {})}
-        # One that something may take away is shown for as long as a behaviour says that its buff is held.
-        always = [n for name, n in kit.pop('_always', []) if name not in ended]
+        # One that something may take away, or that ends itself, is shown for as long as a behaviour says that its buff is held.
+        always = [n for name, template, n in kit.pop('_always', []) if name not in ended and template not in spent]
         if always: kit['wears']['*'] = list(dict.fromkeys([*kit['wears'].get('*', []), *always]))
         units[unit] = kit
     events, players = defaultdict(list), defaultdict(set)

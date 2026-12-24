@@ -235,6 +235,8 @@ export class ClientActs {
       once(state.ends); state.ends = [];
       if (key) for (const entry of cast.row.start ?? []) {
         const name = this.named(entry, unit);
+        // What rises with it is kept below, for as long as the cast lasts.
+        if (cast.rises && this.goesOn(name) && risesOf(kit, unit).includes(name)) continue;
         if (entry.end) state.ends.push(name);
         else if (entry.late && cast.hit > 0) this.due.push({ at: cast.at + cast.hit, name, source: view, target: null, deployment: unit.deploySeq }); else once([name]);
       }
@@ -258,7 +260,7 @@ export class ClientActs {
       if (nth <= state.nth) continue;
       state.nth = nth;
       // What goes on until it is stopped lasts as long as the cast that raises it.
-      if (name === 'Reborn') { state.rising = cast?.at === at ? at : null; once(risesOf(kit, unit).filter(effect => state.rising === null || !this.goesOn(effect))); }
+      if (name === 'Reborn') { state.rising = cast?.at === at ? at : null; const begun = state.rising === null ? [] : (cast.row.start ?? []).map(entry => this.named(entry, unit)); once(risesOf(kit, unit).filter(effect => state.rising === null || !this.goesOn(effect) && !begun.includes(effect))); }
       else if (name) once(buffShow(table, name, unit)?.start);
       else if (fresh) {
         const flown = kitShot(table, unit, shot);

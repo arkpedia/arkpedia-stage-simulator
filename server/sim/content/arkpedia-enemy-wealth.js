@@ -31,7 +31,7 @@ export function wealthFrog(p) {
       a.preyLeft = Math.max(0, a.preyLeft - dt); a.wait = Math.max(0, a.wait - dt);
       const c = a.cast;
       if (c) {
-        if (!e.canAct) { a.cast = null; b.removeBuff(e, CAST); return; }
+        if (!e.canAct) { a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, CAST); return; }
         const before = c.t; c.t += dt;
         if (before < c.clip.at - 1e-9 && c.t >= c.clip.at - 1e-9 && live(c.target) && (c.target.deploySeq ?? c.target.spawnSeq) === c.life) {
           c.done = true;
@@ -41,7 +41,7 @@ export function wealthFrog(p) {
           if (!e.alive) return;
         }
         if (c.t < c.clip.duration - 1e-9) return;
-        a.cast = null; b.removeBuff(e, CAST);
+        a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, CAST);
         // The shot that was fired costs the coin; a Prey that took something gives it back.
         if (c.done && c.kind === 'shot' && a.spare > 0) a.spare -= 1;
         else if (c.done) coin(e, a, c.kind !== 'shot');

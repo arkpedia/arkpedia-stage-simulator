@@ -3,14 +3,11 @@
 // table does not know would show nothing, without an error, so these tests look for them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { createStageLibraryLoader } from '../shared/arkpedia/stage-library.js';
-import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { buffShow, castOf, comesIn, deathOf, kitEffects, kitOf, kitShot, phaseOf, poseOf, risesOf, shownEffects, strikesOf } from '../shared/arkpedia/enemy-kits.js';
-import { StandardBattle } from '../server/sim/arkpedia.js';
 import { beginCast, effectStops, endCast, paceCast, riseAs, shotStrikes } from '../server/sim/content/arkpedia-enemy-presentation.js';
-import { artWork, kitNames, setChanges, unknownNames } from '../tools/arkpedia/enemy-art-report.mjs';
+import { artWork, kitNames, otherPhases, setChanges, silentBuffs, unknownNames, unnamedPhases } from '../tools/arkpedia/enemy-art-report.mjs';
 
 const root = new URL('../', import.meta.url), json = async file => JSON.parse(await readFile(new URL(file, root)));
 const table = { kits: { units: { enemy_1: {
@@ -26,6 +23,11 @@ test('a phase gives the pose at rest, and a later form without a kit has that of
   assert.equal(kitOf(table, 'enemy_1_2'), kit);
   assert.deepEqual(kitOf(table, 'enemy_9'), {});
   assert.deepEqual(kitOf(null, 'enemy_1'), {});
+});
+test('a phase without a clip of its own at rest keeps the usual one, and shows its walk, attack and fall', () => {
+  const runs = { poses: { Run: { Move: 'Run', Die: 'Die_2' }, Glow: {} } };
+  assert.deepEqual(poseOf(runs, enemy({ enemyPhase: 'Run' }), 0, length), { move: 'Run', die: 'Die_2', loop: true, speed: 1 });
+  assert.equal(poseOf(runs, enemy({ enemyPhase: 'Glow' }), 0, length), null);
 });
 test('a cast plays its clip once at its own rate, and is over in time', () => {
   const unit = enemy({ enemyPhase: 's1', enemyCast: { name: 'Slash', at: 10, for: 1.5, hit: .5, speed: .5 } });
@@ -89,34 +91,28 @@ test('a name that the client does not know is reported', () => {
     ['enemy_1: phase "s9"', 'enemy_1: cast "Slam"', 'enemy_1: shot "Rung"', 'enemy_1: buff "twice"']);
   assert.match(setChanges({ version: 'a', effects: { x: 1, y: 1 } }, { version: 'b', effects: { x: 2, z: 1 } }).join('\n'), /1 new, 1 changed, 1 gone \(y\)/);
 });
-// Every behaviour that names a phase, a cast, a moment or a projectile is listed here with a stage that shows it.
-const SHOWN = { 'arkpedia-enemy-ascalon.js': ['15-2', 90], 'arkpedia-enemy-sorrow.js': ['14-22', 40, 21, 'enemy_3007_lrssia'], 'arkpedia-enemy-broken-blade.js': ['16-9', 45], 'arkpedia-enemy-leak.js': ['17-16', 140] };
-test('every behaviour that names a pose or an effect is in the list of this test', async () => {
-  const folder = new URL('server/sim/content/', root), found = [];
-  for (const file of await readdir(folder)) if (file.endsWith('.js') && file !== 'arkpedia-enemy-presentation.js' && file !== 'arkpedia-enemy-timed-casts.js'
-    && /arkpedia-enemy-(presentation|timed-casts)\.js/.test(await readFile(new URL(file, folder), 'utf8'))) found.push(file);
-  const naming = []; for (const file of found) if (/enemy-presentation\.js|ability: '[A-Za-z]/.test(await readFile(new URL(file, folder), 'utf8'))) naming.push(file);
-  assert.deepEqual(naming.sort(), Object.keys(SHOWN).sort());
-});
-for (const [file, [id, until, kill, boss]] of Object.entries(SHOWN)) test(`${file}: what it names in ${id} is what the client calls it`, async () => {
-  const [{ stages }, mvp, { units }] = [await json('data/arkpedia-library.json'), await json('data/arkpedia-mvp.json'), await json('data/arkpedia-enemy-kits.json')];
-  const stage = await createStageLibraryLoader(async url => new Response(await readFile(new URL(String(url).replace(/^\//, ''), root)))).load(stages.find(entry => entry.id === id));
-  const battle = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } }, { operators: [defaultBuild(mvp.operators.char_123_fang)] }), wrong = new Set(), named = new Set();
-  battle.life = 9999;
-  let killed = false;
-  while (battle.time < until && !battle.finished) {
-    battle.step();
-    if (kill && !killed && battle.time > kill) { killed = true; const target = battle.enemies.find(e => e.defId === boss); battle.dealDamage(null, target, { amount: 1e9, type: 'true', isAttack: false }); }
-    for (const e of battle.enemies) if (e.mem?.enemyPhase || e.mem?.enemyCast || e.mem?.enemyMoments || e.mem?.enemyShots) { named.add(e.defId); for (const line of unknownNames(units, e.defId, e)) wrong.add(line); }
-  }
-  assert.ok(named.size, 'the stage shows the behaviour');
-  assert.deepEqual([...wrong], []); assert.deepEqual(battle.errors, []);
+test('a kit tells what a behaviour has to name, and the report finds what none names', () => {
+  const two = { first: 'A', wears: { B: ['glow'], C: [] }, strikes: { A: { hit: ['a'] } }, casts: { Up: { mode: 'D' }, Drain: { wears: ['worn'] } }, rebornIn: { B: ['rise'] }, buffs: ['held', 'glowing', 'nothing', 'own'], shows: { own: 0 } };
+  assert.deepEqual(otherPhases(two), ['B']);
+  const buffs = { held: { show: 'aura' }, glowing: { show: 'worn' }, nothing: { stops: ['x'] }, own: { show: 'aura' } };
+  const names = kitNames(two, {}, buffs, { aura: 1, worn: 1, glow: 1 });
+  assert.deepEqual([names.phases, names.other, names.reborn, names.telling], [['B', 'C', 'A', 'D'], ['B'], 1, ['held']]);
+  const record = kind => ({ runtimeFeatures: { entries: [{ ability: { kind, params: {} } }] } });
+  // To call a moment or a cast like a phase is not to enter it, and what another behaviour says does not count.
+  assert.deepEqual(unnamedPhases(names, record('beast'), ["export function beast() { moment(b, e, 'B'); beginCast(b, e, 'B', 2); }", "function bird() { inPhase(e, 'B'); }"]), ['B']);
+  assert.deepEqual(unnamedPhases(names, record('beast'), ["export function beast() { inPhase(e, 'B'); }"]), []);
+  assert.deepEqual(unnamedPhases(names, record('beast'), ['export function beast() {}', "const BROKEN = { enemy_1: 'B' };"], 'enemy_1'), []);
+  assert.deepEqual(silentBuffs(names, record('beast'), ['']), ['held']);
+  assert.deepEqual(silentBuffs(names, record('beast'), ["b.addBuff(e, { key: 'held' })"]), []);
 });
 test('every pose of an enemy is a clip of its model, and what is missing is listed', async () => {
   const { problems, notes } = await artWork(fileURLToPath(root));
   // The client's own tables name these, and its skeletons do not have them. No behaviour plays them.
-  assert.deepEqual(notes.map(line => line.split(':')[0]).sort(), ['enemy_1323_wdbshd', 'enemy_1515_bsnake', 'enemy_1572_folchr']);
+  assert.deepEqual(notes.map(line => line.split(':')[0]).sort(), ['enemy_1323_wdbshd', 'enemy_1572_folchr']);
   assert.deepEqual(problems.filter(line => !line.startsWith('enemy_3004_speople ')), []);
+  // What the list of open phases explains has to be open still.
+  const { enemies: open } = await json('data/arkpedia-enemy-phase-gaps.json'), { units } = await json('data/arkpedia-enemy-kits.json');
+  for (const [prefab, phases] of Object.entries(open)) for (const phase of Object.keys(phases)) assert.ok(units[prefab]?.other?.includes(phase), `${prefab} ${phase} is no longer open`);
 });
 test('what a behaviour says of a cast, a rise and a strike is kept for the picture', () => {
   const e = { id: 7, mem: {} }, b = { time: 10 };

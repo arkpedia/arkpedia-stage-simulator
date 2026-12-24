@@ -248,9 +248,8 @@ const ELK_FAIL_SCALE = 2;
 // ---------------------------------------------------------------------------------------------------------------
 // per-battle state + installation
 
-// What the client calls the phase a hovering enemy falls into, and those a Decode Basis turns into.
+// What the client calls the phase a hovering enemy falls into.
 const GROUND_PHASE = { enemy_1171_durokt: 'Normal', enemy_1171_durokt_2: 'Normal', enemy_2070_skzfbx: 'Walk' };
-const DECODE_PHASE = { fuchou: 'ModeB', youling: 'MoveC', shushi: 'ModeD' };
 /** Shared ability builders for data-driven features (each documented at its definition below). */
 export const featureAbilities = Object.freeze({
   ...basicEnemyAbilities,
@@ -331,25 +330,6 @@ export const featureAbilities = Object.freeze({
     if (groundSpeed) b.addBuff(e, { key: 'ab:groundSpeed', persist: true, mods: { moveFlat: groundSpeed } });
     if (fallStun > 0) b.applyStatus(e, 'stun', { duration: fallStun, source: null });
   } }),
-  // Decode Basis: transforms after 4 physical, 4 Arts or a block.
-  decodeBasis: (modes) => {
-    const transform = (b, e, a, mode) => {
-      const m = modes[mode]; if (!m) return;
-      a.mode = mode; inPhase(e, DECODE_PHASE[mode]); e.base.maxHp = m.hp; e.s.maxHp = m.hp; e.base.atk = m.atk; e.s.atk = m.atk;
-      e.base.def = m.def; e.s.def = m.def; e.base.res = m.res; e.s.res = m.res; e.s.moveSpeed = m.move; e.base.bat = m.bat; e.s.bat = m.bat;
-      e.hp = Math.min(e.hp, e.s.maxHp); e.profile.noAttack = mode === 'youling';
-      e.untargetable = mode === 'youling'; e.markDirty?.();
-    };
-    return {
-      spawn(b, e, a) { a.mode = 'base'; a.phys = 0; a.arts = 0; e.profile.noAttack = true; if (modes.fuchou) inPhase(e, 'Default'); },
-      taken(c, b, e, a) {
-        if (a.mode !== 'base') return;
-        if (c.dmg?.type === 'phys') a.phys++; else if (c.dmg?.type === 'arts') a.arts++;
-        if (a.phys >= 4) transform(b, e, a, 'fuchou'); else if (a.arts >= 4) transform(b, e, a, 'youling');
-      },
-      blocked(c, b, e, a) { if (a.mode === 'base') transform(b, e, a, 'shushi'); },
-    };
-  },
   // Strength aura (Herald) or the Inspired movement bonus.
   strengthAura,
   pulseCharged,
@@ -422,18 +402,6 @@ export const featureAbilities = Object.freeze({
         b.addBuff(u, { key: 'ab:weaken', duration, visible: true, mods: { atkMul: 1 + atk } });
       }
       b._remove(e, 'explode');
-    },
-  }),
-  // Tombkeeper Grotesque: prevent the first lethal hit, petrify, then revive airborne.
-  stoneRevive: ({ def, res, duration }) => ({
-    spawn(b, e, a) { a.done = false; },
-    taken(c, b, e, a) {
-      if (a.done || c.prevented || e.hp > 0) return;
-      a.done = true; c.prevented = true; e.hp = 1; inPhase(e, 'Stone');
-      b.addBuff(e, { key: 'ab:stone', duration, visible: true, mods: { defFlat: def, resFlat: res, moveMul: 0 }, flags: { stun: true } });
-      b.every(duration, () => {
-        b.removeBuff(e, 'ab:stone'); e.flying = true; e.moving = true; e.hp = e.s.maxHp; if (e.alive) inPhase(e, 'Fly');
-      });
     },
   }),
   // Dublinn Flamerazer: periodic burning aura and a death blast that kills other Flamerazers.
@@ -1279,7 +1247,12 @@ function prisoner(ab, { freeAll = false } = {}) {
       a.n = 0; a.free = false;
       b.addBuff(e, { key: 'ab:confined', persist: true, visible: true, mods: { aspd: t('confinement.attack_speed'), defFlat: t('confinement.def') } });
     },
-    attack(c, b, e, a) { if (!a.free && ++a.n >= (T(ab, 'confinement.times') ?? 4)) liberate(b, e, a); },
+    attack(c, b, e, a) {
+      if (a.free) return;
+      const times = T(ab, 'confinement.times') ?? 4;
+      // The attack before the last one warns (enemy_confinement[atk_cnt]).
+      if (++a.n >= times) liberate(b, e, a); else if (a.n === times - 1) inPhase(e, 'R');
+    },
   };
 }
 

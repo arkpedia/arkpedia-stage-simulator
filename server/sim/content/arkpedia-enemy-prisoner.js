@@ -14,7 +14,7 @@ export function nativePrisoner(p) {
       ? b.dealDamage(e, u, { amount: e.s.atk, type: 'phys', isAttack: true, isSkill: false, attackId: c.attackId, applyWay: 'melee' })
       : shots[c.animation.type === 'arts' ? 1 : 0].attack({ targets: [u], attackId: c.attackId }, b, e));
   const setMode = (b, e, a, mode) => {
-    a.mode = mode; a.free = mode === 2; inPhase(e, PHASES[mode]);
+    a.mode = mode; a.free = mode === 2;
     b.removeBuff(e, 'ab:confined'); b.removeBuff(e, 'ab:liberty');
     b.addBuff(e, { key: a.free ? 'ab:liberty' : 'ab:confined', persist: true,
       mods: a.free ? { atkPct: p.atk } : { aspd: p.aspd, defFlat: p.def ?? 0 },
@@ -43,7 +43,7 @@ export function nativePrisoner(p) {
       sequence.cancel(b, e, a); setMode(b, e, a, 2); e.atkCd = e.s.interval;
     },
     spawn(b, e, a) {
-      sequence.spawn(b, e, a); a.n = 0; a.listenerAt = Infinity; setMode(b, e, a, 0);
+      sequence.spawn(b, e, a); a.n = 0; a.listenerAt = Infinity; setMode(b, e, a, 0); inPhase(e, PHASES[0]);
       if (!p.melee) { e.profile.targetPriority = 'tag'; e.profile.priorityTag = 'prison'; e.profile.canTarget = u => !u.isFlying && !u.s.flags.liftoff; }
     },
     before(_c, b, e, a) {
@@ -53,7 +53,8 @@ export function nativePrisoner(p) {
       if (a.mode === 0 && ++a.n >= p.times - 1) setMode(b, e, a, 1);
       else if (a.mode === 1 && b.time + 1e-7 >= a.listenerAt) setMode(b, e, a, 2);
     },
-    tick(b, e, a) { sequence.tick(b, e, a); if (!a.cast) e.mem.regularFormVisual = stance(e, a); },
+    // The attack that ends a mode still looks like that mode.
+    tick(b, e, a) { sequence.tick(b, e, a); if (!a.cast) { e.mem.regularFormVisual = stance(e, a); inPhase(e, PHASES[a.mode]); } },
     death(c, b, e, a) { sequence.death(c, b, e, a); const die = stance(e, a).die;
       e.mem.regularFormVisual = { clip: die, die, loop: false };
     },
