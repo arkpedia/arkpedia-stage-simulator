@@ -175,6 +175,22 @@ export class BattleActor extends SpineActor {
       // source hit frame later. Multiple targets share one animation.
       if (this.mode === 'attack' && this.wound && this.current === this._attackClip()?.loop) return;
       if (super.windUp(interval, visual.windup, once)) return;
+      // Stretched native clips (maxAnimScale > 1 or uncapped) can have windup > natural hit time:
+      // scale playback from frame 0 so the hit frame still lands at clock + visual.windup.
+      if (clip && !this.dead && !['stun', 'die', 'change'].includes(this.mode)) {
+        const loopDur = this.dur(clip.loop);
+        const hit = this._hitTime(clip.loop, loopDur);
+        if (hit > 0) {
+          const ts = Math.max(0.1, Math.min(4, hit / visual.windup));
+          this.mode = 'attack';
+          this.attackUntil = this.clock + loopDur / ts;
+          this._play(clip.loop, false, { timeScale: ts, start: 0, mix: 0.06 });
+          this.windTs = ts;
+          this.windUntil = this.clock + visual.windup;
+          this.wound = true;
+          return;
+        }
+      }
     }
     super.attack(interval, once);
   }

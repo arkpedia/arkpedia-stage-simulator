@@ -44,6 +44,7 @@ import { stampFear } from './fear.js';
 import { observeEnemyMove } from './movement-observer.js';
 import { SkillRuntime } from './skills.js';
 import { updateAlly, updateEnemy, compileRoute, remainingDistance, effectiveProfile, performAttack, acquireTargets } from './ai.js';
+import { applyEnemyAttackProfile } from '../../shared/arkpedia/enemy-attack-profile.js';
 import { resolveProfile } from './professions.js';
 import { unitInfo, snapshotUnits } from './snapshot.js';
 import { toDataSource, normalizeRoute, normalizeStage, normalizeToken, normalizeEnemy } from './simdata.js';
@@ -919,6 +920,7 @@ export class Battle {
     // every enemy profile starts with the same fields (stable object shapes keep the hot loop's property reads fast);
     // `dmgType` null = the data's (content may arm a data-unarmed enemy: ai.js enemyAttack)
     e.profile = { noAttack: def.dmgType === 'none', maxTargets: 1, atkScale: 1, dmgType: null };
+    if (def.attackProfile) applyEnemyAttackProfile(e, def.attackProfile);
     if (e.side === 'neutral') e.profile.holdsBattle = false;
     e.routeClock = opts.routeClock ? Object.freeze({ ...opts.routeClock }) : null;
     e.route = { legs: route ? compileRoute(route, this.rect, e.routeClock) : [], legIdx: 0, pts: null, ptIdx: 0, suffix: null, version: -1, waitLeft: null };
