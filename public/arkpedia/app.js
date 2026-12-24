@@ -24,6 +24,7 @@ import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-
 import { battleHud } from "/shared/arkpedia/battle-hud.js";
 import { interfaceAssetUrl } from "/shared/arkpedia/interface-assets.js";
 import { assetUrl, pinnedAssetUrl } from "/shared/arkpedia/asset-delivery.js";
+import { densities, FrameCare, isDue, WorkCare } from './frame-care.js';
 import { requiresLandscape } from "/shared/arkpedia/viewport.js";
 import { flowingShapeDeck, FlowingShapeCopyInteraction } from './muelsyse-copy.js';
 import { summonUnitId } from "/shared/arkpedia/summons.js";
@@ -57,6 +58,8 @@ async function loadBattleRuntime() {
   ({ prepareRegularDeviceRuntime } = devices);
   ({ regularSummonCards, selectedRegularSummon, summonPlacementError } = summons);
 }
+// Which of `densities` battles are drawn in: once a device has shown what it can do, the next battle starts there.
+let density = 0, frameCare, workCare, touched = 0, shelfMeasured;
 let renderer,
   battle,
   workspace,
@@ -832,7 +835,12 @@ async function start(saved = null) {
       damagePanel.toggle(event.currentTarget);
       damagePanel.update(metrics.read());
     };
-    renderer = new StageRenderer(board, data, pick);
+    const sizes = densities(devicePixelRatio);
+    density = Math.min(density, sizes.length - 1);
+    shelfMeasured = null;
+    renderer = new StageRenderer(board, data, pick, { density: sizes[density] });
+    frameCare = new FrameCare(sizes, size => { density = sizes.indexOf(size); renderer?.setDensity(size); }, density);
+    workCare = new WorkCare(light => { if (renderer) renderer.light = light; });
     renderer.enemyName = operatorText.enemyName;
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
     // Only a stage that has fires, rain or the like offers to switch them off.
@@ -1639,7 +1647,9 @@ function drawHud() {
       button.classList.toggle('unavailable', !eligible);
     }
   }
-  updateShelfTrack();
+  // Measuring the shelf makes the browser lay the page out, so only when what is on it or its room has changed.
+  const shelfOf = `${workspace.querySelector('#deployment').childElementCount}|${innerWidth}`;
+  if (shelfOf !== shelfMeasured) { shelfMeasured = shelfOf; updateShelfTrack(); }
   let b = selectedEntry(), unit = b?.unit;
   if (inspectingDeployed && (!unit?.alive || b.state === 'spent')) {
     selected = null;
@@ -1945,7 +1955,6 @@ function confirmFacing(dir) {
 }
 function layoutFacing() {
   if (!workspace || !battle) return;
-  updateShelfTrack();
   const picker = workspace.querySelector('.facing-picker');
   picker.hidden = !pending || battle.finished;
   picker.querySelector('.facing-handle').setAttribute('aria-label', pending?.kind === 'copy'
@@ -2120,8 +2129,15 @@ function isFocusActive() {
     landscapeRequired,
   });
 }
+// A hand on the battle brings a paused one back to full rate.
+for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin']) addEventListener(type, () => { touched = performance.now(); }, { capture: true, passive: true });
 function tick(now) {
   if (!workspace || !renderer || landscapeRequired) return;
+  const still = !battle || paused || battle.finished;
+  if (!still) touched = now;
+  if (!seeking && !isDue(now, last, { still, touched })) { animationFrame = requestAnimationFrame(tick); return; }
+  const began = performance.now();
+  if (!still && !seeking) frameCare.frame((now - last) / 1000);
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dt = 0,
@@ -2153,6 +2169,7 @@ function tick(now) {
     events = battle.drainEvents();
   }
   renderer?.render(battle, dt, events, real);
+  if (!still) workCare.work(performance.now() - began);
   if (now - lastHud > 180) {
     drawHud();
     lastHud = now;

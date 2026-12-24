@@ -19,6 +19,8 @@ import { loadStageScene } from "./stage-scene.js";
 import { StageEffects } from "./stage-effects.js";
 import { withLocalArtBase } from "/shared/arkpedia/stage-art.js";
 import { loadGates } from "./gates.js";
+import { BoardCopy } from './board-copy.js';
+import { Sketch } from './sketch.js';
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
 import { FallbackActor } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
@@ -58,7 +60,7 @@ export function lastingZone(ev, time) {
     color: ZONE_COLORS[d.kind] ?? ZONE_COLORS[d.skill] ?? ZONE_COLORS.default } : null;
 }
 export class StageRenderer {
-  constructor(host, data, onPick, {nativeEffects = null} = {}) {
+  constructor(host, data, onPick, {nativeEffects = null, density = Math.min(devicePixelRatio, 2)} = {}) {
     this.host = host;
     this.data = data;
     this.views = new Map();
@@ -72,17 +74,17 @@ export class StageRenderer {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color("#10191d");
     this.camera = new THREE.PerspectiveCamera();
-    this.three = new THREE.WebGLRenderer({ antialias: true });
+    this.three = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2 });
     this.invalidateBoard = () => { this.boardDirty = true; };
     this.three.domElement.addEventListener("webglcontextrestored", this.invalidateBoard);
-    this.three.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.three.setPixelRatio(density);
     this.three.domElement.setAttribute("aria-hidden", "true");
     host.append(this.three.domElement);
     this.pixi = new P.Application({
       backgroundAlpha: 0,
-      antialias: true,
+      antialias: devicePixelRatio < 2,
       autoStart: false,
-      resolution: Math.min(devicePixelRatio, 2),
+      resolution: density,
       autoDensity: true,
     });
     this.pixi.stage.sortableChildren = true;
@@ -142,7 +144,7 @@ export class StageRenderer {
         }
       }
     this.onPick = onPick;
-    this.surface = new P.Graphics();
+    this.surface = new Sketch();
     this.surface.zIndex = 0;
     this.pixi.stage.addChild(this.surface);
     this.overlay = {};
@@ -180,7 +182,8 @@ export class StageRenderer {
       if (!gates) return;
       if (this.destroyed) { gates.dispose(); return; }
       this.gates = gates;
-      this.scene.add(gates.group);
+      this.gateScene = new THREE.Scene(); this.gateScene.add(gates.group);
+      this.board ??= new BoardCopy(this.three);
       this.boardDirty = true;
       this.render(this.currentBattle, 0, []);
     } catch (error) {
@@ -245,15 +248,15 @@ export class StageRenderer {
     const tokenIds = regularTokenIdsFor(ids);
     // Only preload skeletons that exist in this SD snapshot. Records without a model get a labelled
     // fallback marker in render(), instead of rejecting the whole preload and hiding every unit.
+    // First what every battle shows, then the views that only a unit facing up or down needs.
+    const facing = (list, way) => list.map(id => `operator/${id}/default/${way}`);
     const keys = [...new Set([
-      ...[...ids, ...tokenIds].flatMap((id) =>
-        ["front", "back"].map((f) => `operator/${id}/default/${f}`),
-      ),
-      ...tokenIds.map(id => `operator/${id}/default/down`),
+      ...facing(ids, 'front'),
       ...Object.keys(this.data.enemies).map(
         (id) => enemyModelKey(id, this.data.enemies[id]),
       ),
       ...stageDeviceModelKeys(this.data.stage),
+      ...facing(tokenIds, 'front'), ...facing([...ids, ...tokenIds], 'back'), ...facing(tokenIds, 'down'),
     ])].filter((key) => this.data.sd.models[key]);
     let done = 0;
     // Stream the selected models at bounded concurrency. A missing model keeps its fallback marker.
@@ -285,6 +288,8 @@ export class StageRenderer {
         this.preloaded.delete(key);
       }
   }
+  /** How many pixels a point of the screen has: fewer where the graphics card cannot keep up (frame-care.js). */
+  setDensity(density) { this.three.setPixelRatio(density); this.pixi.renderer.resolution = density; this.resize(); }
   resize() {
     const width = Math.max(1, this.host.clientWidth),
       height = Math.max(1, this.host.clientHeight);
@@ -573,7 +578,7 @@ export class StageRenderer {
   drawArtillery(battle) {
     const guns = battle?.stageArtilleryHud?.() ?? [];
     if (!this.artilleryMarks) {
-      this.artilleryMarks = new P.Graphics();
+      this.artilleryMarks = new Sketch();
       this.artilleryMarks.zIndex = 5000;
       this.pixi.stage.addChild(this.artilleryMarks);
     }
@@ -661,7 +666,7 @@ export class StageRenderer {
     for (const pass of this.nativeEffectPasses()) pass.clear();
   }
   render(battle, dt, events, realDt = 0) {
-    this.currentBattle = battle;
+    this.currentBattle = battle; this.turn = ((this.turn ?? 0) + 1) % 2;
     // A non-actor effect pass may need the current visible Spine pose. Legacy
     // passes keep their existing update order unless they explicitly opt in.
     const nativePasses=this.nativeEffectPasses();
@@ -672,7 +677,9 @@ export class StageRenderer {
     this.drawSurface();
     this.drawPreview();
     this.onLayout?.();
-    const operatorLabels = new Map();
+    // Names for a screen reader need not follow every picture.
+    const naming = !(performance.now() - this.namedAt < 200), operatorLabels = new Map();
+    if (naming) this.namedAt = performance.now();
     if (battle) {
       const live = new Set();
       for (const u of battle.units) {
@@ -710,7 +717,7 @@ export class StageRenderer {
               skillIndex >= 0 ? skillIndex : null,
               { attackDrivenSkill: u.profile?.attackDrivenSkill === true })
             : new FallbackActor(u, { modelled: !!deviceShape(u.defId), name: this.enemyName?.(u.defId, u.name ?? u.def?.name) });
-          const hp = new P.Graphics();
+          const hp = new Sketch();
           this.pixi.stage.addChild(actor.spine, hp);
           if (!sameLife && !this.standing) actor.deploy();
           view = { actor, hp, key, unit:u, life:u.deploySeq };
@@ -751,18 +758,20 @@ export class StageRenderer {
         view.actor.setRegularSkin(u.mem?.regularSpineSkin);
         view.actor.setRegularVisual(formVisual);
         // A deployment's entrance may finish while the combat clock is paused. Attacks and skills never advance then.
-        view.actor.update(dt || (view.actor.mode === "deploy" ? realDt : 0));
+        // On a slow device (`light`, frame-care.js) half of the bodies are animated on this picture, the others on the next.
+        view.owed = (view.owed ?? 0) + (dt || (view.actor.mode === "deploy" ? realDt : 0));
+        if (!this.light || !view.shown || (this.turn + u.id) % 2 === 0) { view.actor.update(view.owed); view.owed = 0; view.shown = true; }
         view.x = u.x;
         view.y = u.y;
         view.hp.clear();
-        const w = Math.max(24, Math.min(96, point.s * 0.5)),
-          y = point.y - view.actor.gaugeHeight * scale,
-          x = point.x - w / 2;
+        // The bars are drawn around their own origin and in whole pixels, so a unit that walks takes them along as they are.
+        const size = Math.round(point.s), w = Math.round(Math.max(24, Math.min(96, size * 0.5))), y = 0, x = -w / 2;
+        view.hp.position.set(point.x, point.y - view.actor.gaugeHeight * scale);
         if (u.mem?.enemySign) {
           // mainline14_enemy_sign_effect (enemy_common_sign_01): a red marker over the listed enemies.
-          const sy = y - 12, sr = Math.max(6, Math.min(10, point.s * 0.08));
+          const sy = y - 12, sr = Math.max(6, Math.min(10, size * 0.08));
           view.hp.lineStyle(1.5, 0x2a0a0a).beginFill(0xe0303a)
-            .drawPolygon([point.x - sr, sy - sr, point.x + sr, sy - sr, point.x, sy + sr * .4]).endFill().lineStyle(0);
+            .drawPolygon([-sr, sy - sr, sr, sy - sr, 0, sy + sr * .4]).endFill().lineStyle(0);
         }
         if (!u.mem?.regularHideHp) {
           view.hp
@@ -818,32 +827,32 @@ export class StageRenderer {
             .endFill();
           view.hp
             .beginFill(skill.state === "overloaded" ? 0xf04c39 : skill.state === "active" ? 0xffa235 : 0x9bd538)
-            .drawRect(x, y + 7, w * skill.fraction, 3)
+            .drawRect(x, y + 7, Math.round(w * skill.fraction * 2) / 2, 3)
             .endFill();
           if (skill.ready) {
             // Compact game-style ready diamond and lightning bolt. No pulsing while paused.
             const cy = y - 15,
-              radius = Math.max(9, Math.min(13, point.s * 0.12));
+              radius = Math.max(9, Math.min(13, size * 0.12));
             view.hp
               .lineStyle(1.5, 0x242820)
               .beginFill(skill.charged ? 0xf04c39 : 0xffd953)
               .drawPolygon([
-                point.x, cy - radius,
-                point.x + radius, cy,
-                point.x, cy + radius,
-                point.x - radius, cy,
+                0, cy - radius,
+                radius, cy,
+                0, cy + radius,
+                -radius, cy,
               ])
               .endFill()
               .lineStyle(0);
             view.hp
               .beginFill(0x242820)
               .drawPolygon([
-                point.x + radius * 0.15, cy - radius * 0.65,
-                point.x - radius * 0.4, cy + radius * 0.05,
-                point.x - radius * 0.02, cy + radius * 0.05,
-                point.x - radius * 0.15, cy + radius * 0.65,
-                point.x + radius * 0.4, cy - radius * 0.12,
-                point.x + radius * 0.04, cy - radius * 0.12,
+                radius * 0.15, cy - radius * 0.65,
+                -radius * 0.4, cy + radius * 0.05,
+                -radius * 0.02, cy + radius * 0.05,
+                -radius * 0.15, cy + radius * 0.65,
+                radius * 0.4, cy - radius * 0.12,
+                radius * 0.04, cy - radius * 0.12,
               ])
               .endFill();
           }
@@ -857,7 +866,7 @@ export class StageRenderer {
             .endFill();
         }
         view.hp.zIndex = 3000;
-        if (u.side === "ally")
+        if (naming && u.side === "ally")
           operatorLabels.set(
             `${u.tileR},${u.tileC}`,
             `${u.name}, row ${u.tileR + 1}, column ${u.tileC + 1}. ${skill?.text || (u.skill?.noSkill ? "No skills" : "Passive skill")}${ammunition ? `. ${ammunition.text}` : ''}`,
@@ -899,7 +908,7 @@ export class StageRenderer {
         v?.actor.attack?.(u?.s.interval || 1, false, ev[4]);
       }
     }
-    for (const t of this.tiles) {
+    if (naming) for (const t of this.tiles) {
       if (!t.button) continue;
       const label = (battle?.stageScenery?.brokenStumps.has(`${t.row},${t.col}`) ? "Destroyed stump. Deployment prohibited. " :
         battle?.stageForbiddenTiles?.has(`${t.row},${t.col}`) ? "Deployment prohibited. " : "") + (operatorLabels.get(`${t.row},${t.col}`) ||
@@ -908,7 +917,7 @@ export class StageRenderer {
         t.button.setAttribute("aria-label", label);
     }
     if (!this.fx) {
-      this.fx = new P.Graphics();
+      this.fx = new Sketch();
       this.fx.zIndex = 4000;
       this.pixi.stage.addChild(this.fx);
     }
@@ -1060,12 +1069,17 @@ export class StageRenderer {
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
     // The underlying map and camera are static. Gate animation uses the battle
     // clock; unit animation, selection and placement live on the Pixi canvas.
-    const gateTime = this.gates ? battle?.time ?? 0 : 0;
-    if (this.boardDirty || gateTime !== this.lastGateTime || nativePasses.length) {
-      this.gates?.update(gateTime);
-      this.three.render(this.scene, this.camera);
-      for (const pass of nativePasses) pass.render(this.three, this.camera);
-      this.lastGateTime = gateTime;
+    const gateStep = this.gates?.step(battle?.time ?? 0) ?? 0;
+    if (this.boardDirty || gateStep !== this.lastGateStep || nativePasses.length) {
+      this.gates?.update(gateStep);
+      if (this.boardDirty || nativePasses.length || !this.gates) {
+        this.three.render(this.scene, this.camera);
+        for (const pass of nativePasses) pass.render(this.three, this.camera);
+        if (this.gates && !nativePasses.length) this.board.take();
+      } else this.board.put();
+      // The gates are map information: they are drawn last, over the buildings too.
+      if (this.gates) { this.three.autoClear = false; this.three.render(this.gateScene, this.camera); this.three.autoClear = true; }
+      this.lastGateStep = gateStep;
       // Draw the bare map once more if a native effect pass is removed.
       this.boardDirty = nativePasses.length > 0;
     }
@@ -1075,6 +1089,7 @@ export class StageRenderer {
     this.destroyed = true;
     this.gates?.group.removeFromParent();
     this.gates?.dispose();
+    this.board?.dispose();
     this.art?.dispose();
     this.art?.group.removeFromParent();
     this.artStatus.remove();
