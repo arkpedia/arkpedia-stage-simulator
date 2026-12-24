@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Draws the bare board of many stages in one page and puts them on contact sheets, each beside the game's own preview where there is one.
+// Draws the board of many stages, with what moves on it, in one page and puts them on contact sheets, each beside the game's own preview where there is one.
 // Usage: ARKPEDIA_REVIEW_CHROME=<chrome> node tools/arkpedia/review-stage-scenes.mjs --only 5-10,1-7 [--previews <dir>] [--out <dir>] [--sheet 12]
 // Without --only every stage with a pinned scene is drawn and only its errors are reported, unless --sheets asks for the pictures too.
 import puppeteer from 'puppeteer-core';
@@ -30,10 +30,19 @@ async function sheet(group, n) {
         const board = new StageRenderer(field, { ...get.common, stage, }, () => {});
         try {
           await board.artReady; const ms = performance.now() - start, status = board.artStatus.textContent; await board.gatesReady;
-          board.three.render(board.scene, board.camera);
-          if (pictures) { const cell = document.createElement('div'), image = new Image(); image.src = board.three.domElement.toDataURL('image/webp', .85); image.style.width = '100%'; await image.decode(); cell.append(id, image);
+          board.three.render(board.scene, board.camera); const { triangles, calls } = board.three.info.render, moving = board.stageEffects; let frame = 0, parts = 0;
+          if (moving) {
+            moving.update(1 / 60, 1 / 60);
+            for (const end = performance.now() + 15000; !moving.art.idle; await new Promise(done => setTimeout(done, 20))) if (performance.now() > end) throw Error('The stage effects did not arrive');
+            // What one frame of them costs, over two seconds of battle.
+            moving.update(1 / 60, 1 / 60); const from = performance.now(); for (let i = 0; i < 120; i++) moving.update(1 / 60, 1 / 60); frame = (performance.now() - from) / 120;
+            for (const effect of moving.art.running) for (const n of effect.nodes) parts += n.list.length;
+            const named = [...(moving.level.map ?? []).map(m => m[0]), moving.level.screen].filter(Boolean); if (new Set(named).size !== moving.started.size) warned.push(`only ${moving.started.size} of ${named.length} effects`);
+          }
+          if (pictures) { const cell = document.createElement('div'), image = new Image(); canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = field.clientWidth; canvas.height = field.clientHeight;
+            board.three.render(board.scene, board.camera); c.drawImage(board.three.domElement, 0, 0, canvas.width, canvas.height); board.pixi.renderer.render(board.pixi.stage); c.drawImage(board.pixi.view, 0, 0, canvas.width, canvas.height); image.src = canvas.toDataURL('image/webp', .85); image.style.width = '100%'; await image.decode(); cell.append(id, image);
             const old = document.createElement('div'); old.append(before ? 'game preview' : 'no preview'); if (before) { const i = new Image(); i.src = before; i.style.width = '100%'; await i.decode(); old.append(i); } document.querySelector('#sheet').append(cell, old); }
-          return { ms, triangles: board.three.info.render.triangles, calls: board.three.info.render.calls, wrong: [status, ...warned].filter(Boolean) };
+          return { ms, triangles, calls, frame, parts, wrong: [status, ...warned].filter(Boolean) };
         } finally { console.warn = warn; console.error = grave; try { board.destroy(); } catch {} field.replaceChildren(); }
       }, id, pictures ? await preview(id) : null, pictures).catch(error => ({ wrong: [error.message.slice(0, 300)] }));
       if (result.wrong.length) failed[id] = result.wrong; if (result.ms) took.push({ id, ...result });
@@ -44,5 +53,5 @@ async function sheet(group, n) {
 const groups = []; for (let i = 0; i < ids.length; i += per) groups.push([groups.length, ids.slice(i, i + per)]);
 try { await Promise.all([0, 1, 2].map(async () => { for (let next; (next = groups.shift());) await sheet(next[1], next[0]).catch(error => { failed[next[1].join()] = [error.message]; }); })); } finally { await browser.close(); }
 const most = key => took.reduce((a, b) => b[key] > a[key] ? b : a, took[0]);
-if (took.length) console.log(`${took.length} boards; slowest ${most('ms').id} ${Math.round(most('ms').ms)} ms; most triangles ${most('triangles').id} ${most('triangles').triangles}; most calls ${most('calls').id} ${most('calls').calls}`);
+if (took.length) console.log(`${took.length} boards; slowest ${most('ms').id} ${Math.round(most('ms').ms)} ms; most triangles ${most('triangles').id} ${most('triangles').triangles}; most calls ${most('calls').id} ${most('calls').calls}; slowest effects ${most('frame').id} ${most('frame').frame.toFixed(2)} ms a frame; most particles ${most('parts').id} ${most('parts').parts}`);
 console.log(Object.keys(failed).length ? JSON.stringify(failed, null, 1) : 'No errors.');

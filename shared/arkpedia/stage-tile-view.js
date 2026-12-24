@@ -3,13 +3,15 @@ import TILE_SOURCE from '../../data/arkpedia-tile-source.json' with { type: 'jso
 
 /** Tiles that are terrain and nothing else: the board's own colours say what they are. */
 export const PLAIN_TILES = new Set(['tile_forbidden', 'tile_start', 'tile_end', 'tile_road', 'tile_floor', 'tile_wall',
-  'tile_flystart', 'tile_empty', 'tile_ftstart', 'tile_end_cooperate']);
+  'tile_flystart', 'tile_empty', 'tile_ftstart', 'tile_end_cooperate',
+  // Toxic rock around the field, which nothing can stand on or cross.
+  'tile_toxichill']);
 const WATER_TILES = ['tile_deepsea', 'tile_codpsea', 'tile_deepwater', 'tile_xbdpsea'];
 
 /** What a special tile does to the units on it, by the colour it is marked with. */
 export const TILE_TONES = Object.freeze({ hazard: '#d2603f', aid: '#52b47e', route: '#dcaa45', rule: '#7aa6dc' });
 const TONE_KEYS = {
-  hazard: ['tile_toxic', 'tile_toxicroad', 'tile_toxicwall', 'tile_toxichill', 'tile_infection', 'tile_volcano',
+  hazard: ['tile_toxic', 'tile_toxicroad', 'tile_toxicwall', 'tile_infection', 'tile_volcano',
     'tile_volspread', 'tile_volcano_strife', 'tile_corrosion', 'tile_defbreak', 'tile_hole', 'tile_mire', 'tile_poison',
     'tile_icestr', 'tile_icetur_lb', 'tile_icetur_lt', 'tile_icetur_rb', 'tile_icetur_rt', 'tile_steam',
     'tile_quicksand', 'tile_deepsea'],

@@ -16,6 +16,7 @@ import { FLUX_REFLECTOR_PORTS } from '/shared/arkpedia/flux-reflector-ports.js';
 import { dirVec } from '/shared/direction.js';
 import { loadStageArt } from "./stage-art.js";
 import { loadStageScene } from "./stage-scene.js";
+import { StageEffects } from "./stage-effects.js";
 import { withLocalArtBase } from "/shared/arkpedia/stage-art.js";
 import { loadGates } from "./gates.js";
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
@@ -199,6 +200,8 @@ export class StageRenderer {
       this.art = art;
       this.scene.add(art.group);
       this.heightAt = (r, c) => art.heights[r]?.[c] ?? 0;
+      if (art.effects?.map || art.effects?.screen) this.stageEffects = new StageEffects(this.pixi.stage, art.effects, { sd: this.data.sd, pieces: art.pieces, project: (x, y, h) => this.projection.project(x, y, h, {}) });
+      this.onStageEffects?.(this.stageEffects);
       for (const tile of this.tiles) tile.mesh.visible = false;
       this.resize();
       this.artStatus.textContent = "";
@@ -295,6 +298,7 @@ export class StageRenderer {
       { tilt: 28, dist: 20, headroom: 1, margin: 0.2 },
     );
     syncThreeCamera(this.projection, this.camera, width, height);
+    this.stageEffects?.resize(width, height);
     for (const tile of this.tiles)
       if (tile.button) {
         const points = this.corners(tile.row, tile.col);
@@ -1051,6 +1055,7 @@ export class StageRenderer {
     for(const pass of nativePasses)if(pass.updateAfterActors===true)pass.update(battle);
     if (this.syncDevices(battle)) this.boardDirty = true;
     this.battleEffects.update(battle, dt, events, realDt);
+    this.stageEffects?.update(dt, realDt);
     if (battle) this.standing = false;
     this.skillParticles?.render(battle?.time ?? 0, this.projection, this.heightAt);
     // The underlying map and camera are static. Gate animation uses the battle
@@ -1076,6 +1081,7 @@ export class StageRenderer {
     this.observer.disconnect();
     this.clear();
     this.battleEffects.destroy();
+    this.stageEffects?.destroy();
     this.deviceModels.destroy();
     for (const pass of this.nativeEffectPasses()) pass.dispose();
     this.skillParticles?.dispose();
