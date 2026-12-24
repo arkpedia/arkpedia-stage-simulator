@@ -73,7 +73,7 @@ async function pin() {
   }
   node(at('tools/arkpedia/shot-art-pin.mjs'), [assets, commit]);
   node(at('tools/arkpedia/asset-pins.mjs'), ['--write']);
-  run('python3', [at('tools/arkpedia/extract-enemy-attack-clocks.py')]); // When a strike lands is read from the models.
+  node(at('tools/arkpedia/extract-enemy-attack-clocks.mjs')); // When a strike lands is read from the models.
   run('npm', ['run', '-s', 'content:enemy-native-runtime']);
   run('npm', ['run', '-s', 'content:devices']); node(at('tools/arkpedia/enemy-support.mjs'));
   const contentSource = process.env.ARKPEDIA_CONTENT_SOURCE ? path.resolve(process.env.ARKPEDIA_CONTENT_SOURCE) : at('../arkpedia-data/source/data');

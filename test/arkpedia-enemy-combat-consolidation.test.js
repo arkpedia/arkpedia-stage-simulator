@@ -671,3 +671,50 @@ test('migrated real enemies (Burn Slugs, Mortar Gunners, Matterllurgists, Abando
   assert.equal(enemyClocks.prefabs.sha256, sha('../data/arkpedia-enemy-clock-source.json'));
   assert.equal(enemyClocks.models.sha256, sha('../data/arkpedia-mvp.json'));
 });
+
+test('ranged enemies with e.profile.noProjectile wind up and strike directly without spawning a projectile', () => {
+  const g = chessRec({ id: 'np_guard', stats: { maxHp: 1e6, atk: 0, def: 0, blockCnt: 3 }, skill: null });
+  const rec = {
+    ...enemyRec({ key: 'enemy_no_proj', hp: 5000, atk: 120, range: 3.0, bat: 2.0, speed: 0 }),
+    applyWay: 'RANGED',
+    attackProfile: {
+      attack: {
+        clock: { clip: 'Attack', duration: 1.0, releases: [0.4], maxAnimScale: 1 },
+        applyWay: 'ranged',
+        dmgType: 'phys',
+      },
+    },
+  };
+  const h = makeBattle({
+    content: 'none', autoFinish: false,
+    defs: { enemies: { enemy_no_proj: rec }, chess: { [g.chessId]: g } },
+    units: [{ chessId: g.chessId, row: 10, col: 6 }],
+    kits: { [g.chessId]: () => ({ trait: { noAttack: true } }) },
+  });
+  h.b.start();
+  const e = h.b.spawnEnemy('enemy_no_proj', { pos: [10, 8] });
+  e.profile.noProjectile = true;
+
+  const atkEvents = [];
+  const hits = [];
+  let maxProjectiles = 0;
+  h.b.on('damaged', c => { if (c.source === e) hits.push({ t: h.b.time, loss: c.hpLoss }); });
+
+  for (let i = 0; i < 30; i++) {
+    const t = h.b.time;
+    h.b.step();
+    maxProjectiles = Math.max(maxProjectiles, h.b.projectiles.list.length);
+    for (const ev of h.b.drainEvents()) {
+      if (ev[0] === 'atk' && ev[1] === e.id) atkEvents.push({ t, vis: ev[3], visual: ev[4] });
+    }
+  }
+  assert.equal(atkEvents.length, 1);
+  assert.equal(atkEvents[0].vis, 'none');
+  assert.equal(atkEvents[0].visual.projectile, 'none');
+  assert.equal(maxProjectiles, 0, 'noProjectile enemy never spawns a projectile');
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].loss, 120);
+  const delay = hits[0].t - atkEvents[0].t;
+  assert.ok(delay >= 0.4 - 1e-6 && delay <= 0.4 + h.b.dt + 1e-6, `hit landed after windup (${delay}s)`);
+  assert.deepEqual(h.b.errors, []);
+});
