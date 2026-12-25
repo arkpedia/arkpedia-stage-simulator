@@ -137,6 +137,8 @@ export function stageFlow(host, { directory, active, href, state, loadStage, eve
       { directory, href, current: card.base.id === picked })).join('') || `<p class="mission-empty">${STAGE_TEXT.none}</p>`;
     $('#more-missions').hidden = all.length <= limit;
     $('#mission-count').textContent = STAGE_TEXT.stages(all.length);
+    // Without a match there is no stage to read about or to go on with.
+    detail.hidden = !all.length;
     return all;
   }
 
@@ -189,7 +191,7 @@ export function stageFlow(host, { directory, active, href, state, loadStage, eve
       if (step === state.step) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current');
     }
     const next = $('#flow-next'), squad = state.step === 'squad';
-    next.hidden = squad; $('#start').hidden = !squad;
+    next.hidden = squad || detail.hidden && state.step === 'operation'; $('#start').hidden = !squad;
     next.href = state.step === 'episode' ? groupHash(state.group) : squadHref(stage);
     next.firstElementChild.textContent = state.step === 'episode' ? STAGE_TEXT.toOperations : STAGE_TEXT.toSquad;
   }
@@ -209,7 +211,7 @@ export function stageFlow(host, { directory, active, href, state, loadStage, eve
     }
     if (!operation) $('#mission-count').textContent = '';
     drawBar();
-    onStep(state.step);
+    onStep(state.step, state.step === 'episode' ? STAGE_TEXT.chooseEpisode : groupName(state.group));
   }
 
   function open({ step, group }) {

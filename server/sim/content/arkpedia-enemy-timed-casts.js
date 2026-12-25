@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { beginCast, endCast, paceCast } from './arkpedia-enemy-presentation.js';
+
 /** Prioritized independent cooldowns with one active cast. Content supplies
  * selection, release effects and source clocks; interruption owns cleanup.
+ * `ability` is the cast's name in the client's prefab, which gives its poses and effects; `clip` names a pose directly.
  * A spec's own `silenceable` overrides the helper's for that cast. */
 export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceable = true, canCast = () => true, beforeCast = () => {} } = {}) {
   const silenced = (e, spec) => (spec.silenceable ?? silenceable) && e.s.flags.silence;
@@ -8,7 +11,7 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
     const cast=a.cast;
     if (a.cast && specs[a.cast.index].cooldownFromEnd) a.clocks[a.cast.index] = specs[a.cast.index].cooldown;
     if (a.cast) e.profile.noAttack = a.cast.previousNoAttack;
-    a.cast = null; e.mem.regularFormVisual = null;
+    a.cast = null; e.mem.regularFormVisual = null; endCast(e);
     b.removeBuff(e, 'ab:timedCast'); e.skillAnimUntil = b.time;
     if(cast)specs[cast.index].finish?.(b,e,cast,a);
   };
@@ -25,6 +28,7 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
         if (!e.canAct || silenced(e, specs[a.cast.index]) || !canCast(b,e)) { finish(b, e, a); return; }
         const c = a.cast, spec = specs[c.index]; c.elapsed += dt * (spec.slowDown ? e.s.slowDownRate : 1);
         if (spec.slowDown && e.mem.regularFormVisual) e.mem.regularFormVisual.speed = e.s.slowDownRate;
+        if (spec.slowDown) paceCast(b, e, e.s.slowDownRate, spec.duration - c.elapsed, c.released ? null : spec.release - c.elapsed);
         if (!c.released && c.elapsed + 1e-9 >= spec.release) {
           c.released = true; spec.fire(b, e, c.targets);
         }
@@ -42,7 +46,8 @@ export function timedEnemyCasts(specs, { flags = {}, immunities = [], silenceabl
         a.clocks[i] = s.cooldown; a.cast = { index: i, elapsed: 0, released: false, targets, previousNoAttack: e.profile.noAttack }; a.sequence++;
         e.profile.noAttack = true; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
         b.addBuff(e, { key: 'ab:timedCast', flags: { noMove: true, ...flags } });
-        e.mem.regularFormVisual = { clip: s.clip, loop: false, speed: s.slowDown ? e.s.slowDownRate : 1, playId: `cast:${a.sequence}` };
+        if (s.ability) { beginCast(b, e, s.ability, s.duration, s.release, targets[0]); if (s.slowDown) paceCast(b, e, e.s.slowDownRate, s.duration, s.release); }
+        else e.mem.regularFormVisual = { clip: s.clip, loop: false, speed: s.slowDown ? e.s.slowDownRate : 1, playId: `cast:${a.sequence}` };
         e.skillAnimUntil = b.time + s.duration / (s.slowDown ? Math.max(.001, e.s.slowDownRate) : 1);
         s.start?.(b,e,a.cast,a);if(a.cast)s.visual?.(b,e,a.cast,a);
         break;

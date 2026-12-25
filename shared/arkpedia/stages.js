@@ -31,7 +31,9 @@ export function validateStageIndex(index) {
 export function resolveStage(index, requested = null, { experimental = false } = {}) {
   validateStageIndex(index);
   const id = requested || index.defaultStage;
-  const entry = index.stages.find(stage => stage.id === id);
+  // Links written by hand use the code as the page shows it (TR-1, H7-1); the stage itself comes before its harder modes.
+  const typed = id.toLowerCase(), entry = index.stages.find(stage => stage.id === id) ?? index.stages.find(stage => stage.id.toLowerCase() === typed)
+    ?? index.stages.find(stage => stage.code?.toLowerCase() === typed);
   if (entry?.availability === 'blocked') {
     const error = Error(`Stage ${id} needs unimplemented mechanics`);
     error.code = 'STAGE_UNSUPPORTED'; error.stage = entry;

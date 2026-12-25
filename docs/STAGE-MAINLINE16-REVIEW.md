@@ -347,7 +347,7 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **It is a pure translation:** every tile, route point and device goes through one function, so nothing inside an arena changes. The level's checksum is still taken from the original bytes.
 - **Guards:** the rule is keyed by the level's pinned git blob; a level of another size, or with anything in the columns between the arenas, is refused. No route has places in both arenas.
 - **Tests** (`test/arkpedia-stage-relocation.test.js`): each tile, route point and device of both levels lands on the same tile; the stored geometry moves the same way.
-- **Seen differently from the game:** both arenas are on screen at once, one above the other, and there is no camera move.
+- **The view** (`shared/arkpedia/stage-view.js`, `PARTS`): one arena is on screen at a time. When the boss moves, the picture goes black and opens again over the second arena (1.3 s). Only the arena in view can be deployed on (`StageMainline16.syncView`) [inference from the game showing no other].
 - **The boss's own coordinates:** the area it pollutes for good goes through the same function at run time (`StageMainline16.levelBlob`), and the viewer's device rows are moved too (`relocateDevices`).
 - **The camera settings:** both levels name the two plugins that move the camera. The pair is accepted for a relocated level only.
 
@@ -374,7 +374,7 @@ Both levels are 30 columns wide, more than the simulator's board (19 rows by 21 
 - **Shared key:** `skill:PowerAttack` belongs to other enemies too; `enemy-wine-features.js` dispatches to this review.
 - **Stage pieces:** a Hidden Tunnel a wave action switches on (16-16's two in the second arena, H16-4's one); the branch bindings (`yurodstvoBranchBindings`: a route branch and a looped sequence branch); `advanceSpawns(key, { loop })`; pollution from something other than a facility (`StageMainline16.setSource`).
 - **Tests** (`test/arkpedia-stage-16-16.test.js`): the review at both levels and its refusals; three shots then the weighted one, the Domain's five tiles and -70, the knock-out in a Domain; the Cocoon's times, a Miner Guerrilla sent to the boss; the whole move on the real 16-16 (rebirth time, the field cleared, a fifth of the redeployment time, 104 polluted tiles all in the second arena, the boss on its tile for 10 s, both tunnels switched on once); five hits in 1 s, two bursts for 45% lost, Cores at 15, 45 and 75 s; all three stages to the end with PRTS's totals (50, 50, 59).
-- **Seen differently from the game:** both arenas are on screen at once and there is no camera move; after the move the first arena stays on screen, empty. The Domain is drawn as violet tiles (`battle.stageDomainTiles`), not with the game's art. The boss is shown as a marker.
+- **Seen differently from the game:** the Domain is drawn as violet tiles (`battle.stageDomainTiles`), not with the game's art. The boss is shown as a marker.
 - **Not checked:** nothing in game. The stages were run without a real squad; the boss was knocked out by the test, not fought.
 
 ## Left in chapter 16

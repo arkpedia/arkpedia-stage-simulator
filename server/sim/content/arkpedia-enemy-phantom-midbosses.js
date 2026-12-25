@@ -3,6 +3,7 @@
 // Every number arrives in `p` from the reviewed contracts (shared/arkpedia/enemy-phantom-midboss-features.js).
 import { canTargetAlly } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
 const pos = v => Number.isFinite(v) && v > 0;
@@ -61,13 +62,13 @@ export function jetman(p) {
   const land = (b, e, a) => {
     a.flying = false;
     if (!e.alive) return;
-    e.motion = 'WALK'; e.profile.noAttack = false;
+    e.motion = 'WALK'; e.profile.noAttack = false; inPhase(e, 'Default');
     b.addBuff(e, { key: LAND, duration: t.land.dur, visible: true, flags: { unblockable: true }, mods: { moveMul: t.land.moveMul } });
   };
   const takeOff = (b, e, a) => {
     a.armed = false; a.flying = true;
     // balloon_s[fly]: motion FLY and the Fly mode (no attack; the restarted state machine drops the attack under way).
-    e.motion = 'FLY'; e.profile.noAttack = true;
+    e.motion = 'FLY'; e.profile.noAttack = true; inPhase(e, 'Fly');
     e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
     b.addBuff(e, { key: FLY, duration: t.fly.dur, visible: true, flags: { unblockable: true }, mods: { movePct: t.fly.movePct },
       onExpire: ({ battle }) => land(battle, e, a) });
@@ -107,6 +108,7 @@ export function wanderingPuppet(p) {
   return {
     spawn(b, e, a) { a.playing = false; e.def = { ...e.def, attackAnim: p.attack.anim }; },
     tick(b, e, a) {
+      inPhase(e, e.blockedBy ? 'Combat' : 'Default');
       const on = playing(e);
       if (!on) { if (a.playing) clear(b, e); a.playing = false; return; }
       a.playing = true;

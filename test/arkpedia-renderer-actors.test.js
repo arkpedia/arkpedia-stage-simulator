@@ -21,3 +21,18 @@ test('the stand-in actors define every method the renderer calls without a guard
   }
   assert.match(await text('fallback-actor.js'), /^\s+attack\(\) \{\}/m);
 });
+
+test('an enemy without a body is a standing figure without a colour, named only once it is known that no body comes', async () => {
+  const calls = [];
+  class Container { constructor() { this.scale = { x: 1 }; this.position = { set() {} }; this.anchor = { set() {} }; } addChild() {} }
+  class Graphics extends Container { constructor() { super(); return new Proxy(this, { get: (t, k, self) => k in t ? t[k] : (...a) => { calls.push([k, ...a]); return self; } }); } }
+  class Text extends Container { constructor(text) { super(); this.text = text; } }
+  globalThis.PIXI = { Container, Graphics, Text };
+  const { FallbackActor } = await import('../public/arkpedia/fallback-actor.js'), unit = { defId: 'enemy_1566_mpascl', name: 'Ascalon', side: 'enemy' };
+  const figure = new FallbackActor(unit, { waiting: true });
+  assert.ok(calls.some(([k]) => k === 'quadraticCurveTo'));
+  for (const [k, color] of calls.filter(([k]) => k === 'beginFill')) { const [r, g, b] = [color >> 16, color >> 8 & 255, color & 255]; assert.ok(r <= g && g <= b, `${k} ${color.toString(16)}`); }
+  assert.equal(figure.label.visible, false);
+  figure.nameIt(); assert.equal(figure.label.visible, true);
+  assert.equal(new FallbackActor(unit).label.visible, true);
+});

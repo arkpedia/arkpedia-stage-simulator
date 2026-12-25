@@ -7,7 +7,9 @@ export function stageCardBaseCost(battle, record) {
   const initial = battle.stageInitialCosts?.get(record.charId ?? record.id)
     ?? record.baseCardStats?.cost ?? record.raw?.baseCardStats?.cost ?? record.stats.cost;
   // An addition (char_cost_add) raises the unit data's cost before the battle, so it is part of the base cost.
-  return Math.max(0, record.stats.cost + initial * (stageCardMultiplier(battle.stageCardRules, record, 'cost') - 1)
+  // What another member of the squad takes off the card (Zima), kept apart from the record's own cost.
+  const squad = record.squadCost ?? record.raw?.squadCost ?? 0;
+  return Math.max(0, record.stats.cost + squad + initial * (stageCardMultiplier(battle.stageCardRules, record, 'cost') - 1)
     + stageCardAddition(battle.stageCardRules, record, 'cost'));
 }
 /** Summons have no ordinary operator redeployment penalty. */

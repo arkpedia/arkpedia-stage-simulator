@@ -5,7 +5,7 @@ import art from '../data/arkpedia-shot-art.json' with { type: 'json' };
 import content from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
-import { ClientEffect, dataAt, along, birth, parseClientEffect, valueAt } from '../shared/arkpedia/client-effect.js';
+import { ClientEffect, dataAt, along, birth, loops, parseClientEffect, spans, valueAt } from '../shared/arkpedia/client-effect.js';
 import { carriedEffects, conditionEffect, healEffect, hitEffect } from '../shared/arkpedia/later-cn-effects.js';
 import { revealHidden } from '../public/arkpedia/battle-actor.js';
 import { actEffects, actOf, chosenSkill, fetchShotTable, joinTables, knownTo, projectileOf, skillActOf, skillSlot, strikingSkill, wornEffects } from '../shared/arkpedia/shot-art.js';
@@ -84,6 +84,36 @@ test('a mesh points the way the shot flies, and down when it falls', () => {
   // Facing left swaps left and right; what lies up the board stays there.
   assert.deepEqual(tip({ mirror: true }), [-100, 1000]);
   const effect = play(spec({ solid: { mesh: 'M', material } })); effect.update(1 / 30, { x: 0, y: 0, h: 0, mirror: true }); assert.equal(Math.round(drawn(effect).corners[2].y), 900);
+});
+test('a beam goes from one end to the other, or between its own points, and one without ends is not drawn', () => {
+  const line = { width: { c: [[0, .2], [1, .2]] }, color: [[0, 1, 1, 1, 1], [1, 1, 1, 1, 1]], tile: 0, material }, span = corners => [Math.min(...corners.map(c => c.x)), Math.max(...corners.map(c => c.x))].map(Math.round);
+  const beam = play(spec({ line })), frame = { x: 1, y: 2, h: 0 };
+  beam.update(1 / 30, frame); assert.equal(drawn(beam).triangles, 0);
+  beam.update(1 / 30, { ...frame, ends: [[1, 2, 0], [4, 2, 0]] });
+  assert.equal(drawn(beam).triangles, 2); assert.deepEqual(span(drawn(beam).corners), [100, 400]); assert.equal(Math.max(...drawn(beam).corners.map(c => c.u)), 1);
+  const tiled = play(spec({ line: { ...line, tile: 1 } })); tiled.update(1 / 30, { ...frame, ends: [[1, 2, 0], [4, 2, 0]] });
+  assert.equal(Math.max(...drawn(tiled).corners.map(c => c.u)), 3, 'its picture repeats on every tile');
+  const own = play(spec({ line: { ...line, points: [[0, 0, 0], [2, 0, 0]] } })); own.update(1 / 30, frame);
+  assert.deepEqual(span(drawn(own).corners), [100, 300]);
+  beam.stop(); assert.equal(drawn(beam).triangles, 0);
+  assert.deepEqual([spans(spec({ line })), spans(spec({ line: { ...line, points: [[0, 0, 0], [1, 0, 0]] } })), spans(spec(particles()))], [true, false, false]);
+});
+test('a beam with a clip of its own fades to its end although its shot has landed', () => {
+  const line = { width: { c: [[0, .2], [1, .2]] }, color: [[0, 1, 1, 1, 1], [1, 1, 1, 1, 1]], tile: 0, material }, frame = { x: 1, y: 2, h: 0, ends: [[1, 2, 0], [4, 2, 0]] };
+  const landed = clip => { const effect = play({ ...spec({ line, ...(clip ? { clip } : {}) }), life: 0 }); effect.held = true; effect.update(1 / 30, frame); effect.stop(); effect.update(1 / 30, frame); return effect; };
+  const fading = landed([.3, 0]); assert.equal(drawn(fading).triangles, 2); assert.equal(fading.done, false);
+  for (let i = 0; i < 10; i++) fading.update(1 / 30, frame);
+  assert.equal(drawn(fading).triangles, 0); assert.equal(fading.done, true);
+  assert.equal(drawn(landed()).triangles, 0); assert.equal(drawn(landed([.3, 1])).triangles, 0, 'one that repeats ends with the shot');
+});
+test('an effect that a number sizes is gone at once when it is stopped', () => {
+  const held = more => { const effect = play({ ...spec(particles({ loop: 1, bursts: [], rate: 20 })), ...more }); for (let i = 0; i < 10; i++) effect.update(1 / 30, { x: 0, y: 0, h: 0 }); effect.stop(); return effect.done; };
+  assert.deepEqual([held({}), held({ cut: 1 })], [false, true]);
+});
+test('a prewarmed loop is full from its first moment, and another one fills up', () => {
+  const first = prewarm => { const effect = play(spec(particles({ loop: 1, prewarm, bursts: [], rate: 10, delay: .5 }))); effect.update(1 / 30, { x: 0, y: 0, h: 0 }); return drawn(effect).triangles; };
+  assert.equal(first(0), 0); assert.ok(first(1) >= 6);
+  assert.deepEqual([loops(spec(particles({ loop: 1 }))), loops(spec(particles()))], [1, 0].map(Boolean));
 });
 test('particles born along a fast flight are spread over it', () => {
   const effect = play(spec(particles({ world: 1, loop: 1, velocity: 0, bursts: [], perTile: 4, mode: 'view' })));

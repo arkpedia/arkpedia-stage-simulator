@@ -196,6 +196,18 @@ export class Camera {
     return out;
   }
 
+  /** The same for a thing whose own row is known to be in view (shared/arkpedia/stage-view.js, arenaCamera). */
+  projectSeen(x, y, z, out) { return this.project(x, y, z, out); }
+
+  /** Whether anything on `row` is shown at all. */
+  sees() { return true; }
+
+  /**
+   * How far a point `tiles` up a body is from its feet, in rows and in height. A body leans back to face the camera, so
+   * this keeps the depth: the point is right above the feet on the screen, at the size of the feet.
+   */
+  lean(tiles) { return { row: tiles * this._c, up: tiles * this._s }; }
+
   /** CSS px per world unit at a world point. */
   scaleAt(x, y, z = 0) { return this._k / this.depthOf(x, y, z); }
 

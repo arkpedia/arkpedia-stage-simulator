@@ -59,7 +59,7 @@ function syncRecoveryChannels(b, a) {
     && a.findBuff(`slent2:plumes-checker:${u.id}`)?.data.low);
   for (const channel of ['normal', 'rhine']) {
     const key = `slent2_t_2[${channel}]`;
-    const eligible = channel === 'rhine' && !a.def.raw.tags?.includes('rhine') ? [] : candidates;
+    const eligible = channel === 'rhine' && !a.def.raw?.tags?.includes('rhine') ? [] : candidates;
     const selected = eligible.sort((x, z) => z.def.talents[1].bb.atk_to_hp_recovery_ratio
       - x.def.talents[1].bb.atk_to_hp_recovery_ratio || x.u.deploySeq - z.u.deploySeq)[0];
     if (!selected) { b.removeBuff(a, key); continue; }

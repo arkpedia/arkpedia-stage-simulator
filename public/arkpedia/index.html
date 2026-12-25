@@ -6,6 +6,8 @@
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="data:," />
     <title>Stage simulator · Arkpedia</title>
+    <!-- The fonts may come late or never; the page does not wait for them. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="/arkpedia/style.css" />
     <link rel="stylesheet" href="/arkpedia/squad.css" />
     <link rel="stylesheet" href="/arkpedia/flow.css" />
@@ -22,8 +24,11 @@
       // The player is many small files. If one cannot be fetched the page would otherwise stay on "Loading".
       addEventListener('error', event => {
         const loading = document.querySelector('#app > .loading');
-        if (!(event.target instanceof HTMLScriptElement) || !loading) return;
-        loading.textContent = 'The simulator could not be loaded. Check your connection and retry. ';
+        // An error of the window, not of a file: this browser does not understand the simulator's code.
+        const missing = event.target instanceof HTMLScriptElement;
+        if (!loading || loading.querySelector('button') || !missing && event.target !== window) return;
+        loading.textContent = missing ? 'The simulator could not be loaded. Check your connection and retry. '
+          : 'The simulator could not start. This browser may be too old: update it, or use another one. ';
         const retry = document.createElement('button');
         retry.textContent = 'Retry';
         retry.onclick = () => location.reload();

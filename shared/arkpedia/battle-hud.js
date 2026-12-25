@@ -14,7 +14,7 @@ export function battleHud(battle, paused) {
     life: battle.life,
     dp: Math.floor(dp),
     recoveryFraction: capped ? 1 : rate > 0 ? dp - Math.floor(dp) : 0,
-    recoveryText: capped ? "MAX" : battle.finished ? "Ended" : paused ? "Paused" : rate > 0 ? `+${rate} DP/s` : "No recovery",
+    recoveryText: capped ? "MAX" : battle.finished ? "Ended" : paused ? "Paused" : rate >= .005 ? `+${Number(rate.toFixed(2))} DP/s` : "No recovery",
     slots: Math.max(0, battle.unitLimit - usedSlots),
     deployed,
     time: `${Math.floor(battle.time / 60)}:${String(Math.floor(battle.time % 60)).padStart(2, "0")}`,

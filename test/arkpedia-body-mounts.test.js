@@ -7,7 +7,7 @@ import { ClientEffect } from '../shared/arkpedia/client-effect.js';
 const table = { mounts: { char_1: { 3: ['F_Muzzle', 'B_Muzzle'], 8: ['F_Wing', 'B_Wing'], 9: [null, 'B_Only'], hover: { attack: 8, s2: 3 } }, enemy_1: { 8: 'Head', size: .003 } } };
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 test('a mount point names its bone, that of the shown side first', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 8, 15].map(onBone), [false, false, false, true, false, true, true]);
+  assert.deepEqual([0, 1, 2, 3, 4, 8, 15, 17].map(onBone), [false, false, false, true, false, true, true, false], 'the last is the ground');
   assert.deepEqual(mountBones(table, 'char_1', 8), ['F_Wing', 'B_Wing']); assert.deepEqual(mountBones(table, 'char_1', 8, true), ['B_Wing', 'F_Wing']);
   assert.deepEqual(mountBones(table, 'char_1', 9), ['B_Only']); assert.deepEqual(mountBones(table, 'enemy_1', 8), ['Head']);
   assert.deepEqual(['attack', 's2', 's1'].map(slot => hoverPoint(table, 'char_1', slot)), [8, 3, 0]); assert.equal(hoverPoint(table, 'enemy_1', 'attack'), 0);

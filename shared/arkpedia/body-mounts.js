@@ -4,8 +4,8 @@
 
 /** How a body stands on the board: a skeleton unit is 1/400 of a tile (public/arkpedia/renderer.js). */
 const DRAWN = 1 / 400, USUAL = .0027, ROWS_SEEN = .87;
-/** Whether a mount point follows a bone: the muzzle (3) and the special points (8 and up). */
-export const onBone = at => at === 3 || at >= 8;
+/** Whether a mount point follows a bone: the muzzle (3) and the special points (8 and up), but not the ground (17). */
+export const onBone = at => at === 3 || at >= 8 && at !== 17;
 /** The bone names of a mount point, that of the shown side first; [] when the client's table has none. */
 export function mountBones(table, unitId, at, back = false) {
   const bones = table?.mounts?.[unitId]?.[at];
@@ -34,3 +34,8 @@ export function bodyFrame({ x, y, h, facing = 1, bone, size = USUAL, feet }) {
 }
 /** How far beside its feet a bone is, in tiles, and how high above them on the screen, in tiles too. */
 export const boneOffset = (bone, facing = 1) => ({ x: (facing < 0 ? -1 : 1) * bone.x * DRAWN, up: bone.y * DRAWN });
+/** Where a body stands on the screen. A glow may outlast the body that carries it: it fades where that stood last. */
+export function feetOf(body) {
+  const at = { x: 0, y: 0, s: 1 }, look = () => { if (body.transform) { at.x = body.position.x; at.y = body.position.y; at.s = body.scale.y * 400; } return at; };
+  look(); return look;
+}

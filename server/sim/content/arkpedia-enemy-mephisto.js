@@ -4,6 +4,7 @@
 // through three native modes: Active, Dormant (Shield) and Rage.
 import { rebornAbility } from './arkpedia-enemy-forms.js';
 import { blinkToNextCheckpoint, standsOnRouteEnd } from './arkpedia-enemy-awaken.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { auraSelectable } from '../targeting.js';
 
 export const TOXICITY = 'smephi_poison_trigger';
@@ -84,7 +85,7 @@ export function mephisto(p) {
 
   // --- Two revives: Active -> Dormant, then Dormant -> Rage ---
   const enterMode = (b, e, a, next) => {
-    mode = next;
+    mode = next; inPhase(e, next === 'dormant' ? 'Shield' : 'Rage');
     a.mark = e.hp / e.s.maxHp; a.fired = 0;
     if (next === 'dormant') {
       b.addBuff(e, { key: DORMANT_BUFF, persist: true, visible: true, mods: { defFlat: p.dormant.def, resFlat: p.dormant.res }, flags: { disarm: true } });

@@ -18,7 +18,7 @@
 //   0.2 s apart (`_triggerDelta`), ATK x1 Physical each, over the skill's `duration` 8 (ThreePartChanneling
 //   Skill_Begin / Loop / End; not slowed). Theresis's shield cancels the damage; each hit is a hit taken for her SP.
 // Eyes of Priestess (`enemy_3009_mpprss`): its only talent, Effect (`enemy_mpprss_effect_scale`, first after 48 s,
-// then 60 s later), switches presentation scales and effects; nothing it does reaches the battle. It cannot leave
+// then 60 s later), shows one of its three looks after the other; nothing it does reaches the battle. It cannot leave
 // (`_canNotExit`) and is not counted.
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const type = a => a?.$type?.split('+')[1]?.split(',')[0] ?? a?.$type;
@@ -88,7 +88,7 @@ export const ASCALON_FEATURES = Object.freeze({
   'skill:GlobalAttack': { ...ascalon("'Ascalon': 13 strikes on Theresis (they fill her skill); unhurtable until Theresis's skill slash (then -70% max HP), afterwards each hit drains 11% max HP (kind ascalon)"),
     explains: text => text === DESCENT, nativeClaim: () => ({ wrappers: 1 }), ability: r => ({ kind: 'ascalon', params: () => ascalonParams(r) }) },
   'talent:Effect': { matchesRecord: isPriestessEyes, covers: priestessEyesNative, note: 'Eyes of Priestess: presentation only (kind priestessEyes)',
-    ability: () => ({ kind: 'priestessEyes', params: () => ({}) }) },
+    ability: () => ({ kind: 'priestessEyes', params: r => ({ first: r.talents.bb['Effect.first_trigger_interval'], every: r.talents.bb['Effect.interval'] }) }) },
 });
 /** 'talent:Shield' is a shared key (enemy-features.js): Ascalon's shield and mark, run by her GlobalAttack's kit. */
 export const ASCALON_SHARED_FEATURES = Object.freeze({

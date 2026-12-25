@@ -114,6 +114,19 @@ export async function buildStageLibrary(context, { ids, plan = (context, id) => 
   return { manifest, objects, report };
 }
 
+/** The published library with some of its stages built anew, for a rule that only they use. Every other stage stays as
+ * it is, and a stage that would no longer load is refused. */
+export function withRebuiltStages(previous, { manifest, objects }, ids) {
+  const built = new Map(manifest.stages.map(stage => [stage.id, stage])), next = structuredClone(previous);
+  for (const id of ids) {
+    const at = next.stages.findIndex(stage => stage.id === id), stage = built.get(id);
+    if (at < 0 || next.stages[at].availability !== 'available') throw Error(`Not an available stage of the library: ${id}`);
+    if (stage?.availability !== 'available') throw Error(`Stage would no longer load: ${id}`);
+    next.stages[at] = stage;
+  }
+  return { manifest: validateStageLibrary(next), objects };
+}
+
 /** Compare identities, not net totals: a larger library can still lose a stage. */
 export function assertPreservedStageAvailability(previous, next) {
   const available = new Set(next.stages.filter(s => s.availability === 'available').map(s => s.id));
@@ -139,6 +152,15 @@ export async function publishStageLibrary({ manifest, objects, report }, root, {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const context = await loadContentContext({ ...(process.env.ARKPEDIA_CONTENT_SOURCE ? { source: resolve(process.env.ARKPEDIA_CONTENT_SOURCE) } : {}) });
+  const only = process.argv.find(arg => arg.startsWith('--only='))?.slice(7).split(',').filter(Boolean);
+  if (only) {
+    const path = join(context.root, 'data', 'arkpedia-library.json'), before = await readFile(path, 'utf8');
+    const { manifest, objects } = withRebuiltStages(JSON.parse(before), await buildStageLibrary(context, { ids: only }), only);
+    await publishComponentObjects(objects, context.root);
+    if (await readFile(path, 'utf8') !== before) throw Error('Stage library changed during the build');
+    await writeJSONAtomic(path, manifest, { space: 0 });
+    console.log(`Rebuilt ${only.join(', ')}`); process.exit(0);
+  }
   const library = await buildStageLibrary(context, { onProgress: p => console.error(`${p.processed}/${p.total}: ${p.available} loadable stages`) });
   await publishStageLibrary(library, context.root, { allowRemovals: process.argv.includes('--allow-removals') });
   const { priorities, ...summary } = library.report; console.log(JSON.stringify(summary, null, 2));

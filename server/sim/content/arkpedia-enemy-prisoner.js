@@ -2,6 +2,9 @@
 import { ordinaryEnemyAttackSequence } from './arkpedia-enemy-attack-sequence.js';
 import { OwnedStageAura } from './arkpedia-stage-auras.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
+/** What the client calls its modes. */
+const PHASES = ['Default', 'R', 'L'];
 /** Native confinement keeps a warning mode between the penultimate attack and
  * liberation. Captured casts survive mode changes; new casts use the new mode. */
 export function nativePrisoner(p) {
@@ -40,7 +43,7 @@ export function nativePrisoner(p) {
       sequence.cancel(b, e, a); setMode(b, e, a, 2); e.atkCd = e.s.interval;
     },
     spawn(b, e, a) {
-      sequence.spawn(b, e, a); a.n = 0; a.listenerAt = Infinity; setMode(b, e, a, 0);
+      sequence.spawn(b, e, a); a.n = 0; a.listenerAt = Infinity; setMode(b, e, a, 0); inPhase(e, PHASES[0]);
       if (!p.melee) { e.profile.targetPriority = 'tag'; e.profile.priorityTag = 'prison'; e.profile.canTarget = u => !u.isFlying && !u.s.flags.liftoff; }
     },
     before(_c, b, e, a) {
@@ -50,7 +53,8 @@ export function nativePrisoner(p) {
       if (a.mode === 0 && ++a.n >= p.times - 1) setMode(b, e, a, 1);
       else if (a.mode === 1 && b.time + 1e-7 >= a.listenerAt) setMode(b, e, a, 2);
     },
-    tick(b, e, a) { sequence.tick(b, e, a); if (!a.cast) e.mem.regularFormVisual = stance(e, a); },
+    // The attack that ends a mode still looks like that mode.
+    tick(b, e, a) { sequence.tick(b, e, a); if (!a.cast) { e.mem.regularFormVisual = stance(e, a); inPhase(e, PHASES[a.mode]); } },
     death(c, b, e, a) { sequence.death(c, b, e, a); const die = stance(e, a).die;
       e.mem.regularFormVisual = { clip: die, die, loop: false };
     },

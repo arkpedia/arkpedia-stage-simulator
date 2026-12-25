@@ -2,6 +2,7 @@
 // 旺财 / 招财 ('Wealth'; kind wealthFrog). Reviewed in shared/arkpedia/enemy-wealth-features.js.
 // An ability's object is also its state: no state field takes the name of a hook or of the engine's skill clock.
 import { areaSelectable } from '../targeting.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const live = u => !!u && u.alive && u.deployed !== false && !u.hidden;
 const CAST = 'enemy_cjfrog[cast]';
@@ -21,7 +22,7 @@ export function wealthFrog(p) {
     b.addBuff(e, { key: CAST, persist: true, flags: { noMove: true } });
     e.mem.regularFormVisual = { clip: clip.clip, loop: false }; e.skillAnimUntil = b.time + clip.duration;
   };
-  const coin = (e, a, has) => { a.coin = has; e.profile.noAttack = has; e.mem.wealthCoin = has; };
+  const coin = (e, a, has) => { a.coin = has; e.profile.noAttack = has; e.mem.wealthCoin = has; inPhase(e, has ? 'Default' : 'Melee'); };
   return {
     // A contract (rules.wealthCoins): it starts with that many coins; a Prey still gives back one.
     spawn(b, e, a) { a.cast = null; a.wait = 0; a.preyLeft = p.prey.initial; a.spare = (b.stageCardRules?.wealthCoins?.[e.defId] ?? 1) - 1; coin(e, a, true); },
@@ -30,7 +31,7 @@ export function wealthFrog(p) {
       a.preyLeft = Math.max(0, a.preyLeft - dt); a.wait = Math.max(0, a.wait - dt);
       const c = a.cast;
       if (c) {
-        if (!e.canAct) { a.cast = null; b.removeBuff(e, CAST); return; }
+        if (!e.canAct) { a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, CAST); return; }
         const before = c.t; c.t += dt;
         if (before < c.clip.at - 1e-9 && c.t >= c.clip.at - 1e-9 && live(c.target) && (c.target.deploySeq ?? c.target.spawnSeq) === c.life) {
           c.done = true;
@@ -40,7 +41,7 @@ export function wealthFrog(p) {
           if (!e.alive) return;
         }
         if (c.t < c.clip.duration - 1e-9) return;
-        a.cast = null; b.removeBuff(e, CAST);
+        a.cast = null; e.mem.regularFormVisual = null; b.removeBuff(e, CAST);
         // The shot that was fired costs the coin; a Prey that took something gives it back.
         if (c.done && c.kind === 'shot' && a.spare > 0) a.spare -= 1;
         else if (c.done) coin(e, a, c.kind !== 'shot');

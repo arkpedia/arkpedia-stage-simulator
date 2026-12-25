@@ -81,7 +81,8 @@ test('squad and first-deployment discounts remain outside the stage initial-cost
   const b = fixture(['char_123_fang', 'char_115_headbr', 'char_456_ash']);
   const fang = b.data.getChess('char_123_fang'), ash = b.data.getChess('char_456_ash');
   const original = b.stageInitialCosts.get('char_123_fang');
-  assert.equal(b.cost('char_123_fang'), original * 3 + fang.stats.cost - original);
+  assert.equal(b.cost('char_123_fang'), original * 3 + fang.stats.cost - original + fang.raw.squadCost);
+  assert.ok(fang.raw.squadCost < 0);
   assert.equal(b.cost('char_456_ash'), ash.stats.cost * 3 + ash.talents.find(t => t.bb.runtime_cost != null).bb.runtime_cost);
 });
 for (const id of ['char_110_deepcl', 'char_2023_ling', 'char_248_mgllan', 'char_4123_ela', 'char_4072_ironmn']) {

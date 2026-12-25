@@ -44,6 +44,7 @@ import { stampFear } from './fear.js';
 import { observeEnemyMove } from './movement-observer.js';
 import { SkillRuntime } from './skills.js';
 import { updateAlly, updateEnemy, compileRoute, remainingDistance, effectiveProfile, performAttack, acquireTargets } from './ai.js';
+import { applyEnemyAttackProfile } from '../../shared/arkpedia/enemy-attack-profile.js';
 import { resolveProfile } from './professions.js';
 import { unitInfo, snapshotUnits } from './snapshot.js';
 import { toDataSource, normalizeRoute, normalizeStage, normalizeToken, normalizeEnemy } from './simdata.js';
@@ -74,7 +75,7 @@ function clone(v) {
 }
 
 const FALLBACK_ENEMY = Object.freeze({
-  type: 'enemy', id: 'enemy_unknown', key: 'enemy_unknown', name: '未知敌人', rank: 'NORMAL', maxHp: 2000, atk: 200, def: 100, res: 0,
+  type: 'enemy', id: 'enemy_unknown', key: 'enemy_unknown', name: 'Unknown enemy', rank: 'NORMAL', maxHp: 2000, atk: 200, def: 100, res: 0,
   aspd: 100, bat: 2, rangeRadius: 0, moveSpeed: 1, massLevel: 1, lpr: 1, motion: 'WALK', applyWay: 'MELEE', dmgType: 'phys',
   immune: new Set(), tauntLevel: 0, blockCnt: 1, epResistance: 0, epDamageResistance: 0, hpRecoveryPerSec: 0, notCountInTotal: false,
   tags: [], abilities: [], skills: [], talent: {}, spine: 'unknown', avatar: 'unknown', raw: {},
@@ -919,6 +920,7 @@ export class Battle {
     // every enemy profile starts with the same fields (stable object shapes keep the hot loop's property reads fast);
     // `dmgType` null = the data's (content may arm a data-unarmed enemy: ai.js enemyAttack)
     e.profile = { noAttack: def.dmgType === 'none', maxTargets: 1, atkScale: 1, dmgType: null };
+    if (def.attackProfile) applyEnemyAttackProfile(e, def.attackProfile);
     if (e.side === 'neutral') e.profile.holdsBattle = false;
     e.routeClock = opts.routeClock ? Object.freeze({ ...opts.routeClock }) : null;
     e.route = { legs: route ? compileRoute(route, this.rect, e.routeClock) : [], legIdx: 0, pts: null, ptIdx: 0, suffix: null, version: -1, waitLeft: null };

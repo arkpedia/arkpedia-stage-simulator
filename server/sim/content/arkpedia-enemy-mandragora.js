@@ -3,6 +3,7 @@
 // contract (shared/arkpedia/enemy-mandragora-features.js). Her state follows the
 // four native modes: first or second form, each with or without the Stoneshield.
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { areaSelectable, absoluteRangeKeys } from '../targeting.js';
 import { bodyInKeys } from '../body.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
@@ -34,12 +35,12 @@ export function mandragora(p) {
     else b.removeBuff(e, FLOAT_BUFF);
   };
   const shieldOn = (b, e, a) => {
-    a.shield = true; a.restore = null;
+    a.shield = true; a.restore = null; inPhase(e, form === 1 ? 'P1' : 'P2');
     b.addBuff(e, { key: SHIELD_BUFF, persist: true, visible: true, mods: { physTakenMul: 1 - p.resistance, artsTakenMul: 1 - p.resistance } });
     if (form === 2) setHover(b, e, true);
   };
   const shieldOff = (b, e, a) => {
-    a.shield = false; b.removeBuff(e, SHIELD_BUFF); setHover(b, e, false);
+    a.shield = false; inPhase(e, form === 1 ? 'P1_NoStoneSkin' : 'P2_NoStoneSkin'); b.removeBuff(e, SHIELD_BUFF); setHover(b, e, false);
   };
   // ReSummonStoneSkin: back after `restore.duration`, or once HP falls `restore.hpOffset` of max HP below where it broke.
   const startRestore = (b, e, a) => {

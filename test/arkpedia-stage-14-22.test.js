@@ -58,6 +58,7 @@ test('Theresia enters s1 with her AOE; Amiya, untouched, reaches her, captures h
   assert.equal(a.hp, a.s.maxHp, 'Amiya takes nothing');
   assert.ok(until(b, () => lm.motes.length > 0, 30), 'the shield rings rise');
   assert.ok(until(b, () => am.captured, 60), 'Amiya reaches her');
+  assert.ok(b.enemies.some(e => e.defId === 'enemy_1432_lrccon_2' && e.s.flags.invulnerable), 'the cocoons around them stay');
   assert.ok(Math.hypot(t.x - a.x, t.y - a.y) <= 1.2 + 1e-6);
   const hp = t.hp, start = b.time;
   until(b, () => b.time >= start + 7.5, 70);

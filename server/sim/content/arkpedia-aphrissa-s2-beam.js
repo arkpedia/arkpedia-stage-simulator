@@ -74,7 +74,7 @@ class S2Beam {
     const ray = aphrissaRayCells(this.b, this.u, {contract: APHRISSA_RAY_CONTRACT, skill2: true, includePath: true});
     const targets = this.b.enemies.filter(target => this.legal(target)).map(target => ({target,
       index: ray.cells.findIndex(cell => bodyOnTile(target, cell.row, cell.col))}))
-      .filter(row => row.index >= 0).sort((a, z) => a.index - z.index || a.target.id.localeCompare(z.target.id))
+      .filter(row => row.index >= 0).sort((a, z) => a.index - z.index || a.target.id - z.target.id)
       .map(row => ({unit: row.target, life: row.target.deploySeq}));
     return {ray, targets};
   }

@@ -2,6 +2,7 @@
 // "Martyr", Andoain (enemy_1527_martyr). Every number arrives in `p` from the
 // reviewed contract (shared/arkpedia/enemy-andoain-features.js).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { enemyAmmo } from './arkpedia-enemy-ammo.js';
 import { inProjectileBox } from './arkpedia-enemy-projectiles.js';
 import { areaSelectable, auraSelectable } from '../targeting.js';
@@ -116,7 +117,7 @@ export function andoain(p) {
     dur: p.rebirth, hpRatio: p.rebornHp, invincible: p.form2.invincible,
     onKo(b, e, a) { finishNoon(b, e, a, false); },
     onReborn(b, e, a) {
-      form = 2;
+      form = 2; inPhase(e, 'M2');
       b.addBuff(e, { key: 'martyr_p2_atk_up', persist: true, visible: true, mods: { atkPct: p.form2.atk } });
       a.fired = Math.floor((1 - p.rebornHp) / p.field.form2 + 1e-9);
       a.noonLeft = n.initial;
