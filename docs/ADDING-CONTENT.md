@@ -380,9 +380,9 @@ registries and inventory together. The generated `docs/REMAINING.md` separates
 public, developer-only, ready and blocked stages, including all source modes.
 Never use an admission bypass to reduce its remaining counts.
 
-CI remains on GitHub-hosted Ubuntu/Windows runners for Node 22 and 24; the
-runner-policy test forbids self-hosted labels. Feature-branch pushes do not
-start CI; pull requests do.
+CI remains on GitHub-hosted Ubuntu/Windows runners for Node 26 LTS (older Node
+versions are no longer supported); the runner-policy test forbids self-hosted
+labels. Feature-branch pushes do not start CI; pull requests do.
 
 ## Enemy source channels and stage-local variants
 
