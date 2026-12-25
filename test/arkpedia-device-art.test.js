@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import art from '../data/arkpedia-device-art.json' with { type: 'json' };
+import { assetUrl } from '../shared/arkpedia/asset-delivery.js';
 import { fetchDeviceModel, hasDeviceArt, parseDeviceModel } from '../shared/arkpedia/device-art.js';
 import { deviceShape } from '../shared/arkpedia/device-shapes.js';
 import { tileDeviceMarker } from '../shared/arkpedia/stage-device-markers.js';
@@ -28,7 +29,7 @@ test('a model file is read as geometry, and refused when it does not add up', ()
 test('the file comes from the pinned revision and has to match its checksum', async () => {
   const asked = [], fetcher = async url => { asked.push(String(url)); return new Response(JSON.stringify(model())); };
   await assert.rejects(fetchDeviceModel('trap_007_ballis', null, fetcher), /checksum/);
-  assert.match(asked[0], new RegExp(`${art.commit}/${art.path}trap_007_ballis\\.json$`));
+  assert.equal(asked[0], assetUrl(art.repository, art.commit, `${art.path}trap_007_ballis.json`));
   const base = `/arkpedia-assets/${art.commit}/`;
   await assert.rejects(fetchDeviceModel('trap_007_ballis', { localModelBases: { [art.commit]: base } }, fetcher), /checksum/);
   assert.equal(asked[1], `${base}${art.path}trap_007_ballis.json`);
