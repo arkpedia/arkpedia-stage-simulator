@@ -95,7 +95,7 @@ export function offenderRush(p) {
   };
   return {
     spawn(b, e, a) {
-      if (!(b.nativeCombat && enemyAttackClocks(e.def, e.defId))) e.def = { ...e.def, attackAnim: { dur: p.attack.dur, hit: p.attack.hit } };
+      if (!(b.nativeCombat && b.enemyAttackClocksInstalled && enemyAttackClocks(e.def, e.defId))) e.def = { ...e.def, attackAnim: { dur: p.attack.dur, hit: p.attack.hit } };
       Object.assign(a, { inside: new Set(), trigger: false, ct: 0, rushes: 0, bonuses: 0 });
     },
     tick(b, e, a, dt) {

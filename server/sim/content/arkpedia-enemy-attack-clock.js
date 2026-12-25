@@ -20,6 +20,7 @@ export function enemyAttackClocks(def, key) {
 /** Attach the default clocks to every enemy spawned in a native-combat battle. */
 export function installEnemyAttackClocks(battle) {
   if (!battle.nativeCombat) return;
+  battle.enemyAttackClocksInstalled = true;
   battle.on('enemySpawn', ({ enemy }) => {
     const clocks = enemyAttackClocks(enemy.def, enemy.defId);
     if (clocks && enemy.mem) enemy.mem.nativeAttackClocks = clocks;

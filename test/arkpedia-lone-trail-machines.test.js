@@ -115,56 +115,65 @@ test('Offender strikes an operator it passes on low ground, and its first hit af
   }
 });
 
-test('Offender (nativeCombat): wind-up timing, slowDownMul scaling, and Stun cancel during wind-up', async () => {
-  const { stage } = await planStage(ctx, 'cw-5', { waves: true });
-  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
-    { operators: [{ ...defaultBuild(mvp.operators.char_122_beagle) }] }, { seed: 1, nativeCombat: true });
-  b.life = 1e9; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
-  const u = b.deployOperator('char_122_beagle', 5, 3, 'DOWN');
-  assert.ok(u);
-  b.addBuff(u, { key: 'testTank', persist: true, mods: { hpPct: 50, blockCnt: 3 }, flags: { noAttack: true } });
-  u.hp = u.s.maxHp;
-  const e = b.spawnEnemy('enemy_1330_cbrush', { pos: [5, 3] });
-  assert.equal(e.def.attackAnim, null, 'nativeCombat uses verified default attack clock');
-  assert.equal(Object.isFrozen(e.def), true, 'e.def remains frozen and unmutated');
-  // Step so the Offender gets blocked by Beagle and enters wind-up.
-  const swings = [], hits = [];
-  b.on('damaged', c => { if (c.source === e && c.target === u) hits.push({ t: b.time, tags: c.dmg?.tags ?? [], isAttack: !!c.dmg?.isAttack }); });
-  while (!swings.length && b.time < 5) {
-    b.step();
-    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
-  }
-  assert.equal(swings.length, 1, 'atk emitted at wind-up start');
-  assert.equal(swings[0].info.animation, 'Attack', 'emits Attack clip name');
-  assert.equal(hits.length, 0, 'no damage before release frame');
-  const start1 = swings[0].t;
-  while (!hits.some(h => h.isAttack) && b.time < start1 + 3) b.step();
-  const hit1 = hits.find(h => h.isAttack);
-  assert.ok(hit1 && Math.abs((hit1.t - start1) - Math.fround(1.067)) <= b.dt * 2, `hit lands near 1.067 s (got ${(hit1?.t - start1).toFixed(3)})`);
+test('Offender and Mk II (nativeCombat): emitted wind-up, release timing, slowDownMul scaling, and Stun cancel', async () => {
+  for (const [stageId, enemyId] of [['cw-5', 'enemy_1330_cbrush'], ['cw-s-3-a', 'enemy_1330_cbrush_2']]) {
+    const { stage } = await planStage(ctx, stageId, { waves: true });
+    const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+      { operators: [{ ...defaultBuild(mvp.operators.char_122_beagle) }] }, { seed: 1, nativeCombat: true });
+    b.life = 1e9; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+    let u = null;
+    for (let r = 0; r < stage.geometry.tileGrid.length && !u; r++)
+      for (let c = 0; c < stage.geometry.tileGrid[0].length && !u; c++)
+        try { u = b.deployOperator('char_122_beagle', r, c, 'DOWN'); } catch {}
+    assert.ok(u, stageId);
+    b.addBuff(u, { key: 'testTank', persist: true, mods: { hpPct: 50, blockCnt: 3 }, flags: { noAttack: true } });
+    u.hp = u.s.maxHp;
+    const e = b.spawnEnemy(enemyId, { pos: [u.tileR, u.tileC] });
+    assert.equal(e.def.attackAnim, null, `${enemyId}: nativeCombat uses verified default attack clock`);
+    assert.equal(Object.isFrozen(e.def), true, `${enemyId}: e.def remains frozen and unmutated`);
+    // Step so the Offender gets blocked by Beagle and enters wind-up.
+    const expectedBase = Math.fround(1.067);
+    const swings = [], hits = [];
+    b.on('damaged', c => { if (c.source === e && c.target === u) hits.push({ t: b.time, tags: c.dmg?.tags ?? [], isAttack: !!c.dmg?.isAttack }); });
+    while (!swings.length && b.time < 5) {
+      b.step();
+      for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
+    }
+    assert.equal(swings.length, 1, `${enemyId}: atk emitted at wind-up start`);
+    assert.equal(swings[0].info.animation, 'Attack', `${enemyId}: emits Attack clip name`);
+    assert.ok(Math.abs(swings[0].info.windup - expectedBase) <= 1e-4, `${enemyId}: emitted base windup (${swings[0].info.windup})`);
+    assert.equal(hits.length, 0, `${enemyId}: no damage before release frame`);
+    const start1 = swings[0].t;
+    while (!hits.some(h => h.isAttack) && b.time < start1 + 3) b.step();
+    const hit1 = hits.find(h => h.isAttack);
+    assert.ok(hit1 && Math.abs((hit1.t - start1) - expectedBase) <= b.dt * 2, `${enemyId}: hit lands near 1.067 s (got ${(hit1?.t - start1).toFixed(3)})`);
 
-  // Stun during the next wind-up cancels pending release cleanly (zero damage).
-  swings.length = 0;
-  const hitsBeforeCancel = hits.length;
-  while (!swings.length && b.time < hit1.t + 5) {
-    b.step();
-    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
-  }
-  assert.equal(swings.length, 1);
-  b.applyStatus(e, 'stun', { duration: 1.5, force: true });
-  const stunEnd = b.time + 1.4;
-  while (b.time < stunEnd) b.step();
-  assert.equal(hits.length, hitsBeforeCancel, 'stun during wind-up cancels pending Offender strike');
+    // Stun during the next wind-up cancels pending release cleanly (zero damage).
+    swings.length = 0;
+    const hitsBeforeCancel = hits.length;
+    while (!swings.length && b.time < hit1.t + 5) {
+      b.step();
+      for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
+    }
+    assert.equal(swings.length, 1, enemyId);
+    b.applyStatus(e, 'stun', { duration: 1.5, force: true });
+    const stunEnd = b.time + 1.4;
+    while (b.time < stunEnd) b.step();
+    b.drainEvents();
+    assert.equal(hits.length, hitsBeforeCancel, `${enemyId}: stun during wind-up cancels pending Offender strike`);
 
-  // Under 0.5x slowDownMul, the next swing's wind-up stretches to ~2.134 s.
-  b.addBuff(e, { key: 'testSlow', persist: true, mods: { slowDownMul: 0.5 } });
-  swings.length = 0;
-  while (!swings.length && b.time < stunEnd + 6) {
-    b.step();
-    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
+    // Under 0.5x slowDownMul, the next swing's emitted windup and release both stretch to ~2.134 s.
+    b.addBuff(e, { key: 'testSlow', persist: true, mods: { slowDownMul: 0.5 } });
+    swings.length = 0;
+    while (!swings.length && b.time < stunEnd + 6) {
+      b.step();
+      for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === e.id) swings.push({ t: b.time, info: ev[4] });
+    }
+    const slowStart = swings[0].t, hitsBeforeSlow = hits.length;
+    assert.ok(Math.abs(swings[0].info.windup - expectedBase * 2) <= 1e-4, `${enemyId}: emitted slowed windup (${swings[0].info.windup})`);
+    while (hits.length === hitsBeforeSlow && b.time < slowStart + 5) b.step();
+    const slowElapsed = hits[hitsBeforeSlow].t - slowStart;
+    assert.ok(Math.abs(slowElapsed - expectedBase * 2) <= b.dt * 3, `${enemyId}: expected ~2.134 s under 0.5x slowDownMul (got ${slowElapsed.toFixed(3)})`);
+    assert.deepEqual(b.errors, [], enemyId);
   }
-  const slowStart = swings[0].t, hitsBeforeSlow = hits.length;
-  while (hits.length === hitsBeforeSlow && b.time < slowStart + 5) b.step();
-  const slowElapsed = hits[hitsBeforeSlow].t - slowStart;
-  assert.ok(Math.abs(slowElapsed - Math.fround(1.067) * 2) <= b.dt * 3, `expected ~2.134 s under 0.5x slowDownMul (got ${slowElapsed.toFixed(3)})`);
-  assert.deepEqual(b.errors, []);
 });

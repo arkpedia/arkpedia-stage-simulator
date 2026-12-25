@@ -239,6 +239,7 @@ test('Kristen (nativeCombat): Attack_A/Attack_B wind-up, slowDownMul scaling, fo
   assert.equal(boss.s.flags.stun, true, 'form 2 can be stunned');
   const stunEnd = b.time + 1.4;
   while (b.time < stunEnd) b.step();
+  b.drainEvents();
   assert.equal(shots.length, 0, 'form 2 Stun during wind-up cancels both projectiles');
 
   // Under 0.5x slowDownMul, Attack_B wind-up doubles (~1.6 s) and fires 2 projectiles at distinct targets.

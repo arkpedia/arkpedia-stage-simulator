@@ -10,7 +10,7 @@ export function cityDefenderBlock(p) {
     || !Number.isFinite(p.tileMul) || p.tileMul < 0 || !Number.isFinite(p.normalAdd)) throw Error('Invalid City Defender parameters');
   return {
     sil: true, // ReduceBlockCnt is silenceable
-    spawn(b, e) { if (!(b.nativeCombat && enemyAttackClocks(e.def, e.defId))) e.def = { ...e.def, attackAnim: p.attackAnim }; },
+    spawn(b, e) { if (!(b.nativeCombat && b.enemyAttackClocksInstalled && enemyAttackClocks(e.def, e.defId))) e.def = { ...e.def, attackAnim: p.attackAnim }; },
     dealt(c, b, e) {
       const t = c.target;
       if (!t?.alive || t.side === e.side) return;
