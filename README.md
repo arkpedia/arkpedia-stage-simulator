@@ -6,6 +6,8 @@ A data-driven Arknights stage simulator. The project is standalone: it keeps the
 
 ## Run
 
+Requires Node.js 26 or later (tested and shipped on Node 26 LTS; older Node versions are no longer supported, and later majors are not tested).
+
 ```bash
 npm ci
 npm run start:arkpedia

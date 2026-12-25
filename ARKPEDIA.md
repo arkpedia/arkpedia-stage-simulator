@@ -20,7 +20,7 @@ The maintainer workflow for adding an enemy, a stage or an operator is in
 
 This entry needs no upstream release archive or full game-art download. `npm ci` copies the bundled Three.js, Pixi and Spine browser dependencies. The browser downloads 0-1's original stage art, the chosen squad's Front/Back models and this stage's enemies from a pinned `arkpedia-sd-assets` commit. The inherited `npm start` still opens the original Stronghold application.
 
-Full source-identity tests read original skeleton bytes from the sibling SD directory. `node tools/arkpedia/test-assets.mjs` prepares every snapshot-referenced skeleton from its immutable SD commit and verifies its size/hash, including existing files; changed files fail rather than being overwritten. This small test dependency is separate from full texture/scenery/browser validation. CI runs the preparation before the complete suite and allows 90 minutes per Linux/Windows and Node 22/24 matrix entry. Snapshot replacement retries bounded transient Windows rename locks while preserving atomic visibility; it never deletes the old target to work around a lock.
+Full source-identity tests read original skeleton bytes from the sibling SD directory. `node tools/arkpedia/test-assets.mjs` prepares every snapshot-referenced skeleton from its immutable SD commit and verifies its size/hash, including existing files; changed files fail rather than being overwritten. This small test dependency is separate from full texture/scenery/browser validation. CI runs the preparation before the complete suite and allows 90 minutes per Linux/Windows and Node 26 matrix entry. Snapshot replacement retries bounded transient Windows rename locks while preserving atomic visibility; it never deletes the old target to work around a lock.
 
 For loopback development, `start:arkpedia` uses the sibling asset repository by default. It serves only immutable Git blobs from the snapshot's full commit, under `/arkpedia-assets/<commit>/`; untracked/modified files and arbitrary refs cannot replace battle art. Source hashes still apply. A missing sibling checkout falls back to the pinned published URLs. Hosted/non-loopback runs keep those published URLs. Asset commits must be published before changing the simulator pin.
 
@@ -36,7 +36,7 @@ The exporter preserves world-space static batches once, reverses Z/triangle wind
 
 Entry and defence markers use the original five standard box meshes and shared atlas from `arts/effects/[pack]map.ab` in that same Global version. The red and blue frames include the original warning/arrow symbols. They sit at source tile heights, are independent of the path overlay, and render above static buildings so entry points remain visible. Actor sprites render in front. Their additive/alpha materials and gentle intensity pulse approximate the game effect; they are not a verified reproduction of Unity's animation curve. The manifest pins and checksums the marker pack separately; a failed load is labelled in the map status.
 
-To reproduce the pack (Python 3.13+, Node 22+):
+To reproduce the pack (Python 3.13+, Node 26+):
 
 ```sh
 python3 -m venv .cache/map-env

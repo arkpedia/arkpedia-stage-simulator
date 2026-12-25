@@ -1,6 +1,6 @@
 # Original CN source import
 
-`extract-cn-operator.py` produces held source evidence, not a playable operator. It verifies the pinned native inventory and CN tables, walks the complete owner/default-art/skill/projectile hierarchies, resolves referenced tokens and transitive buff templates, and preserves original pointers and literal skill bindings. Run it with the source Python environment and Node 22 or 24 in `ARKPEDIA_SOURCE_NODE`:
+`extract-cn-operator.py` produces held source evidence, not a playable operator. It verifies the pinned native inventory and CN tables, walks the complete owner/default-art/skill/projectile hierarchies, resolves referenced tokens and transitive buff templates, and preserves original pointers and literal skill bindings. Run it with the source Python environment and Node 26 in `ARKPEDIA_SOURCE_NODE`:
 
 ```sh
 python tools/arkpedia/extract-cn-operator.py --operator char_4224_turdus
@@ -8,7 +8,7 @@ python tools/arkpedia/verify-cn-operator.py --operator char_4224_turdus
 python tools/arkpedia/audit-cn-operator.py --operator char_4224_turdus
 ```
 
-Repeat verification and the independent mutation audit on both supported Node versions. The verifier reconstructs dependencies directly from the original bundles/tables, rather than trusting the claimed dependency list. Missing original assets, incomplete templates, unsupported token-art bindings and premature approval flags must fail. Keep unsuccessful imports out of the public roster.
+Run verification and the independent mutation audit on Node 26 (older Node versions are no longer supported). The verifier reconstructs dependencies directly from the original bundles/tables, rather than trusting the claimed dependency list. Missing original assets, incomplete templates, unsupported token-art bindings and premature approval flags must fail. Keep unsuccessful imports out of the public roster.
 
 Dependency discovery distinguishes numeric blackboard operands from asset references. A complete native formula binds `_sourceKey`, `_sourceKey2` and `_targetKey` as variable names. Native `_projectileIndexKey`, `_multiplyParamKey` and `_atkScaleKey` also read numeric parameters. These explicit fields do not identify projectile prefabs, even when their values begin with `projectile_`. Arbitrary `_targetKey` fields and actual `_projectileKey` dependencies still resolve normally; missing direct or transitive projectiles remain errors. There is no exemption based on the string prefix alone.
 

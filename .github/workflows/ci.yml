@@ -30,15 +30,15 @@ jobs:
     name: ${{ inputs.scope == 'atomic-json' && 'atomic JSON' || 'test' }} (${{ matrix.os }}, node ${{ matrix.node }}, shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     # Full source suites now exceed 45 minutes on multiple matrix entries.
-    # Keep every test on Linux/Windows and both Node versions; allow each
+    # Keep every test on Linux/Windows and Node 26; allow each
     # complete run a bounded 90 minutes rather than stopping passing progress.
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        # 22 and 24 = the maintained LTS lines (24 is what `winget install OpenJS.NodeJS.LTS` installs today)
-        node: [22, 24]
+        # 26 = standardized LTS line (older Node versions are no longer supported)
+        node: [26]
         shard: [0, 1, 2, 3]
     env:
       # Browser/E2E suites gate themselves on these (and on a local Chrome + downloaded game assets, which CI never
@@ -178,7 +178,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        node: [26]
     env:
       ARKPEDIA_SOURCE_NODE: node
     steps:

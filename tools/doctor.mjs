@@ -173,7 +173,7 @@ async function main() {
 
   section('运行环境');
   const node = checkNode();
-  row(node.ok ? (node.recommended ? 'ok' : 'warn') : 'err', 'Node.js', `v${node.version}` + (node.ok ? (node.recommended ? '' : '（推荐 22 / 24 LTS）') : `（需要 ≥ ${MIN_NODE}：https://nodejs.org/zh-cn/download）`));
+  row(node.ok ? (node.recommended ? 'ok' : 'warn') : 'err', 'Node.js', `v${node.version}` + (node.ok ? (node.recommended ? '' : '（仅在 Node 26 LTS 上测试，推荐 26 LTS）') : `（需要 ≥ ${MIN_NODE}，不再支持更旧版本：https://nodejs.org/zh-cn/download）`));
   const npmV = tool(IS_WIN ? 'npm.cmd' : 'npm', ['--version']);
   row(npmV ? 'ok' : 'warn', 'npm', npmV ? `v${npmV}` : '未找到（安装 Node.js 时会自带）');
 
