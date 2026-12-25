@@ -7,7 +7,7 @@
 // and both tile ranges are pinned below with local references reduced to
 // null/local; any change refuses the record.
 import clocks from "../../data/arkpedia-emperors-blade-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isEmperorsBlade=r=>r?.prefabKey==="enemy_1520_empgrd";
 export const EMPERORS_BLADE_ABILITIES=[
  {text:"First Form",format:"TITLE"},
@@ -28,8 +28,6 @@ const GROUPS={BlackFogTriggerP1:["hp_ratio"],BlackFogTriggerP2:["hp_ratio"],Rebo
  Combat:["attack@combat_atkscale.atk_scale"],BlackFog:["attack_speed","damage_resistance","range_radius"]};
 const SKILLS=["BlackRingP1","BlackRingP2"].map(prefabKey=>({prefabKey,priority:0,cooldown:20,initCooldown:20,spCost:0,bb:{atk_scale:1},bbStr:{}}));
 const STATS={0:{maxHp:28000,atk:600},1:{maxHp:40000,atk:700}};
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 /** Every retained component plus everything reachable from it by local reference or shared GameObject. */
@@ -93,4 +91,3 @@ export const EMPERORS_BLADE_FEATURES={
 };
 // talent:Reborn, talent:Combat, ability:First Form and ability:Second Form are shared keys; enemy-features.js and
 // enemy-reactive-features.js dispatch them here.
-export const EMPERORS_BLADE_FEATURE=feature;

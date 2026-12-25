@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
+import { BattleRun } from '../server/sim/arkpedia-replay.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { skillHud, skillSourceFor, ammunitionHud } from '../shared/arkpedia/skill-hud.js';
 import { flowingShapeDeck } from '../public/arkpedia/muelsyse-copy.js';
@@ -22,23 +23,24 @@ function make(id) {
   const battle = new StandardBattle(source, { operators: [defaultBuild(source.operators[id])] });
   battle.autoFinish = false; battle.setViewport('fullscreen-workspace'); battle.addDp('arkpedia', 99);
   battle.deployOperator(id, id === 'char_484_robrta' ? 2 : 3, id === 'char_484_robrta' ? 7 : id === 'char_1034_jesca2' ? 5 : 2, 'RIGHT');
-  const context = createContext({ battle, data: source, selected: summonCardId(id), selectedToken: null, pending: null,
+  const context = createContext({ battle, battleRun: new BattleRun(() => battle, { seed: 1 }), seeking: null, data: source, selected: summonCardId(id), selectedToken: null, pending: null,
     battleError: '', landscapeRequired: false, paused: true, copyFlow: null, flowingShapeDeck, drawHud: () => {},
     icon: () => '', artwork: () => '', summonIcon: () => '',
     summonUnitId, selectedRegularSummon, summonPlacementError, deployRegularSummon });
   runInContext(fn('selectedEntry', 'placementError') + fn('placementError', 'battleReadouts').split('const statIcon')[0]
     + fn('submitBattleInput', 'summonDetails') + fn('confirmFacing', 'layoutFacing'), context);
   return { battle, context, pick: (row, col) => runInContext(`pick(${row},${col})`, context),
-    entry: () => runInContext('selectedEntry()', context) };
+    log: () => context.battleRun.log.map(([, , command]) => command.do), entry: () => runInContext('selectedEntry()', context) };
 }
 
 test('direct Tentacle drop clears selection on deploy, then clicking the occupied tile selects the summon; occupied tiles inspect before placement', () => {
-  const { battle, context, pick, entry } = make('char_110_deepcl');
+  const { battle, context, pick, entry, log } = make('char_110_deepcl');
   const dp = battle.dp; pick(3, 3);
   const token = battle.allyUnits.find(u => u.kind === 'token');
   assert.ok(token);
   assert.equal(context.selected, null); assert.equal(entry(), null);
   assert.equal(context.pending, null); assert.equal(battle.dp, dp - 5);
+  assert.deepEqual(log(), ['summon'], 'the drop is in the replay');
   pick(3, 3);
   assert.equal(context.selected, summonUnitId(token)); assert.equal(entry().kind, 'token');
   assert.equal(entry().unit, token); assert.equal(context.pending, null);
@@ -51,14 +53,14 @@ test('direct Tentacle drop clears selection on deploy, then clicking the occupie
 });
 
 test('Modeler drop keeps facing pending, then facing release clears selection until the deployed device is clicked', () => {
-  const { battle, context, pick, entry } = make('char_484_robrta');
+  const { battle, context, pick, entry, log } = make('char_484_robrta');
   const dp = battle.dp; pick(3, 3);
   assert.equal(context.selected, summonCardId('char_484_robrta'));
   assert.equal(context.pending.row, 3); assert.equal(context.pending.col, 3);
   assert.equal(battle.allyUnits.filter(u => u.kind === 'token').length, 0); assert.equal(battle.dp, dp);
   runInContext("confirmFacing('RIGHT')", context);
   const token = battle.allyUnits.find(u => u.kind === 'token');
-  assert.ok(token);
+  assert.ok(token); assert.deepEqual(log(), ['summon'], 'the drop is in the replay, once');
   assert.equal(context.selected, null); assert.equal(entry(), null);
   assert.equal(token.dir, 'RIGHT'); assert.equal(context.pending, null); assert.equal(battle.dp, dp - 5);
   pick(3, 3);

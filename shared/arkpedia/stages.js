@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { SITE_BASE } from './site-paths.js';
 import { STAGE_LIBRARY_URL, validateStageLibrary, createStageLibraryLoader } from './stage-library.js';
 import { strategicSet, strategicSetKey } from './strategic-simulation.js';
 // The capability-generated library is the primary catalogue. Legacy standalone
@@ -30,7 +31,9 @@ export function validateStageIndex(index) {
 export function resolveStage(index, requested = null, { experimental = false } = {}) {
   validateStageIndex(index);
   const id = requested || index.defaultStage;
-  const entry = index.stages.find(stage => stage.id === id);
+  // Links written by hand use the code as the page shows it (TR-1, H7-1); the stage itself comes before its harder modes.
+  const typed = id.toLowerCase(), entry = index.stages.find(stage => stage.id === id) ?? index.stages.find(stage => stage.id.toLowerCase() === typed)
+    ?? index.stages.find(stage => stage.code?.toLowerCase() === typed);
   if (entry?.availability === 'blocked') {
     const error = Error(`Stage ${id} needs unimplemented mechanics`);
     error.code = 'STAGE_UNSUPPORTED'; error.stage = entry;
@@ -54,7 +57,7 @@ export function resolveStage(index, requested = null, { experimental = false } =
 
 /** URL of a stage stored beside the other Arkpedia data files. */
 export function stageDataUrl(entry) {
-  return entry.data ? `/data/${entry.data}` : null;
+  return entry.data ? `${SITE_BASE}/data/${entry.data}` : null;
 }
 
 export async function loadStageCatalogue(fetchImpl = fetch) {
@@ -63,7 +66,7 @@ export async function loadStageCatalogue(fetchImpl = fetch) {
   // An absent library identifies an older deployment. A broken published
   // library must not silently fall back to stale, unvalidated stage rules.
   if (response.status !== 404) throw Error('Stage library unavailable');
-  const legacy = await fetchImpl('/data/arkpedia-stages.json');
+  const legacy = await fetchImpl(`${SITE_BASE}/data/arkpedia-stages.json`);
   if (!legacy.ok) throw Error('Stage catalogue unavailable');
   return validateStageIndex(await legacy.json());
 }

@@ -5,8 +5,8 @@ all blocked stage IDs are in `data/arkpedia-content-inventory.json`.
 
 | Area | Registered / loadable | Target |
 |---|---:|---:|
-| Operator forms | 431 | 431 |
-| Source skills registered | 949 | 949 |
+| Operator forms | 443 | 443 |
+| Source skills registered | 978 | 978 |
 | Enemies supported | 966 | 2163 |
 | Capability-checked combat stages | 1589 | 3936 |
 
@@ -22,7 +22,7 @@ source checks or determine admission to the generated library.
 
 ## Source revisions
 
-- CN operator target: `a550f5e048bb94e7cdefc6eb97a4091f0c4c7add`.
+- CN operator target: `a4a8be6de10f69f96490c0d3e7282759b8b0941c`.
 - Arkpedia stage checkout: `621ead96fa8b52f7cab6293f00c10b522b06952d`.
 - Read source content SHA-256: `29ff4bfdb5d32d1b3ad5e8fe9c2cd35e90e52bff699a8327924b4088f82b4f61`.
 - Enemy record/native source hashes: see the report's `sources.enemyRecords`.

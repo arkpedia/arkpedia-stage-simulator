@@ -41,7 +41,7 @@ export function tileDeviceMarker(device, { cardRules = null } = {}) {
   }
   return {
     id: `${device.key}@${device.row},${device.col}`,
-    key: device.key, name: device.name, row: device.row, col: device.col,
+    key: device.key, name: device.name, row: device.row, col: device.col, dir: device.instance?.direction ?? 'UP',
     tone: spec.statusPulse ? 'cold' : spec.pulse ? 'pulse' : device.artillery ? 'artillery' : 'device',
     charge: cost ? Math.max(0, Math.min(1, (device.sp ?? 0) / cost)) : null,
     tiles: pulse ? pulseTiles(device.row, device.col) : [],

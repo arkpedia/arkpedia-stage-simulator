@@ -10,12 +10,10 @@
 import colossusClocks from "../../data/arkpedia-lost-colossus-animations.json" with{type:"json"};
 import jetmanClocks from "../../data/arkpedia-jetman-animations.json" with{type:"json"};
 import puppetClocks from "../../data/arkpedia-wandering-puppet-animations.json" with{type:"json"};
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 export const isLostColossus=r=>r?.prefabKey==="enemy_2003_rockman";
 export const isJetman=r=>r?.prefabKey==="enemy_2004_balloon";
 export const isWanderingPuppet=r=>r?.prefabKey==="enemy_2013_csbot";
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

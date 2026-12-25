@@ -6,6 +6,7 @@ import { sortAllyTargets, canTargetAlly } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { segmentCircleEntry } from '../projectile-collision.js';
 import { applyBurningBreath, BURNING_BREATH } from './arkpedia-burning-breath.js';
+import { inPhase, moment } from './arkpedia-enemy-presentation.js';
 
 const CAST = 'ab:bsnakeCast', HOLD = 'ab:bsnakeHold', UP = 'reborn_up', INV = 'reborn_up[invincible]';
 const live = u => u?.alive && u.deployed !== false && !u.hidden;
@@ -82,7 +83,7 @@ export function blackSnake(p) {
     if (delay > 0) b.after(delay, launch, { owner: e }); else launch();
   };
   const startInferno = (b, e, a, final) => {
-    a.form = final ? 'final' : 'inferno'; a.inferno = { t: 0, fired: 0 };
+    a.form = final ? 'final' : 'inferno'; inPhase(e, final ? 'FinalScreenAttack' : 'ScreenAttack'); a.inferno = { t: 0, fired: 0 };
     hold(b, e, a);
   };
   const tickInferno = (b, e, a, dt) => {
@@ -95,13 +96,13 @@ export function blackSnake(p) {
     a.inferno = null;
     if (a.form === 'final') { a.form = 'dead'; unhold(b, e); e.hp = 0; b.kill(e); return; }
     // The first Inferno ends in the second form with 15 s of invincibility.
-    a.form = 'second'; unhold(b, e); resetSkills(a);
+    a.form = 'second'; inPhase(e, 'Reborn'); unhold(b, e); resetSkills(a);
     b.addBuff(e, { key: INV, duration: p.inferno.invincible, visible: true, flags: { invulnerable: true } });
   };
 
   return {
     spawn(b, e, a) {
-      a.bsnake = true; a.form = 'first'; a.cast = null; a.inferno = null; a.until = 0; resetSkills(a);
+      a.bsnake = true; a.form = 'first'; a.cast = null; a.inferno = null; a.until = 0; resetSkills(a); inPhase(e, 'Default');
       e.profile.shot = 'none'; e.profile.deferHit = true;
       e.base.rangeRadius = p.radius; e.markDirty?.();
       e.profile.canTarget = u => !u.isFlying;
@@ -119,13 +120,15 @@ export function blackSnake(p) {
       if (a.form === 'first') {
         // First knock-out: the wave is released (he is tracked into the next one); a 5 s revive at full HP.
         b.stageWaveScheduler?.releaseCurrentWave(e, { trackSourceAtNextWave: true });
-        a.form = 'reviving'; a.until = b.time + p.revive.dur; hold(b, e, a); e.hp = Math.min(1, e.s.maxHp);
+        a.form = 'reviving'; a.until = b.time + p.revive.dur; hold(b, e, a); e.hp = Math.min(1, e.s.maxHp); moment(b, e, 'Reborn');
         return true;
       }
       if (a.form === 'second') {
         // Second knock-out: the wave is released; he stays down 5 s, then the final Inferno.
         b.stageWaveScheduler?.releaseCurrentWave(e);
         a.form = 'down'; a.until = b.time + p.revive.down; hold(b, e, a); e.hp = Math.min(1, e.s.maxHp);
+        // What this rise shows depends on the phase it leads to, so that phase is named with it.
+        inPhase(e, 'FinalScreenAttack'); moment(b, e, 'Reborn');
         return true;
       }
       // Holding states are invincible; the final Inferno's own InstantKill is the real death.

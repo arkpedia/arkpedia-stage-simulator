@@ -21,30 +21,41 @@ import aklz4  # noqa: F401
 import UnityPy
 parser = argparse.ArgumentParser()
 parser.add_argument('--operator', required=True)
+parser.add_argument('--release', help='a later client pinned by cn-release.py, e.g. 26-12-16')
+parser.add_argument('--tables', type=Path, help='with --release: folder of its game-data tables')
+parser.add_argument('--bundles', type=Path, help='with --release: folder of its client bundles')
 args = parser.parse_args()
 ID = args.operator
 assert re.fullmatch(r'char_\d+_[a-z0-9]+', ID), 'Expected an original CN operator ID'
 C = ROOT / '.cache/arkpedia'
 OUT = C / 'cn-operators' / ID
 NODE = os.environ.get('ARKPEDIA_SOURCE_NODE', 'node')
-PIN = 'a550f5e048bb94e7cdefc6eb97a4091f0c4c7add'
-subprocess.run([NODE, 'tools/arkpedia/verify-cn-native.mjs'], cwd=ROOT, check=True, capture_output=True)
-source_raw = (ROOT / 'data/arkpedia-cn-native-source.json').read_bytes()
-inventory = json.loads(source_raw)
+if args.release:
+    source_raw = (ROOT / f'data/arkpedia-cn-release-{args.release}.json').read_bytes()
+    inventory = json.loads(source_raw)
+    PIN = inventory['source']['commit']
+    inventory['source']['resourceVersion'] = inventory['resourceVersion']
+    cn = inventory
+    TABLES = {r['path'].split('/')[-1]: {k: r[k] for k in ['path', 'bytes', 'gitBlob']} for r in inventory['source']['tables']}
+else:
+    PIN = 'a550f5e048bb94e7cdefc6eb97a4091f0c4c7add'
+    subprocess.run([NODE, 'tools/arkpedia/verify-cn-native.mjs'], cwd=ROOT, check=True, capture_output=True)
+    source_raw = (ROOT / 'data/arkpedia-cn-native-source.json').read_bytes()
+    inventory = json.loads(source_raw)
+    cn = json.loads((ROOT / 'data/arkpedia-cn-source.json').read_bytes())
+    assert cn['source']['commit'] == PIN
+    TABLES = {r['path'].split('/')[-1]: r for r in cn['source']['tables']}
+    TABLES.update({
+        'buff_template_data.json': {'path': 'zh_CN/gamedata/battle/buff_template_data.json', 'bytes': 27996217,
+                                    'gitBlob': 'a94bbb391fded80e59db38ad7c3ded89e25fd682'},
+        'buff_table.json': {'path': 'zh_CN/gamedata/buff_table.json', 'bytes': 176162,
+                           'gitBlob': 'b588d86b514d61c0025c0d9534f2a4e548aae302'},
+    })
 assert ID in inventory['operators']
-cn = json.loads((ROOT / 'data/arkpedia-cn-source.json').read_bytes())
-assert cn['source']['commit'] == PIN
-TABLES = {r['path'].split('/')[-1]: r for r in cn['source']['tables']}
-TABLES.update({
-    'buff_template_data.json': {'path': 'zh_CN/gamedata/battle/buff_template_data.json', 'bytes': 27996217,
-                                'gitBlob': 'a94bbb391fded80e59db38ad7c3ded89e25fd682'},
-    'buff_table.json': {'path': 'zh_CN/gamedata/buff_table.json', 'bytes': 176162,
-                       'gitBlob': 'b588d86b514d61c0025c0d9534f2a4e548aae302'},
-})
 sha = lambda b: hashlib.sha256(b).hexdigest()
 tables, table_sources = {}, {}
 for filename, row in TABLES.items():
-    raw = (C / ('cn-coverage/' if '/excel/' in row['path'] else 'cn-native-source/tables/') / filename).read_bytes()
+    raw = ((args.tables if args.release else C / ('cn-coverage/' if '/excel/' in row['path'] else 'cn-native-source/tables/')) / filename).read_bytes()
     assert len(raw) == row['bytes']
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == row['gitBlob']
     tables[filename] = json.loads(raw)
@@ -71,7 +82,7 @@ def load(path):
     if path in bundles:
         return bundles[path]
     row = next(r for r in inventory['bundles'] if r['path'] == path)
-    raw = (C / 'cn-native-source/bundles' / path).read_bytes()
+    raw = (args.bundles / row['file'] if args.release else C / 'cn-native-source/bundles' / path).read_bytes()
     assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
     env = UnityPy.load(raw)
     objects, roots = {o.path_id: o for o in env.objects}, {}
@@ -157,7 +168,7 @@ assert len(holders) == 1
 native = {r['templateKey']: r for r in holders[0]}
 parameters = {'key', '_blackboardKey', '_blackboardKeys', '_fromBlackboardKeys', '_sourceBlackboardKey',
               '_targetBlackboardKey', '_inputKey', '_outputKey', '_maxValueKey', '_anotherKeyToCompare', '_addParamKey',
-              '_projectileIndexKey', '_multiplyParamKey', '_atkScaleKey'}
+              '_projectileIndexKey', '_multiplyParamKey', '_atkScaleKey', '_rowKey', '_colKey'}
 needed, db_keys, projectiles, tokens, token_sources = set(), set(), {}, {}, {}
 token_containers = None
 def resolve_token(key):

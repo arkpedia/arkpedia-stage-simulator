@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { SIGHT_SYSTEM, sightNativeReviewed } from './stage-sight.js';
-import { STEERING_ENV } from './stage-gravity.js';
+// Keep the Lone Trail steering env key here so browser consumers of stage-rules do not pull data/arkpedia-gravity-source.json.
+export const STEERING_ENV = 'env_006_act25side_extra';
 import { REVENANT_SYSTEM, compileRevenantBeamRule } from './stage-kindling-revenant-beams.js';
 import { PRTS_CONTROL_SYSTEM, PRTS_STATIC_TRAPS, compilePrtsControlRule } from './stage-prts-control.js';
 import { PROFESSION_BITS, BUILDABLE_BITS, cardRuleMask } from './stage-card-rules.js';

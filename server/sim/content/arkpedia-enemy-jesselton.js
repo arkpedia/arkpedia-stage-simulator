@@ -4,6 +4,7 @@ import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
 import { rebornAbility } from './arkpedia-enemy-forms.js';
 import { canTargetAlly, sortAllyTargets } from '../targeting.js';
 import { liberatePrisoners } from './arkpedia-enemy-prisoner.js';
+import { inPhase, moment } from './arkpedia-enemy-presentation.js';
 export function jesselton(p) {
   let attackState;
   const mode = { killer: false, reborn: false };
@@ -51,10 +52,10 @@ export function jesselton(p) {
   };
   const reborn = rebornAbility({dur:p.rebirth,
     onKo(b,e) {
-      mode.reborn=true;liberatePrisoners(b,e);
+      mode.reborn=true;moment(b,e,'Reborn');liberatePrisoners(b,e);
     },
     onReborn(b,e) {
-      mode.reborn=false;mode.killer=true;
+      mode.reborn=false;mode.killer=true;inPhase(e,'R');
       attackState.sp=0;attackState.charged=false;
       e.profile.dmgType='phys';e.profile.melee=true;
       b.removeBuff(e,'ab:jesseltonForm');b.addBuff(e,{key:'ab:jesseltonForm',persist:true,

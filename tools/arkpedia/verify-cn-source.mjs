@@ -4,9 +4,10 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { earlierRoster } from './roster-target.mjs';
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const evidence = await read('../../data/arkpedia-cn-source.json');
-const roster = await read('../../data/arkpedia-roster-target.json');
+const roster = earlierRoster(await read('../../data/arkpedia-roster-target.json'));
 const tree = await read('../../.cache/arkpedia/cn-coverage/table-tree.json');
 assert.equal(evidence.source.repository, roster.source.repository);
 assert.equal(evidence.source.commit, roster.source.commit);

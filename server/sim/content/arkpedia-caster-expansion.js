@@ -22,6 +22,7 @@ function droneScale(unit, target) {
 }
 function droneHit(battle, unit, target, profile, info) {
   const p = { ...plain(profile), atkScale: droneScale(unit, target), projectile: 'drone' };
+  battle.emit('droneStrike', { owner: unit, target, slot: 0 });
   resolveHit(battle, unit, p, target, info, target.x, target.y);
 }
 function clickLaunch(battle, unit, profile, target, info) {

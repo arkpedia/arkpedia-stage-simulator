@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 /** Standby is disarm plus a separate temporary movement lock, not stun. */
 export function standbyRevive({ ratio, speed, unmove, targets }) {
   const wake = (b, e, a) => {
     if (a.done || !e.alive) return;
-    a.done = true;
+    a.done = true; inPhase(e, 'Normal');
     b.removeBuff(e, 'ab:standby'); b.removeBuff(e, 'ab:standbyBind');
     b.addBuff(e, { key: 'ab:standbySpeed', persist: true, visible: true, mods: { movePct: speed } });
   };

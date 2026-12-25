@@ -3,6 +3,7 @@
 // (enemy_1330_cbrush[_2]). Every number arrives in `p` from the reviewed contract (shared/arkpedia/enemy-lone-trail-features.js).
 import { ordinaryEnemyAttackSequence, validateEnemyAttackAnimation } from './arkpedia-enemy-attack-sequence.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
+import { enemyAttackClocks } from './arkpedia-enemy-attack-clock.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 
 const f32 = Math.fround;
@@ -94,7 +95,7 @@ export function offenderRush(p) {
   };
   return {
     spawn(b, e, a) {
-      e.def = { ...e.def, attackAnim: { dur: p.attack.dur, hit: p.attack.hit } };
+      if (!(b.nativeCombat && enemyAttackClocks(e.def, e.defId))) e.def = { ...e.def, attackAnim: { dur: p.attack.dur, hit: p.attack.hit } };
       Object.assign(a, { inside: new Set(), trigger: false, ct: 0, rushes: 0, bonuses: 0 });
     },
     tick(b, e, a, dt) {

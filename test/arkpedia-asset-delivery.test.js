@@ -36,6 +36,10 @@ test('R2 serves a pinned file from the revision that stores its folder; anything
   assert.equal(r2Url(SD, E, 'models/x.json', map), `https://assets.arkpedia.net/${SD}/${E}/models/x.json`);
   assert.equal(r2Url(SD, C, 'stage-art/a.bin', map), null, 'a folder the data does not name');
   assert.equal(r2Url(SD, B, model, map), null, 'a revision R2 does not hold');
+  assert.equal(r2Url(IMG, C, 'stat-icons/fx.ab', map), null, 'a file type R2 does not copy');
+  assert.equal(r2Url(IMG, C, 'stat-icons/fx.bytes', map), null);
+  assert.equal(r2Url(IMG, C, 'stat-icons/xpng', map), null, 'an extension needs its dot');
+  assert.equal(r2Url(IMG, C, 'stat-icons/a.png?v=1', map), `https://assets.arkpedia.net/${IMG}/${C}/stat-icons/a.png?v=1`);
   const github = `https://raw.githubusercontent.com/${SD}/${C}/${model}`;
   assert.equal(deliveredUrl(github, map), `https://assets.arkpedia.net/${SD}/${D}/${model}`);
   assert.equal(deliveredUrl(`https://raw.githubusercontent.com/${SD}/${B}/${model}`, map), `https://raw.githubusercontent.com/${SD}/${B}/${model}`);
@@ -67,4 +71,41 @@ test('the committed R2 map only names pinned revisions', async () => {
   const pinned = new Set(pins.pins.map(p => `${p.repository}@${p.commit}`));
   assert.equal(media.template, R2);
   for (const key of Object.keys(media.revisions)) assert.ok(pinned.has(key), key);
+});
+test('a version 2 map places single pictures: kept ones where they are, new ones at the pin, deleted ones nowhere', async () => {
+  const { createHash } = await import('node:crypto');
+  const { r2Url } = await import('../shared/arkpedia/asset-delivery.js');
+  const { buildMediaDelivery, validReceipt } = await import('../tools/arkpedia/media-delivery.mjs');
+  const SKIN = 'arkpedia/arkpedia-skin-assets', folder = 'originals/six-star-skins';
+  const added = "Ray - Summer Flowers' #1 (EN), 100%.png", deleted = 'Gone.png', kept = 'Old outfit.png';
+  const native = { version: 2, baseRevision: B, overrides: { [folder]: D }, files: { [C]: { [folder]: [added, deleted] } } };
+  const receipt = { version: 1, repository: 'arkpedia-skin-assets', revision: C, shards: {}, native };
+  assert.equal(validReceipt(receipt, 'arkpedia-skin-assets', C), receipt);
+  const url = (map, name) => r2Url(SKIN, C, `${folder}/${encodeURIComponent(name)}`, map);
+  const at = (rev, name) => `https://assets.arkpedia.net/${SKIN}/${rev}/${folder}/${encodeURIComponent(name)}`;
+  const full = buildMediaDelivery([{ repository: SKIN, commit: C, receipt }], []);
+  assert.equal(url(full, kept), at(D, kept), 'an unchanged picture stays at its folder');
+  assert.equal(url(full, added), at(C, added), 'a new picture with spaces and escapes is found at the pin');
+  assert.equal(url(full, deleted), at(C, deleted), 'a deleted picture never resolves to its old copy at the folder');
+  assert.equal(r2Url(SKIN, C, `${folder}/Ray%20-%20Summer%20Flowers'%20%231%20(EN),%20100%25.png`, full), `https://assets.arkpedia.net/${SKIN}/${C}/${folder}/Ray%20-%20Summer%20Flowers'%20%231%20(EN),%20100%25.png`, 'however the name is escaped');
+  assert.equal(r2Url(SKIN, C, 'six-star-skins/Old.webp', full), `https://assets.arkpedia.net/${SKIN}/${B}/six-star-skins/Old.webp`);
+  // A large map keeps only the folders and files the data names.
+  const shard = path => createHash('sha256').update(path.slice(0, path.lastIndexOf('/'))).digest('hex');
+  const many = Object.fromEntries(Array.from({ length: 301 }, (_, i) => [`filler/${i}`, B]));
+  const big = { ...receipt, shards: { [shard(`${folder}/x.png`)]: '0'.repeat(64) }, native: { ...native, overrides: { ...many, [folder]: D } } };
+  const partial = buildMediaDelivery([{ repository: SKIN, commit: C, receipt: big }], [`${folder}/${added}`, `${folder}/${kept}`]);
+  assert.deepEqual(partial.revisions[`${SKIN}@${C}`].files, { [C]: { [folder]: [added] } });
+  assert.equal(url(partial, kept), at(D, kept));
+  assert.equal(url(partial, added), at(C, added));
+  // Version 1 maps are read as before; malformed version 2 maps are refused.
+  assert.deepEqual(buildMediaDelivery([{ repository: SKIN, commit: C, receipt: { ...receipt, native: { version: 1, baseRevision: B, overrides: {} } } }], []).revisions[`${SKIN}@${C}`], { full: true, base: B, overrides: {} });
+  for (const bad of [
+    { ...native, files: undefined },
+    { ...native, version: 1 },
+    { ...native, files: { [C]: { [folder]: ['../x.png'] } } },
+    { ...native, files: { [C]: { [folder]: [] } } },
+    { ...native, files: { main: { [folder]: ['x.png'] } } },
+    { ...native, files: { [C]: { [folder]: ['x.png'] }, [D]: { [folder]: ['x.png'] } } },
+  ]) assert.throws(() => validReceipt({ ...receipt, native: bad }, 'arkpedia-skin-assets', C), /Invalid media map/);
+  assert.throws(() => validReceipt({ ...receipt, repository: 'arkpedia-sd-assets', native }, 'arkpedia-sd-assets', C), /Invalid media map/, 'model bundles stay whole');
 });

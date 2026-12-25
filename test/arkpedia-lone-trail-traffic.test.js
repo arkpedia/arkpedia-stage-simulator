@@ -147,3 +147,59 @@ test('a Tower override outside the reviewed keys is refused', () => {
   assert.equal(allowed['Boom.atk_scale'], undefined);
   assert.equal(passive.stageOverrides(record('enemy_1333_cbbgen')), null);
 });
+
+test('Traffic Officer (nativeCombat): verified default attack clock, slowDownMul scaling, and Stun cancel', async () => {
+  const { stage } = await planStage(ctx, 'cw-9', { waves: true });
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_122_beagle) }] }, { seed: 1, nativeCombat: true });
+  b.life = 1e9; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+  const u = b.deployOperator('char_122_beagle', 4, 7, 'LEFT');
+  assert.ok(u);
+  b.addBuff(u, { key: 'testTank', persist: true, mods: { hpPct: 50, blockCnt: 3 }, flags: { noAttack: true } });
+  u.hp = u.s.maxHp;
+  const officer = b.spawnEnemy('enemy_1333_cbbgen', { pos: [4, 7] });
+  assert.equal(officer.mem.nativeAttackClocks?.combat?.clip, 'Attack');
+  assert.equal(officer.mem.nativeAttackClocks?.combat?.hit, 0.5);
+  assert.equal(officer.def.attackAnim, null, 'nativeCombat does not override verified clock with legacy attackAnim');
+  assert.equal(Object.isFrozen(officer.def), true, 'e.def remains frozen and unmutated');
+
+  // Pinned native clock: duration 1.133, hit 0.5, maxAnimScale -1, interval 1.5 -> stretched windup = 0.5 * 1.5 / 1.133 (~0.662 s).
+  const expectedBase = 0.5 * (officer.s.interval / 1.133);
+  const swings = [], hits = [];
+  b.on('damaged', c => { if (c.source === officer && c.target === u) hits.push(b.time); });
+  while (!swings.length && b.time < 6) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === officer.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  assert.equal(swings.length, 1, 'atk emitted at swing start');
+  assert.equal(swings[0].info.animation, 'Attack', 'emits Attack clip name');
+  assert.ok(Math.abs(swings[0].info.windup - expectedBase) <= 1e-6, `visual.windup matches stretched native clock (${swings[0].info.windup.toFixed(4)} vs ${expectedBase.toFixed(4)})`);
+  assert.equal(hits.length, 0, 'no damage before scaled hit release');
+  while (!hits.length && b.time < swings[0].t + 4) b.step();
+  assert.ok(Math.abs((hits[0] - swings[0].t) - expectedBase) <= b.dt * 2, `hit lands near ${expectedBase.toFixed(3)} s (got ${(hits[0] - swings[0].t).toFixed(3)})`);
+
+  // Stun during next wind-up cancels the pending hit.
+  swings.length = 0;
+  const beforeCancel = hits.length;
+  while (!swings.length && b.time < hits[0] + 6) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === officer.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  b.applyStatus(officer, 'stun', { duration: 1.5, force: true });
+  const stunEnd = b.time + 1.4;
+  while (b.time < stunEnd) b.step();
+  assert.equal(hits.length, beforeCancel, 'stun during wind-up cancels Traffic Officer strike');
+
+  // Under 0.5x slowDownMul, visual.windup and actual release delay both double (~1.324 s).
+  b.addBuff(officer, { key: 'testSlow', persist: true, mods: { slowDownMul: 0.5 } });
+  swings.length = 0;
+  while (!swings.length && b.time < stunEnd + 8) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === officer.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  const slowStart = swings[0].t, expectedSlow = expectedBase * 2, beforeSlow = hits.length;
+  assert.ok(Math.abs(swings[0].info.windup - expectedSlow) <= 1e-6, `atk visual.windup doubles under 0.5x slowDownMul (${swings[0].info.windup.toFixed(4)} vs ${expectedSlow.toFixed(4)})`);
+  while (hits.length === beforeSlow && b.time < slowStart + 6) b.step();
+  assert.ok(Math.abs((hits[beforeSlow] - slowStart) - expectedSlow) <= b.dt * 3, `expected ~${expectedSlow.toFixed(3)} s under 0.5x slowDownMul (got ${(hits[beforeSlow] - slowStart).toFixed(3)})`);
+  assert.deepEqual(b.errors, []);
+});

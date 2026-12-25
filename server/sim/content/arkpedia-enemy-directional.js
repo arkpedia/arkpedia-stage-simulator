@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Content owns the polling cadence and presentation clock. Damage uses the
 // common conditional Sanctuary channel, so protection never stacks twice.
+import { inPhase } from './arkpedia-enemy-presentation.js';
 export function faceOperatorCrowd(b, e) {
   let left = 0, right = 0;
   for (const u of b.allies()) {
@@ -32,7 +33,7 @@ export function crowdDirectionalGuard(p) {
         const old = a.back;
         if (a.moveDir === -e.mem.nativeFacing) a.back = true;
         else if (a.moveDir === e.mem.nativeFacing) a.back = false;
-        if (a.back !== old) { a.left = p.interval; if (a.show) finish(b, e, a); }
+        if (a.back !== old) { a.left = p.interval; inPhase(e, a.back ? 'Shield_Back' : 'Shield'); if (a.show) finish(b, e, a); }
         // The original profession mask includes operators, ignores their
         // targetability and includes air; devices and summons do not count.
         faceOperatorCrowd(b, e);

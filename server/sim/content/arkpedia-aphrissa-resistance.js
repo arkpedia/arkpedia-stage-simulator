@@ -104,7 +104,7 @@ class ResistanceField {
   clear() { for (const record of [...this.members.values()]) this.remove(record); }
   candidates() {
     return [...this.sources].filter(source => source.valid() && source.power > 0)
-      .sort((a, z) => z.power - a.power || a.seq - z.seq || a.u.id.localeCompare(z.u.id))
+      .sort((a, z) => z.power - a.power || a.seq - z.seq || a.u.id - z.u.id)
       .map(source => ({source, cells: source.cells()}));
   }
   winner(target, candidates) { return candidates.find(({source, cells}) => source.legal(target, cells))?.source; }

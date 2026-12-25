@@ -25,6 +25,7 @@
 //   getSimData()      the injected data (browser) or the generated data (Node), or null.
 
 import { resolveRecordLoadout, composeStats, composeTalents, loadoutRecord } from '../../shared/loadoutRecord.js';
+import { normalizeEnemyAttackProfile } from '../../shared/arkpedia/enemy-attack-profile.js';
 import { normHitArea } from './body.js';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -273,6 +274,7 @@ export function normalizeEnemy(key, e) {
     hitArea: normHitArea(e.hitArea),   // huge units only (body.js); null = a point
     staticBody: !!e.staticBody,        // 静态刚体: pushes / pulls never move it (Battle._displaceable)
     attackAnim: normAttackAnim(e.attackAnim),   // its attack clip { dur, hit } (ai.js attackStand); null = none known
+    attackProfile: e.attackProfile ? normalizeEnemyAttackProfile(e.attackProfile) : null, // unified data-driven ordinary attack profile
     attackMoves: !!e.attackMoves,      // 「不停止移动」: never stops to attack (ai.js attackStand)
     tags: e.tags ?? [],
     abilities: e.abilities ?? [],
@@ -376,7 +378,7 @@ export function normalizeRoute(r) {
   if (Array.isArray(r.steps) && r.steps.length) {
     for (const st of r.steps) {
       const t = String(st.t ?? st.type ?? 'move').toUpperCase();
-      cps.push({ type: normCpType(t), pos: pairOf(st.p ?? st.pos) ?? [0, 0], time: num(st.s ?? st.time, 0), ...(st.clock ? { clock: st.clock } : {}) });
+      cps.push({ type: normCpType(t), pos: pairOf(st.p ?? st.pos) ?? [0, 0], time: num(st.s ?? st.time, 0), ...(st.clock ? { clock: st.clock } : {}), ...(st.via ? { via: true } : {}) });
     }
     return { motion, start, end, checkpoints: cps };
   }
@@ -387,7 +389,7 @@ export function normalizeRoute(r) {
       const [type, a, b, t] = cp;
       cps.push({ type: normCpType(type), pos: [num(a), num(b)], time: num(t, 0) });
     } else if (cp && typeof cp === 'object') {
-      cps.push({ type: normCpType(cp.type), pos: pairOf(cp.pos ?? cp.position ?? [cp.row, cp.col]) ?? [0, 0], time: num(cp.time ?? cp.t, 0), ...(cp.clock ? { clock: cp.clock } : {}) });
+      cps.push({ type: normCpType(cp.type), pos: pairOf(cp.pos ?? cp.position ?? [cp.row, cp.col]) ?? [0, 0], time: num(cp.time ?? cp.t, 0), ...(cp.clock ? { clock: cp.clock } : {}), ...(cp.via ? { via: true } : {}) });
     }
   }
   return { motion, start, end, checkpoints: cps };

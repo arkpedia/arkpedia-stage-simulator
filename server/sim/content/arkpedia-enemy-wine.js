@@ -4,6 +4,7 @@ import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
 import { bodyInRadius } from '../body.js';
 import { projectileSingleAttack } from './arkpedia-enemy-projectiles.js';
 import { attachRampingDot } from './arkpedia-enemy-ramping-dot.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 export function porcelainCaster(p) {
   const normal = projectileSingleAttack({ speed: 10, lifetime: 10, type: 'arts', noAir: true });
@@ -30,6 +31,7 @@ export function porcelainCaster(p) {
 export function brokenBlades({ count, atk, child, duration, release }) {
   const finish = (b, e, a) => {
     a.recovery = null; b.removeBuff(e, 'ab:brokenBlades'); e.atkCd = 0;
+    inPhase(e, 'Default'); // it starts as `PowerUp`
   };
   return {
     spawn(b, e, a) {

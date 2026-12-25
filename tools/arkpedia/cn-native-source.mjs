@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { writeJSONAtomic } from './write-json.mjs';
+import { earlierRoster } from './roster-target.mjs';
 
 export const CN_NATIVE_PIN = Object.freeze({
   repository: 'Kengxxiao/ArknightsGameData',
@@ -114,7 +115,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const cnBytes = await readFile(new URL('data/arkpedia-cn-source.json', root));
   const [roster, data] = await Promise.all(['data/arkpedia-roster-target.json', 'data/arkpedia-mvp.json']
     .map(async p => JSON.parse(await readFile(new URL(p, root)))));
-  const plan = prepareCNNativePlan({ cn: JSON.parse(cnBytes), roster, globalForms: data.globalAlternateFormSource, manifest });
+  const plan = prepareCNNativePlan({ cn: JSON.parse(cnBytes), roster: earlierRoster(roster), globalForms: data.globalAlternateFormSource, manifest });
   plan.source.preparedTableSha256 = sha256(cnBytes);
   const verified = new Array(plan.bundles.length); let cursor = 0, completed = 0;
   const worker = async () => {

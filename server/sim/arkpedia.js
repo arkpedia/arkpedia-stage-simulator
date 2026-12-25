@@ -29,7 +29,7 @@ import { StagePrtsControl, placePrtsStatic } from './content/arkpedia-stage-prts
 import { StageOriginiumBursts } from './content/arkpedia-stage-originium-bursts.js';
 import { StageBranchScheduler } from './content/arkpedia-stage-branches.js';
 import { resolveStageRandomWaves } from './content/arkpedia-stage-random.js';
-import { stageRouteClockWaits, syntheticRoutePath } from '../../shared/arkpedia/stage-path.js';
+import { pathFillers, stageRouteClockWaits, syntheticRoutePath } from '../../shared/arkpedia/stage-path.js';
 import { SkillRuntime } from './skills.js';
 import { applyStageModeRules } from '../../shared/arkpedia/stage-mode-rules.js';
 import { DataSource } from './simdata.js';
@@ -145,8 +145,10 @@ export function stageAdapter(source) {
       }
       const checkpoints = [];
       const clockWaits = source.waveProgram ? stageRouteClockWaits(route, path) : new Map();
+      const fillers = pathFillers(route, path);
       path.points.forEach(([col, row], at) => {
-        if (at > 0) checkpoints.push(tunnels.has(at) ? { type: "APPEAR", pos: [row, col] } : { type: "MOVE", pos: [row, col] });
+        if (at > 0) checkpoints.push(tunnels.has(at) ? { type: "APPEAR", pos: [row, col] }
+          : { type: "MOVE", pos: [row, col], ...(fillers[at] ? { via: true } : {}) });
         checkpoints.push(...(clockWaits.get(at) ?? []));
         for (const hold of path.holds.filter(
           (h) => h.at === path.distances[at] && !h.tunnel && !clockWaits.has(at),
@@ -632,7 +634,7 @@ export class StandardBattle extends Battle {
     if (ownerDeny) return ownerDeny;
     if (
       this.allyUnits.some((u) => u.alive && u.tileR === row && u.tileC === col
-        && !(u.mem?.regularHost?.accepts?.({ defId: id, def: this.data.getChess(id), kind: 'op' }) === true))
+        && !u.mem?.yieldsTile?.() && !(u.mem?.regularHost?.accepts?.({ defId: id, def: this.data.getChess(id), kind: 'op' }) === true))
     )
       return "Tile is occupied.";
     if (this.tileReservation(row, col)) return "Tile is reserved for an operator's return.";
@@ -726,6 +728,7 @@ export class StandardBattle extends Battle {
     if (token.behavior === 'interference-mine') installStageMine(this, unit, token);
     if (token.behavior === 'demolition') this.stageDemolition.install(unit, token, dir);
     if (token.behavior === 'roadblock') configureStageObstacle(this, unit, token);
+    if (unit.obstacle) (this.playerObstacles ??= new Set()).add(unit);
     if (token.behavior === 'cart-road') this.stageCarts.install(unit, dir, token);
     if (token.behavior === 'range-supply') installRangeSupply(this, unit, token, dir);
     if (token.cooldown) this.stageTokenReadyAt.set(unitId, this.time + token.cooldown);
@@ -747,6 +750,9 @@ export class StandardBattle extends Battle {
     const entry = this.bench[id],
       def = this.data.getChess(id),
       ps = this.getPlayer("arkpedia");
+    // A summon that yields its tile is knocked out by whoever is placed on it (Morpheus' Kaltons).
+    const yielding = this.allyUnits.find(u => u.alive && u.tileR === row && u.tileC === col && u.mem?.yieldsTile?.());
+    if (yielding) this.kill(yielding);
     const unit = this._makeAlly(ps, def, "op", row, col, { dir });
     unit.deploymentSlotCost = this.deploymentSlotCost(id);
     const kit = genericKit(def.skill?.bb ?? {}, def.raw, def);

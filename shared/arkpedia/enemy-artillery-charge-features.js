@@ -11,12 +11,10 @@
 //   enemy_dmech_charge[sp_reduce].sp (-15) on the artillery.
 // Every component reachable from the retained abilities, the templates and the projectile are pinned below with local
 // references reduced to null/local.
-import {sameOutcomeValue as same} from "./enemy-outcome-contracts.js";
+import {sameOutcomeValue as same,nativeShape as norm} from "./enemy-outcome-contracts.js";
 const DRONES=["enemy_1227_dair","enemy_1227_dair_2"],ARTIFICERS=["enemy_1223_dmech","enemy_1223_dmech_2"];
 export const isChargeDrone=r=>DRONES.includes(r?.prefabKey);
 export const isArtificer=r=>ARTIFICERS.includes(r?.prefabKey);
-const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
- :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,norm(x)]))):v;
 const refs=v=>Array.isArray(v)?v.flatMap(refs):v&&typeof v==="object"?("m_PathID"in v&&v.m_FileID===0&&v.m_PathID!=="0"&&Object.keys(v).length===2?[v]
  :Object.entries(v).filter(([k])=>k!=="m_GameObject").flatMap(([,x])=>refs(x))):[];
 function closure(n){

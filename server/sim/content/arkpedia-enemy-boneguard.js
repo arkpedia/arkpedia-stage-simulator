@@ -7,6 +7,7 @@
 //   (InstantKill, a kill) when no Altar covers it any more. While covered it carries the Altar's `enemy_bonore_mark`
 //   (e.mem.boneguardGhost; the Captain's Ghost carries one of its own, e.mem.boneguardOwnMark), so a pulse takes it; the pulse revives it (e.mem.boneguardRevive) into its caster mode.
 import { rebirthCleanse, rebirthCooldowns, setForm } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 const REBORNING = 'spnwiz:reborning', GHOST = 'spnwiz:ghost', ENTRY = 'spnwiz:tick_invincible';
 
@@ -15,14 +16,14 @@ export function boneguard(p) {
   if (!(pos(p?.reborn) && pos(p.check) && pos(p.spawnInvincible) && p.hp > 0 && p.hp <= 1 && typeof p.ownMark === 'boolean')) throw Error('Invalid Boneguard Fluxcaster parameters');
   // enemy_spnwiz_default[tick_invincible]: 0.15 s INVINCIBLE whenever caster mode starts.
   const caster = (b, e, a) => {
-    a.state = 'caster';
+    a.state = 'caster'; inPhase(e, 'Default');
     e.mem.boneguardOwnMark = p.ownMark;
     e.mem.boneguardGhost = false; e.mem.boneguardRevive = false;
     b.addBuff(e, { key: ENTRY, duration: p.spawnInvincible, flags: { invulnerable: true } });
   };
   const drift = (b, e, a) => {
     if (!e.alive || a.state !== 'reborning') return;
-    a.state = 'ghost'; a.next = p.check;
+    a.state = 'ghost'; inPhase(e, 'Ghost'); a.next = p.check;
     e.mem.boneguardGhost = true;
     b.addBuff(e, { key: GHOST, persist: true, visible: true,
       flags: { invulnerable: true, untargetable: true, unblockable: true, noMove: true, disarm: true } });

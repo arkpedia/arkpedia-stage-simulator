@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { PAGE_URL, SITE_BASE } from "/shared/arkpedia/site-paths.js";
 import {
   catalogueFor,
   defaultBuild,
@@ -8,17 +9,22 @@ import {
   skillUnlockFor,
 } from "/shared/arkpedia/loadout.js";
 import { maxedSupport } from "/shared/arkpedia/squad.js";
-import { SAVED_SQUAD_KEY, joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, serializeSquad, squadSlots } from "/shared/arkpedia/squad-setup.js";
-import { CLASS_ORDER, TEXT, boardHtml, buildHeadingHtml, editorHtml, rosterHtml, rosterState, skillPickerHtml } from "./squad-view.js";
+import { SAVED_SQUAD_KEY, joinError, operatorSlotCount, parseSavedSquad, rosterMatches, rosterOrder, searchScore, searchText, serializeSquad, sortRoster, squadSlots } from "/shared/arkpedia/squad-setup.js";
+import { CLASS_ORDER, TEXT, accountHtml, boardHtml, branchChipsHtml, buildHeadingHtml, editorHtml, rosterHtml, rosterState, skillPickerHtml } from "./squad-view.js";
 import { fitStorySquad, queueStorySquad, readStorySquad } from "./story-squad.js";
-import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory, missionPicker } from "./mission-picker.js";
+import { ACCOUNT_KEY, accountBuild, accountRecord, accountSkillRank, accountText, openAccount, parseExport, readExport } from "/shared/arkpedia/account-roster.js";
+import { briefingMap, fieldNotes, escapeHtml as escape, missionDirectory } from "./mission-picker.js";
+import { branchIcon, branches, groupName, neighbour, parseStep, stageFlow, stagePicture, stageSelectHtml, stepBarHtml } from "./stage-select.js";
+import { createStageLibraryLoader } from "/shared/arkpedia/stage-library.js";
 import { absoluteRangeKeys } from "/sim/targeting.js";
+import { loadOperatorText } from "/shared/arkpedia/operator-text.js";
 import { classNames, skillIconFile, operatorAssetName, skillDescriptionText } from "/shared/arkpedia/battle-ui.js";
 import { swipeFacing } from "/shared/arkpedia/placement.js";
 import { skillHud, skillSourceFor, ammunitionHud } from "/shared/arkpedia/skill-hud.js";
 import { battleHud } from "/shared/arkpedia/battle-hud.js";
 import { interfaceAssetUrl } from "/shared/arkpedia/interface-assets.js";
 import { assetUrl, pinnedAssetUrl } from "/shared/arkpedia/asset-delivery.js";
+import { densities, FrameCare, isDue, WorkCare } from './frame-care.js';
 import { requiresLandscape } from "/shared/arkpedia/viewport.js";
 import { flowingShapeDeck, FlowingShapeCopyInteraction } from './muelsyse-copy.js';
 import { summonUnitId } from "/shared/arkpedia/summons.js";
@@ -27,28 +33,33 @@ import { excludedStageOperators, stageSquadLimit, stageUsesFixedSquad } from '/s
 import { stageCardDeploymentBlocked, PROFESSION_BITS } from '/shared/arkpedia/stage-card-rules.js';
 import { createBattleMetrics } from '/shared/arkpedia/battle-metrics.js';
 import { createDamagePanel } from './damage-panel.js';
+import { TEXT as REPLAY, clock, createReplayBar } from './replay-bar.js';
 import { STAGE_MODE_FIELDS, stageModeDefaults, validateStageModeRules } from '/shared/arkpedia/stage-mode-rules.js';
 import { loadOperatorData } from '/shared/arkpedia/operator-library.js';
 import { stageOutcomeSummaries } from '/shared/arkpedia/stage-outcomes.js';
 import { applyContractsToData } from '/shared/arkpedia/stage-contracts.js';
 import { parseStrategicParam, strategicParam, strategicSetKey } from '/shared/arkpedia/strategic-simulation.js';
 import { compileStageRules } from '/shared/arkpedia/stage-rules.js';
+import { releaseInfo } from '/shared/arkpedia/release-scope.js';
 import { FOCUS_SPEED, effectiveBattleSpeed, isBattleFocused } from '/shared/arkpedia/battle-speed.js';
 const app = document.querySelector("#app");
 const orientationGate = document.querySelector("#orientation-gate");
 let StandardBattle, prepareRegularOperatorRuntime, operatorRuntime, prepareRegularEnemyRuntime, enemyRuntime, prepareRegularDeviceRuntime, deviceRuntime, regularSummonCards, selectedRegularSummon,
-  summonPlacementError, deployRegularSummon, retreatRegularSummon;
+  summonPlacementError, BattleRun, parseRun;
 async function loadBattleRuntime() {
-  const [engine, summons, runtime, enemies, devices] = await Promise.all([
+  const [engine, summons, runtime, enemies, devices, replay] = await Promise.all([
     import('/sim/arkpedia.js'), import('/sim/content/arkpedia-summon-deck.js'),
-    import('/sim/content/arkpedia-operator-runtime.js'), import('/sim/content/arkpedia-enemy-runtime.js'), import('/sim/content/arkpedia-device-runtime.js'),
+    import('/sim/content/arkpedia-operator-runtime.js'), import('/sim/content/arkpedia-enemy-runtime.js'), import('/sim/content/arkpedia-device-runtime.js'), import('/sim/arkpedia-replay.js'),
   ]);
+  ({ BattleRun, parseRun } = replay);
   ({ StandardBattle } = engine);
   ({ prepareRegularOperatorRuntime } = runtime);
   ({ prepareRegularEnemyRuntime } = enemies);
   ({ prepareRegularDeviceRuntime } = devices);
-  ({ regularSummonCards, selectedRegularSummon, summonPlacementError, deployRegularSummon, retreatRegularSummon } = summons);
+  ({ regularSummonCards, selectedRegularSummon, summonPlacementError } = summons);
 }
+// Which of `densities` battles are drawn in: once a device has shown what it can do, the next battle starts there.
+let density = 0, frameCare, workCare, touched = 0, shelfMeasured;
 let renderer,
   battle,
   workspace,
@@ -69,24 +80,29 @@ let loading = false,
   dragging = null,
   aimPointer = null,
   showRoutes = false,
-  landscapeRequired = false;
+  landscapeRequired = false,
+  suppressTileClick = false;
 let operatorTab = "skill";
 let copyFlow = null;
+// The battle on screen is `battleRun`'s: every command goes through `battleRun.give`, which records it for the replay.
+let battleRun = null, replayBar = null, seeking = null, earlierRun = null, replayNotice = null;
 let metrics, damagePanel;
 const query = new URLSearchParams(location.search);
 const operatorReview = document.documentElement.hasAttribute('data-operator-review');
 const operatorSnapshot = query.get('snapshot') === '1' || operatorReview;
-const [operatorLibrary, stageIndex] = await Promise.all([
+const [operatorLibrary, stageIndex, operatorText] = await Promise.all([
   loadOperatorData(fetch, { snapshot: operatorSnapshot }),
   loadStageCatalogue(),
+  loadOperatorText(),
 ]).catch(error => {
   app.innerHTML = '<div class="frame"><h1>Stage player unavailable</h1><p class="notice">The stage catalogue could not be loaded.</p><button onclick="location.reload()">Retry</button></div>';
   throw error;
 });
 const data = operatorLibrary.data;
 const experimental = query.get("experimental") === "1";
+const release = releaseInfo(stageIndex);
 const requested = query.get("stage");
-const stageHref = stage => `/arkpedia/?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
+const stageHref = stage => `${PAGE_URL}?stage=${encodeURIComponent(stage.id)}${experimental ? '&experimental=1' : ''}`;
 let activeStage;
 // Strategic Simulation: `ss=` lists the chosen optional conditions, `1a,2b` (at most one per level).
 let chosenStrategic = [];
@@ -105,7 +121,7 @@ try {
 } catch (error) {
   if (error.contracts) throw error;
   if (error.code === 'STRATEGIC_INVALID') {
-    const plain = `/arkpedia/?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
+    const plain = `${PAGE_URL}?stage=${encodeURIComponent(requested ?? '')}${experimental ? '&experimental=1' : ''}`;
     app.innerHTML = `<div class="frame"><h1>These Strategic Simulation conditions cannot be applied</h1><p class="notice">${escape(error.message)}</p><p><a href="${escape(plain)}">Open the stage without optional conditions</a></p></div>`;
     throw error;
   }
@@ -114,15 +130,16 @@ try {
     document.querySelector('#reload-stage').onclick = () => location.reload();
     throw error;
   }
-  const available = (error.stages ?? stageIndex.stages.filter(stage => !stage.testOnly) ?? []).slice(0, 12).map(stage =>
+  // Episode order, without the harder modes of the same stage.
+  const available = `<a href="${PAGE_URL}#episodes">All episodes</a>, ` + missionDirectory(stageIndex.stages, experimental).story.slice(0, 12).map(stage =>
     `<a href="${stageHref(stage)}">${escape(stage.code)} ${escape(stage.name)}</a>`).join(', ');
   const hint = error.code === 'STAGE_TEST_ONLY'
-    ? `This stage is test-only. <a href="/arkpedia/?experimental=1&stage=${encodeURIComponent(error.stage.id)}">Open it in the developer QA view</a>. `
+    ? `This stage is test-only. <a href="${PAGE_URL}?experimental=1&stage=${encodeURIComponent(error.stage.id)}">Open it in the developer QA view</a>. `
     : '';
   const missing = [...new Set((error.blockers ?? []).map(b => ({ enemy: 'Enemy behavior', device: b.id,
     mode: 'Special-mode rules', conditional: 'Conditional waves', environment: 'Environment mechanics',
     'stage-rules': 'Stage modifiers', 'device-instance': 'Device activation', 'wave-program': 'Wave scheduling' })[b.kind] ?? 'Stage mechanics'))];
-  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}Stage not supported yet</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="/arkpedia/">Open ${escape(stageIndex.defaultStage)}</a></div>`;
+  app.innerHTML = `<div class="frame"><h1>${error.stage ? escape(error.stage.code) + ': ' : ''}${release && !error.stage ? escape(release.missing) : 'Stage not supported yet'}</h1>${missing.length ? `<p class="notice">Still needed: ${missing.map(escape).join(', ')}.</p>` : ''}<p class="notice">${hint}Available stages: ${available || 'none'}.</p><a href="${PAGE_URL}">Open ${escape(stageIndex.defaultStage)}</a></div>`;
   throw error;
 }
 const missions = missionDirectory(stageIndex.stages, experimental);
@@ -192,7 +209,7 @@ function skillIconOf(op, skill) {
 function skillChoices(op, selectedId, unlocked) {
   return op.skills.map((skill, index) => {
     const unlock = skillUnlockFor(skill);
-    return { id: skill.id, label: `S${index + 1}`, name: skill.levels[0].name, icon: skillIconOf(op, skill), selected: skill.id === selectedId,
+    return { id: skill.id, label: `S${index + 1}`, name: operatorText.skillName(op.id, skill.id, skill.levels[0].name), icon: skillIconOf(op, skill), selected: skill.id === selectedId,
       locked: unlocked.includes(skill) ? '' : TEXT.skillLocked(`S${index + 1}`, unlock.elite, unlock.level) };
   });
 }
@@ -220,10 +237,17 @@ function battleReadouts() {
 function skillDescription(level) {
   return escape(skillDescriptionText(level));
 }
-const builds = Object.fromEntries(ops.map((o) => [o.id, defaultBuild(o)]));
+const hasFixedSquad = stageUsesFixedSquad(data.stage);
+// The reader's own operators, once imported: owned ids and their levels. A stage that brings its own squad ignores them. `levels` says which build an operator starts from.
+let account = operatorSnapshot || hasFixedSquad ? null : (() => {
+  try { return openAccount(localStorage, ACCOUNT_KEY, data.operators); } catch { return null; } // Storage may be unavailable.
+})();
+let accountUnsaved = false;
+const owned = id => !account || id in account.operators;
+const startBuild = op => account?.levels === 'account' && account.operators[op.id] ? accountBuild(op, account.operators[op.id]) : defaultBuild(op);
+const builds = Object.fromEntries(ops.map((o) => [o.id, startBuild(o)]));
 const supportSkills = Object.fromEntries(ops.map((o) => [o.id, defaultBuild(o).skillId]));
 const rankLabel = (rank) => rank > 7 ? `M${rank - 7}` : `Rank ${rank}`;
-const hasFixedSquad = stageUsesFixedSquad(data.stage);
 const fixedCards = data.stage.waveProgram?.predefined?.entries.filter(e => e.kind === 'card').map(e => e.build.id)
   ?? data.stage.fixedSquad?.map(entry => entry.unit_id) ?? [];
 const starterIds = ['char_123_fang', 'char_208_melan', 'char_122_beagle', 'char_124_kroos', 'char_120_hibisc', 'char_210_stward'];
@@ -247,7 +271,10 @@ let editing = ops[0].id,
   rosterQuery = "",
   editorOpen = false,
   pickingSupport = false;
-const rosterFilter = { professions: new Set(), rarities: new Set(), inSquad: false };
+const rosterFilter = { professions: new Set(), branches: new Set(), rarities: new Set(), positions: new Set(), inSquad: false, owned: !!account };
+let rosterSort = 'rarity', rosterOrdered = '';
+const branchName = op => branches[op.subProfessionId]?.name ?? '';
+const levelLabel = b => `E${b.elite} ${b.level}`;
 function memberCard(id) {
   const op = data.operators[id], support = id === supportId;
   const b = hasFixedSquad ? null : support ? maxedSupport({ id, skillId: supportSkills[id] }, catalogue) : builds[id];
@@ -302,6 +329,8 @@ function setEditor(open, focus) {
   editor.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.textContent = open ? TEXT.done : TEXT.edit;
+  // The picker takes the briefing's place, so the squad stays in view above it.
+  document.querySelector('.step-squad').classList.toggle('editing-squad', open);
   const revision = prepRevision + 1;
   // The selected operator may still be loading; focus its controls once drawn.
   void renderPrep().then(() => {
@@ -310,6 +339,58 @@ function setEditor(open, focus) {
     target?.focus({ preventScroll: true });
     (target?.closest('.roster-panel, .detail-panel') ?? editor).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
+}
+const saveAccount = () => {
+  try { localStorage.setItem(ACCOUNT_KEY, accountText(account)); accountUnsaved = false; }
+  catch { accountUnsaved = !!account; }
+};
+/** An account came in, left, or changed its level choice: every operator starts again from its new build. */
+function accountChanged(next) {
+  account = next;
+  saveAccount();
+  for (const op of ops) {
+    const skillId = builds[op.id].skillId, build = startBuild(op);
+    // A skill already chosen for the squad stays chosen where the new level has it.
+    if (chosen.has(op.id) && skillId !== build.skillId && availableSkills(op, build.elite, build.level).some(s => s.id === skillId)) {
+      build.skillId = skillId;
+      build.skillRank = account?.levels === 'account' && account.operators[op.id] ? accountSkillRank(op, account.operators[op.id], skillId) : skillRankCap(op, skillId, build.elite);
+    }
+    builds[op.id] = build;
+  }
+  squadChanged();
+}
+function drawAccount(error) {
+  const dialog = document.querySelector('#account-dialog'), focus = document.activeElement?.id || document.activeElement?.dataset?.levels;
+  dialog.innerHTML = accountHtml({ account, total: ops.length, error, unsaved: accountUnsaved });
+  document.querySelector('#account-open').textContent = account ? TEXT.account.opened(Object.keys(account.operators).length) : TEXT.account.open;
+  if (dialog.open && focus) (document.getElementById(focus) ?? dialog.querySelector(`[data-levels="${CSS.escape(focus)}"]`) ?? dialog.querySelector('#account-choose')).focus();
+}
+async function importAccount(read) {
+  try {
+    const record = accountRecord(await read(), data.operators);
+    // Owned operators are what an account is imported for, so the list opens on them.
+    rosterFilter.owned = true;
+    accountChanged({ ...record, levels: account?.levels ?? 'account' });
+    drawAccount();
+  } catch (error) { drawAccount(error.code ?? 'damaged'); }
+}
+function bindAccount() {
+  const dialog = document.querySelector('#account-dialog');
+  document.querySelector('#account-open').onclick = () => { drawAccount(); dialog.showModal(); };
+  dialog.onclick = event => {
+    const button = event.target.closest('button');
+    if (event.target === dialog || button?.id === 'account-close') return dialog.close();
+    if (button?.id === 'account-choose') dialog.querySelector('#account-file').click();
+    if (button?.id === 'account-read') void importAccount(async () => parseExport(dialog.querySelector('#account-text').value));
+    if (button?.id === 'account-remove') { rosterFilter.owned = false; accountChanged(null); drawAccount(); }
+    if (button?.dataset.levels) { accountChanged({ ...account, levels: button.dataset.levels }); drawAccount(); }
+  };
+  const take = file => file && importAccount(async () => readExport(new Uint8Array(await file.arrayBuffer())));
+  dialog.onchange = event => { if (event.target.id === 'account-file') void take(event.target.files[0]); };
+  dialog.ondragover = event => { event.preventDefault(); dialog.classList.add('dropping'); };
+  dialog.ondragleave = () => dialog.classList.remove('dropping');
+  dialog.ondrop = event => { event.preventDefault(); dialog.classList.remove('dropping'); void take(event.dataTransfer.files[0]); };
+  drawAccount();
 }
 /** Links between a stage and its harder modes (Normal, Challenge, Adverse, Strategic Simulation), like the toggle on the game's stage
  * page. Nothing when the stage has no other mode. */
@@ -342,28 +423,49 @@ function strategicPicker() {
   ${[1, 2].map(level => `<div class="strategic-level" role="group" aria-label="Optional condition, level ${level}"><span class="strategic-level-name">Lv. ${level}</span>${row(level)}</div>`).join('')}
   <p class="help">Optional conditions: at most one per level.</p></section>`;
 }
+const flowState = { home: parseStep(location.hash) ?? { step: requested || operatorSnapshot ? 'squad' : 'episode' } };
+let flow;
+// A battle left by Back, a reload or a closed tab can still be replayed.
+addEventListener('pagehide', () => { if (workspace) keepRun(); });
+// Back during a battle must not change the step under it; leaving the battle lands on the squad.
+addEventListener('hashchange', () => { if (!workspace) flow?.route(); });
+const previewLibrary = createStageLibraryLoader(fetch), previewed = new Map();
+/** A stage's data for the operation step; reading it early also warms the cache for opening the stage. */
+function previewStage(entry) {
+  if (entry === activeStage && !chosenStrategic.length) return Promise.resolve(data.stage);
+  if (!entry.bundle) return Promise.resolve(null);
+  if (!previewed.has(entry.id)) previewed.set(entry.id, previewLibrary.load(entry).catch(error => { previewed.delete(entry.id); throw error; }));
+  return previewed.get(entry.id);
+}
 function prep() {
-  const stage = data.stage, group = missions.group(activeStage);
-  const chapter = group === 'training' ? 'Training' : group === 'all' ? 'Operation' : 'Episode ' + group.padStart(2, '0');
-  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span></header>
-  <div class="mission-layout"><nav class="mission-directory" aria-label="Stage selection"><div class="directory-heading"><h2>Missions</h2><span id="mission-count"></span></div>
-  <label class="sr-only" for="chapter">Episode or collection</label><select id="chapter"></select><label class="sr-only" for="stage-search">Search all stages</label><input id="stage-search" type="search" placeholder="Search all stages" autocomplete="off">
-  <div id="missions" class="mission-list"></div><button id="more-missions" type="button" hidden>Show more stages</button></nav>
-  <section class="mission-brief"><div class="brief-title"><div><p class="eyebrow">${escape(chapter)}</p><h1><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div><div class="prepare-actions"><button class="primary" id="start">Enter battle <span aria-hidden="true">→</span></button></div></div>
-  <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div>
-  ${strategicPicker()}<div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div>${fieldNotes(stage)}
+  const stage = data.stage, picture = stagePicture(missions, activeStage);
+  app.innerHTML = `<div class="frame"><header class="topline"><div class="wordmark">ARKPEDIA</div><span class="app-name">Stage simulator</span><span class="fan-label">Fan-made, unofficial</span>${release ? `<span class="release-label">${escape(release.label)}</span>
+  <p class="release-notice">${escape(release.notice)} <a href="${escape(release.feedback.url)}" target="_blank" rel="noreferrer">${escape(release.feedback.text)}</a></p>` : ''}</header>
+  <div class="mission-layout">${stepBarHtml()}${stageSelectHtml()}<div class="step-squad" hidden>
+  <section class="mission-brief"><div class="brief-hero"${picture ? ` style="--picture:url('${escape(picture)}')"` : ''}><div class="brief-title"><p class="eyebrow">${escape(groupName(missions.group(activeStage)))}</p><h1 tabindex="-1"><span>${escape(stage.code)}</span> ${escape(stage.name)}</h1>${modeSwitch()}</div>
+  <p class="mission-description">${escape(stage.description)}</p><div class="operation-facts"><span><b>${stage.geometry.waves.length}</b> wave${stage.geometry.waves.length === 1 ? '' : 's'}</span><span><b>${stage.battle.initial_dp}</b> starting DP</span><span><b>${stage.battle.max_life}</b> life</span></div></div>
+  <div class="brief-map"><div class="map-surface" id="board">${briefingMap(stage)}</div><div class="legend"><span class="spawn">Enemy entry</span><span class="goal">Defence objective</span><span>High ground</span></div></div>
+  <div class="brief-notes">${strategicPicker()}${fieldNotes(stage)}
   ${excludedOperators.size ? `<p class="notice">Unavailable operators: ${[...excludedOperators].map(id => escape(data.operators[id]?.name ?? id)).join(', ')}.</p>` : ''}
   ${stage.rules?.deploymentExcludedProfessionMask ? `<p class="notice">Cannot deploy: ${Object.keys(PROFESSION_BITS).filter(profession => stageCardDeploymentBlocked(stage.rules, { profession })).map(profession => escape(classNames[profession] ?? profession)).join(', ')}.</p>` : ''}
-  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></section>
+  <details class="field-manual"><summary>Battle controls</summary><p>Tap an operator, choose a tile, then choose a facing direction. Select a deployed operator to use a ready skill or retreat. Use the play button to start the clock.</p></details></div></section>
   <section class="squad-section" aria-label="${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}"><div class="squad-heading"><h2>${hasFixedSquad ? TEXT.stageSquad : TEXT.squad}</h2><span class="squad-count" id="squad-count"></span>${hasFixedSquad ? '' : `<div class="squad-actions"><button type="button" id="clear-squad">${TEXT.clear}</button><button type="button" id="edit-squad" aria-expanded="false" aria-controls="squad-editor">${TEXT.edit}</button></div>`}</div>
   ${!hasFixedSquad && squadLimit < 13 ? `<p class="help">${escape(TEXT.limitNote(squadLimit))}</p>` : ''}
   <div id="squad-strip" class="squad-board"></div>
   <p class="error" id="prep-error" role="status" aria-live="polite"></p>
   ${hasFixedSquad ? '' : `<section class="squad-editor" id="squad-editor" aria-label="${TEXT.edit}" hidden>${editorHtml({ query: rosterQuery, classNames,
-    classIcons: Object.fromEntries(CLASS_ORDER.map(profession => [profession, imageAsset(`class-icons/${classNames[profession]}.webp`)])) })}</section>`}</section></div>
-  <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later. Unofficial fan simulator.<div class="links"><a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets &amp; credits</a></div></footer></div>`;
-  missionPicker(app, missions, activeStage, stageHref);
-  document.querySelector("#start").addEventListener("click", start);
+    classIcons: Object.fromEntries(CLASS_ORDER.map(profession => [profession, imageAsset(`class-icons/${classNames[profession]}.webp`)])) })}</section>`}</section></div></div>
+  <footer>Combat engine from Stronghold Protocol · GPL-3.0-or-later, without any warranty. Unofficial fan simulator.<div class="links">${release ? `<a href="${SITE_BASE}/legal/LICENSE.txt" target="_blank">Licence</a><a href="${SITE_BASE}/legal/THIRD-PARTY-NOTICES.txt" target="_blank">Third-party notices</a><a href="${SITE_BASE}/legal/NOTICE.txt" target="_blank">Credits</a>` : ''}<a href="https://github.com/arkpedia/arkpedia-stage-simulator" target="_blank" rel="noreferrer">Simulator source</a><a href="https://github.com/arkpedia/arkpedia-sd-assets" target="_blank" rel="noreferrer">Chibi assets &amp; credits</a></div></footer></div>`;
+  rosterOrdered = '';
+  flow = stageFlow(app, { directory: missions, active: activeStage, href: stageHref, state: flowState, loadStage: previewStage, everything: !release,
+    onStep: (step, name) => { document.title = `${step === 'squad' ? `${data.stage.code} ${data.stage.name}` : name} · Arkpedia stage simulator`; },
+    memberCount: () => hasFixedSquad ? TEXT.stageSquad : TEXT.count(chosen.size, operatorSlots) + (supportId ? ' ' + TEXT.withSupport : '') });
+  document.querySelector("#start").addEventListener("click", () => start());
+  const replaySaved = document.createElement('button');
+  replaySaved.id = 'replay-saved'; replaySaved.className = 'flow-replay'; replaySaved.textContent = REPLAY.saved;
+  replaySaved.onclick = () => { const saved = savedRun(); if (saved) void start(saved); };
+  (document.querySelector('.squad-actions') ?? document.querySelector('.squad-heading')).append(replaySaved);
+  replaySaved.hidden = !savedRun();
   if (data.stage.mode) {
     const defaults = stageModeDefaults(data.stage), controls = document.createElement('fieldset');
     controls.id = 'mode-rules';
@@ -389,20 +491,37 @@ function prep() {
       if (pickingSupport) setSupport(supportId === id ? "" : id);
       else if (chosen.has(id) || supportId === id) removeMember(id);
       else addOperator(id);
-    } else if (item) { editing = item.dataset.id; renderPrep(); }
+    } else if (item) {
+      editing = item.dataset.id;
+      renderPrep();
+      // In one column the operator's panel is below the list, so go to it.
+      if (matchMedia('(max-width: 860px)').matches) setEditor(true, '#toggle');
+    }
+    else if (event.target.closest('#show-unowned')) { rosterFilter.owned = false; filterRoster(); document.querySelector('#roster-search').focus(); }
     else if (event.target.closest('#reset-filters')) {
       rosterQuery = document.querySelector('#roster-search').value = '';
-      rosterFilter.professions.clear(); rosterFilter.rarities.clear(); rosterFilter.inSquad = false;
+      for (const set of [rosterFilter.professions, rosterFilter.branches, rosterFilter.rarities, rosterFilter.positions]) set.clear();
+      rosterFilter.inSquad = rosterFilter.owned = false;
       filterRoster();
+      document.querySelector('#roster-search').focus();
     }
   };
   section.querySelector('.roster-tools').onclick = (event) => {
     const chip = event.target.closest('.filter-chip');
     if (!chip) return;
     const toggle = (set, value) => set.has(value) ? set.delete(value) : set.add(value);
-    if (chip.dataset.profession) toggle(rosterFilter.professions, chip.dataset.profession);
+    if ('allClasses' in chip.dataset) rosterFilter.professions.clear();
+    else if (chip.dataset.profession) toggle(rosterFilter.professions, chip.dataset.profession);
+    else if (chip.dataset.branch) toggle(rosterFilter.branches, chip.dataset.branch);
     else if (chip.dataset.rarity) toggle(rosterFilter.rarities, Number(chip.dataset.rarity));
-    else rosterFilter.inSquad = !rosterFilter.inSquad;
+    else if (chip.dataset.position) toggle(rosterFilter.positions, chip.dataset.position);
+    else if ('owned' in chip.dataset) {
+      // Without an account there is nothing to show, so the filter offers the import instead.
+      if (!account) return document.querySelector('#account-open').click();
+      rosterFilter.owned = !rosterFilter.owned;
+    } else rosterFilter.inSquad = !rosterFilter.inSquad;
+    // A branch filter goes when its class does.
+    for (const id of rosterFilter.branches) if (!rosterFilter.professions.has(branches[id]?.profession)) rosterFilter.branches.delete(id);
     filterRoster();
   };
   section.querySelector('.detail-panel').onclick = (event) => {
@@ -415,27 +534,96 @@ function prep() {
   document.querySelector('#pick-cancel').onclick = () => { pickingSupport = false; renderPrep(); };
   section.onkeydown = (event) => { if (event.key === 'Escape' && pickingSupport) { pickingSupport = false; renderPrep(); } };
   document.querySelector("#support").addEventListener("change", e => setSupport(e.target.value));
-  document.querySelector("#roster-search").addEventListener("input", (e) => {
+  const search = document.querySelector("#roster-search");
+  search.addEventListener("input", (e) => {
     rosterQuery = e.target.value;
     filterRoster();
+    roster.scrollTop = 0;
   });
+  const sort = document.querySelector('#roster-sort');
+  sort.value = rosterSort;
+  sort.onchange = () => { rosterSort = sort.value; filterRoster(); roster.scrollTop = 0; };
+  search.onkeydown = event => {
+    const first = roster.querySelector('.roster-cell:not([hidden])');
+    if (event.key === 'Enter' && rosterQuery.trim() && first) {
+      event.preventDefault();
+      const id = editing = first.dataset.cell;
+      if (pickingSupport) setSupport(id); else if (chosen.has(id) || supportId === id) renderPrep(); else addOperator(id);
+      // The next name can be typed straight away.
+      search.select();
+    } else if (event.key === 'Escape' && rosterQuery) { event.stopPropagation(); search.value = rosterQuery = ''; filterRoster(); }
+    else if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.firstElementChild.focus(); }
+  };
+  // Arrow keys walk the roster; a letter typed on it goes to the search.
+  roster.onkeydown = event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key], item = event.target.closest('.roster-item, .roster-quick');
+    if (move && item) {
+      event.preventDefault();
+      const items = [...roster.querySelectorAll('.roster-item:not([hidden])')], to = neighbour(items, item.parentElement.firstElementChild, move);
+      (to ?? (event.key === 'ArrowUp' ? search : null))?.focus();
+    } else if (event.key.length === 1 && /[\p{L}\p{N}]/u.test(event.key)) { search.focus(); search.select(); }
+  };
+  bindAccount();
   // Operator review snapshots open directly on the supplied roster.
   setEditor(editorOpen || operatorSnapshot);
 }
 function filterRoster() {
-  const filter = { text: rosterQuery, professions: [...rosterFilter.professions], rarities: [...rosterFilter.rarities] };
-  let matched = false;
-  for (const cell of document.querySelectorAll('#roster .roster-cell')) {
-    const op = data.operators[cell.dataset.cell];
-    const shown = (!rosterFilter.inSquad || chosen.has(op.id) || supportId === op.id)
-      && rosterMatches(op, { ...filter, className: classNames[op.profession] ?? op.profession });
-    cell.hidden = cell.firstElementChild.hidden = !shown;
-    matched ||= shown;
+  const list = document.querySelector('#roster');
+  if (!list.firstChild) return;
+  const filter = { text: rosterQuery, professions: [...rosterFilter.professions], branches: [...rosterFilter.branches], rarities: [...rosterFilter.rarities], positions: [...rosterFilter.positions] };
+  const labels = op => `${classNames[op.profession] ?? op.profession} ${branchName(op)}`;
+  const cells = new Map([...list.querySelectorAll('.roster-cell')].map(cell => [cell.dataset.cell, cell]));
+  // Cells move only when the order itself changes, so adding someone never reshuffles the list.
+  const ordered = sortRoster(ops, { sort: rosterSort, score: searchText(rosterQuery) ? op => searchScore(op, rosterQuery, labels(op)) : undefined, build: op => builds[op.id] });
+  const key = ordered.map(op => op.id).join();
+  if (key !== rosterOrdered) {
+    const focused = list.contains(document.activeElement) ? document.activeElement : null, top = list.scrollTop;
+    list.prepend(...ordered.map(op => cells.get(op.id)));
+    rosterOrdered = key; list.scrollTop = top; focused?.focus({ preventScroll: true });
   }
-  document.querySelector('#roster .roster-empty').hidden = matched;
-  for (const chip of document.querySelectorAll('.roster-tools .filter-chip'))
-    chip.setAttribute('aria-pressed', String(chip.dataset.profession ? rosterFilter.professions.has(chip.dataset.profession)
-      : chip.dataset.rarity ? rosterFilter.rarities.has(Number(chip.dataset.rarity)) : rosterFilter.inSquad));
+  let count = 0, unowned = 0;
+  for (const op of ordered) {
+    const cell = cells.get(op.id);
+    const matches = (!rosterFilter.inSquad || chosen.has(op.id) || supportId === op.id) && rosterMatches(op, { ...filter, className: labels(op) });
+    const shown = matches && (!rosterFilter.owned || owned(op.id) || pickingSupport);
+    if (matches && !shown) unowned++;
+    cell.hidden = cell.firstElementChild.hidden = !shown;
+    cell.classList.toggle('first-match', shown && !count && !!searchText(rosterQuery));
+    if (shown) count++;
+  }
+  const empty = list.querySelector('.roster-empty');
+  empty.hidden = !!count;
+  empty.firstElementChild.textContent = unowned ? TEXT.noOwned(unowned) : TEXT.noMatches;
+  empty.querySelector('#show-unowned').hidden = !unowned;
+  document.querySelector('#roster-count').innerHTML = TEXT.shown(count);
+  drawBranches();
+  const on = { profession: rosterFilter.professions, branch: rosterFilter.branches, position: rosterFilter.positions };
+  for (const chip of document.querySelectorAll('.roster-tools .filter-chip')) {
+    const [kind, value] = Object.entries(chip.dataset)[0];
+    chip.setAttribute('aria-pressed', String(kind === 'allClasses' ? !rosterFilter.professions.size : kind === 'rarity' ? rosterFilter.rarities.has(Number(value))
+      : kind === 'owned' ? rosterFilter.owned : kind === 'inSquad' ? rosterFilter.inSquad : on[kind].has(value)));
+  }
+}
+/** The branches of the chosen classes. Redrawn only when the classes change, so a pressed chip keeps its focus. */
+function drawBranches() {
+  const row = document.querySelector('#branch-row'), key = [...rosterFilter.professions].sort().join();
+  if (row.dataset.classes === key) return;
+  row.dataset.classes = key;
+  const present = new Set(ops.map(op => op.subProfessionId));
+  row.innerHTML = branchChipsHtml(Object.entries(branches).filter(([id, b]) => rosterFilter.professions.has(b.profession) && present.has(id))
+    .sort((a, b) => a[1].name < b[1].name ? -1 : 1).map(([id, b]) => ({ id, name: b.name, icon: branchIcon(id) })));
+  row.hidden = !rosterFilter.professions.size;
+}
+const sameLevels = (a, b) => ['elite', 'level', 'potential', 'trust', 'skillRank'].every(key => a[key] === b[key]);
+/** The two builds an operator can jump to, with the skill now chosen where the level has it. Owned operators only: anyone else already starts at the highest level. */
+function levelPresets(op, skillId) {
+  const entry = account?.operators[op.id];
+  if (!entry) return null;
+  const mine = accountBuild(op, entry), max = defaultBuild(op);
+  if (skillId && availableSkills(op, mine.elite, mine.level).some(s => s.id === skillId)) Object.assign(mine, { skillId, skillRank: accountSkillRank(op, entry, skillId) });
+  if (skillId) Object.assign(max, { skillId, skillRank: skillRankCap(op, skillId, max.elite) });
+  return { account: mine, max };
 }
 let prepRevision = 0;
 async function renderPrep() {
@@ -455,11 +643,12 @@ async function renderPrep() {
   else if (prepError.textContent === limitError) prepError.textContent = '';
   startButton.disabled = loading || overLimit || (!hasFixedSquad && !chosen.size);
   if (!hasFixedSquad) document.querySelector('#clear-squad').disabled = !ids.length;
+  flow.refresh();
   if (!document.querySelector('#squad-editor') || document.querySelector('#squad-editor').hidden) return;
   const focusId = document.activeElement?.id;
   for (const cell of document.querySelectorAll('#roster .roster-cell')) {
     const id = cell.dataset.cell;
-    rosterState(cell, { name: data.operators[id].name, chosen: chosen.has(id), support: supportId === id, editing: editing === id, picking: pickingSupport });
+    rosterState(cell, { name: data.operators[id].name, chosen: chosen.has(id), support: supportId === id, editing: editing === id, picking: pickingSupport, build: levelLabel(builds[id]), owned: owned(id) });
   }
   filterRoster();
   document.querySelector('#squad-editor').classList.toggle('picking-support', pickingSupport);
@@ -480,7 +669,7 @@ async function renderPrep() {
   const supportBuildElement = document.querySelector("#support-build");
   const supportOp = data.operators[supportId];
   supportBuildElement.innerHTML = (supportOp ? skillPickerHtml(skillChoices(supportOp, supportSkills[supportId], supportOp.skills), '#support-skill') : '') + (supportOp?.skills.length > 1
-    ? `<label class="support sr-only">${TEXT.supportSkill}<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(entry.levels[0].name)} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "");
+    ? `<label class="support sr-only">${TEXT.supportSkill}<select id="support-skill">${supportOp.skills.map((entry, index) => `<option value="${entry.id}" ${entry.id === supportSkills[supportId] ? "selected" : ""}>S${index + 1} · ${escape(operatorText.skillName(supportId, entry.id, entry.levels[0].name))} · ${rankLabel(skillRankCap(supportOp, entry.id, supportOp.phases.length - 1))}</option>`).join("")}</select></label>` : "");
   supportBuildElement.querySelector("#support-skill")?.addEventListener("change", (e) => {
     supportSkills[supportId] = e.target.value;
     squadChanged();
@@ -501,17 +690,19 @@ async function renderPrep() {
   }
   const op = data.operators[editing], b = builds[editing], isSupport = supportId === editing,
     available = availableSkills(op, b.elite, b.level),
-    skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1];
+    skill = op.skills.find(entry => entry.id === b.skillId)?.levels[b.skillRank - 1],
+    mine = account?.operators[op.id], presets = levelPresets(op, b.skillId);
   document.querySelector("#build").innerHTML =
-    `${buildHeadingHtml(op, { icon: icon(op), className: classNames[op.profession], chosen: chosen.has(editing), support: isSupport, canSupport: true })}${op.sourceChannel === 'cn' ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
+    `${buildHeadingHtml(op, { icon: icon(op), art: artwork(op), className: classNames[op.profession], branch: branchName(op), chosen: chosen.has(editing), support: isSupport, canSupport: true, owned: owned(op.id), presets: presets && Object.fromEntries(Object.entries(presets).map(([id, build]) => [id, sameLevels(build, b)])) })}${op.sourceChannel === 'cn' && !operatorText.has(op.id) ? `<p class="help">CN source · ${escape(op.sourceName)} · Original Chinese skill text</p>` : ''}${isSupport ? '' : `${skillPickerHtml(skillChoices(op, b.skillId, available), '#skillId')}<div class="build-form">
  <label>Elite<select id="elite" ${op.phases.length === 1 ? "disabled" : ""}>${op.phases.map((p, elite) => `<option value="${elite}" ${b.elite === elite ? "selected" : ""}>E${elite}</option>`).join("")}</select></label>
  <label>Level<input id="level" type="number" min="1" max="${op.phases[b.elite].maxLevel}" value="${b.level}"></label>
- <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(entry.levels[0].name)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
+ <label class="sr-only">Skill<select id="skillId" ${available.length < 2 ? "disabled" : ""}>${available.length ? available.map((entry) => `<option value="${entry.id}" ${entry.id === b.skillId ? "selected" : ""}>S${op.skills.indexOf(entry) + 1} · ${escape(operatorText.skillName(op.id, entry.id, entry.levels[0].name))}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Skill rank<select id="skillRank" ${skill ? "" : "disabled"}>${skill ? Array.from({ length: skillRankCap(op, b.skillId, b.elite) }, (_, i) => `<option value="${i + 1}" ${i + 1 === b.skillRank ? "selected" : ""}>${rankLabel(i + 1)}</option>`).join("") : '<option value="">No skill</option>'}</select></label>
  <label>Potential<input id="potential" type="number" min="1" max="${catalogue[op.id].maxPotential}" value="${b.potential}"></label>
- <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(skill.name)} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
+ <label>Trust %<input id="trust" type="number" min="0" max="200" value="${b.trust}"></label></div><p class="help" style="margin-top:12px">${skill ? `${escape(operatorText.skillName(op.id, b.skillId, skill.name))} · ${skill.skillType === "MANUAL" ? "Manual activation" : skill.skillType === "AUTO" ? "Auto activation" : "Passive"}` : "This operator has no skills."}</p>`}`;
   document.querySelector("#toggle").onclick = () => chosen.has(editing) ? removeMember(editing) : addOperator(editing);
   document.querySelector("#as-support").onclick = () => setSupport(isSupport ? "" : editing);
+  for (const button of document.querySelectorAll('#build [data-preset]')) button.onclick = () => { builds[op.id] = presets[button.dataset.preset]; squadChanged(); };
   for (const field of isSupport ? [] : ["elite", "level", "skillId", "skillRank", "potential", "trust"])
     document.querySelector("#" + field).onchange = (e) => {
       const previous = { ...b },
@@ -523,7 +714,9 @@ async function renderPrep() {
       if (["elite", "level", "skillId"].includes(field) && op.skills.length) {
         const unlocked = availableSkills(op, b.elite, b.level);
         if (!unlocked.some((entry) => entry.id === b.skillId)) b.skillId = unlocked[0]?.id ?? null;
-        b.skillRank = b.skillId ? Math.min(b.skillRank ?? 1, skillRankCap(op, b.skillId, b.elite)) : null;
+        // Another skill of an owned operator has its own rank, not the last one's.
+        const rank = field === "skillId" && mine && sameLevels(presets.account, previous) ? accountSkillRank(op, mine, b.skillId, b.elite) : b.skillRank ?? 1;
+        b.skillRank = b.skillId ? Math.min(rank, skillRankCap(op, b.skillId, b.elite)) : null;
       }
       try {
         recordFor(b, data);
@@ -548,8 +741,8 @@ async function loadRenderer() {
     });
   }
   rendererModule ??= (async () => {
-    if (!globalThis.PIXI) await script('/vendor/pixi.min.js');
-    if (!globalThis.PIXI.spine) await script('/vendor/pixi-spine.js');
+    if (!globalThis.PIXI) await script(`${SITE_BASE}/vendor/pixi.min.js`);
+    if (!globalThis.PIXI.spine) await script(`${SITE_BASE}/vendor/pixi-spine.js`);
     return (await import('./renderer.js')).StageRenderer;
   })().catch(error => { rendererModule = null; throw error; });
   return rendererModule;
@@ -557,7 +750,28 @@ async function loadRenderer() {
 function needsRotation() {
   return requiresLandscape({ width: window.innerWidth, height: window.innerHeight });
 }
-async function start() {
+// The last run of a stage stays in this browser, with the squad it was played with. Contracts and optional conditions
+// change the stage, so each choice has its own.
+const RUN_KEY = 'arkpedia.simulator.run';
+const runStage = () => [activeStage.id, data.stage.contractsChosen?.ids ?? [], data.stage.strategicChosen ?? []];
+function savedRun() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RUN_KEY));
+    return JSON.stringify(saved?.stage) === JSON.stringify(runStage()) && saved.selection?.operators?.every(build => data.operators[build.id]) ? saved : null;
+  } catch { return null; }
+}
+/** Keeps the run on screen for later; one without a command, or one still being replayed, is not worth it. */
+function keepRun() {
+  if (!battleRun?.log.length || battleRun.following) return;
+  const run = battleRun.record();
+  // A replay left without doing anything new is only the beginning of the run it came from, which is worth more.
+  if (earlierRun?.seed === run.seed && run.end <= earlierRun.end && run.log.every((entry, i) => JSON.stringify(entry) === JSON.stringify(earlierRun.log[i]))) return;
+  earlierRun = { ...run, result: runResult() };
+  try { localStorage.setItem(RUN_KEY, JSON.stringify({ stage: runStage(), selection, run: earlierRun })); } catch { /* It can still be replayed in this visit. */ }
+}
+const runResult = () => [battle.killed, battle.leakedCount, battle.life];
+/** Enters the battle; `saved` is an earlier run to play again. */
+async function start(saved = null) {
   if (loading) return;
   if (needsRotation()) {
     app.inert = true;
@@ -576,20 +790,23 @@ async function start() {
   status.textContent = "Preparing battlefield…";
   try {
     const [StageRenderer] = await Promise.all([loadRenderer(), loadBattleRuntime()]);
-    selection = {
+    selection = saved ? saved.selection : {
       operators: [...chosen].map((id) => builds[id]),
       support: supportId
         ? { id: supportId, skillId: supportSkills[supportId] }
         : null,
     };
-    if (data.stage.mode) selection.modeRules = validateStageModeRules(data.stage, Object.fromEntries(
+    if (data.stage.mode && !saved) selection.modeRules = validateStageModeRules(data.stage, Object.fromEntries(
       [...document.querySelectorAll('[data-mode-rule]')].map(input => [input.dataset.modeRule, input.value === '' ? NaN : Number(input.value)])));
     const battleIds = await operatorLibrary.prepareBattle(selection);
     const [operators, enemies, devices] = await Promise.all([prepareRegularOperatorRuntime(battleIds), prepareRegularEnemyRuntime(data.enemies), prepareRegularDeviceRuntime(data.stage)]);
     operatorRuntime = operators; enemyRuntime = enemies.runtime; deviceRuntime = devices;
     data.enemies = enemies.records;
-    battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
-    metrics = createBattleMetrics(battle);
+    const follow = saved && parseRun(saved.run);
+    if (saved && !follow) throw Error(REPLAY.unreadable);
+    earlierRun = follow && { ...follow, result: saved.run.result };
+    openRun({ seed: follow?.seed ?? Date.now(), follow: earlierRun });
+    seeking = replayNotice = null;
     selected = null;
     selectedToken = null;
     pending = null;
@@ -602,13 +819,15 @@ async function start() {
     workspace.innerHTML = `<div class="battle-content"><div class="board battle-board" id="battle-board">
       <header class="battle-header">
         <button id="settings" aria-label="Battle settings" aria-expanded="false" aria-controls="battle-settings">⚙</button>
-        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="exit">Back to squad</button></div>
-        <div class="battle-controls"><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
+        <div class="battle-settings" id="battle-settings" hidden><p>${escape(data.stage.code)} · ${escape(data.stage.name)}</p><button id="restart">Restart</button><button id="replay-earlier" hidden>${REPLAY.earlier}</button><button id="stage-effects" aria-pressed="true" hidden>Stage effects: on</button><button id="exit">Back to squad</button></div>
+        <p class="battle-brand"><b>ARKPEDIA</b><span>Fan-made, unofficial</span></p>
+        <div class="battle-controls"><button id="replay" aria-label="${REPLAY.open}" title="${REPLAY.open}"><span aria-hidden="true">↺</span></button><button id="routes" aria-pressed="false">Paths</button><button id="damage" aria-expanded="false" aria-controls="damage-panel">Damage</button><button id="speed" aria-label="Battle speed">1×</button><button id="pause" aria-label="Start"><span aria-hidden="true">▶</span></button></div>
       </header>
-      ${battleReadouts()}<span class="simulation-label">${escape(data.stage.code)} · <span id="battle-time" aria-label="Battle time"></span><span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
+      ${battleReadouts()}<span class="simulation-label"><b class="brand-short">ARKPEDIA fan-made · </b>${escape(data.stage.code)} · <span id="battle-time" aria-label="Battle time"></span><span id="objective-clock" hidden></span><span id="stage-note" hidden></span></span><span class="pause-label" id="paused-label" hidden>Paused</span>
       <aside class="command" id="command" aria-label="Selected operator" hidden></aside>
       <div class="field-command" id="field-command" aria-label="Operator actions" hidden></div>
       <button class="facing-cancel" id="facing-cancel" hidden><span aria-hidden="true">×</span>Cancel</button>
+      <span class="loading-note" id="loading-note" role="status" hidden></span>
       <span class="aim-hint" id="aim-hint" hidden>Drag back to centre to cancel</span>
       <div class="token-strip" id="token-strip" aria-label="Deployable tokens" hidden></div>
       <div class="deployment-wrap"><button id="shelf-left" aria-label="Scroll operators left">‹</button><div class="deployment" id="deployment"></div><button id="shelf-right" aria-label="Scroll operators right">›</button><div class="shelf-track" aria-hidden="true"><span></span></div></div>
@@ -622,14 +841,31 @@ async function start() {
       damagePanel.toggle(event.currentTarget);
       damagePanel.update(metrics.read());
     };
-    renderer = new StageRenderer(board, data, pick);
+    const sizes = densities(devicePixelRatio);
+    density = Math.min(density, sizes.length - 1);
+    shelfMeasured = null;
+    renderer = new StageRenderer(board, data, pick, { density: sizes[density] });
+    frameCare = new FrameCare(sizes, size => { density = sizes.indexOf(size); renderer?.setDensity(size); }, density);
+    workCare = new WorkCare(light => { if (renderer) renderer.light = light; });
+    renderer.enemyName = operatorText.enemyName;
     workspace.querySelector("#battle-settings p").after(renderer.artStatus);
+    // Only a stage that has fires, rain or the like offers to switch them off.
+    renderer.onStageEffects = effects => {
+      const button = workspace?.querySelector('#stage-effects');
+      if (!effects || !button) return;
+      const show = () => { button.textContent = `Stage effects: ${effects.shown ? 'on' : 'off'}`; button.setAttribute('aria-pressed', String(effects.shown)); };
+      button.hidden = false; show();
+      button.onclick = () => { effects.shown = !effects.shown; show(); };
+    };
     const loadingRenderer = renderer;
     const modelsReady = operatorLibrary.ensureModels(battleIds).then(() => {
       if (!loadingRenderer.destroyed) return loadingRenderer.preload(battleIds, () => {});
     });
     // Story battles stream chibis behind visible markers. Archived reviews
     // inspect native animations immediately after deployment.
+    const note = workspace.querySelector('#loading-note'), say = text => { note.textContent = text; note.hidden = !text; };
+    say('Loading stage artwork…');
+    void renderer.artReady.then(() => { say('Loading units…'); return modelsReady; }).catch(() => {}).then(() => say(''));
     if (operatorReview) await modelsReady;
     else void modelsReady.catch((error) => console.error('chibi preload failed', error));
     renderer.controls.inert = false;
@@ -709,8 +945,12 @@ async function start() {
     handle.onpointercancel = handle.onlostpointercapture = cancelAim;
     // Click placement remains available outside the picker; it never confirms facing.
     board.onpointerup = (e) => {
-      // A tap on the field closes the settings menu first, without also picking a tile.
-      if (!e.target.closest(".battle-settings, #settings") && closeBattleSettings()) return;
+      // A tap on the field closes the settings menu first, without also picking a tile (suppress its click too).
+      if (!e.target.closest(".battle-settings, #settings") && closeBattleSettings()) {
+        suppressTileClick = true;
+        setTimeout(() => { suppressTileClick = false; }, 0);
+        return;
+      }
       if (pending || e.target.closest("button, .command, .battle-settings, .deployment-wrap, .damage-panel")) return;
       const tile = renderer.pickAt(e.clientX, e.clientY);
       if (tile) pick(tile.row, tile.col);
@@ -738,6 +978,20 @@ async function start() {
       speed = speed === 1 ? 2 : 1;
       drawHud();
     };
+    replayBar = createReplayBar({ names: id => data.operators[id]?.name, dt: battle.dt, seek: seekTo,
+      play: () => { if (!seeking && !battle.finished) { paused = true; leaveReplay(); drawHud(); workspace.querySelector('#pause').focus(); } },
+      close: () => { if (!seeking) seekTo(battleRun.follow.end, false, true); } });
+    workspace.querySelector('.deployment-wrap').prepend(replayBar.element);
+    workspace.querySelector('#replay').onclick = () => { if (replayBar.element.hidden) openReplay(); };
+    workspace.querySelector('#replay-earlier').onclick = () => {
+      closeBattleSettings();
+      cancelPlacement();
+      openRun({ seed: earlierRun.seed, follow: earlierRun });
+      showRebuilt();
+      replayBar.show(earlierRun);
+      drawHud();
+    };
+    if (battleRun.following) replayBar.show(battleRun.follow);
     workspace.querySelector("#restart").onclick = restart;
     workspace.querySelector("#exit").onclick = exit;
     workspace.querySelector("#shelf-left").onclick = () =>
@@ -775,9 +1029,13 @@ async function start() {
       landscapeRequired = false;
       workspace.remove(); workspace = null;
       app.hidden = false; app.inert = false;
-      battle = null; metrics?.dispose(); metrics = null; damagePanel = null;
+      battle = battleRun = replayBar = null; metrics?.dispose(); metrics = null; damagePanel = null;
     }
-    status.textContent = "Could not start: " + error.message;
+    // Code of a battle that did not arrive (no connection, or a newer release has replaced it) comes only with a new page.
+    if (/dynamically imported module|importing a module script/i.test(error.message)) {
+      const reload = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Reload the page', onclick: () => location.reload() });
+      status.replaceChildren('The battle could not be loaded, or the simulator was updated. Your squad is kept. ', reload);
+    } else status.textContent = "Could not start: " + error.message;
     status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     console.error(error);
   } finally {
@@ -796,19 +1054,12 @@ async function requestBattleFullscreen(openedWorkspace, openedBattle) {
   syncOrientation(); renderer.resize(); drawHud();
 }
 function restart() {
-  workspace.querySelector("#deployment").innerHTML = "";
   damagePanel.close();
-  metrics.dispose();
-  battle = new StandardBattle(data, selection, { nativeCombat: true, seed: Date.now(), operatorRuntime, enemyRuntime, deviceRuntime });
-  metrics = createBattleMetrics(battle);
-  battle.setViewport(landscapeRequired ? "preview" : viewport);
-  paused = true;
-  accumulator = 0;
   cancelPlacement();
-  inspectingDeployed = false;
-  battleError = "";
-  renderer.clear();
-  workspace.querySelector(".result")?.remove();
+  replayBar.hide();
+  keepRun();
+  openRun({ seed: Date.now() });
+  showRebuilt();
   workspace.querySelector("#battle-settings").hidden = true;
   workspace.querySelector("#settings").setAttribute('aria-expanded', 'false');
   drawHud();
@@ -818,6 +1069,8 @@ async function exit() {
   cancelAnimationFrame(animationFrame);
   paused = true;
   metrics?.dispose();
+  if (!battle.finished) keepRun();
+  seeking = null;
   battle?.setViewport("preview");
   viewport = "preview";
   if (document.fullscreenElement)
@@ -833,20 +1086,115 @@ async function exit() {
   metrics = null;
   damagePanel = null;
   landscapeRequired = false;
-  battle = null;
+  battle = battleRun = replayBar = null;
   selected = null;
   selectedToken = null;
   pending = null;
+  // The squad is what shows now, whatever step the battle was entered from or Back led to meanwhile.
+  if (location.hash !== '#squad') history.replaceState(null, '', '#squad');
   inspectingDeployed = false;
   prep();
   document.querySelector("#start").focus();
 }
+/** Puts a new battle on screen, following a recorded run when there is one. */
+function openRun(options) {
+  metrics?.dispose();
+  battleRun = new BattleRun(seed => new StandardBattle(data, selection, { nativeCombat: true, seed, operatorRuntime, enemyRuntime, deviceRuntime }), options);
+  battle = battleRun.battle;
+  metrics = createBattleMetrics(battle);
+}
+/** Clears what was drawn of the battle that a new one replaces, which waits for the player. */
+function showRebuilt(underWay) {
+  battle.setViewport(landscapeRequired ? "preview" : viewport);
+  seeking = null;
+  paused = true;
+  accumulator = 0;
+  selected = selectedToken = pending = null;
+  inspectingDeployed = false;
+  battleError = "";
+  workspace.querySelector("#deployment").innerHTML = "";
+  workspace.querySelector(".result")?.remove();
+  renderer.clear(underWay);
+}
+/** Opens the timeline of the run so far, paused where it stands. */
+function openReplay() {
+  if (landscapeRequired || seeking) return;
+  cancelPlacement();
+  if (!battle.finished) keepRun();
+  replayBar.show(battleRun.review());
+  battleRun.follow.result = runResult();
+  paused = true;
+  workspace.querySelector('.result')?.remove();
+  drawHud();
+}
+/** Skips to a moment of the replayed run. Going back plays it again from the start, without drawing it. */
+function seekTo(target, play = !paused, close = false) {
+  if (!battleRun.following) return;
+  cancelPlacement();
+  let zones = seeking?.zones ?? renderer.zones;
+  if (target < battleRun.tick) {
+    openRun({ seed: battleRun.seed, follow: battleRun.follow });
+    battle.setViewport(landscapeRequired ? 'preview' : viewport);
+    zones = [];
+  }
+  paused = true;
+  seeking = { target, play: play || seeking?.play, close, zones: [...zones ?? []] };
+}
+/** A slice of a skip: the ticks that fit in a frame. */
+function continueSeek() {
+  const until = performance.now() + 12, { target, play, close, zones } = seeking;
+  const there = () => !battleRun.following || battleRun.tick >= target || battle.finished || battleRun.atEnd;
+  while (!there() && performance.now() < until) {
+    battleRun.step();
+    // Only an area on the ground outlives its moment; the picture shows everything else as the battle stands.
+    for (const event of battle.drainEvents()) { const zone = renderer.zoneOf(event, battle.time); if (zone) zones.push(zone); }
+  }
+  if (!there()) return replayBar.update(battleRun.tick, target);
+  battleRun.catchUp();
+  const broken = battleRun.broken;
+  showRebuilt({ standing: true, zones: zones.filter(zone => zone.end > battle.time) });
+  paused = !play || !!broken;
+  followReplay();
+  if (close && battleRun.following) leaveReplay('');
+  drawHud();
+}
+/** Notices that the replay has come to its end, or could not go on. */
+function followReplay() {
+  if (replayBar.element.hidden) return;
+  if (battleRun.broken) {
+    const { tick, command, reason } = battleRun.broken;
+    battleRun.broken = null;
+    paused = true;
+    leaveReplay(REPLAY.broken(clock(tick * battle.dt), replayBar.what([tick, 0, command]), reason));
+  } else if (!battleRun.following) leaveReplay();
+  else if (battleRun.atEnd) {
+    paused = true;
+    const { result } = battleRun.follow;
+    if (result && String(result) !== String(runResult())) battleError = REPLAY.changed;
+    else if (!battle.finished) battleError = REPLAY.ended;
+  }
+}
+/** The player continues from what is on screen. The longer run it came from can still be opened again. */
+function leaveReplay(message = REPLAY.from(clock(battle.time))) {
+  battleRun.takeOver();
+  replayBar.hide();
+  // A replay can stop while Muelsyse's copy is being chosen: the player makes that choice.
+  const copying = regularSummonCards(battle).find(card => flowingShapeDeck(card)?.copying && card.unit);
+  if (copying && !copyFlow) {
+    copyFlow = FlowingShapeCopyInteraction.resume(selectedRegularSummon(battle, copying.key), copyCommands(summonUnitId(copying.unit)));
+    selected = summonUnitId(copying.unit);
+  }
+  battleError = message;
+  replayNotice = { message, until: battle.time + 6 };
+}
+const copyCommands = id => command => battleRun.give({ ...command, id });
 // During play, run accepted inputs at the controller's operation phase.
 function submitBattleInput(operation) {
+  if (seeking) return;
   const current = battle;
   const run = () => {
     if (battle !== current || current.finished) return;
-    try { operation(current); }
+    try { operation(battleRun); }
     catch (error) { battleError = error.message; }
     drawHud();
   };
@@ -854,7 +1202,9 @@ function submitBattleInput(operation) {
   if (paused) current.drainPlayerOperations();
 }
 function pick(row, col) {
-  if (!battle || battle.finished || landscapeRequired) return;
+  if (suppressTileClick) { suppressTileClick = false; return; }
+  if (closeBattleSettings()) return;
+  if (!battle || battle.finished || landscapeRequired || seeking) return;
   if (copyFlow?.active) return;
   if (selectedToken) {
     const card = battle.stage.raw.tokens.find(t => t.unitId === selectedToken);
@@ -865,8 +1215,8 @@ function pick(row, col) {
       drawHud(); return;
     }
     const token = selectedToken;
-    submitBattleInput(current => {
-      current.deployToken(token, row, col);
+    submitBattleInput(run => {
+      run.give({ do: 'supply', id: token, row, col });
       if (selectedToken === token) { selected = null; selectedToken = null; pending = null; }
       battleError = '';
     });
@@ -878,7 +1228,7 @@ function pick(row, col) {
   // (Act25SideExtraManager). A card being placed keeps the tap for itself.
   const steering = battle.stageGravity?.steering, waiting = selectedEntry();
   if (steering?.isRail(row, col) && !battle.unitAt(row, col) && !(waiting && !waiting.unit)) {
-    submitBattleInput(current => { const error = current.stageGravity.steer(row, col); if (error) battleError = error; });
+    submitBattleInput(run => { run.give({ do: 'steer', row, col }); });
     selected = null; pending = null;
     drawHud();
     return;
@@ -898,7 +1248,7 @@ function pick(row, col) {
     const error = placementError(selected, row, col);
     if (error) battleError = error;
     else try {
-      deployRegularSummon(battle, selected, row, col);
+      battleRun.give({ do: 'summon', id: selected, row, col });
       selected = null;
     } catch (e) { battleError = e.message; }
     pending = null;
@@ -924,7 +1274,7 @@ function pick(row, col) {
     if (error) battleError = error;
     else if (entry.kind === 'summon' && !entry.config.chooseFacing) {
       try {
-        deployRegularSummon(battle, selected, row, col);
+        battleRun.give({ do: 'summon', id: selected, row, col });
         selected = null;
       }
       catch (e) { battleError = e.message; }
@@ -974,8 +1324,9 @@ function summonDetails(entry) {
     ${copyDeck ? copyDetails : unit && skillSourceFor(unit) !== unit
       ? operatorSkillDetails(battle.bench[entry.ownerId].build, skillSourceFor(unit))
       : unit && !unit.skill.noSkill && entry.record.skill ? operatorSkillDetails(battle.bench[entry.ownerId].build, unit,
-        data.tokens[entry.record.id].skills.find(s => s.id === entry.record.skill.skillId)
-          ?.levels[battle.bench[entry.ownerId].build.skillRank - 1]) : ''}`;
+        operatorText.skillLevel(entry.record.id, entry.record.skill.skillId, battle.bench[entry.ownerId].build.skillRank,
+          data.tokens[entry.record.id].skills.find(s => s.id === entry.record.skill.skillId)
+            ?.levels[battle.bench[entry.ownerId].build.skillRank - 1])) : ''}`;
 }
 function operatorDetails(build, unit) {
   const record = recordFor(build, data);
@@ -999,7 +1350,8 @@ function operatorDetails(build, unit) {
 function operatorSkillDetails(build, unit, tokenLevel = null) {
   const mana = battle?.operatorServices.marcilBenchMana(battle, build.id);
   const hud = unit ? skillHud(unit.skill) : mana ? { ...mana, state: 'charging' } : null;
-  const level = tokenLevel ?? data.operators[build.id].skills.find((entry) => entry.id === build.skillId)?.levels[build.skillRank - 1];
+  const level = tokenLevel ?? operatorText.skillLevel(build.id, build.skillId, build.skillRank,
+    data.operators[build.id].skills.find((entry) => entry.id === build.skillId)?.levels[build.skillRank - 1]);
   const recovery = build.id === 'char_4141_marcil' ? 'Mana' : {
     INCREASE_WITH_TIME: "Auto recovery",
     INCREASE_WHEN_ATTACK: "Offensive recovery",
@@ -1025,8 +1377,8 @@ function operatorTabContent(entry, unit) {
   if (entry.kind !== 'operator') return summonDetails(entry);
   const record = recordFor(entry.build, data);
   if (operatorTab === 'skill') return operatorSkillDetails(entry.build, unit) || '<p>No active skill.</p>';
-  if (operatorTab === 'trait') return `<h3>${escape(classNames[record.profession] ?? record.profession)}</h3><p class="skill-description">${skillDescription({ ...record.trait, description: record.trait?.overrideDescripton || record.trait?.description || data.operators[entry.id].description })}</p>`;
-  return record.talents.filter(t => !t.isHideTalent).map(t => `<h3>${escape(t.name)}</h3><p class="skill-description">${skillDescription(t)}</p>`).join('') || '<p>No talent unlocked at this build.</p>';
+  if (operatorTab === 'trait') return `<h3>${escape(classNames[record.profession] ?? record.profession)}</h3><p class="skill-description">${skillDescription(operatorText.passage(entry.id, { ...record.trait, description: record.trait?.overrideDescripton || record.trait?.description || data.operators[entry.id].description }))}</p>`;
+  return record.talents.filter(t => !t.isHideTalent).map(t => operatorText.passage(entry.id, t)).map(t => `<h3>${escape(t.name)}</h3><p class="skill-description">${skillDescription(t)}</p>`).join('') || '<p>No talent unlocked at this build.</p>';
 }
 function updateShelfTrack() {
   const shelf = workspace?.querySelector('#deployment');
@@ -1047,6 +1399,14 @@ function drawHud() {
     cancelPlacement();
     if (selectedEntry(old)?.unit) selected = old;
   }
+  // A command of the player's ends the replay it was given in.
+  if (!seeking && !replayBar.element.hidden && !battleRun.following && !battleRun.broken) { const chosen = selected; leaveReplay(); selected = chosen; }
+  if (replayNotice && battle.time > replayNotice.until) { if (battleError === replayNotice.message) battleError = ''; replayNotice = null; }
+  replayBar.update(battleRun.tick);
+  workspace.querySelector('#replay').disabled = !battleRun.log.length || !replayBar.element.hidden;
+  workspace.querySelector('#replay-earlier').hidden = !earlierRun;
+  workspace.querySelector('.replay-play').disabled = battle.finished;
+  workspace.classList.toggle('replaying', !replayBar.element.hidden);
   const reading = battleHud(battle, paused);
   const objectiveClock = workspace.querySelector('#objective-clock');
   objectiveClock.hidden = reading.deadline == null;
@@ -1216,7 +1576,8 @@ function drawHud() {
         if (dragging?.id !== e.pointerId) return;
         dragging.moved ||=
           Math.hypot(e.clientX - dragging.x, e.clientY - dragging.y) > 6;
-        if (!dragging.moved) return;
+        // The operator may have been placed or put down while the pointer was still held.
+        if (!dragging.moved || !selectedEntry()) return;
         const tile = renderer.pickAt(e.clientX, e.clientY);
         dragging.over =
           tile && !placementError(selected, tile.row, tile.col)
@@ -1230,10 +1591,17 @@ function drawHud() {
         const moved = dragging.moved,
           wasSelected = dragging.wasSelected,
           tile = renderer.pickAt(e.clientX, e.clientY);
+        // Let go where the operator may not stand: put the card back, so the battle runs on at its own speed.
+        const missed = moved && selectedEntry() && (!tile || placementError(selected, tile.row, tile.col));
         dragging = null;
         workspace.querySelector(".drag-ghost")?.remove();
         button.suppressClick = true;
-        if (!moved && wasSelected) {
+        if (missed) {
+          cancelPlacement();
+          // Over the board the player meant a tile, so say why it was refused.
+          if (tile) battleError = missed;
+          drawHud();
+        } else if (!moved && wasSelected) {
           selected = null;
           battleError = "";
           drawHud();
@@ -1321,7 +1689,9 @@ function drawHud() {
       button.classList.toggle('unavailable', !eligible);
     }
   }
-  updateShelfTrack();
+  // Measuring the shelf makes the browser lay the page out, so only when what is on it or its room has changed.
+  const shelfOf = `${workspace.querySelectorAll('#deployment > :not([hidden])').length}|${innerWidth}|${innerHeight}`;
+  if (shelfOf !== shelfMeasured) { shelfMeasured = shelfOf; updateShelfTrack(); }
   let b = selectedEntry(), unit = b?.unit;
   if (inspectingDeployed && (!unit?.alive || b.state === 'spent')) {
     selected = null;
@@ -1358,17 +1728,10 @@ function drawHud() {
       command.dataset.selection = selected; delete command.dataset.alive;
       command.querySelector('.inspector-close').onclick = () => { cancelPlacement(); drawHud(); };
       command.querySelector('#device-activate').onclick = () => {
+        if (seeking) return;
         try {
-          if (selectedEntry()?.kind === 'stage-supply') battle.retreatStageToken(selected);
-          else if (selectedEntry()?.spec.kind === 'flow-generator') battle.stageFlowGenerators.retreat(selected);
-          else if (selectedEntry()?.spec.kind === 'loader') battle.stageBombLoaders.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'core-amplifier') battle.stageRevenant.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'weakening-node') battle.stageWeakeningNodes.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'hidden-tunnel') battle.stageMainline16.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'firewall') battle.stageMainline17.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'sword-bearer') battle.stageSwordBearer.activate(selected);
-          else if (selectedEntry()?.spec.kind === 'cart-launchpoint') battle.stageCarts.activate(selected);
-          else battle.manualStageDevices.activate(selected);
+          const { kind, spec } = selectedEntry();
+          battleRun.give(kind === 'stage-supply' ? { do: 'retreatSupply', id: selected } : { do: 'device', id: selected, kind: spec.kind });
           selected = null;
           pending = null;
           battleError = '';
@@ -1445,32 +1808,34 @@ function drawHud() {
       field.innerHTML = unit ? `<svg class="field-frame" aria-hidden="true" viewBox="-100 -100 200 200"><path d="M0 -95L95 0L0 95L-95 0Z"/></svg><button id="retreat" aria-label="Retreat ${escape(b.name)}" title="${unit.s.flags.noRetreat ? 'Cannot retreat' : 'Retreat'}"${unit.s.flags.noRetreat ? ' disabled' : ''}><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="19" cy="5" r="3"/><path d="M7 12l6-3 5 3 5 3h6M18 12l-5 7 7 3 3 7M13 19l-5 9M4 5h7M4 5l3-3M4 5l3 3"/></svg></button>${!skillUnit.skill.noSkill && skillUnit.skill.kind !== "passive" ? `<button id="skill" aria-label="Activate skill"><img src="${skillIcon(b.kind === 'operator' ? b.build : battle.bench[b.ownerId].build)}" alt=""><span class="field-sp"></span></button>` : ''}${unit.mem?.regularSecondaryAction ? `<button id="secondary" aria-label="${escape(unit.mem.regularSecondaryAction.label)}"><span class="secondary-label">${escape(unit.mem.regularSecondaryAction.label)}</span><span class="field-sp"></span></button>` : ''}` : '';
       field.querySelector('#retreat')?.addEventListener('click', () => {
         const id = selected, life = unit.deploySeq;
-        submitBattleInput(current => {
+        submitBattleInput(run => {
           if (!unit.alive || unit.deploySeq !== life) return;
-          if (b.kind === 'token') retreatRegularSummon(current, id);
-          else current.retreatOperator(id);
+          run.give({ do: b.kind === 'token' ? 'retreatSummon' : 'retreat', id });
           if (selected === id) { copyFlow?.cancel(); copyFlow = null; selected = pending = null; }
           battleError = '';
+          // The button that was pressed is gone; the keyboard goes on from the operator's card.
+          setTimeout(() => { if (document.activeElement === document.body) workspace?.querySelector(`#deployment [data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); }, 250);
         });
       });
       field.querySelector('#secondary')?.addEventListener('click', () => {
         const id = selected, life = unit.deploySeq;
-        submitBattleInput(current => {
-          if (unit.alive && unit.deploySeq === life && current.secondaryActionOperator(id) && selected === id) {
+        submitBattleInput(run => {
+          if (unit.alive && unit.deploySeq === life && run.give({ do: 'secondary', id }) && selected === id) {
             selected = pending = null; battleError = '';
           }
         });
       });
       field.querySelector('#skill')?.addEventListener('click', () => {
         if (flowingShapeDeck(b) && skillUnit === unit) {
+          if (seeking) return;
           if (copyFlow?.active) cancelPlacement();
-          else { copyFlow = FlowingShapeCopyInteraction.open(b); pending = null; }
+          else { copyFlow = FlowingShapeCopyInteraction.open(b, copyCommands(summonUnitId(unit))); pending = null; }
           drawHud(); return;
         }
         const id = selected, life = skillUnit.deploySeq;
         const target = skillUnit === unit && b.kind === 'token' ? summonUnitId(unit) : skillUnit.defId;
-        submitBattleInput(current => {
-          if (skillUnit.alive && skillUnit.deploySeq === life && current.activateOperator(target) && selected === id) {
+        submitBattleInput(run => {
+          if (skillUnit.alive && skillUnit.deploySeq === life && run.give({ do: 'skill', id: target }) && selected === id) {
             if (!operatorReview) selected = null;
             pending = null;
             battleError = '';
@@ -1540,8 +1905,10 @@ function drawHud() {
       : selected && !unit ? 'Choose a highlighted tile.'
       : paused && battle.time === 0 ? 'Choose an operator or press Play to start.'
       : '');
-  if (battle.finished && !workspace.querySelector(".result")) {
-    paused = true;
+  if (battle.finished) paused = true;
+  // Looking back at a finished battle, the result waits until the replay is closed.
+  if (battle.finished && replayBar.element.hidden && !workspace.querySelector(".result")) {
+    keepRun();
     const result = document.createElement("div");
     result.className = "result";
     result.innerHTML = `<div class="panel"><p class="eyebrow">Operation ${battle.reason === "cleared" ? "complete" : "ended"}</p><h2>${battle.reason === "cleared" ? "Stage cleared" : battle.reason === "defeated" ? "Defence breached" : battle.reason === "deadline" ? "Time expired" : "Simulation stopped"}</h2><p class="help">${battle.killed} enemies defeated · ${battle.leakedCount} escaped${battle.reason === "deadline" ? ` · ${Math.max(0, battle.total - battle.killed - battle.leakedCount)} remaining` : ""}</p><button class="primary" id="again">Try again</button><button id="back">Back to squad</button></div>`;
@@ -1568,6 +1935,11 @@ function drawHud() {
     }
     result.querySelector("#again").onclick = restart;
     result.querySelector("#back").onclick = exit;
+    const again = document.createElement('button');
+    again.id = 'replay-result'; again.textContent = REPLAY.result;
+    again.disabled = !battleRun.log.length;
+    again.onclick = () => { openReplay(); seekTo(0, true); };
+    result.querySelector('.panel').append(again);
     const damage = document.createElement('button');
     damage.textContent = 'View damage';
     damage.setAttribute('aria-expanded', 'false');
@@ -1609,30 +1981,26 @@ function showDragGhost(x, y) {
     workspace.append(ghost);
   }
   ghost.classList.toggle("valid", !!dragging.over);
+  // Over a tile it may stand on, the operator's own model stands there instead.
+  ghost.hidden = !!dragging.over && renderer.preloaded.has(`operator/${selected}/default/front`);
   ghost.style.left = `${x}px`;
   ghost.style.top = `${y}px`;
 }
 function confirmFacing(dir) {
   if (!pending || landscapeRequired) return;
   const placement = pending, id = selected, flow = copyFlow, summon = selectedEntry()?.kind === 'summon';
-  submitBattleInput(current => {
+  submitBattleInput(run => {
     if (placement.kind === 'copy') {
       if (!flow?.confirm(dir)) throw Error('Copy selection was interrupted.');
       if (copyFlow === flow) copyFlow = null;
-    } else if (placement.kind === 'stage-supply') {
-      current.deployToken(placement.tokenId, placement.row, placement.col, dir);
-    } else if (summon) {
-      deployRegularSummon(current, id, placement.row, placement.col, dir);
-    } else {
-      current.deployOperator(id, placement.row, placement.col, dir);
-    }
+    } else run.give({ do: placement.kind === 'stage-supply' ? 'supply' : summon ? 'summon' : 'deploy',
+      id: placement.kind === 'stage-supply' ? placement.tokenId : id, row: placement.row, col: placement.col, dir });
     if (pending === placement) { selected = null; selectedToken = null; pending = null; }
     battleError = '';
   });
 }
 function layoutFacing() {
   if (!workspace || !battle) return;
-  updateShelfTrack();
   const picker = workspace.querySelector('.facing-picker');
   picker.hidden = !pending || battle.finished;
   picker.querySelector('.facing-handle').setAttribute('aria-label', pending?.kind === 'copy'
@@ -1671,8 +2039,9 @@ function layoutFacing() {
   }
   cancel.style.left = `${Math.max(8, Math.min(board.clientWidth-72,p.x-radius*.8-60))}px`;
   cancel.style.top = `${Math.max(80, Math.min(workspace.querySelector('.deployment-wrap').offsetTop-64,p.y-radius*.65-30))}px`;
-  hint.style.left = `${Math.max(8,Math.min(board.clientWidth-230,p.x-radius))}px`;
-  hint.style.top = `${Math.max(80,p.y-radius*.72)}px`;
+  // Under the diamond, clear of the Cancel button and of the arrows.
+  hint.style.left = `${Math.max(8,Math.min(board.clientWidth-190,p.x-90))}px`;
+  hint.style.top = `${Math.max(80,Math.min(shelfTop-36,p.y+radius+4))}px`;
   for (const el of picker.querySelectorAll('[data-facing], [data-cone]')) {
     const active = (el.dataset.facing || el.dataset.cone) === pending.dir;
     el.classList.toggle('active', active);
@@ -1745,10 +2114,15 @@ document.addEventListener("visibilitychange", () => {
     drawHud();
   }
 });
+// Space and Enter command the battle, also after a click has left the focus on some button. Only who walks the buttons with Tab presses them so.
+let walking = false;
+addEventListener('pointerdown', () => { walking = false; }, true);
+addEventListener('keydown', event => { if (event.key === 'Tab') walking = true; }, true);
 document.addEventListener("keydown", (e) => {
   if (!workspace && orientationGate.hidden && e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "")) {
-    const search = document.querySelector("#stage-search");
-    if (search) { e.preventDefault(); search.focus(); }
+    // The search of the step on screen; on the squad step that opens the picker.
+    if (flowState.step === 'squad' && !hasFixedSquad) { e.preventDefault(); setEditor(true, '#roster-search'); }
+    else if (flowState.step !== 'squad') { e.preventDefault(); document.querySelector("#stage-search")?.focus(); }
   }
 
   if (
@@ -1757,6 +2131,7 @@ document.addEventListener("keydown", (e) => {
     ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)
   )
     return;
+  if (walking && ['Space', 'Enter', 'NumpadEnter'].includes(e.code) && e.target.closest?.('button') && !e.target.closest('.facing-picker, .tile-controls, #pause')) return;
   if (e.code === "Space") {
     e.preventDefault();
     paused = !paused;
@@ -1806,20 +2181,42 @@ function isFocusActive() {
     landscapeRequired,
   });
 }
+// A hand on the battle brings a paused one back to full rate.
+for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin']) addEventListener(type, () => { touched = performance.now(); }, { capture: true, passive: true });
+let failure = '';
+/** One picture after another. What goes wrong in one of them is reported, but never ends the battle. */
 function tick(now) {
   if (!workspace || !renderer || landscapeRequired) return;
+  try { picture(now); } catch (error) {
+    if (failure !== String(error)) { failure = String(error); console.error('A picture of the battle failed', error); }
+  }
+  animationFrame = requestAnimationFrame(tick);
+}
+function picture(now) {
+  const still = !battle || paused || battle.finished;
+  if (!still) touched = now;
+  if (!seeking && !isDue(now, last, { still, touched })) return;
+  const began = performance.now();
+  if (!still && !seeking) frameCare.frame((now - last) / 1000);
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dt = 0,
     events = [];
+  // A skip keeps the picture it started from until it is there.
+  if (seeking) {
+    continueSeek();
+    return;
+  }
   if (battle && !paused && !landscapeRequired && !battle.finished) {
     const rate = effectiveBattleSpeed({ baseSpeed: speed, paused: false, focused: isFocusActive() });
     accumulator += real * rate;
     while (accumulator >= battle.dt && !battle.finished) {
-      battle.step();
+      battleRun.step();
       accumulator -= battle.dt;
       dt += battle.dt;
+      if (battleRun.atEnd) break;
     }
+    if (dt > 0) followReplay();
     if (dt > 0 && inspectingDeployed && selected) {
       const b = selectedEntry();
       if (!b?.unit?.alive || b.state === 'spent') {
@@ -1831,11 +2228,11 @@ function tick(now) {
     events = battle.drainEvents();
   }
   renderer?.render(battle, dt, events, real);
+  if (!still) workCare.work(performance.now() - began);
   if (now - lastHud > 180) {
     drawHud();
     lastHud = now;
   }
-  animationFrame = requestAnimationFrame(tick);
 }
 try {
   prep();

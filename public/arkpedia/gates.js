@@ -54,9 +54,10 @@ export async function loadGates(stage, heightAt, sd) {
         group.add(mesh);
       }
     }
-    return { group, dispose, update(time) {
+    // Ten steps a second are as fine as the pulse shows: `step` says which one a time is in.
+    return { group, dispose, step: time => Math.floor(time * 10), update(step) {
       // Gentle intensity pulse; the original meshes/atlas supply the edges and symbols.
-      const pulse = 0.6 + 0.15 * (0.5 - 0.5 * Math.cos(time * Math.PI));
+      const pulse = 0.6 + 0.15 * (0.5 - 0.5 * Math.cos(step / 10 * Math.PI));
       for (const m of materials) m.uniforms.uPulse.value = m.userData.additive ? pulse : 0.9;
     } };
   } catch (error) { dispose(); throw error; }

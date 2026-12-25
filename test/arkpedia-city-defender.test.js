@@ -97,3 +97,35 @@ test('compiled CW-1: the City Defender at its stats takes Block from the operato
   assert.ok(myrtle.findBuff('cbagen_t_debuff'), 'debuffed'); assert.equal(myrtle.s.blockCnt, Math.max(0, before - 1));
   assert.deepEqual(b.errors, []);
 });
+
+test('compiled CW-1 (nativeCombat): City Defender keeps frozen e.def and emits Attack with native stretched wind-up', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { StandardBattle } = await import('../server/sim/arkpedia.js');
+  const { createStageLibraryLoader } = await import('../shared/arkpedia/stage-library.js');
+  const { defaultBuild } = await import('../shared/arkpedia/loadout.js');
+  const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
+  const manifest = JSON.parse(await readFile(new URL('../data/arkpedia-library.json', import.meta.url)));
+  const loader = createStageLibraryLoader(async url => new Response(await readFile(new URL(`..${url}`, import.meta.url))));
+  const stage = await loader.load(manifest.stages.find(s => s.id === 'cw-1'));
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_122_beagle) }] }, { seed: 1, nativeCombat: true });
+  b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+  let u = null;
+  for (let r = 0; r < stage.geometry.tileGrid.length && !u; r++)
+    for (let c = 0; c < stage.geometry.tileGrid[0].length && !u; c++)
+      try { u = b.deployOperator('char_122_beagle', r, c, 'RIGHT'); } catch {}
+  assert.ok(u);
+  b.addBuff(u, { key: 'tank', persist: true, mods: { hpPct: 50 }, flags: { noAttack: true } });
+  u.hp = u.s.maxHp;
+  const guard = b.spawnEnemy(ids[0], { pos: [u.tileR, u.tileC] });
+  assert.equal(guard.def.attackAnim, null);
+  assert.equal(Object.isFrozen(guard.def), true);
+  const swings = [];
+  while (!swings.length && b.time < 5) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === guard.id) swings.push(ev[4]);
+  }
+  assert.equal(swings[0].animation, 'Attack');
+  assert.ok(Math.abs(swings[0].windup - 0.5 * (guard.s.interval / 1.133)) <= 1e-6);
+  assert.deepEqual(b.errors, []);
+});

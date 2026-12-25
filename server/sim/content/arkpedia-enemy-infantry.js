@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { projectileBoxAttack } from './arkpedia-enemy-projectiles.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 
 /** One native ranged cast followed by a permanent melee mode. Transport,
  * damage, ordinary melee targeting and buffs stay in their shared engines. */
@@ -13,7 +14,7 @@ export function singleGrenadeInfantry(p) {
   };
   const change = (b, e, a) => {
     if (!e.alive || !e.deployed || a.melee) return;
-    a.melee = true; finish(b, e, a);
+    a.melee = true; finish(b, e, a); inPhase(e, 'Melee');
     e.profile.melee = true; e.profile.deferHit = false; e.atkCd = 0; e.atkStandUntil = b.time;
     e.def = { ...e.def, attackAnim: p.meleeAnim };
     b.addBuff(e, { key: 'ab:infantrySpeed', persist: true, mods: { movePct: p.move } });

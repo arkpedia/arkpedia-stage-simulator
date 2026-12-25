@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {huskAbility} from './arkpedia-enemy-forms.js';
 import {elem} from './arkpedia-enemy-effects.js';
+import {inPhase,moment} from './arkpedia-enemy-presentation.js';
 
 /** Reuse the shared hit-count/rebirth lifecycle. All transition presentation is
  * local to this deployment and follows the original prefab's animation roles. */
@@ -13,8 +14,8 @@ export function emberRebirth({ hits, delay, attackAnim, startDuration, reviveDur
     e.mem.emberVisualUntil = b.time + duration;
   };
   const lifecycle = huskAbility({ hits, delay,
-    onHusk: (b, e) => play(b, e, 'Start', startDuration),
-    onRevive: (b, e) => play(b, e, 'Revive', reviveDuration),
+    onHusk: (b, e) => { inPhase(e, 'Prop'); play(b, e, 'Start', startDuration); },
+    onRevive: (b, e) => { moment(b, e, 'Reborn'); play(b, e, 'Revive', reviveDuration); },
   });
   return {
     ...lifecycle,
@@ -24,8 +25,11 @@ export function emberRebirth({ hits, delay, attackAnim, startDuration, reviveDur
       if (result && !wasHusk) play(b, e, 'Die', a.rebornUntil - b.time);
       return result;
     },
+    // It rises in the phase it leaves: only Prop has the Revive clip. An attack is the standing one's.
+    before(_c, b, e) { if (e.form !== 'husk' && e.mem.enemyPhase === 'Prop') inPhase(e, 'Default'); },
     tick(b, e) {
       if (b.time + 1e-9 < (e.mem.emberVisualUntil ?? 0)) return;
+      if (e.form !== 'husk' && e.mem.enemyPhase === 'Prop') inPhase(e, 'Default');
       e.mem.regularFormVisual = e.form === 'husk'
         ? { clip: 'Idle_2', move: 'Move_2', attack: 'Idle_2', die: 'Die_2', loop: true, speed: 1 }
         : null;

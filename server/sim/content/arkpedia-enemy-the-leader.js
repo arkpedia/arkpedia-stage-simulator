@@ -3,6 +3,7 @@
 // reviewed contract (shared/arkpedia/enemy-the-leader-features.js). Her Rebirth
 // aura is the separate, already reviewed deathConversionAura (talent:Aura).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { boundByExhaustedFlame } from './arkpedia-enemy-exhausted-flame.js';
 import { areaSelectable, sortAllyTargets } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
@@ -81,7 +82,7 @@ export function theLeader(p) {
       b.stageWaveScheduler?.releaseCurrentWave(e, { trackSourceAtNextWave: true });
     },
     onReborn(b, e, a) {
-      form = 2;
+      form = 2; inPhase(e, 'Reborn');
       b.addBuff(e, { key: 'enemy_ncmcr_atk_up', persist: true, visible: true, mods: { atkPct: p.form2.atk } });
       e.def = { ...e.def, attackAnim: p.form2.attackAnim };
       e.profile.maxTargets = p.form2.rangedTargets;

@@ -187,6 +187,7 @@ export function mulberry(seed) {
 export function chooseSquad(session, info, { rng = null, quota = null, banned = new Set(), airShare = 0, economy = false } = {}) {
   const ops = session.library.data.operators;
   const costOf = c => { try { return recordFor(c.build, session.library.data, { playerModules: true }).stats.cost; } catch { return 99; } };
+  const dpCap = info.stage?.battle.max_dp ?? 99;
   const want = quota ?? (airShare > 0.3 ? { vanguard: economy ? 3 : 2, sniper: 4, blocker: economy ? 2 : 3, caster: 1, medic: 2 }
     : { vanguard: economy ? 3 : 2, blocker: economy ? 3 : 4, sniper: 2, caster: 2, medic: 2, support: 0, special: 0 });
   const pools = {};
@@ -198,6 +199,8 @@ export function chooseSquad(session, info, { rng = null, quota = null, banned = 
     const build = chooseOption(entry, rng, op);
     const dpBonus = op.profession === 'PIONEER' ? ({ bearer: 20, charger: 6, pioneer: 4 }[op.subProfessionId] ?? 0) : 0;
     const cand = { id: entry.id, op, build, role: role === 'sniper' || role === 'caster' ? 'ranged' : role };
+    // Chapter 12 caps DP at 15 or 20: an operator that costs more can never be placed, and would hold up the whole plan.
+    if (dpCap < 99 && costOf(cand) > dpCap) continue;
     cand.score = power(op, build) + dpBonus + (rng ? rng() * 6 : 0) - (economy ? costOf(cand) * 2.5 : 0);
     (pools[role] ??= []).push(cand);
   }

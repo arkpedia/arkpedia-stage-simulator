@@ -39,10 +39,12 @@ const baseId = stage => stage.id.replace(/_(?:challenge_mode|adverse_environment
 export function missionDirectory(stages, experimental) {
   const published = stages.filter(stage => experimental || !stage.testOnly);
   const available = stage => stage.availability !== 'blocked';
-  const story = published.filter(stage => available(stage) && episode(stage) !== null && !variant(stage))
+  // A harder mode whose own stage is not published (H10-1 to H14-4 exist only as Adverse) stands for itself.
+  const ids = new Set(published.map(stage => stage.id)), alone = stage => !variant(stage) || !ids.has(baseId(stage));
+  const story = published.filter(stage => available(stage) && episode(stage) !== null && alone(stage))
     .sort((a, b) => episode(a) - episode(b) || order.compare(a.code, b.code));
   const chapters = [...new Set(story.map(episode))];
-  const training = published.filter(stage => available(stage) && /^TR-\d+$/i.test(stage.code) && !variant(stage))
+  const training = published.filter(stage => available(stage) && /^TR-(?:S-)?\d+$/i.test(stage.code) && alone(stage))
     .sort((a, b) => order.compare(a.code, b.code));
   // "All stages": story episodes first, in numerical order, each stage followed by its harder modes; the rest after.
   const rank = stage => episode(stage) ?? Infinity;
@@ -69,10 +71,12 @@ export function missionDirectory(stages, experimental) {
       const query = search.trim().toLowerCase();
       if (query) {
         const words = query.split(/\s+/);
+        // A code that is typed out comes first, then those that begin with it.
+        const rank = stage => { const code = stage.code.toLowerCase(); return code === query ? 0 : code.startsWith(query) ? 1 : 2; };
         return published.filter(stage => {
           const label = [stage.code, stage.name, variant(stage) && modeLabel(stage)].join(' ').toLowerCase();
           return words.every(word => label.includes(word));
-        });
+        }).sort((a, b) => rank(a) - rank(b));
       }
       if (group === 'all') return everything;
       return group === 'training' ? training : story.filter(stage => episode(stage) === Number(group));
@@ -83,42 +87,6 @@ export function missionDirectory(stages, experimental) {
     },
   };
   return directory;
-}
-
-export function missionPicker(host, directory, active, href) {
-  const select = host.querySelector('#chapter');
-  for (const chapter of directory.chapters) select.add(new Option('Episode ' + String(chapter).padStart(2, '0'), String(chapter)));
-  if (directory.training.length) select.add(new Option('Training', 'training'));
-  select.add(new Option('All stages', 'all'));
-  select.value = directory.group(active);
-  const search = host.querySelector('#stage-search'), list = host.querySelector('#missions');
-  let group = select.value, limit = 32;
-  const render = () => {
-    const matches = directory.list(group, search.value);
-    const items = matches.slice(0, limit);
-    // A harder mode is shown by its stage's row (the mode switch on the brief picks the mode).
-    const current = matches.includes(active) ? active : matches.find(s => s.id === baseId(active)) ?? active;
-    if (!search.value && !items.includes(current) && matches.includes(current)) items.unshift(current);
-    list.innerHTML = items.map(s => {
-      const detail = [s.name, variant(s) && modeLabel(s), s.testOnly ? 'Test only' : '', s.availability === 'blocked' ? 'Unavailable' : ''].filter(Boolean).join(' · ');
-      return '<a class="mission-row" href="' + escapeHtml(href(s)) + '"' + (s === current ? ' aria-current="page"' : '') + '><b>' +
-        escapeHtml(s.code) + '</b><span>' + escapeHtml(detail) + '</span></a>';
-    }).join('');
-    if (!items.length) list.innerHTML = '<p class="mission-empty">No matching stages.</p>';
-    host.querySelector('#more-missions').hidden = matches.length <= limit;
-    host.querySelector('#mission-count').textContent = matches.length + (matches.length === 1 ? ' stage' : ' stages');
-  };
-  select.onchange = () => { group = select.value; search.value = ''; limit = 32; list.scrollTop = 0; render(); };
-  search.oninput = () => { select.value = search.value.trim() ? 'all' : group; limit = 32; list.scrollTop = 0; render(); };
-  search.onkeydown = e => {
-    if (e.key === 'Enter') list.querySelector('a')?.click();
-    if (e.key === 'Escape') { search.value = ''; search.oninput(); }
-  };
-  host.querySelector('#more-missions').onclick = () => {
-    const firstNew = Math.min(limit, directory.list(group, search.value).length - 1);
-    limit += 32; render(); list.querySelectorAll('a')[firstNew]?.focus();
-  };
-  render();
 }
 
 const MAP_CLASS = { raised: 'raised', ground: 'road', entry: 'road', goal: 'road', 'ground-closed': 'closed', water: 'water' };

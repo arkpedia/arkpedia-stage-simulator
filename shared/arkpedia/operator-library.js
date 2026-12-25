@@ -2,9 +2,10 @@
 import { createComponentStore, componentUrl } from './component-store.js';
 import { regularTokenIdsFor } from './summons.js';
 import { enemyModelKey, stageDeviceModelKeys } from './facing.js';
+import { SITE_BASE } from './site-paths.js';
 import { stageUsesFixedSquad } from './stage-roster.js';
 
-export const OPERATOR_LIBRARY_URL = '/data/arkpedia-operators.json';
+export const OPERATOR_LIBRARY_URL = `${SITE_BASE}/data/arkpedia-operators.json`;
 export function validateOperatorLibrary(index) {
   if (index?.schemaVersion !== 1 || index.kind !== 'operator-library' || !index.common?.sd
     || !index.roster || !Object.keys(index.roster).length) throw Error('Invalid operator library');
@@ -61,12 +62,16 @@ export function createOperatorLibrary(index, fetchImpl = fetch, options = {}) {
       ...Object.entries(data.enemies).map(([id, record]) => enemyModelKey(id, record)),
       ...stageDeviceModelKeys(data.stage),
     ])].filter(key => index.models[key]);
-    const records = await Promise.all(keys.map(async key => {
+    const load = keys => Promise.all(keys.map(async key => {
+      if (!index.models[key]) throw Error(`Missing animation model: ${key}`);
       const model = await store.component(index.models[key]);
       if (`${model.kind}/${model.id}/${model.variant}/${model.facing}` !== key) throw Error(`Model identity mismatch: ${key}`);
       return [key, structuredClone(model)];
     }));
-    Object.assign(data.sd.models, Object.fromEntries(records));
+    const records = await load(keys);
+    // A record that borrows the body of another one (`assetAlias`) needs that record too, on this stage or not.
+    const lenders = [...new Set(records.map(([, model]) => model.assetAlias).filter(key => key && !keys.includes(key)))];
+    Object.assign(data.sd.models, Object.fromEntries([...records, ...await load(lenders)]));
   }
   return { data, ensureOperators, prepareBattle, ensureModels, stats: store.stats };
 }
@@ -79,7 +84,7 @@ export async function loadOperatorData(fetchImpl = fetch, { snapshot = false } =
   }
   // Explicit snapshot mode supports controlled QA fixtures. A missing manifest
   // supports older static deployments; corrupt published libraries never fall back.
-  const response = await fetchImpl('/data/arkpedia-mvp.json');
+  const response = await fetchImpl(`${SITE_BASE}/data/arkpedia-mvp.json`);
   if (!response.ok) throw Error('Operator snapshot unavailable');
   const data = await response.json();
   return { data, ensureOperators: async () => {}, ensureModels: async () => {},

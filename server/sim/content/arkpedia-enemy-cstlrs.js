@@ -4,6 +4,7 @@
 // through each Debris's `e.mem.ristarApi`. Kristen answers the Rings through `e.mem.cstlrsApi` (enemy_ristar_boss_buff).
 import { rebornAbility } from './arkpedia-enemy-forms.js';
 import { enforceBlockCapacity } from '../ai.js';
+import { applyEnemyAttackProfile, setEnemyAttackMode } from '../../../shared/arkpedia/enemy-attack-profile.js';
 
 const CAST = 'ab:cstlrsCast', IMMUNE_P1 = 'enemy_cstlrs_immune_p1', P2_BUFF = 'enemy_cstlrs_p2_buff';
 const BOSS_BUFF = 'enemy_ristar_boss_buff';
@@ -13,9 +14,22 @@ const debris = b => b.enemies.filter(o => live(o) && o.mem.ristarApi?.mode);
 export function kristen(p) {
   validate(p);
 
-  // --- Ordinary attacks: one projectile per target (the blocked Combat is the same Attack ability) ---
-  const shoot = (b, e, u, attackId) => b.addProjectile({ from: e, target: u, speed: p.shotSpeed, visual: 'enemy', source: e,
-    onHit: c => { if (c.target?.alive) b.dealDamage(e, c.target, { amount: e.s.atk, type: 'arts', isAttack: true, attackId, applyWay: 'ranged', tags: ['cstlrsAttack'] }); } });
+  // --- Ordinary attacks: unified EnemyAttackProfile (Form 1 Attack_A 1 target, Form 2 Attack_B 2 targets) ---
+  const attackProfile = {
+    modes: [
+      {
+        clock: { clip: p.look.form1.attack, duration: p.form1.attackAnim.dur, releases: [p.form1.attackAnim.hit], maxAnimScale: 1 },
+        applyWay: 'ranged', dmgType: 'arts', maxTargets: p.form1.targets,
+        projectile: { speed: p.shotSpeed, visual: 'enemy', minDistance: 0 },
+      },
+      {
+        clock: { clip: p.look.form2.attack, duration: p.form2.attackAnim.dur, releases: [p.form2.attackAnim.hit], maxAnimScale: 1 },
+        applyWay: 'ranged', dmgType: 'arts', maxTargets: p.form2.targets,
+        projectile: { speed: p.shotSpeed, visual: 'enemy', minDistance: 0 },
+      },
+    ],
+    initialMode: 0,
+  };
 
   // --- The board's clip sets (snapshot e.mem.regularFormVisual) ---
   const form = (e, a) => { e.mem.regularFormVisual = { ...(a.form === 2 ? p.look.form2 : p.look.form1), loop: true, replace: true }; };
@@ -72,6 +86,7 @@ export function kristen(p) {
     dur: p.reborn.dur, hpRatio: p.reborn.hpRatio, invincible: p.reborn.invincible,
     onKo(b, e, a) {
       finishCast(b, e, a);
+      e.mem._pendingAttack = null; e.atkStandUntil = -Infinity;
       a.revive = 0; once(e, a, p.look.revive[0]);
       // Reborning's start: enemy_cstlrs_trigger_all_boom (mode 0) on every Debris.
       boomAll(b, 0);
@@ -86,10 +101,11 @@ export function kristen(p) {
     onReborn(b, e, a) {
       // Reborning's end (event 3): BecomeStar2 and FinishCurrentWave (no tracking); then the second form.
       a.form = 2; form(e, a);
+      e.profile.noAttack = false;
       setImmune(e, false);
       b.removeBuff(e, IMMUNE_P1);
       b.addBuff(e, { key: P2_BUFF, persist: true, visible: true, mods: { atkPct: p.form2.atk } });
-      e.def = { ...e.def, attackAnim: p.form2.attackAnim };
+      setEnemyAttackMode(e, 1);
       e.profile.maxTargets = p.form2.targets;
       for (const o of debris(b)) if (o.mem.ristarApi.available()) o.mem.ristarApi.capture(2, p.capture2.invincible);
       b.stageWaveScheduler?.releaseCurrentWave(e, { trackSourceAtNextWave: false });
@@ -102,9 +118,9 @@ export function kristen(p) {
     spawn(b, e, a) {
       Object.assign(a, { form: 1, seq: 0, cast: null, starLeft: p.star.initial, ringAt: b.time, rings: new Map(), baseWeight: e.blockWeight ?? 1 });
       form(e, a);
-      e.profile.shot = 'none'; e.profile.deferHit = true; e.profile.melee = false;
+      e.profile.melee = false;
       e.profile.maxTargets = p.form1.targets;
-      e.def = { ...e.def, attackAnim: p.form1.attackAnim };
+      applyEnemyAttackProfile(e, attackProfile);
       e.mem.cstlrsApi = api(b, e, a);
       setImmune(e, true);
       b.addBuff(e, { key: IMMUNE_P1, persist: true, visible: true });
@@ -112,10 +128,6 @@ export function kristen(p) {
       b.addBuff(e, { key: 'enemy_cstlrs_block_cnt[effect]', persist: true });
       // Rings already on the field (none in the reviewed stages) count from the start.
       for (const o of debris(b)) if (o.mem.ristarApi.ring()) e.mem.cstlrsApi.ringStart(o, o.mem.ristarState.p.star.dr);
-    },
-    attack(c, b, e) {
-      const attackId = b._attackSeq;
-      for (const u of c.targets) if (u.alive) shoot(b, e, u, attackId);
     },
     tick(b, e, a, dt) {
       // RistarAttackTrigger: every 1 s while she stands (CheckEntityDisappeared fails), each Ring's close attack.
@@ -129,6 +141,7 @@ export function kristen(p) {
       if (a.starLeft > 1e-9 || !e.canAct || !pick(b, e)) return;
       a.starLeft = p.star.cooldown;
       a.cast = { elapsed: 0, released: false };
+      e.mem._pendingAttack = null; e.atkStandUntil = -Infinity;
       e.profile.noAttack = true; e.skillAnimUntil = b.time + p.star.anim.duration; once(e, a, p.look.skill);
       b.addBuff(e, { key: CAST, persist: true, flags: { noMove: true } });
     },

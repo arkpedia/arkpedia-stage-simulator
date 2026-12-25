@@ -4,6 +4,7 @@ import normal from '../data/arkpedia-mvp.json' with{type:'json'};import review f
 import {StandardBattle} from '../server/sim/arkpedia.js';import {defaultBuild,recordFor} from '../shared/arkpedia/loadout.js';
 import {selectedAegisBuild} from '../server/sim/content/arkpedia-aegis-source.js';import {skillHud} from '../shared/arkpedia/skill-hud.js';import {interfaceAssetUrl} from '../shared/arkpedia/interface-assets.js';
 import {near,advance} from './helpers/mon3tr-fixture.js';
+import{pinnedAssetAddress}from'./helpers/pinned-asset.js';
 const ID='char_4218_aigis',candidate=process.env.ARKPEDIA_REVIEW_AEGIS==='1',check=candidate||review.enabledOperators.includes(ID)?test:test.skip;
 const data=candidate?JSON.parse(await readFile(new URL('../.cache/arkpedia/arkpedia-aegis-candidate.json',import.meta.url))):normal,fixtures=[];
 test.afterEach(()=>{for(const f of fixtures.splice(0))assert.deepEqual(f.b.errors,[]);});
@@ -26,7 +27,7 @@ check('Public Aegis binds original source/art/clocks, both skill IDs and four so
  for(const[path,key]of[['native-operators/'+ID,'sourceFoundationSha256'],['aegis-art','ownerArtworkSha256'],['aegis-clocks','sourceClocksSha256']])assert.equal(createHash('sha256').update(await readFile(new URL('../data/arkpedia-'+path+'.json',import.meta.url))).digest('hex'),review[key]);
  for(const[k,v]of Object.entries(review.originalArtwork))assert.deepEqual(data.sd.models[k],v);
  assert.equal(review.interfaceAssets.length,4);assert.deepEqual(review.interfaceProvenance.map(p=>typeof p.binding==='string'?p.binding:p.binding.sourcePath),['avatar/'+ID+'.png','skill/skill_icon_skchr_aigis_1.png','skill/skill_icon_skchr_aigis_2.png','skin/'+ID+'_1b.png']);
- for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.ok(interfaceAssetUrl(data,a.repository,a.path).includes('/'+a.commit+'/'));}
+ for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.equal(interfaceAssetUrl(data,a.repository,a.path),pinnedAssetAddress(a.repository,a.commit,a.path));}
  const front=data.sd.models[`operator/${ID}/default/front`],back=data.sd.models[`operator/${ID}/default/back`];
  for(const clip of['Skill_1_Begin','Skill_1_Loop','Skill_1_Idle','Skill_2_Begin','Skill_2_Loop','Skill_2_End'])assert.ok(Object.hasOwn(front.animations,clip)&&Object.hasOwn(back.animations,clip));
  assert.equal(front.animations.Skill_2_Loop,0);assert.equal(front.animationRoles.stun,'nSkill_1_Stun');assert.equal(back.animations.nSkill_1_Stun,undefined);assert.equal(front.premultipliedAlpha,true);

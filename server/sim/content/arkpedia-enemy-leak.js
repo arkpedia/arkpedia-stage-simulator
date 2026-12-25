@@ -6,8 +6,10 @@
 // `affectedByLeakSource(b, unit)` is the one entry for "affected by a Leak Source": a ray calls it for the
 // non-character unit it stops at.
 import { timedEnemyCasts } from './arkpedia-enemy-timed-casts.js';
+import { beginCast, endCast, inPhase, moment, paceCast } from './arkpedia-enemy-presentation.js';
 import { sourceAbilityDelta } from './arkpedia-slow-down.js';
 import { remainingRoute, spawnChildren } from './arkpedia-enemy-spawn.js';
+import { attackStand } from '../ai.js';
 import { evadesGround, airBlockMode, sortAllyTargets } from '../targeting.js';
 import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { segmentCircleEntry } from '../projectile-collision.js';
@@ -43,13 +45,19 @@ export function leakHeal(p) {
 // attack's cooldown starts over.
 export function leakArtsShot() {
   return {
-    spawn(b, e, a) { a.leaks = 0; a.arts = false; a.artsShots = 0; },
-    leak(b, e, a) { a.leaks += 1; a.arts = true; e.profile.dmgType = 'arts'; },
+    spawn(b, e, a) { a.leaks = 0; a.arts = false; a.artsShots = 0; a.shownUntil = null; },
+    leak(b, e, a) { a.leaks += 1; a.arts = true; e.profile.dmgType = 'arts'; inPhase(e, 'S1'); },
     attack(c, b, e, a) {
       if (!a.arts) return;
       a.arts = false; a.artsShots += 1;
       delete e.profile.dmgType;
       e.atkCd = e.s.interval;
+      a.shownUntil = b.time + attackStand(e).rest; // the client switches back as the attack's clip ends
+    },
+    tick(b, e, a) {
+      if (a.shownUntil === null || b.time + 1e-9 < a.shownUntil) return;
+      a.shownUntil = null;
+      if (!a.arts) inPhase(e, 'Default');
     },
   };
 }
@@ -93,7 +101,7 @@ export function leakSource(p) {
     && p.counter?.hold > 0 && p.counter.check > 0 && Array.isArray(p.counter.tiles))) throw Error('Invalid Leak Source parameters');
   const setMode = (b, e, a, mode) => {
     if (a.mode === mode) return;
-    a.mode = mode; a.clock = p[mode].init; // the mode starts over (`_restartFSM`) [inference: its rays wait their first cooldown again]
+    a.mode = mode; inPhase(e, mode === 'shown' ? 'S1' : 'Default'); a.clock = p[mode].init; // the mode starts over (`_restartFSM`) [inference: its rays wait their first cooldown again]
     if (mode === 'unseen') b.addBuff(e, { key: UNSEEN, persist: true, flags: { stealth: true }, data: { stealthRestore: 0 } });
     else b.removeBuff(e, UNSEEN);
     // Its skeleton has Hide (empty) and Idle: unseen it shows nothing, shown it plays Idle (the prefab's Idle_2 key).
@@ -311,7 +319,7 @@ export function leakSeeker(p) {
         // `_immuneStunWhenAffecting`; anything else that stops it loses this growth for good.
         if (e.hidden || e.s.flags.freeze || e.s.flags.sleep || e.mem.regularShift) { end(b, e, a); return; }
         a.cast.t += dt;
-        if (!a.cast.fired && a.cast.t + 1e-9 >= a.cast.spec.windup) { a.cast.fired = true; a.mode += 1; }
+        if (!a.cast.fired && a.cast.t + 1e-9 >= a.cast.spec.windup) { a.cast.fired = true; a.mode += 1; inPhase(e, ['Default', 'S1', 'S2'][a.mode]); }
         if (a.cast.t + 1e-9 >= a.cast.spec.duration) end(b, e, a);
         return;
       }
@@ -398,7 +406,7 @@ export function leakTripleHit(p) {
   const stand = (b, e, seq) => { e.atkStandUntil = Math.max(e.atkStandUntil ?? 0, b.time + (p.rest - seq.t) / Math.max(.001, e.s.slowDownRate)); };
   return {
     spawn(b, e, a) { a.leaks = 0; a.triple = false; a.triples = 0; a.extraHits = 0; a.seq = null; },
-    leak(b, e, a) { a.leaks += 1; a.triple = true; },
+    leak(b, e, a) { a.leaks += 1; a.triple = true; inPhase(e, 'S1'); },
     attack(c, b, e, a) {
       if (!a.triple) return;
       a.triple = false; a.triples += 1;
@@ -419,7 +427,7 @@ export function leakTripleHit(p) {
       }
       if (q.t + 1e-9 >= p.rest) {
         // When the attack ends it is itself again and its interval starts over in full (PRTS).
-        a.seq = null;
+        a.seq = null; if (!a.triple) inPhase(e, 'Default');
         if (e.mem.regularFormVisual === q.visual) e.mem.regularFormVisual = null;
         e.atkCd = e.s.interval;
         return;
@@ -521,17 +529,18 @@ export function leakDrinker(p) {
 }
 
 // ----- the Ursus War Sorcerer -----
-const WAR_SHIELD = 'warSorcerer:shield', RENEWING = 'warSorcerer:cast', STOLEN = 'warSorcerer:stolen', TAKEN = 'warSorcerer:taken';
+// The client's names, so that its own effects show.
+const WAR_SHIELD = 'enemy_muwiz_shield_fx', STOLEN = 'enemy_muwiz_steal_fx', RENEWING = 'warSorcerer:cast', TAKEN = 'warSorcerer:taken';
 export function warSorcerer(p) {
   if (!(p?.attack?.speed > 0 && p.attack.radius > 0 && p.shield?.threshold > 0 && p.renew?.windup > 0 && p.renew.duration > p.renew.windup
-    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal
+    && p.lock?.cooldown > 0 && p.lock.init >= 0 && p.lock.duration > 0 && p.lock.after >= 0 && p.lock.every > 0 && p.lock.scale > 0 && p.lock.range > 0 && p.lock.steal > 0 && p.lock.max >= p.lock.steal
     && (p.leave == null || p.leave.at > 0 && p.leave.clip > 0)))
     throw Error('Invalid Ursus War Sorcerer parameters');
   const shieldOn = (b, e, a) => { a.shield = true; b.addBuff(e, { key: WAR_SHIELD, persist: true, visible: true, mods: { defPct: p.shield.def, resFlat: p.shield.res } }); };
   const shieldOff = (b, e, a) => { a.shield = false; a.broken += 1; b.removeBuff(e, WAR_SHIELD); };
   const endRenew = (b, e, a) => {
     if (!a.renew) return;
-    e.profile.noAttack = a.renew.previousNoAttack; a.renew = null; e.mem.regularFormVisual = null; b.removeBuff(e, RENEWING); e.skillAnimUntil = b.time;
+    e.profile.noAttack = a.renew.previousNoAttack; a.renew = null; endCast(e); b.removeBuff(e, RENEWING); e.skillAnimUntil = b.time;
   };
   /** StealAtk: what it has taken stays its own until it falls; a target that leaves the field has its ATK back. */
   const steal = (b, e, a, t) => {
@@ -547,18 +556,22 @@ export function warSorcerer(p) {
   // LockDamage: one ground unit of the players' side in its attack range, blocked or not; not once it has its limit.
   const select = (b, e, a) => a.stolen + 1e-9 >= p.lock.max || a.renew ? []
     : sortAllyTargets(e, b.alliesInRadius(e.x, e.y, p.lock.range + ALLY_COLLIDER_RADIUS).filter(u => live(u) && !u.hidden && !u.s.flags.untargetable && !airBlockMode(u) && !evadesGround(e, u))).slice(0, 1);
-  const casts = timedEnemyCasts([{ initial: p.lock.init, cooldown: p.lock.cooldown, cooldownFromEnd: true, clip: 'Skill_2_Loop', duration: p.lock.duration, release: 0,
+  const casts = timedEnemyCasts([{ initial: p.lock.init, cooldown: p.lock.cooldown, cooldownFromEnd: true, ability: 'LockDamage', duration: p.lock.duration + p.lock.after, release: 0,
     select: (b, e) => select(b, e, e.mem.ab.list.find(x => 'stolen' in x)), fire() {},
-    start(b, e, c, a) { c.given = 0; a.locks += 1; if (e.mem.regularFormVisual) e.mem.regularFormVisual.loop = true; },
+    start(b, e, c, a) { c.given = 0; c.over = false; a.locks += 1; e.mem.enemyCast.ends = p.lock.duration; },
     visual(b, e, c, a) {
+      if (c.over) return;
+      // The link is gone: what is left is the closing clip.
+      const part = () => { const cast = e.mem.enemyCast; c.over = true; c.elapsed = p.lock.duration; cast.ends = b.time - cast.at; cast.for = cast.ends + p.lock.after; };
       const t = c.targets[0];
-      if (!live(t) || t.hidden) { c.elapsed = p.lock.duration; return; }
-      while (c.given < Math.floor((c.elapsed + 1e-9) / p.lock.every)) {
+      if (!live(t) || t.hidden) { part(); return; }
+      while (c.given < Math.floor((Math.min(c.elapsed, p.lock.duration) + 1e-9) / p.lock.every)) {
         c.given += 1;
         const dealt = b.dealDamage(e, t, { amount: e.s.atk * p.lock.scale, type: 'arts', isAttack: false, applyWay: 'none', tags: ['warSorcerer:lock', 'dot'] });
         if (dealt > 0 && live(t)) steal(b, e, a, t);
-        if (!live(t)) { c.elapsed = p.lock.duration; return; }
+        if (!live(t)) { part(); return; }
       }
+      if (c.elapsed + 1e-9 >= p.lock.duration) c.over = true;
     } }]);
   return {
     spawn(b, e, a) {
@@ -582,7 +595,7 @@ export function warSorcerer(p) {
       a.renew = { t: 0, fired: false, previousNoAttack: e.profile.noAttack };
       e.profile.noAttack = true; e.attackControlEpoch = (e.attackControlEpoch ?? 0) + 1;
       b.addBuff(e, { key: RENEWING, flags: { noMove: true } });
-      e.mem.regularFormVisual = { clip: 'Skill', loop: false, speed: 1, playId: `warSorcerer:${e.id}:${a.renews}` };
+      beginCast(b, e, 'GetShield', p.renew.duration, p.renew.windup);
       e.skillAnimUntil = b.time + p.renew.duration;
     },
     // Its attack: a shot to the target; where it lands, everyone of the players' side within the radius.
@@ -611,8 +624,10 @@ export function warSorcerer(p) {
       }
       if (a.renew) {
         if (!e.canAct) { endRenew(b, e, a); return; }
-        a.renew.t += dt;
-        if (!a.renew.fired && a.renew.t + 1e-9 >= p.renew.windup) { a.renew.fired = true; shieldOn(b, e, a); }
+        a.renew.t += dt * e.s.slowDownRate;
+        paceCast(b, e, e.s.slowDownRate, p.renew.duration - a.renew.t, a.renew.fired ? null : p.renew.windup - a.renew.t);
+        e.skillAnimUntil = b.time + Math.max(0, p.renew.duration - a.renew.t) / Math.max(.001, e.s.slowDownRate);
+        if (!a.renew.fired && a.renew.t + 1e-9 >= p.renew.windup) { a.renew.fired = true; shieldOn(b, e, a); moment(b, e, 'enemy_muwiz_get_shield'); }
         if (a.renew.t + 1e-9 >= p.renew.duration) endRenew(b, e, a);
         return;
       }

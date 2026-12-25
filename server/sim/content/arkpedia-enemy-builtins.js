@@ -2,6 +2,7 @@
 import {rebornAbility} from './arkpedia-enemy-forms.js';
 import {elem,hurt,areaAlliesInTiles} from './arkpedia-enemy-effects.js';
 import { periodicDamage } from '../damage.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 export const builtinEnemyAbilities=Object.freeze({
   permanentStatusResistance: ({value}) => ({spawn(b,e){
     b.applyStatus(e,'resist',{key:'ab:permanentResistance',source:e,value});
@@ -21,7 +22,11 @@ export const builtinEnemyAbilities=Object.freeze({
   swim: ({ atk }) => ({
     spawn(b, e) { e.mem.erosionImmune = true; },
     tick(b, e) {
-      if (!(b.highTide?.active && b._isFlooded?.(e.tileR, e.tileC)) && !e.findBuff('buff_sea')) return;
+      if (!(b.highTide?.active && b._isFlooded?.(e.tileR, e.tileC)) && !e.findBuff('buff_sea')) {
+        if (e.mem.enemyPhase === 'Swim' && !e.findBuff('ab:swim')) inPhase(e, 'Default');
+        return;
+      }
+      inPhase(e, 'Swim');
       b.addBuff(e, { key: 'ab:swim', duration: 1.2, refresh: 'replace', visible: true, mods: { atkPct: atk }, flags: { stealth: true } });
     },
   }),

@@ -47,7 +47,7 @@ Review: `shared/arkpedia/enemy-sorrow-features.js`. Its header states the full n
   - It heals ATK x1 to the unit with the lowest HP ratio that doesn't hold Theresia's mark.
 - **CaptureLrssia:** starts when Theresia is within `range_radius` (1.2).
   - A 13 s channel.
-  - At its start Theresia takes 1000 Pure (no source) every 1 s for 7.333 s, unless she is in s2.
+  - At its start Theresia takes 1000 Pure (no source) every 1 s until she falls; the buff has no end of its own. That is what brings her down in a fight without operators.
   - At its end Amiya holds `enemy_lramiy[win]` for 3 s; when it finishes the game is won.
 
 ## The level's immunities

@@ -2,13 +2,20 @@
 // 'The Abandoned' and 'The Cursed' (enemy_1440_dselec[_2]). Every number arrives in `p` from the reviewed contract
 // (shared/arkpedia/enemy-abandoned-features.js).
 import { areaSelectable } from '../targeting.js';
+import { applyEnemyAttackProfile } from '../../../shared/arkpedia/enemy-attack-profile.js';
 
 export function abandonedSplash(p) {
   if (!Array.isArray(p?.tiles) || !p.tiles.length || !(p.rangedAnim?.dur > 0) || !(p.meleeAnim?.dur > 0)) throw Error('Invalid Abandoned parameters');
-  const clip = e => { e.def = { ...e.def, attackAnim: e.blockedBy ? p.meleeAnim : p.rangedAnim }; };
+  const profile = {
+    combat: { clock: { clip: 'Combat', duration: p.meleeAnim.dur, releases: [p.meleeAnim.hit] }, applyWay: 'melee', dmgType: 'arts' },
+    attack: { clock: { clip: 'Attack', duration: p.rangedAnim.dur, releases: [p.rangedAnim.hit] }, applyWay: 'ranged', dmgType: 'arts' },
+  };
   return {
-    spawn(b, e) { e.profile.deferHit = true; e.profile.shot = 'none'; clip(e); },
-    tick(_b, e) { clip(e); },
+    spawn(_b, e) {
+      e.profile.deferHit = true;
+      e.profile.shot = 'none';
+      applyEnemyAttackProfile(e, profile);
+    },
     attack(c, b, e) {
       const attackId = c.attackId ?? b._attackSeq;
       for (const target of c.targets) {

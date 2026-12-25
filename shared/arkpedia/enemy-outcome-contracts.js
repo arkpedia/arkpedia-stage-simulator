@@ -24,3 +24,6 @@ export const nativeTheftLog = native => same(native.$template('log_thief_reach_e
   log('rogue_thief_reach_exit'),
   action('RoguelikeShowToastRL04', { _toastTypeRL04: 'GOLD_STEAL', _lastTime: 3 }),
 ] });
+/** A component of the client as it is compared: its references reduced to none, local or the one they name, its place in the prefab left out. */
+export const nativeShape=v=>Array.isArray(v)?v.map(nativeShape):v&&typeof v==="object"?("m_PathID"in v&&Object.keys(v).length===2?{ref:v.m_PathID==="0"?null:v.m_FileID===0?"local":"ext:"+v.m_PathID}
+ :Object.fromEntries(Object.entries(v).filter(([k])=>!["m_GameObject","m_Name","m_Father","m_Children"].includes(k)).map(([k,x])=>[k,nativeShape(x)]))):v;

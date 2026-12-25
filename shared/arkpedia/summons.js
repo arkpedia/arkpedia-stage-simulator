@@ -34,6 +34,9 @@ export const REGULAR_SUMMONS = Object.freeze({
   char_4140_lasher: Object.freeze({ ownerFactory: true, tokenId: 'token_10036_lasher_mcbird',
     deploymentSlotCost: 1, chooseFacing: true, healFree: true,
     refundRatio: .5, attackClip: 'Attack', sourceStockLimit: true, readyCardPlusStack: true }),
+  char_4240_roland: Object.freeze({ ownerFactory: true, tokenId: 'token_10072_roland_rabbtr',
+    deploymentSlotCost: 0, chooseFacing: true, healFree: true, refundRatio: .5, noAttack: true,
+    rechargeOnFinish: true, adjacentToHost: true }),
   char_1034_jesca2: Object.freeze({ ownerFactory: true, tokenId: 'token_10032_jesca2_jckshd',
     deploymentSlotCost: 0, chooseFacing: false, fixedRotation: true, healFree: true,
     refundRatio: .5, noAttack: true, rechargeOnFinish: true, adjacentToHost: true }),
@@ -145,10 +148,12 @@ export const REGULAR_AUTOMATIC_TOKENS = Object.freeze({
   char_4046_ebnhlz: Object.freeze(['token_10024_ebnhlz_rcube']),
   char_4164_tecno: Object.freeze(['token_10042_tecno_puppet']),
   char_4016_kazema: Object.freeze(['token_10022_kazema_shadow']),
+  char_393_toledo: Object.freeze(['token_10067_toledo_tldptm']),
   char_344_beewax: Object.freeze(['token_10011_beewax_oblisk']),
   char_2015_dusk: Object.freeze(['token_10015_dusk_drgn']),
   char_113_cqbw: Object.freeze(['token_10008_cqbw_box']),
   char_1014_nearl2: Object.freeze(['token_10019_nearl2_sword']),
+  char_4152_morphs: Object.freeze(['token_10073_morphs_ghost']),
 });
 
 export function regularTokenIdsFor(ownerIds) {

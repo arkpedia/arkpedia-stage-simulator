@@ -4,19 +4,18 @@
   "private": true,
   "description": "Data-driven Arknights stage simulator for Arkpedia",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://github.com/sganggs/Stronghold-Protocol#readme",
+  "homepage": "https://github.com/arkpedia/arkpedia-stage-simulator#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/arkpedia/arkpedia-stage-simulator.git"
   },
   "bugs": {
-    "url": "https://github.com/sganggs/Stronghold-Protocol/issues"
+    "url": "https://github.com/arkpedia/arkpedia-stage-simulator/issues"
   },
   "keywords": [
     "arknights",
-    "auto-chess",
     "tower-defense",
-    "co-op",
+    "stage-simulator",
     "browser-game",
     "fan-game"
   ],
@@ -39,6 +38,7 @@
     "audit:arkpedia-behaviors": "node tools/arkpedia/behavior-audit.mjs",
     "test:arkpedia": "node --test test/arkpedia-*.test.js",
     "check:arkpedia-enemies": "node tools/arkpedia/enemy-support.mjs --check",
+    "check:arkpedia-enemy-clocks": "node tools/arkpedia/extract-enemy-attack-clocks.mjs --check",
     "check:arkpedia-stages": "node tools/arkpedia/stage-index.mjs --check",
     "coverage:arkpedia-stages": "node tools/arkpedia/stage-coverage.mjs",
     "bench:arkpedia": "node tools/arkpedia/benchmark-stage.mjs",
@@ -48,15 +48,18 @@
     "refresh:arkpedia-enemies": "node tools/arkpedia/canonical-enemy-records.mjs",
     "content": "node tools/arkpedia/content.mjs",
     "build:static": "node tools/arkpedia/build-static.mjs",
+    "build:story-alpha": "node tools/arkpedia/build-static.mjs --release story-alpha --base /stage-simulator",
     "content:enemy-native-runtime": "node tools/arkpedia/enemy-native-runtime.mjs",
     "content:inventory": "node tools/arkpedia/content-inventory.mjs",
     "content:library": "node tools/arkpedia/stage-library.mjs",
     "content:library:check": "node tools/arkpedia/check-stage-library.mjs",
     "content:library:review": "node tools/arkpedia/review-stage-library.mjs",
     "content:operators": "node tools/arkpedia/operator-library.mjs",
+    "content:operator-text": "node tools/arkpedia/operator-text.mjs",
     "content:operators:check": "node tools/arkpedia/operator-library.mjs --check",
     "content:runtime": "node tools/arkpedia/operator-runtime-index.mjs",
     "content:runtime:check": "node tools/arkpedia/operator-runtime-index.mjs --check",
+    "content:art": "node tools/arkpedia/update-enemy-art.mjs",
     "content:devices": "node tools/arkpedia/device-runtime.mjs",
     "content:devices:check": "node tools/arkpedia/device-runtime.mjs --check",
     "content:rules": "node tools/arkpedia/stage-rule-receipt.mjs",

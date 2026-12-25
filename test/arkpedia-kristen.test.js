@@ -10,6 +10,10 @@ import { kristenNative, kristenParams } from '../shared/arkpedia/enemy-cstlrs-fe
 import { ristarNative, ristarParams } from '../shared/arkpedia/enemy-ristar-features.js';
 import { kristen } from '../server/sim/content/arkpedia-enemy-cstlrs.js';
 import { loadContentContext, planStage } from '../tools/arkpedia/content-inventory.mjs';
+import { StandardBattle } from '../server/sim/arkpedia.js';
+import { defaultBuild } from '../shared/arkpedia/loadout.js';
+
+const mvp = JSON.parse(await readFile(new URL('../data/arkpedia-mvp.json', import.meta.url)));
 
 const K = records.enemies.enemy_1543_cstlrs.levels, R = records.enemies.enemy_1334_ristar.levels;
 
@@ -158,4 +162,100 @@ test('CW-S-4 Challenge: the Star Ring rune adds to the aura and the damage cut o
   assert.equal(star.aspd, -60, 'CloseAura.attack_speed -25 - 35');
   assert.ok(Math.abs(star.dr - .45) < 1e-9, 'StarMark.damage_resistance 0.35 + 0.1');
   assert.equal(star.maxStack, 120);
+});
+
+test('Kristen (nativeCombat): Attack_A/Attack_B wind-up, slowDownMul scaling, form-1 Stun immunity, form-2 Stun cancel, and BecomeStar slowDownMul', async () => {
+  const { stage } = await planStage(await loadContentContext(), 'cw-10', { waves: true });
+  const b = new StandardBattle({ ...mvp, stage, enemies: { ...mvp.enemies, ...stage.enemies } },
+    { operators: [{ ...defaultBuild(mvp.operators.char_122_beagle) }, { ...defaultBuild(mvp.operators.char_123_fang) }] }, { seed: 1, nativeCombat: true });
+  b.life = 1e9; b.setViewport('fullscreen-workspace'); b.getPlayer('arkpedia').dp = 99;
+  const tiles = [];
+  for (let r = 1; r <= 5 && tiles.length < 2; r++)
+    for (let c = 5; c <= 9 && tiles.length < 2; c++)
+      if (!b.placementError('char_122_beagle', r, c)) tiles.push([r, c]);
+  assert.equal(tiles.length, 2, 'two melee tiles in Kristen range');
+  const u1 = b.deployOperator('char_122_beagle', tiles[0][0], tiles[0][1], 'LEFT');
+  const u2 = b.deployOperator('char_123_fang', tiles[1][0], tiles[1][1], 'LEFT');
+  assert.ok(u1 && u2);
+  for (const u of [u1, u2]) { b.addBuff(u, { key: 'testTank', persist: true, mods: { hpPct: 50 }, flags: { noAttack: true } }); u.hp = u.s.maxHp; }
+  const boss = b.spawnEnemy('enemy_1543_cstlrs', { pos: tiles[0] });
+  b.addBuff(boss, { key: 'testHold', persist: true, flags: { noMove: true } });
+  const swings = [], shots = [];
+  const origAddProj = b.addProjectile.bind(b);
+  b.addProjectile = spec => { if (spec.source === boss) shots.push({ t: b.time, target: spec.target }); return origAddProj(spec); };
+
+  // Form 1: Attack_A wind-up (~0.933 s), 1 target; immune to Stun so the swing still releases on time.
+  while (!swings.length && b.time < 5) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === boss.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  assert.equal(swings.length, 1);
+  assert.equal(swings[0].info.animation, 'Attack_A');
+  assert.equal(shots.length, 0, 'projectile waits for Attack_A hit release');
+  b.applyStatus(boss, 'stun', { duration: 1 });
+  assert.equal(boss.s.flags.stun, false, 'form 1 is immune to Stun');
+  while (!shots.length && b.time < swings[0].t + 3) b.step();
+  assert.equal(shots.length, 1, 'form 1 fires 1 projectile');
+  assert.ok(Math.abs((shots[0].t - swings[0].t) - Math.fround(0.93333334)) <= b.dt * 2,
+    `Attack_A release near 0.933 s (got ${(shots[0].t - swings[0].t).toFixed(3)})`);
+
+  // Form 1 BecomeStar cast respects slowDownMul (0.5x doubles the 0.8 s release to ~1.6 s).
+  b.addBuff(boss, { key: 'testSlow', persist: true, mods: { slowDownMul: 0.5 } });
+  const availCount = () => b.enemies.filter(o => o.alive && o.mem.ristarApi?.available()).length;
+  let castStart = null;
+  while (castStart === null && b.time < 20) {
+    b.step();
+    if (boss.findBuff('ab:cstlrsCast')) castStart = b.time;
+  }
+  assert.ok(castStart !== null, 'BecomeStar cast begins');
+  const beforeAvail = availCount();
+  while (availCount() === beforeAvail && b.time < castStart + 3) b.step();
+  const castRelease = b.time - castStart;
+  assert.ok(Math.abs(castRelease - Math.fround(0.8) * 2) <= b.dt * 4,
+    `BecomeStar release stretches to ~1.6 s under 0.5x slowDownMul (got ${castRelease.toFixed(3)})`);
+  b.removeBuff(boss, 'testSlow');
+
+  // Transition to Form 2 mid-BecomeStar cast: Attack_B (0.8 s hit), 2 targets, noAttack restored, Stun cancels wind-up.
+  assert.ok(boss.findBuff('ab:cstlrsCast'), 'KO occurs mid-BecomeStar cast');
+  b.dealDamage(null, boss, { amount: boss.s.maxHp * 2, type: 'true', sourceless: true });
+  b.drainEvents();
+  swings.length = 0; shots.length = 0;
+  while (boss.mem.cstlrsImmuneP1 !== false && b.time < 30) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === boss.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  assert.equal(boss.profile.noAttack, false, 'mid-BecomeStar KO does not leave Form 2 disarmed');
+  assert.equal(boss.profile.maxTargets, 2);
+  while (!swings.length && b.time < 40) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === boss.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  assert.equal(swings.length, 2, 'Form 2 emits atk for both targets on the same tick');
+  assert.equal(swings[0].t, swings[1].t);
+  assert.equal(swings[0].info.animation, 'Attack_B');
+  assert.equal(swings[1].info.animation, 'Attack_B');
+  assert.equal(shots.length, 0, 'Attack_B waits for hit release');
+  b.applyStatus(boss, 'stun', { duration: 1.5 });
+  assert.equal(boss.s.flags.stun, true, 'form 2 can be stunned');
+  const stunEnd = b.time + 1.4;
+  while (b.time < stunEnd) b.step();
+  assert.equal(shots.length, 0, 'form 2 Stun during wind-up cancels both projectiles');
+
+  // Under 0.5x slowDownMul, Attack_B wind-up doubles (~1.6 s) and fires 2 projectiles at distinct targets.
+  b.addBuff(boss, { key: 'testSlow', persist: true, mods: { slowDownMul: 0.5 } });
+  swings.length = 0;
+  while (!swings.length && b.time < stunEnd + 10) {
+    b.step();
+    for (const ev of b.drainEvents()) if (ev[0] === 'atk' && ev[1] === boss.id) swings.push({ t: b.time, info: ev[4] });
+  }
+  assert.equal(swings.length, 2, 'slowed Form 2 emits atk for both targets on the same tick');
+  assert.equal(swings[0].t, swings[1].t);
+  const slowStart = swings[0].t;
+  assert.ok(Math.abs(swings[0].info.windup - Math.fround(0.8) * 2) <= 1e-5, `Attack_B visual.windup doubles under 0.5x slowDownMul (${swings[0].info.windup})`);
+  while (shots.length < 2 && b.time < slowStart + 5) b.step();
+  assert.equal(shots.length, 2, 'form 2 fires 2 projectiles on completed swing');
+  assert.notEqual(shots[0].target, shots[1].target, 'two distinct targets');
+  assert.ok(Math.abs((shots[0].t - slowStart) - Math.fround(0.8) * 2) <= b.dt * 3,
+    `Attack_B release stretches to ~1.6 s under 0.5x slowDownMul (got ${(shots[0].t - slowStart).toFixed(3)})`);
+  assert.deepEqual(b.errors, []);
 });

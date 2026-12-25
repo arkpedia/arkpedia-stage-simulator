@@ -97,7 +97,7 @@ export class TimeslotController{
  }
  pulse(s,index){const t=s.target;if(!this.valid()||this.mode<2||!present(t)||t.deploySeq!==s.life||!canTargetEnemy(this.u,t,air))return;
   const scale=this.ramp(s,t);s.pulses++;
-  this.b._ev(['atk',this.u.id,t.id,'drone',{animation:'none'}]);this.b.dealDamage(this.u,t,{amount:this.u.s.atk*this.u.s.atkScaleMul*scale,type:'arts',
+  this.b._ev(['atk',this.u.id,t.id,'drone',{animation:'none'}]);this.b.emit('droneStrike',{owner:this.u,target:t,slot:index});this.b.dealDamage(this.u,t,{amount:this.u.s.atk*this.u.s.atkScaleMul*scale,type:'arts',
    isAttack:true,isSkill:true,applyWay:'none',attackId:++this.b._attackSeq,tags:[`tmslot:S2Funnel_${index+1}`]});
  }
  drones(dt){if(!this.valid()||this.mode<2)return;const rate=this.rate();

@@ -17,7 +17,7 @@
 //   hit_count max_hit_count instead), immune to Slow, aggression -1.
 // The gravity fall (`gractrl_s_ristar`) and the slow start after a turn of gravity belong to the controller
 // (stage-gravity.js); the runtime joins them.
-import source from '../../data/arkpedia-gravity-source.json' with { type: 'json' };
+import REVIEWS from '../../data/arkpedia-device-reviews.json' with { type: 'json' };
 
 export const RISTAR = 'enemy_1334_ristar';
 export const CSTLRS = 'enemy_1543_cstlrs';
@@ -44,6 +44,7 @@ const LEVEL0_STAR = Object.freeze({ 'StarMark.max_stack_cnt': 80, 'StarMark.magi
 export const ristarTalents = r => r.level === 0 ? r.talents.bb : { ...LEVEL0_DEFAULT, ...LEVEL0_STAR, ...r.talents.bb };
 
 function prefabReviewed(n) {
+  if (!n?.prefabs?.[RISTAR]) return false;
   const P = new Map((n.prefabs[RISTAR]?.components ?? []).map(c => [c.pathId, c.data]));
   const T = k => n.templates?.[k]?.eventToActions;
   const root = P.get('-8800788456267007288');
@@ -92,8 +93,10 @@ function prefabReviewed(n) {
     && stand._failNodes[0]._failNodes[0]._isObstacleLike === true;
 }
 
-let reviewed;
-function nativeReviewed() { return reviewed ??= prefabReviewed(source); }
+/** Compare the pinned Debris prefab and Star Ring modes against gravity evidence `n`. */
+export function ristarEvidenceReviewed(n) {
+  return !!n && prefabReviewed(n) && starReviewed(n);
+}
 
 // 'Crossroads' (enemy_1331_cbsisy[_2]) against the Debris, from the pinned enemy_1331_cbsisy prefab (both variants
 // share the tree: enemy-crossroads-features.js pins their closures as identical). PhysicsRange shapes are trigger
@@ -150,15 +153,14 @@ function crossroadsReviewed(n) {
     && types(hit) === 'ModifyBlackboard,IfElse' && hit[0]._blackboardKeys === 'hit_count' && hit[0]._value === 0
     && types(hit[1]._succeedNodes) === 'RistarMove,CreateBuff,RewriteTileOptions' && hit[1]._succeedNodes[1]._buff?.buffKey === 'enemy_ristar_start';
 }
-let crossroadsOk;
-/** The Crossroads' Ristar abilities against the pinned prefab and templates. */
-export function crossroadsRistarReviewed(n = source) {
-  return n === source ? crossroadsOk ??= crossroadsReviewed(source) : crossroadsReviewed(n);
+/** The Crossroads' Ristar abilities against the pinned prefab and templates (or the pre-verified review table). */
+export function crossroadsRistarReviewed(n) {
+  return n === undefined ? REVIEWS.crossroadsRistar === true : !!n && crossroadsReviewed(n);
 }
 
 /** Every level: the record's fixed shape. Level 0 carries every Default-mode number (and must equal LEVEL0_DEFAULT);
  * levels 1 (StarMark only) and 2 (Default-mode hits only) are read over it. */
-export function ristarNative(r, n = source) {
+export function ristarNative(r, n) {
   if (!isRistar(r) || r.rank !== 'BOSS' || r.applyWay !== 'NONE' || r.stats.motion !== 'WALK' || r.stats.lpr !== 0 || !r.notCountInTotal
     || !same(r.abilities, [{ text: '-', format: 'NORMAL' }]) || !same(r.skills.map(s => s.prefabKey), ['RistarBoom', 'CloseAttack', 'CloseAttack2'])
     || r.skills.some(s => s.cooldown !== 10000 || s.initCooldown !== 10000 || s.spCost !== 0)) return false;
@@ -167,7 +169,7 @@ export function ristarNative(r, n = source) {
     && same(Object.keys(r.talents.bb).filter(k => /^(StarMark|CloseAura|DeathGlobalBuff)\./.test(k)).sort(), Object.keys(LEVEL0_STAR).sort())
     && Object.entries(LEVEL0_STAR).every(([k, v]) => r.talents.bb[k] === v) && ristarParams(r))) return false;
   if (r.level > 0 && !(SPARSE_KEYS[r.level] && Object.keys(r.talents.bb).every(k => SPARSE_KEYS[r.level].test(k)) && ristarParams(r))) return false;
-  return n === source ? nativeReviewed() && starNativeReviewed() : prefabReviewed(n) && starReviewed(n);
+  return n === undefined ? REVIEWS.ristar === true : !!n && prefabReviewed(n) && starReviewed(n);
 }
 
 /** The Default-mode numbers of a record (a sparse level read over level 0). */
@@ -205,6 +207,7 @@ function starParams(r, bb) {
 
 // The Star Ring modes against the pinned prefab and templates: what the runtime and starParams rely on.
 function starReviewed(n) {
+  if (!n?.prefabs?.[RISTAR]) return false;
   const P = new Map((n.prefabs[RISTAR]?.components ?? []).map(c => [c.pathId, c.data]));
   const T = k => n.templates?.[k]?.eventToActions;
   const root = P.get('-8800788456267007288');
@@ -250,9 +253,6 @@ function starReviewed(n) {
     && types(bossBuff.ON_TAKE_DAMAGE) === 'DamageScale' && bossBuff.ON_TAKE_DAMAGE[0]._isOneMinus === true
     && type(fall?._conditionNode) === 'CheckContainsBuff' && same(fall._conditionNode._buffKeys, ['enemy_ristar_hit_counter']);
 }
-let starOk;
-const starNativeReviewed = () => starOk ??= starReviewed(source);
-
 const covers = r => ristarNative(r);
 const part = note => ({ matchesRecord: isRistar, covers, note });
 const DORMANT = 'with Kristen on the field (enemy-cstlrs-features.js), kind ristar';

@@ -20,6 +20,7 @@ import {StandardBattle} from '../server/sim/arkpedia.js';
 import {selectedAphrissaBuild} from '../server/sim/content/arkpedia-aphrissa-source.js';
 import {skillHud} from '../shared/arkpedia/skill-hud.js';
 import {advance, near} from './helpers/mon3tr-fixture.js';
+import{pinnedAssetAddress}from'./helpers/pinned-asset.js';
 const TOKEN='token_10070_aphris_pc';
 
 const fixtures=[],check=candidate||review.enabledOperators.includes(ID)?test:test.skip;
@@ -44,7 +45,7 @@ check('Admission binds the reviewed original owner/relay art, interface pixels a
  for(const[k,v]of Object.entries(review.originalArtwork)){assert.deepEqual(data.sd.models[k],v);assert.deepEqual(models.models[k],v);}
  assert.equal(review.interfaceAssets.length,4);
  assert.deepEqual(data.nativeEffects.aphrissa,{repository:'arkpedia/arkpedia-sd-assets',commit:data.sd.commit,manifest:review.nativeEffectManifest});assert.deepEqual(data.nativeEffects.tragodia,normal.nativeEffects.tragodia);
- for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.ok(interfaceAssetUrl(data,a.repository,a.path).includes('/'+a.commit+'/'));}
+ for(const a of review.interfaceAssets){assert.deepEqual(data.interfaceAssets[a.repository][a.path],{commit:a.commit,bytes:a.bytes,sha256:a.sha256});assert.equal(interfaceAssetUrl(data,a.repository,a.path),pinnedAssetAddress(a.repository,a.commit,a.path));}
  assert.ok(data.tokens[TOKEN].avatar.includes('/'+data.sd.commit+'/'));assert.deepEqual(data.tokens[TOKEN].skills.map(s=>s.id),[null,null,null]);
  assert.deepEqual(data.stage.geometry,normal.stage.geometry);assert.deepEqual(data.enemies,normal.enemies);assert.ok(catalogueFor(data)[ID]);
 });

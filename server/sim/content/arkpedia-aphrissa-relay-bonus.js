@@ -47,7 +47,7 @@ class RelayBonus {
     catch (error) { this.clear(); throw error; }
     if (!Array.isArray(units)) { this.clear(); throw Error('Related relay adapter must return original entities'); }
     return this.valid() ? [...new Set(units)].filter(t => present(t) && !t.hidden && t.side === this.u.side && t.defId === TOKEN)
-      .sort((a, z) => a.deploySeq - z.deploySeq || a.id.localeCompare(z.id)) : [];
+      .sort((a, z) => a.deploySeq - z.deploySeq || a.id - z.id) : [];
   }
   ownsParent(record) { return record.target.findBuff(PARENT) === record.parent
     && record.parent?.source === this.u && record.parent.data?.aphrissaRelayParent === record; }

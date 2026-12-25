@@ -11,6 +11,8 @@
 //    MOVE_SPEED FINAL_SCALER mass factor x move_speed, taken at buff start (0.1 s); the Ristar's gravity fall (0.1 s).
 import source from '../../data/arkpedia-gravity-source.json' with { type: 'json' };
 import { crossroadsRistarReviewed } from './enemy-ristar-features.js';
+import { STEERING_ENV } from './stage-rules.js';
+export { STEERING_ENV };
 
 export const GRACTRL = 'trap_121_gractrl';
 export const GRAVITY_BUTTON = 'tile_grvtybtn';
@@ -86,7 +88,6 @@ function templatesReviewed(n) {
 // _ristarMove "move", _movingCursorIndex 0, _cantMoveMark [env]block_gractrl and [env]block_gractrl_delay, _tileKeyList
 // the two rail tiles, the map_038_sign_glow_01 effect, and the "move" status giving the Debris [env]block_gractrl
 // (CreateNoSourceBuff, INFINITY, trigger 0.05 s, duration_protect 0.4). The template itself is pinned and checked here.
-export const STEERING_ENV = 'env_006_act25side_extra';
 export const STEERING_TAG = 'act25side_extra';
 export const STEERING = Object.freeze({ env: STEERING_ENV, tiles: RISTAR_TILES, movingCursor: 0, checkInterval: .05, protect: .4,
   slowStart: Object.freeze({ duration: 2.2, value: -.63, count: 2 }) });
@@ -175,7 +176,7 @@ export function compileGravity(level, n = source) {
   if (refs.some(r => r.id === 'enemy_1334_ristar' && (![0, 1, 2].includes(r.level) || r.overwrittenData?.talentBlackboard != null)))
     throw Error('Unsupported Planetary Debris level');
   if (refs.some(r => /^enemy_1331_cbsisy/.test(r.id)) && (level.mapData?.tiles ?? []).some(t => RISTAR_TILES.includes(t.tileKey))
-    && !crossroadsRistarReviewed()) throw Error('Crossroads pushing Planetary Debris is not reviewed');
+    && !crossroadsRistarReviewed(n)) throw Error('Crossroads pushing Planetary Debris is not reviewed');
   const byKey = tilesByKey(level);
   const buttons = (byKey.get(GRAVITY_BUTTON) ?? []).map(({ row, col, tile }) => {
     const bb = Object.fromEntries((tile.blackboard ?? []).map(b => [b.key, b.value]));

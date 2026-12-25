@@ -12,6 +12,7 @@ import {interfaceAssetUrl} from '../shared/arkpedia/interface-assets.js';
 import {selectedHadiyaBuild} from '../server/sim/content/arkpedia-hadiya-source.js';
 import {skillHud} from '../shared/arkpedia/skill-hud.js';
 import {near,advance} from './helpers/mon3tr-fixture.js';
+import{pinnedAssetAddress}from'./helpers/pinned-asset.js';
 const ID='char_394_hadiya',G='char_122_beagle',candidate=process.env.ARKPEDIA_REVIEW_HADIYA==='1';
 const check=candidate||review.enabledOperators.includes(ID)?test:test.skip;
 const data=candidate?JSON.parse(await readFile(new URL('../.cache/arkpedia/arkpedia-hadiya-candidate.json',import.meta.url))):normal;
@@ -40,7 +41,7 @@ check('Admission binds the reviewed original art, interface pixels and source re
  for(const[path,key]of[['native-operators/'+ID,'sourceFoundationSha256'],['hadiya-art','ownerArtworkSha256'],['hadiya-clocks','sourceClocksSha256']])
   assert.equal(createHash('sha256').update(await readFile(new URL('../data/arkpedia-'+path+'.json',import.meta.url))).digest('hex'),review[key]);
  for(const[k,v]of Object.entries(review.originalArtwork))assert.deepEqual(data.sd.models[k],v);
- for(const a of review.interfaceAssets){assert.equal(data.sources[a.repository],a.commit);assert.ok(interfaceAssetUrl(data,a.repository,a.path).includes('/'+a.commit+'/'));}
+ for(const a of review.interfaceAssets){assert.equal(data.sources[a.repository],a.commit);assert.equal(interfaceAssetUrl(data,a.repository,a.path),pinnedAssetAddress(a.repository,a.commit,a.path));}
  assert.deepEqual(data.stage.geometry,normal.stage.geometry);assert.deepEqual(data.enemies,normal.enemies);
 });
 for(const skill of[1,2])for(let rank=1;rank<=10;rank++)check(`Public S${skill} rank ${rank} keeps source stats/cost and the real SP account`,()=>{

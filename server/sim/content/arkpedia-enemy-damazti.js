@@ -11,6 +11,7 @@
 //   revive left (and on any other finish: a leak) the rest of the group finishes with it (killAll, skipReborn).
 import { norportIdentity } from './arkpedia-enemy-norport-identity.js';
 import { setForm, rebirthCleanse } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { aggroCmp, canTargetAlly } from '../targeting.js';
 import { PROFESSION_BITS } from '../../../shared/arkpedia/stage-card-rules.js';
 
@@ -112,7 +113,7 @@ export function damaztiCluster(p) {
 
   // --- forms ---
   function enterFirst(b, e, a) {
-    a.form = 'p1';
+    a.form = 'p1'; inPhase(e, 'P1');
     e.profile.noAttack = false; e.atkCd = 0;
     e.def = { ...e.def, attackAnim: p.attack };
     a.left = { sync: p.sync.p1.initial };
@@ -120,6 +121,8 @@ export function damaztiCluster(p) {
   }
   function enterReborn(b, e, a) {
     finishCast(b, e, a);
+    // rebornSwithMode: the first fragment has a phase of its own for the revive, the host stays in P1.
+    if (!host) inPhase(e, 'P3');
     a.form = 'reborn'; a.rebornAt = b.time; a.dotAt = b.time + p.reborn.first;
     rebirthCleanse(b, e);
     for (const k of [SUMMON_INV, GROUP_INV, HALF_INV]) b.removeBuff(e, k);
@@ -129,7 +132,7 @@ export function damaztiCluster(p) {
     setForm(b, e, 'reborn', 'telegraph', { r: p.reborn.radius, dur: p.reborn.duration, kind: 'reborn' });
   }
   function enterSecond(b, e, a) {
-    a.form = 'p2';
+    a.form = 'p2'; inPhase(e, 'P2');
     b.removeBuff(e, REBORN);
     e.hp = e.s.maxHp * p.reborn.hpRatio;
     e.profile.noAttack = false; e.atkCd = 0;

@@ -63,6 +63,8 @@ test('Planetary Debris is reviewed for its records; a changed prefab is refused'
     n => { n.templates.enemy_ristar_boss_buff.eventToActions.ON_BUFF_START[0]._additionVolume = 2; },
   ];
   for (const change of changes) { const n = structuredClone(source); change(n); assert.equal(ristarNative(levels[0], n), false); }
+  assert.equal(ristarNative(levels[0], null), false, 'explicit null evidence returns false');
+  assert.equal(crossroadsRistarReviewed(null), false, 'explicit null crossroads evidence returns false');
 });
 
 test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compiles; unknown levels are refused', async () => {
@@ -77,6 +79,13 @@ test('CW-EX-4 compiles its controller, both Switches and the rails; CW-8 compile
   const cw8 = await planStage(context, 'cw-8', { waves: true });
   assert.deepEqual(cw8.blockers, [], 'Crossroads pushing the Debris is reviewed');
   assert.equal(cw8.stage.gravity.roads.length, 18);
+  // compileGravity forwards injected evidence `n` to crossroadsRistarReviewed(n) rather than reading the cached table.
+  const cw8Rules = JSON.parse(await readFile(new URL('../data/stage-rules/cw-8.json', import.meta.url)));
+  const cw8Receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${cw8Rules.level.path}`, import.meta.url)));
+  const { level: cw8Level } = await readOriginalLevel(context.root, cw8Receipt);
+  const badCrossroads = structuredClone(source);
+  badCrossroads.templates.enemy_cbsisy_move_ristar.eventToActions = {};
+  assert.throws(() => compileGravity(cw8Level, badCrossroads), /Crossroads pushing Planetary Debris is not reviewed/);
   const rules = JSON.parse(await readFile(new URL('../data/stage-rules/cw-ex-4.json', import.meta.url)));
   const receipt = JSON.parse(await readFile(new URL(`../data/stage-rules/${rules.level.path}`, import.meta.url)));
   const { level } = await readOriginalLevel(context.root, receipt);
@@ -226,6 +235,33 @@ test('cw-p steering: its env rune, map tag and single Debris compile; the [env] 
   const n = structuredClone(source);
   n.templates['[env]block_gractrl'].eventToActions.ON_BUFF_TRIGGER[0]._checkPointIndex = 0;
   assert.equal(gravityNativeReviewed(n), false);
+  // Keyboard/screen-reader accessibility: compiled CW-P-1/CW-P-2 forbidden rails are focusable with non-deployable
+  // wording and steering guidance while still refusing deployment; non-steering CW-EX-4 rails stay unfocusable.
+  const { stageTileView, TILE_TEXT } = await import('../shared/arkpedia/stage-tile-view.js');
+  const compiledSteerTiles = {};
+  for (const id of ['cw-p-1', 'cw-p-2']) {
+    const { stage } = await planStage(context, id, { waves: true });
+    const steerTiles = stage.gravity.steering.tiles;
+    compiledSteerTiles[id] = steerTiles;
+    const forbidden = stage.geometry.tileLegend.filter(t => t.key === 'tile_ristar_road_forbidden');
+    assert.ok(forbidden.length > 0, `${id} has forbidden rail tiles`);
+    for (const tile of forbidden) {
+      const v = stageTileView(tile, { steerTiles });
+      assert.deepEqual([v.focusable, v.kind, v.label], [true, 'ground-closed', TILE_TEXT.railClosed], id);
+      assert.match(v.feature.description, /steer Planetary Debris/);
+    }
+  }
+  const ex4Stage = (await planStage(context, 'cw-ex-4', { waves: true })).stage;
+  assert.equal(ex4Stage.gravity.steering, undefined);
+  const closedRail = { key: 'tile_ristar_road_forbidden', height: 'low', deployable: 'none', walkable: true };
+  assert.deepEqual([stageTileView(closedRail).focusable, stageTileView(closedRail).kind], [false, 'ground-closed']);
+  assert.match(stageTileView(closedRail).feature.description, /enough hits push it/);
+  // Deployment on compiled CW-P-1 and CW-P-2 forbidden rail tiles remains refused.
+  const p1 = await battle('cw-p-1');
+  assert.ok(p1.placementError('char_123_fang', 4, 8), 'CW-P-1 (4, 8) refuses deployment');
+  const p2 = await battle('cw-p-2');
+  const [p2Row, p2Col] = compiledSteerTiles['cw-p-2'][0];
+  assert.ok(p2.placementError('char_123_fang', p2Row, p2Col), `CW-P-2 (${p2Row}, ${p2Col}) refuses deployment`);
 });
 
 test('cw-p-1: a tapped rail steers the Debris there; it refuses while moving, then gravity takes over again', async () => {

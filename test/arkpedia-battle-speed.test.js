@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import data from '../data/arkpedia-mvp.json' with { type: 'json' };
 import { StandardBattle } from '../server/sim/arkpedia.js';
+import { BattleRun } from '../server/sim/arkpedia-replay.js';
 import { defaultBuild } from '../shared/arkpedia/loadout.js';
 import { flowingShapeDeck } from '../public/arkpedia/muelsyse-copy.js';
 import { summonUnitId } from '../shared/arkpedia/summons.js';
@@ -68,6 +69,7 @@ test('app.js pick/confirmFacing deploy operator and clear focus, click deployed 
 
   const context = createContext({
     battle,
+    battleRun: new BattleRun(() => battle, { seed: 1 }), seeking: null,
     data: source,
     selected: opId,
     selectedToken: null,

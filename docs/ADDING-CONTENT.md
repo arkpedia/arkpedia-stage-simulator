@@ -81,10 +81,19 @@ local source changes remain distinguishable even at the same commit.
 
 ## Enemies
 
+See [the enemy combat model](ENEMY-COMBAT-MODEL.md) for the unified data-driven
+ordinary enemy path (`shared/arkpedia/enemy-attack-profile.js`, `ordinaryEnemyAttack`
+and `tools/arkpedia/extract-enemy-attack-clocks.mjs`). Ordinary enemies with no
+unique mechanics need only their model, stats and verified attack clocks/parameters—do
+not write custom attack loops, duplicate clock scaling or mutate `e.def` for basic
+melee/ranged behavior.
+
 1. `npm run content -- plan enemy <id>` reports missing skill/talent/handbook and
    native component coverage. Records and database levels live in
    `data/arkpedia-enemy-records.json`.
-2. Prefer a reusable feature in `shared/arkpedia/enemy-features.js`. Its `covers`
+2. Prefer a reusable feature in `shared/arkpedia/enemy-features.js`—using
+   `ordinaryEnemyAttack` when only ordinary melee/ranged timing, projectile
+   transport or targeting parameters are needed. Its `covers`
    predicate must recognize the reviewed parameter signature and native behavior,
    not simply a matching skill name. Native claims account only for components
    the implementation actually handles.
@@ -199,6 +208,45 @@ every clip's finite pose and idle galleries in desktop/touch Chromium.
 `tools/arkpedia/asset-coverage.mjs` reports remaining stage artwork gaps using
 the renderer's exact prefab aliases. Artwork availability does not imply combat
 support or native visual/frame parity.
+
+### A new game version: models, poses and effects
+
+One command brings the pictures of enemies, and every other battle effect, to the newest client. It runs in two halves,
+because `arkpedia-sd-assets` is reviewed in between. Give it a worktree of that repository on a branch of its own:
+
+```sh
+npm run content:art -- --assets <arkpedia-sd-assets worktree>          # what is new, and how much there is to download
+npm run content:art -- --assets <arkpedia-sd-assets worktree> --fetch  # download it, export, check, and list what changed
+npm run content:art -- --assets <arkpedia-sd-assets checkout> --pin <merged commit>
+```
+
+`client-files.py` takes unchanged files from the last client folder in `.cache/arkpedia` and downloads only the rest,
+each against the client's own checksum. The command then adds the models that enemies of available stages still lack,
+exports all effects, and runs the checks of both repositories. `--pin` points the simulator at the merged commit and
+rebuilds what depends on it. Both halves end with what still needs a person.
+
+**How an enemy looks is data.** `enemy_kits.py` reads from each prefab which clip an enemy plays in each phase and cast,
+at what rate, and which effects belong to its phases, casts, buffs, shots, birth, death and rebirth. The table is
+published with the effects. `shared/arkpedia/enemy-kits.js` turns it into poses, and `client-acts.js` plays the effects.
+
+**A behaviour only says what happens**, by the client's own names, through `arkpedia-enemy-presentation.js`:
+
+| Call | When |
+| --- | --- |
+| `inPhase(e, 's1')` | The enemy enters a mode of its prefab |
+| `beginCast(b, e, 'AOE', duration, release, target)`, `endCast(e)` | It casts an ability of its prefab. `timedCasts` does this for a spec with `ability` |
+| `b.addBuff(e, { key: '<the client\'s buff>' })` | The buff shows its effect for as long as it is held |
+| `moment(b, e, '<buff>')`, `moment(b, e, 'Reborn')` | A buff that is over at once, or the enemy rises again |
+| `e.mem.enemyShots`, `shotStrikes(b, e, '<ability>', x, y)` | Projectiles that the behaviour moves itself |
+
+Do not write clip names, effect names or their timings into a behaviour. `test/arkpedia-enemy-kits.test.js` plays a
+stage of each behaviour that uses these calls and fails on a name the client does not have; add new behaviours to its
+list. `data/arkpedia-enemy-kits.json` holds the names, so a new behaviour can be written against it.
+
+What stays with a person: how a new boss fights, a look at the new effects, and both reviews.
+
+When a rule of one enemy changes the values compiled into its stages, rebuild only those with
+`node tools/arkpedia/stage-library.mjs --only=<stage>,<stage>`.
 
 ## Stages
 
@@ -466,6 +514,12 @@ the loader and renderer both use them. Keep source build constraints and faction
 tags in the generated roster summary, and combat stats in the full record.
 Do not add an eager full-snapshot import to a browser runtime module. See
 [OPERATOR-LOADER-REVIEW.md](OPERATOR-LOADER-REVIEW.md).
+
+An operator whose record comes from the Chinese server is shown in English through
+`data/arkpedia-operator-text.json`; the record itself stays as it is, because the
+battle reads it. After adding one, run `npm run content:operator-text -- --data
+<arkpedia-data checkout> --game <English gamedata/excel folder>`. It leaves out any
+line whose numbers differ from the original and lists what is missing.
 
 Read level enemy attributes from the verified original `enemyDbRefs`, together
 with talent and skill blackboards. Preserve every defined field so unsupported

@@ -22,6 +22,7 @@ import { ALLY_COLLIDER_RADIUS } from '../constants.js';
 import { canTargetAlly, targetableNeutrals, sortAllyTargets } from '../targeting.js';
 import { compileRoute } from '../ai.js';
 import { rebornAbility } from './arkpedia-enemy-forms.js';
+import { inPhase } from './arkpedia-enemy-presentation.js';
 import { holdMinerFear } from './arkpedia-enemy-stupor.js';
 import { levelRelocation, relocate } from '../../../shared/arkpedia/stage-relocation.js';
 
@@ -137,9 +138,10 @@ export function yurodstvo(p) {
     }
     b.stageMainline16?.setSource(`${source(e)}:arena`, arena(b));
     clearField(b, e);
+    b.stageMainline16?.enterSecondArena();
   };
   const second = (b, e, a) => {
-    a.form = 2; a.summon = p.summon.init; a.hits = null;
+    a.form = 2; inPhase(e, 'M2'); a.summon = p.summon.init; a.hits = null;
     b.removeBuff(e, MOVE);
     b.addBuff(e, { key: SLOW, persist: true, mods: { batFlat: p.second.bat } });
     // M1's recovery: 100% of max HP per second for its second.
@@ -148,7 +150,7 @@ export function yurodstvo(p) {
   };
   const rebirth = rebornAbility({ dur: p.reborn.duration, hpRatio: p.reborn.hpRatio, key: 'ab:yurodstvoReborn',
     onReborn(b, e, a) {
-      a.form = 'move'; a.moveT = 0; a.moved = false;
+      a.form = 'move'; inPhase(e, 'M1'); a.moveT = 0; a.moved = false;
       e.profile.noAttack = true;
       b.addBuff(e, { key: MOVE, persist: true, visible: true, flags: { invulnerable: true, unblockable: true, noMove: true, noDisplace: true, disarm: true } });
       // folchr_m1[revive] ON_BUFF_START: FinishCurrentWave, with no tracking at the next wave.
