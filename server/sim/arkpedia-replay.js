@@ -30,6 +30,12 @@ const COMMANDS = {
   skill: (b, { id }) => b.activateOperator(id),
   secondary: (b, { id }) => b.secondaryActionOperator(id),
   device: (b, { id, kind }) => ((DEVICE_ACTIONS[kind] ?? ((battle, key) => battle.manualStageDevices.activate(key)))(b, id), true),
+  steer: (b, { row, col }) => {
+    if (!b.stageGravity?.steering) throw Error('This stage has no steering');
+    const error = b.stageGravity.steer(row, col);
+    if (error) throw Error(error);
+    return true;
+  },
   // Muelsyse's Flowing Shape: choosing an operator to copy opens the skill, and closing the choice ends it.
   copyOpen: (b, { id }) => { const { deck, unit } = copyDeck(b, id); return deck.beginCopy(unit); },
   copy: (b, { id, donor, dir }) => { const { deck, unit } = copyDeck(b, id); return deck.copyFrom(unit, donor, dir); },

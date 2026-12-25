@@ -9,7 +9,7 @@ export const TEXT = {
   broken: (at, what, why) => `The replay stopped at ${at}: ${what} is no longer possible (${why}) You are playing from here.`,
   actions: { deploy: name => `Deploy ${name}`, retreat: name => `Retreat ${name}`, skill: name => `${name}: skill`, secondary: name => `${name}: second action`,
     summon: () => 'Place a summon', supply: () => 'Place a device', retreatSummon: () => 'Retreat a summon', retreatSupply: () => 'Retreat a device',
-    device: () => 'Use a device', copyOpen: () => 'Open the copy choice', copy: name => `Copy ${name}`, copyCancel: () => 'Close the copy choice' },
+    device: () => 'Use a device', steer: () => 'Steer Planetary Debris', copyOpen: () => 'Open the copy choice', copy: name => `Copy ${name}`, copyCancel: () => 'Close the copy choice' },
 };
 export const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 

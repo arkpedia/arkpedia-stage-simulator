@@ -24,7 +24,7 @@ import { loadGates } from "./gates.js";
 import { BoardCopy } from './board-copy.js';
 import { Sketch } from './sketch.js';
 import { loadSkillParticles, SkillParticleLayer } from "./particles.js";
-import { FallbackActor } from "./fallback-actor.js";
+import { FallbackActor, syncFallbackLabels } from "./fallback-actor.js";
 import { BattleEffects } from "./battle-effects.js";
 import { DeviceModels } from "./device-models.js";
 import { deviceShape } from "/shared/arkpedia/device-shapes.js";
@@ -118,11 +118,12 @@ export class StageRenderer {
     if (this.parts) { this.curtain = document.createElement('div'); this.curtain.className = 'battle-curtain'; this.curtain.hidden = true; host.append(this.curtain); }
     this.tiles = [];
     this.heightAt = (r, c) => stageTileView(g.tileLegend[g.tileGrid[r]?.[c]]).height;
+    const steerTiles = this.data.stage?.gravity?.steering?.tiles ?? null;
     for (let row = 0; row < g.rows; row++)
       for (let col = 0; col < g.cols; col++) {
         const type = g.tileGrid[row][col];
         const height = this.heightAt(row, col);
-        const view = stageTileView(g.tileLegend[type]), color = view.color;
+        const view = stageTileView(g.tileLegend[type], { steerTiles }), color = view.color;
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(0.97, 0.97, 0.18 + height),
           new THREE.MeshStandardMaterial({ color, roughness: 0.92 }),
@@ -487,6 +488,9 @@ export class StageRenderer {
     // Chapter 15: the tile the Intrusive Call is carrying an enemy to (occupying it stops the deploy).
     const prtsMarker = this.currentBattle?.stagePrts?.marker;
     if (prtsMarker) polygon(prtsMarker[0], prtsMarker[1], 0xffffff, .28, 3, .12);
+    // Lone Trail cw-p: the rail tile the Planetary Debris is being steered to glows until it arrives (map_038_sign_glow_01).
+    const steerTarget = this.currentBattle?.stageGravity?.steering?.target;
+    if (steerTarget) polygon(steerTarget[0], steerTarget[1], 0x7fe3ff, .35, 3, .1);
     for (const tile of this.currentBattle?.stageEpoch?.tiles.values() ?? [])
       polygon(tile.row, tile.col, 0x9877d5, .22, 1, .04);
     for (const e of this.currentBattle?.stageMagicCircuit?.entries.values() ?? []) {
@@ -578,12 +582,7 @@ export class StageRenderer {
   /** Solid shapes for the devices without a model of their own: units and tile-bound ones alike. Returns whether one changed. */
   syncDevices(battle) {
     const devices = this.deviceMarkers.map(({ id, key, row, col, dir, charge }) => ({ id, key, x: col, y: row, dir, charge }));
-    // Devices of one name have one shape, and figures are all alike: naming the first of them is enough.
-    const named = new Set();
-    for (const actor of [...this.deviceViews?.values() ?? [], ...[...this.views.values()].map(view => view.actor)]) {
-      if (!(actor instanceof FallbackActor) || actor.waiting || actor.device && !actor.modelled) continue;
-      actor.label.visible = !named.has(actor.label.text); named.add(actor.label.text);
-    }
+    syncFallbackLabels([...this.deviceViews?.values() ?? [], ...[...this.views.values()].map(view => view.actor)]);
     for (const [id, view] of this.views) {
       const u = view.unit;
       if (!u.alive || !(view.actor instanceof FallbackActor) || !view.actor.modelled || u.mem?.regularHidden) continue;
@@ -752,6 +751,7 @@ export class StageRenderer {
         view.unit = u;
         const gramophone = battle.stageGramophones?.entries.get(u.mem?.stageDeviceId);
         view.actor.setSide?.(gramophone?.control ?? u.side);
+        if (view.actor instanceof FallbackActor) view.actor.setMarkerState?.(u.mem?.markerState ?? null);
         const capture = battle.capturableStageDevices?.entries.get(u.mem?.stageDeviceId);
         if (capture) view.actor.spine.alpha = capture.state === 'rebooting' ? .45 : 1;
         // A unit that cannot be aimed at for its stealth is see-through, as in the game.

@@ -29,6 +29,8 @@ export class FallbackActor {
     this.label.position.set(0, modelled ? 110 : this.device ? 205 : 125);
     if (modelled) this.label.alpha = .8;
     this.waiting = waiting; this.label.visible = !waiting && !!this.label.text;
+    this.baseLabel = this.label.text; this.baseTone = tone;
+    this.markerLabeled = false; this.chargeTone = null;
     this.spine.addChild(this.body, this.ring, this.label);
     this.setSide(unit.side);
     this.gaugeHeight = modelled ? 300 : this.device ? 38 : 330; // over a solid shape or a figure, across a flat marker
@@ -49,9 +51,9 @@ export class FallbackActor {
       body.lineStyle(0).beginFill(color, 0.9).drawPolygon(diamond(88)).endFill();
       return;
     }
-    // The bar at its feet tells whose it is; the figure itself has no colour.
+    // The bar at its feet tells whose it is; the figure itself has no colour unless a kit supplies a marker tone.
     body.beginFill(0x000000, 0.35).drawEllipse(0, 0, 120, 38).endFill();
-    body.beginFill(0x27333a, 0.96).lineStyle({ width: 9, color: 0xb9c8ce, alpha: .9, join: 'round' }).moveTo(-98, 0);
+    body.beginFill(0x27333a, 0.96).lineStyle({ width: this.tone != null ? 14 : 9, color: this.tone ?? 0xb9c8ce, alpha: this.tone != null ? 1 : .9, join: 'round' }).moveTo(-98, 0);
     for (const [cx, cy, x, y] of CLOAK) body.quadraticCurveTo(cx, cy, x, y);
     body.lineTo(26, -228);
     for (let i = CLOAK.length - 1; i >= 0; i--) { const [cx, cy] = CLOAK[i], [x, y] = i ? CLOAK[i - 1].slice(2) : [-98, 0]; body.quadraticCurveTo(-cx, cy, -x, y); }
@@ -62,13 +64,22 @@ export class FallbackActor {
   nameIt() { this.waiting = false; this.label.visible = !!this.label.text; }
   /** How full a charging device is, 0 to 1; null hides the ring. */
   setCharge(charge) {
-    if (charge === this.charge) return;
-    this.charge = charge;
+    if (charge === this.charge && this.tone === this.chargeTone) return;
+    this.charge = charge; this.chargeTone = this.tone;
     this.ring.clear();
     if (charge == null) return;
     const start = -Math.PI / 2;
     this.ring.lineStyle(26, 0x10181c, 0.7).arc(0, 0, 228, 0, Math.PI * 2);
     if (charge > 0) this.ring.lineStyle(26, this.tone ?? 0xffd27a, 1).moveTo(0, -228).arc(0, 0, 228, start, start + Math.PI * 2 * charge);
+  }
+  /** A kit's presentation of the unit (`u.mem.markerState`): another name, tone and ring fill; null restores it. */
+  setMarkerState(state) {
+    const label = state?.label ?? this.baseLabel, tone = state?.tone ?? this.baseTone, charge = state?.charge ?? null;
+    this.markerLabeled = state?.label != null;
+    if (label !== this.label.text) this.label.text = label;
+    this.label.visible = (this.markerLabeled || !this.waiting) && !!label;
+    if (tone !== this.tone) { this.tone = tone; const side = this.side; this.side = null; this.setSide(side); }
+    this.setCharge(charge);
   }
   deploy() {}
   attack() {} // a marker has no attack clip; the renderer calls this for every attack event
@@ -82,4 +93,15 @@ export class FallbackActor {
   setRegularSkin() {}
   setRegularVisual() {}
   destroy() { this.spine.destroy({ children: true }); }
+}
+
+/** Devices of one name have one shape, and figures are all alike: naming the first of them is enough.
+ *  A kit-supplied marker label (such as each captured Star Ring) names an individual active state and stays visible. */
+export function syncFallbackLabels(actors) {
+  const named = new Set();
+  for (const actor of actors) {
+    if (!(actor instanceof FallbackActor) || actor.waiting || actor.markerLabeled || actor.device && !actor.modelled) continue;
+    actor.label.visible = !named.has(actor.label.text);
+    named.add(actor.label.text);
+  }
 }

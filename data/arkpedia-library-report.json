@@ -1,12 +1,12 @@
 {
   "combatStages": 3936,
-  "available": 1553,
-  "blocked": 2383,
-  "componentObjects": 11550,
-  "componentBytes": 28458725,
-  "manifestBytes": 1378489,
-  "inlineStageBytes": 36043347,
-  "referencedComponentBytes": 49213436,
+  "available": 1589,
+  "blocked": 2347,
+  "componentObjects": 11823,
+  "componentBytes": 29231566,
+  "manifestBytes": 1376480,
+  "inlineStageBytes": 37091384,
+  "referencedComponentBytes": 50387642,
   "priorities": [
     {
       "kind": "branch-program",
@@ -4148,98 +4148,6 @@
         "pv-sp-2",
         "pv-sp-3",
         "pv-tr-1"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "device",
-      "id": "Gravity",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-3",
-        "cw-4",
-        "cw-5",
-        "cw-7",
-        "cw-8",
-        "cw-9",
-        "cw-ex-1",
-        "cw-ex-1_challenge_mode",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-3",
-        "cw-ex-3_challenge_mode",
-        "cw-ex-4",
-        "cw-ex-4_challenge_mode",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-p-1",
-        "cw-p-2",
-        "cw-s-1-a",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "cw-tr-1",
-        "cw-tr-2",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1334_ristar",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-3",
-        "cw-4",
-        "cw-5",
-        "cw-7",
-        "cw-8",
-        "cw-9",
-        "cw-ex-1",
-        "cw-ex-1_challenge_mode",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-3",
-        "cw-ex-3_challenge_mode",
-        "cw-ex-4",
-        "cw-ex-4_challenge_mode",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-p-1",
-        "cw-p-2",
-        "cw-s-1-a",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "cw-tr-1",
-        "cw-tr-2",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "level_crisis_v2_04-01"
       ],
       "soleReportedBlockerStages": []
     },
@@ -9680,29 +9588,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1330_cbrush_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-5",
-        "cw-ex-5_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-1-b",
-        "cw-s-2-a",
-        "cw-s-2-b",
-        "cw-s-3-a",
-        "cw-s-4",
-        "cw-s-4_challenge_mode",
-        "isw-df_level_obt_roguelike_ro3_level_rogue3_b-6",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1406_chghmr",
       "stages": [
         "cr-6",
@@ -11577,26 +11462,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1327_cbrokt",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-3",
-        "cw-4",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_2-2",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_2-3",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r1",
-        "isw-no_level_obt_roguelike_ro4_levelreplacers_level_rogue4_2-3_r2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_2-6",
-        "lt-3_lt_11_03",
-        "lt-3_lt_11_03_ex",
-        "vec-02_act1break_02"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1405_boomer",
       "stages": [
         "cr-5",
@@ -12175,44 +12040,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1330_cbrush",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-10",
-        "cw-5",
-        "cw-9",
-        "cw-p-1",
-        "ig-6_act2multi_05",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "ig-ex-6_act2multi_ex05",
-        "isw-no_level_obt_roguelike_ro3_level_rogue3_b-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_2-6",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1332_cbterm_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-s-3-a",
-        "cw-s-3-b",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-b",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-2-c",
-        "isw-no_level_obt_roguelike_ro5_level_rogue5_d-4",
-        "rm-h8",
-        "vec-08_act1vecb_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1402_tgshd_2",
       "stages": [
         "cr-ex-2",
@@ -12698,24 +12525,6 @@
         "bp-ex-8",
         "bp-ex-8_challenge_mode",
         "gir"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1327_cbrokt_2",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-ex-2",
-        "cw-ex-2_challenge_mode",
-        "cw-ex-6",
-        "cw-ex-6_challenge_mode",
-        "cw-ex-7",
-        "cw-ex-7_challenge_mode",
-        "cw-s-3-b",
-        "ig-df-3_act1multi_fortress_02",
-        "ig-df-6_act1multi_fortress_ex_02",
-        "isw-no_level_obt_roguelike_ro4_level_rogue4_5-9"
       ],
       "soleReportedBlockerStages": []
     },
@@ -17032,18 +16841,6 @@
     },
     {
       "kind": "enemy",
-      "id": "enemy_1332_cbterm",
-      "stages": [
-        "columbia_camp_r_22",
-        "cw-9",
-        "ig-6_act2multi_05",
-        "ig-ex-6_act2multi_ex05",
-        "level_crisis_v2_04-01"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
       "id": "enemy_1408_scotcn_2",
       "stages": [
         "cr-ex-4",
@@ -17051,30 +16848,6 @@
         "isw-no_level_obt_roguelike_ro5_level_rogue5_sv-15",
         "lt-5_lt_19_05",
         "lt-5_lt_19_05_ex"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid rune parameter: enemy_weight_add.value",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy",
-      "id": "enemy_1543_cstlrs",
-      "stages": [
-        "cw-10",
-        "cw-ex-8",
-        "cw-ex-8_challenge_mode",
-        "cw-s-4",
-        "cw-s-4_challenge_mode"
       ],
       "soleReportedBlockerStages": []
     },
@@ -20967,26 +20740,6 @@
       "soleReportedBlockerStages": []
     },
     {
-      "kind": "stage-rules",
-      "reason": "Unsupported stage environment controller: env_006_act25side_extra",
-      "stages": [
-        "cw-p-1",
-        "cw-p-2"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "stage-rules",
-      "reason": "Invalid stage deployment locations",
-      "stages": [
-        "cw-s-2-b",
-        "dh-ex-7_challenge_mode"
-      ],
-      "soleReportedBlockerStages": [
-        "dh-ex-7_challenge_mode"
-      ]
-    },
-    {
       "kind": "enemy-alias",
       "reason": "Stage-local enemy requires a reviewed prefab alias contract: enemy_1075_dmgswd_2",
       "stages": [
@@ -23944,14 +23697,6 @@
       ]
     },
     {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.magic_resistance",
-      "stages": [
-        "cw-s-3-a"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
       "kind": "conditional",
       "id": "dh-9",
       "stages": [
@@ -23986,6 +23731,16 @@
         "dh-ex-6_challenge_mode"
       ],
       "soleReportedBlockerStages": []
+    },
+    {
+      "kind": "stage-rules",
+      "reason": "Invalid stage deployment locations",
+      "stages": [
+        "dh-ex-7_challenge_mode"
+      ],
+      "soleReportedBlockerStages": [
+        "dh-ex-7_challenge_mode"
+      ]
     },
     {
       "kind": "conditional",
@@ -33972,14 +33727,6 @@
       "id": "enemy_8011_mcndog_2",
       "stages": [
         "vec-08_act1break_08"
-      ],
-      "soleReportedBlockerStages": []
-    },
-    {
-      "kind": "enemy-parameters",
-      "reason": "Unsupported original enemy parameter: enemy_1332_cbterm_2.passive.max_stack_cnt",
-      "stages": [
-        "vec-08_act1vecb_08"
       ],
       "soleReportedBlockerStages": []
     },

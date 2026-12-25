@@ -11,7 +11,7 @@
  },
  "models": {
   "path": "data/arkpedia-mvp.json",
-  "sha256": "fb6682fdbe0f7aca7747388f8b46647c0490de80632f62927f79bd02ea7fdf81",
+  "sha256": "11db93f3d39051ff8ed78476408d9930bd222d179bcae54aad9cd1dfe08df539",
   "verifiedSdSkeletons": 186
  },
  "clocks": {
@@ -7769,6 +7769,90 @@
     "maxAnimScale": 1
    }
   },
+  "enemy_1330_cbrush": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.067,
+    "releases": [
+     1.067
+    ],
+    "maxAnimScale": 1
+   }
+  },
+  "enemy_1330_cbrush_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2,
+    "hit": 1.067,
+    "releases": [
+     1.067
+    ],
+    "maxAnimScale": 1
+   }
+  },
+  "enemy_1332_cbterm": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 1.2,
+    "releases": [
+     1.2
+    ],
+    "maxAnimScale": 1
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 1.2,
+    "releases": [
+     1.2
+    ],
+    "maxAnimScale": 1
+   }
+  },
+  "enemy_1332_cbterm_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 1.2,
+    "releases": [
+     1.2
+    ],
+    "maxAnimScale": 1
+   },
+   "attack": {
+    "clip": "Attack",
+    "duration": 2.5,
+    "hit": 1.2,
+    "releases": [
+     1.2
+    ],
+    "maxAnimScale": 1
+   }
+  },
+  "enemy_1333_cbbgen": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "releases": [
+     0.5
+    ],
+    "maxAnimScale": -1
+   }
+  },
+  "enemy_1333_cbbgen_2": {
+   "combat": {
+    "clip": "Attack",
+    "duration": 1.133,
+    "hit": 0.5,
+    "releases": [
+     0.5
+    ],
+    "maxAnimScale": -1
+   }
+  },
   "enemy_1335_bldrat": {
    "combat": {
     "clip": "Attack",
@@ -9339,6 +9423,26 @@
     "maxAnimScale": 1
    }
   },
+  "enemy_1543_cstlrs": {
+   "combat": {
+    "clip": "Attack_A",
+    "duration": 2,
+    "hit": 0.933,
+    "releases": [
+     0.933
+    ],
+    "maxAnimScale": 1
+   },
+   "attack": {
+    "clip": "Attack_A",
+    "duration": 2,
+    "hit": 0.933,
+    "releases": [
+     0.933
+    ],
+    "maxAnimScale": 1
+   }
+  },
   "enemy_1565_mpprme": {
    "combat": {
     "clip": "Attack",
@@ -10211,8 +10315,8 @@
   }
  },
  "skipped": {
-  "no event-released ability with one hit": 210,
-  "no pinned model": 1210,
+  "no event-released ability with one hit": 212,
+  "no pinned model": 1201,
   "no single default mode": 29
  }
 }

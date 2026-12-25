@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "scope": "Only retained native templates/prefabs, not the complete game corpus. Refusals report the first compiler blocker per template. Compilability never grants enemy or stage admission.",
   "source": {
-    "data/arkpedia-enemy-native-abilities.json": "c437038f7d371df4ec0276b2f4cab7b1b5f4638e1051cddf132c0efaca475198",
-    "data/arkpedia-enemy-support.json": "5f10ef6c49c3f7e1c270d22dc4c01d32440ab65fa5f14a731f68ad1e9795636c",
+    "data/arkpedia-enemy-native-abilities.json": "e35841b6dbc970deb81d0541077733e194443c13a2e62ab2daa265739e08f5ce",
+    "data/arkpedia-enemy-support.json": "3d98ceec60c76a251f2ae9f9c99d5fc3fc7920ce0b0812552c33f926d495fce0",
     "shared/arkpedia/behavior.js": "88b4616bf16a17e2a29153b48ae04e0a4f7b2bcebc28214bce3e98c104cef712",
     "shared/arkpedia/behavior-native-compiler.js": "718ae4f625a406cd8bbee2fd9014f2b4d38f5415c0cda900bc48238e299dd501",
     "shared/arkpedia/behavior-program.js": "8f1545ded28d8900adc3099d63d4a50e56c42cc5eab78d8a0a21dd392e44c9ea",
     "shared/arkpedia/environment-conditions.js": "acaeb57a0a36b3128be852a565f1cf3a82fdf89130ed349bc9b69467834778a7"
   },
-  "retainedPrefabs": 607,
-  "templates": 720,
+  "retainedPrefabs": 616,
+  "templates": 739,
   "compiled": 31,
-  "refused": 689,
+  "refused": 708,
   "results": [
     {
       "key": "Dark_Effect_x_4",
@@ -885,10 +885,16 @@
         "enemy_1315_wdyjd_2",
         "enemy_1316_wdpjd",
         "enemy_1316_wdpjd_2",
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2",
         "enemy_1329_cbshld",
         "enemy_1329_cbshld_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2",
         "enemy_1331_cbsisy",
         "enemy_1331_cbsisy_2",
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2",
         "enemy_1353_esabr",
         "enemy_1353_esabr_2",
         "enemy_1354_eghost",
@@ -979,6 +985,7 @@
         "enemy_1542_wdslm_2",
         "enemy_1542_wdslm_3",
         "enemy_1542_wdslm_4",
+        "enemy_1543_cstlrs",
         "enemy_1547_blord",
         "enemy_1547_blord_2",
         "enemy_1553_lrdead",
@@ -1643,7 +1650,9 @@
       "key": "enemy_cbagen_t_debuff",
       "consumers": [
         "enemy_1326_cbagen",
-        "enemy_1326_cbagen_2"
+        "enemy_1326_cbagen_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -1653,7 +1662,9 @@
       "key": "enemy_cbagen_t_debuff_normal",
       "consumers": [
         "enemy_1326_cbagen",
-        "enemy_1326_cbagen_2"
+        "enemy_1326_cbagen_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -1663,7 +1674,9 @@
       "key": "enemy_cbagen_t_debuff_tile",
       "consumers": [
         "enemy_1326_cbagen",
-        "enemy_1326_cbagen_2"
+        "enemy_1326_cbagen_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -1678,6 +1691,106 @@
       "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: predicate CheckEnemyUnbalanced"
+    },
+    {
+      "key": "enemy_cbrokt_s",
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignAttributeToBB"
+    },
+    {
+      "key": "enemy_cbrokt_s[fly]",
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
+    },
+    {
+      "key": "enemy_cbrokt_s_switch_mode",
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action FinishBuff"
+    },
+    {
+      "key": "enemy_cbrokt_t",
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignAttributeRawDataIntoBlackboard"
+    },
+    {
+      "key": "enemy_cbrush_t[effect]",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignAttributeRawDataIntoBlackboard"
+    },
+    {
+      "key": "enemy_cbrush_t_combat",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_BUFF_FINISH"
+    },
+    {
+      "key": "enemy_cbrush_t_combat[a]",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: abnormal flag"
+    },
+    {
+      "key": "enemy_cbrush_t_combat[b]",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate CheckBlocked"
+    },
+    {
+      "key": "enemy_cbrush_t_rush",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate IfEnemyIsMovingBySelf"
+    },
+    {
+      "key": "enemy_cbrush_t_switch_mode",
+      "consumers": [
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignAttributeToBB"
     },
     {
       "key": "enemy_cbshld_t",
@@ -1748,6 +1861,26 @@
       "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action TriggerAbility"
+    },
+    {
+      "key": "enemy_cbterm_def_reduce",
+      "consumers": [
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_TAKE_DAMAGE"
+    },
+    {
+      "key": "enemy_cbterm_summon",
+      "consumers": [
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: event ON_OWNER_KILLED"
     },
     {
       "key": "enemy_cchmpn_t",
@@ -1859,6 +1992,51 @@
       "bytes": 547,
       "templateCount": 2,
       "requiredBlackboard": []
+    },
+    {
+      "key": "enemy_cstlrs_block_cnt[effect]",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action AssignBuffCountIntoBlackboard"
+    },
+    {
+      "key": "enemy_cstlrs_capture_all",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate IfEnemyIsMovingBySelf"
+    },
+    {
+      "key": "enemy_cstlrs_star_1",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate IfEnemyIsMovingBySelf"
+    },
+    {
+      "key": "enemy_cstlrs_trigger_all_boom",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action TriggerAbility"
+    },
+    {
+      "key": "enemy_cstlrs_trigger_capture_all",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action TriggerEnemySkill"
     },
     {
       "key": "enemy_dair_charge[trigger]",
@@ -5200,6 +5378,15 @@
       "reason": "Unsupported native behaviour: action SummonEnemiesFollowMyRoute"
     },
     {
+      "key": "enemy_ristar_mode_heal",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio"
+    },
+    {
       "key": "enemy_sfden_invisible",
       "consumers": [
         "enemy_1209_sfden",
@@ -7347,7 +7534,10 @@
         "enemy_1203_sfhu",
         "enemy_1203_sfhu_2",
         "enemy_1267_nhpbr",
-        "enemy_1267_nhpbr_2"
+        "enemy_1267_nhpbr_2",
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2",
+        "enemy_1543_cstlrs"
       ],
       "unsupportedConsumers": [],
       "compiled": false,
@@ -7653,6 +7843,8 @@
     {
       "key": "switch_mode_restart_fsm",
       "consumers": [
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2",
         "enemy_1503_talula",
         "enemy_1506_patrt",
         "enemy_1512_mcmstr",
@@ -7771,6 +7963,15 @@
       "unsupportedConsumers": [],
       "compiled": false,
       "reason": "Unsupported native behaviour: action CheckUnitAlive"
+    },
+    {
+      "key": "trigger_ability[trigger]",
+      "consumers": [
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": [],
+      "compiled": false,
+      "reason": "Unsupported native behaviour: predicate CheckEntityDisappeared"
     },
     {
       "key": "triggerability_tick_trigger",
@@ -7960,6 +8161,8 @@
         "enemy_blord_fountain_invincible",
         "enemy_bsnake_s[screen_attack]",
         "enemy_bsnake_s_2[reignite]",
+        "enemy_cbrokt_s[fly]",
+        "enemy_cbrush_t_combat",
         "enemy_dekght[aoe]",
         "enemy_dekght[trigger_rage]",
         "enemy_duchns_kill_source",
@@ -8045,6 +8248,10 @@
         "enemy_1315_wdyjd_2",
         "enemy_1316_wdpjd",
         "enemy_1316_wdpjd_2",
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2",
         "enemy_1365_spnwiz",
         "enemy_1365_spnwiz_2",
         "enemy_1368_spilot",
@@ -8206,6 +8413,7 @@
         "enemy_bmbcar2_sp[add]",
         "enemy_bsnake_t[protect]",
         "enemy_cbshld_t",
+        "enemy_cbterm_def_reduce",
         "enemy_cchmpn_t",
         "enemy_duckmi_t",
         "enemy_dylnpp_t",
@@ -8279,6 +8487,8 @@
         "enemy_1307_mhrhcr_2",
         "enemy_1329_cbshld",
         "enemy_1329_cbshld_2",
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2",
         "enemy_1369_bmbcar1",
         "enemy_1410_mmelee",
         "enemy_1410_mmelee_2",
@@ -8324,6 +8534,7 @@
         "dsshel_t_1",
         "ememy_duflm_die",
         "enemy_bbrain_c[log_killed]",
+        "enemy_cbterm_summon",
         "enemy_dcolle_bonore[action]",
         "enemy_dead_spawn",
         "enemy_dead_spawn[sfji]",
@@ -8418,6 +8629,8 @@
         "enemy_1305_mhslim_2",
         "enemy_1307_mhrhcr",
         "enemy_1307_mhrhcr_2",
+        "enemy_1332_cbterm",
+        "enemy_1332_cbterm_2",
         "enemy_1352_eslime",
         "enemy_1352_eslime_2",
         "enemy_1364_spnaxe",
@@ -8439,6 +8652,7 @@
         "enemy_1514_smephi",
         "enemy_1531_bbrain",
         "enemy_1536_ncrmcr",
+        "enemy_1543_cstlrs",
         "enemy_2001_duckmi",
         "enemy_2006_flsnip",
         "enemy_2013_csbot",
@@ -8992,6 +9206,8 @@
         "enemy_1315_wdyjd_2",
         "enemy_1316_wdpjd",
         "enemy_1316_wdpjd_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2",
         "enemy_1438_dspred",
         "enemy_1438_dspred_2",
         "enemy_1503_talula",
@@ -9029,6 +9245,7 @@
         "enemy_bsnake_t[hint]",
         "enemy_cbsisy_t",
         "enemy_cbsisy_t_2",
+        "enemy_cstlrs_trigger_all_boom",
         "enemy_duskld_trigger_skill",
         "enemy_duskls_trigger_skill",
         "enemy_lrking[triggerGun]",
@@ -9063,6 +9280,7 @@
         "enemy_1516_jakill",
         "enemy_1528_manfri",
         "enemy_1536_ncrmcr",
+        "enemy_1543_cstlrs",
         "enemy_1547_blord",
         "enemy_1547_blord_2",
         "enemy_1553_lrdead_2",
@@ -9247,6 +9465,7 @@
       "templates": [
         "dlancer_t_listener[a]",
         "dlancer_t_listener[b]",
+        "enemy_cbrush_t_combat[a]",
         "enemy_confinement[atk_cnt]",
         "enemy_mhboar_t_listener[a]",
         "enemy_mhboar_t_listener[b]",
@@ -9268,6 +9487,8 @@
         "enemy_1121_lifbos_2",
         "enemy_1309_mhboar",
         "enemy_1309_mhboar_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2",
         "enemy_2068_skzirn"
       ],
       "unsupportedConsumers": []
@@ -9277,6 +9498,7 @@
       "templates": [
         "dspred_tr_1[blockee]",
         "enemy_blord2_kill[bmbcar]",
+        "enemy_cstlrs_trigger_capture_all",
         "enemy_duskld_anim_trigger",
         "enemy_duskls_anim_trigger",
         "enemy_lrcmra[switchMode][toOrig]",
@@ -9299,6 +9521,7 @@
         "enemy_1438_dspred",
         "enemy_1438_dspred_2",
         "enemy_1536_ncrmcr",
+        "enemy_1543_cstlrs",
         "enemy_1547_blord_2",
         "enemy_2085_skzjxd"
       ],
@@ -9587,6 +9810,49 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: action FinishBuff",
+      "templates": [
+        "enemy_axetro_t[checker]",
+        "enemy_cbrokt_s_switch_mode",
+        "enemy_mainline14[origFx]",
+        "enemy_mpascl_mark_finish",
+        "mcreep_t[work_espace_shadow]"
+      ],
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2",
+        "enemy_1420_lrmm",
+        "enemy_1425_lrcmra",
+        "enemy_1425_lrcmra_2",
+        "enemy_1566_mpascl",
+        "enemy_2005_axetro",
+        "enemy_3010_mcreep"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio",
+      "templates": [
+        "enemy_lyengs[modify_hp]",
+        "enemy_muinf_t",
+        "enemy_mutiwin_t[heal]",
+        "enemy_nhnrs_t[healtrap]",
+        "enemy_ristar_mode_heal"
+      ],
+      "consumers": [
+        "enemy_10201_muinf",
+        "enemy_10201_muinf_2",
+        "enemy_1250_lyengs",
+        "enemy_1250_lyengs_2",
+        "enemy_1268_nhnrs",
+        "enemy_1268_nhnrs_2",
+        "enemy_1543_cstlrs",
+        "enemy_1591_mutwin",
+        "enemy_1591_mutwin_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported native behaviour: action InterruptAbility",
       "templates": [
         "enemy_cbsisy_interrupt_attack_ristar",
@@ -9645,6 +9911,49 @@
         "enemy_2093_skzams",
         "enemy_3010_mcreep",
         "enemy_3012_tjgcb"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: predicate CheckEntityDisappeared",
+      "templates": [
+        "civilian_mainline12[detect_p1]",
+        "civilian_mainline12[detect_p2]",
+        "enemy_mainline12[detect_p1]",
+        "enemy_mainline12[detect_p2]",
+        "trigger_ability[trigger]"
+      ],
+      "consumers": [
+        "enemy_1313_wdfmr",
+        "enemy_1313_wdfmr_2",
+        "enemy_1314_wdnjd",
+        "enemy_1314_wdnjd_2",
+        "enemy_1315_wdyjd",
+        "enemy_1315_wdyjd_2",
+        "enemy_1316_wdpjd",
+        "enemy_1316_wdpjd_2",
+        "enemy_1541_wdslms",
+        "enemy_1542_wdslm",
+        "enemy_1542_wdslm_2",
+        "enemy_1543_cstlrs"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action AssignAttributeToBB",
+      "templates": [
+        "enemy_cbrokt_s",
+        "enemy_cbrush_t_switch_mode",
+        "enemy_lrking[initGun]",
+        "enemy_lrmm[stormCtrl]"
+      ],
+      "consumers": [
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2",
+        "enemy_1420_lrmm",
+        "enemy_1553_lrdead_2"
       ],
       "unsupportedConsumers": []
     },
@@ -9724,44 +10033,6 @@
       "unsupportedConsumers": []
     },
     {
-      "reason": "Unsupported native behaviour: action FinishBuff",
-      "templates": [
-        "enemy_axetro_t[checker]",
-        "enemy_mainline14[origFx]",
-        "enemy_mpascl_mark_finish",
-        "mcreep_t[work_espace_shadow]"
-      ],
-      "consumers": [
-        "enemy_1420_lrmm",
-        "enemy_1425_lrcmra",
-        "enemy_1425_lrcmra_2",
-        "enemy_1566_mpascl",
-        "enemy_2005_axetro",
-        "enemy_3010_mcreep"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: action HealViaMaxHpRatio",
-      "templates": [
-        "enemy_lyengs[modify_hp]",
-        "enemy_muinf_t",
-        "enemy_mutiwin_t[heal]",
-        "enemy_nhnrs_t[healtrap]"
-      ],
-      "consumers": [
-        "enemy_10201_muinf",
-        "enemy_10201_muinf_2",
-        "enemy_1250_lyengs",
-        "enemy_1250_lyengs_2",
-        "enemy_1268_nhnrs",
-        "enemy_1268_nhnrs_2",
-        "enemy_1591_mutwin",
-        "enemy_1591_mutwin_2"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
       "reason": "Unsupported native behaviour: action NoSourceDamage",
       "templates": [
         "enemy_toxcar_t",
@@ -9800,25 +10071,19 @@
       "unsupportedConsumers": []
     },
     {
-      "reason": "Unsupported native behaviour: predicate CheckEntityDisappeared",
+      "reason": "Unsupported native behaviour: predicate IfEnemyIsMovingBySelf",
       "templates": [
-        "civilian_mainline12[detect_p1]",
-        "civilian_mainline12[detect_p2]",
-        "enemy_mainline12[detect_p1]",
-        "enemy_mainline12[detect_p2]"
+        "enemy_cbrush_t_rush",
+        "enemy_cbsisy_interrupt_attack",
+        "enemy_cstlrs_capture_all",
+        "enemy_cstlrs_star_1"
       ],
       "consumers": [
-        "enemy_1313_wdfmr",
-        "enemy_1313_wdfmr_2",
-        "enemy_1314_wdnjd",
-        "enemy_1314_wdnjd_2",
-        "enemy_1315_wdyjd",
-        "enemy_1315_wdyjd_2",
-        "enemy_1316_wdpjd",
-        "enemy_1316_wdpjd_2",
-        "enemy_1541_wdslms",
-        "enemy_1542_wdslm",
-        "enemy_1542_wdslm_2"
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2",
+        "enemy_1331_cbsisy",
+        "enemy_1331_cbsisy_2",
+        "enemy_1543_cstlrs"
       ],
       "unsupportedConsumers": []
     },
@@ -9925,6 +10190,25 @@
       "unsupportedConsumers": []
     },
     {
+      "reason": "Unsupported native behaviour: predicate CheckBlocked",
+      "templates": [
+        "enemy_cbrush_t_combat[b]",
+        "enemy_melee_and_ranged_spmode_check",
+        "enemy_sfden_invisible"
+      ],
+      "consumers": [
+        "enemy_1209_sfden",
+        "enemy_1209_sfden_2",
+        "enemy_1216_cansld",
+        "enemy_1216_cansld_2",
+        "enemy_1219_mtrbty",
+        "enemy_1219_mtrbty_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
       "reason": "Unsupported behaviour template metadata",
       "templates": [
         "enemy_bbrain[damage_split]",
@@ -9944,13 +10228,27 @@
       "unsupportedConsumers": []
     },
     {
-      "reason": "Unsupported native behaviour: action AssignAttributeToBB",
+      "reason": "Unsupported native behaviour: action AssignAttributeRawDataIntoBlackboard",
       "templates": [
-        "enemy_lrking[initGun]",
-        "enemy_lrmm[stormCtrl]"
+        "enemy_cbrokt_t",
+        "enemy_cbrush_t[effect]"
       ],
       "consumers": [
-        "enemy_1420_lrmm",
+        "enemy_1327_cbrokt",
+        "enemy_1327_cbrokt_2",
+        "enemy_1330_cbrush",
+        "enemy_1330_cbrush_2"
+      ],
+      "unsupportedConsumers": []
+    },
+    {
+      "reason": "Unsupported native behaviour: action AssignBuffCountIntoBlackboard",
+      "templates": [
+        "enemy_cstlrs_block_cnt[effect]",
+        "enemy_lrking[ctrl]"
+      ],
+      "consumers": [
+        "enemy_1543_cstlrs",
         "enemy_1553_lrdead_2"
       ],
       "unsupportedConsumers": []
@@ -9963,7 +10261,9 @@
       ],
       "consumers": [
         "enemy_1326_cbagen",
-        "enemy_1326_cbagen_2"
+        "enemy_1326_cbagen_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2"
       ],
       "unsupportedConsumers": []
     },
@@ -10274,22 +10574,6 @@
       "unsupportedConsumers": []
     },
     {
-      "reason": "Unsupported native behaviour: predicate CheckBlocked",
-      "templates": [
-        "enemy_melee_and_ranged_spmode_check",
-        "enemy_sfden_invisible"
-      ],
-      "consumers": [
-        "enemy_1209_sfden",
-        "enemy_1209_sfden_2",
-        "enemy_1216_cansld",
-        "enemy_1216_cansld_2",
-        "enemy_1219_mtrbty",
-        "enemy_1219_mtrbty_2"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
       "reason": "Unsupported native behaviour: predicate CheckCharacterInMagicCircuit",
       "templates": [
         "enemy_ltbow_t",
@@ -10458,16 +10742,6 @@
       ],
       "consumers": [
         "enemy_1420_lrmm"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: action AssignBuffCountIntoBlackboard",
-      "templates": [
-        "enemy_lrking[ctrl]"
-      ],
-      "consumers": [
-        "enemy_1553_lrdead_2"
       ],
       "unsupportedConsumers": []
     },
@@ -11123,7 +11397,9 @@
       ],
       "consumers": [
         "enemy_1326_cbagen",
-        "enemy_1326_cbagen_2"
+        "enemy_1326_cbagen_2",
+        "enemy_1333_cbbgen",
+        "enemy_1333_cbbgen_2"
       ],
       "unsupportedConsumers": []
     },
@@ -11169,17 +11445,6 @@
       ],
       "consumers": [
         "enemy_1520_empgrd"
-      ],
-      "unsupportedConsumers": []
-    },
-    {
-      "reason": "Unsupported native behaviour: predicate IfEnemyIsMovingBySelf",
-      "templates": [
-        "enemy_cbsisy_interrupt_attack"
-      ],
-      "consumers": [
-        "enemy_1331_cbsisy",
-        "enemy_1331_cbsisy_2"
       ],
       "unsupportedConsumers": []
     },

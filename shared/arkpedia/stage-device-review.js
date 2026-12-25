@@ -6,6 +6,7 @@ import { alladyNativeReviewed } from './stage-allerdale.js';
 import { carapaceNativeReviewed } from './stage-carapaces.js';
 import { netherseaNativeReviewed } from './stage-nethersea.js';
 import { vgctrlNativeReviewed } from './stage-vgctrl.js';
+import { gravityNativeReviewed } from './stage-gravity.js';
 import { twigsNativeReviewed } from './stage-twigs.js';
 import { powerArmorDeviceNativeReviewed } from './stage-power-armor.js';
 import { magicCircuitNativeReviewed, resonatorNativeReviewed, fluxReflectorNativeReviewed } from './stage-magic-circuit.js';
@@ -38,12 +39,15 @@ import { frostsFriendNativeReviewed, oreFriendNativeReviewed } from './stage-r8-
 import { gasControllerNativeReviewed } from './stage-gas-controller.js';
 import { swordBearerNativeReviewed } from './stage-sword-bearer.js';
 import DEVICE_SOURCE from '../../data/arkpedia-device-source.json' with { type: 'json' };
+import GRAVITY_SOURCE from '../../data/arkpedia-gravity-source.json' with { type: 'json' };
 import { STAGE_DEVICES } from './stage-devices.js';
+import { ristarEvidenceReviewed, crossroadsRistarReviewed } from './enemy-ristar-features.js';
 
 /** Whether a device's evidence is still what its behaviour was written from. */
 const reviewed = (spec, key) => { const device = { key }; return !(spec.carapace && !carapaceNativeReviewed()
     || spec.netherseaBrand && !netherseaNativeReviewed()
     || spec.vgctrl && !vgctrlNativeReviewed()
+    || spec.gravity && !gravityNativeReviewed()
     || spec.twigs && !twigsNativeReviewed()
     || spec.powerArmor && !powerArmorDeviceNativeReviewed(device.key)
     || spec.reward && !rewardDeviceNativeReviewed(device.key)
@@ -80,8 +84,10 @@ const reviewed = (spec, key) => { const device = { key }; return !(spec.carapace
     || spec.gasController && !gasControllerNativeReviewed()
     || spec.swordBearer && !swordBearerNativeReviewed()
     || spec.electricCoil && !electricCoilNativeReviewed()); };
-/** { reviewed: { name: [keys] }, pulse: the tiles of the x-1 range, as [row, column] from its centre }. */
+/** { reviewed: { name: [keys] }, pulse: the tiles of the x-1 range, as [row, column] from its centre, ristar, crossroadsRistar }. */
 export function deviceReviews(devices = STAGE_DEVICES) {
   return { reviewed: Object.fromEntries(Object.entries(devices).map(([name, spec]) => [name, (spec.keys ?? []).filter(key => reviewed(spec, key))])),
-    pulse: DEVICE_SOURCE.ranges['x-1'].grids.map(p => [p.row, p.col]) };
+    pulse: DEVICE_SOURCE.ranges['x-1'].grids.map(p => [p.row, p.col]),
+    ristar: ristarEvidenceReviewed(GRAVITY_SOURCE),
+    crossroadsRistar: crossroadsRistarReviewed(GRAVITY_SOURCE) };
 }

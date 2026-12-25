@@ -15,6 +15,8 @@ test('the browser bundle builds without warnings or Node-only code, and every da
     assert.ok(!inputs.some(f => !f.includes(':') && /(^|\/)server\/(sim\/nodeData|data|index)\.js$/.test(f)), 'no Node-only module in the bundle');
     assert.ok(inputs.includes('arkpedia-node-only:nodeData.js') && inputs.includes('arkpedia-shim:data.js'), 'the Node loader and server/data.js are replaced');
     assert.ok(!imported.has('arkpedia-enemy-native-abilities.json'), 'the 15 MB evidence stays out of the browser');
+    assert.ok(!imported.has('arkpedia-gravity-source.json'), 'the gravity evidence stays out of all emitted browser chunks');
+    assert.ok(!inputs.some(f => f.endsWith('shared/arkpedia/stage-gravity.js')), 'stage-rules does not pull stage-gravity evidence into the browser');
     for (const file of imported) await access(new URL(`../data/${file}`, import.meta.url));
   } finally { await rm(out, { recursive: true, force: true }); }
 });

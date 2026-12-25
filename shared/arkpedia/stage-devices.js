@@ -9,6 +9,9 @@ export const STAGE_DEVICES = Object.freeze({
   'Nethersea Brand': Object.freeze({ keys: Object.freeze(['trap_061_creep']), netherseaBrand: true }),
   // Il Siracusano's Blood Debt controller: an invisible tagged device the stage's `vgctrl` program spawns (stage-vgctrl.js).
   'Vengeful Mafioso': Object.freeze({ keys: Object.freeze(['trap_092_vgctrl']), vgctrl: true }),
+  // Lone Trail's gravity controller: a hidden token at (0,0) whose facing is the gravity; the stage's `gravity` program
+  // runs it with the Gravity Switches (stage-gravity.js).
+  'Gravity': Object.freeze({ keys: Object.freeze(['trap_121_gractrl']), gravity: true }),
   'Excrescent Carapace': Object.freeze({ keys: Object.freeze(['trap_156_dsshell']), carapace: true, staticLevelReview: true, maxLevel: 30 }),
   "'Twigs That Crave'": Object.freeze({keys:Object.freeze(['trap_086_larva']),twigs:true,scheduled:true,staticLevelReview:true,maxLevel:30}),
   'R-31 Heavy Power Armor': Object.freeze({keys:Object.freeze(['trap_075_bgarmn']),powerArmor:true,staticLevelReview:true,maxLevel:30}),

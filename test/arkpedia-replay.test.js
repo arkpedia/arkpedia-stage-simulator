@@ -195,8 +195,93 @@ test('a recorded command the battle no longer accepts hands the battle to the pl
   assert.throws(() => execute(run.battle, { do: 'constructor' }), /Unknown command/);
 });
 
+test('cw-p-1 steering commands record, reject refused steers, and replay tick for tick', async () => {
+  const make = await stageBattles('cw-p-1', ['char_123_fang']);
+  const first = new BattleRun(make, { seed: 9 }), { battle } = first;
+  while (battle.time < 3) first.step();
+  assert.throws(() => first.give({ do: 'steer', row: 1, col: 1 }), /rail/);
+  assert.equal(first.log.length, 0, 'a refused steer is not recorded');
+  assert.equal(first.give({ do: 'steer', row: 4, col: 8 }), true);
+  for (let i = 0; i < 6; i++) first.step();
+  assert.throws(() => first.give({ do: 'steer', row: 5, col: 3 }), /still moving/);
+  while (battle.time < 8) first.step();
+  assert.equal(first.give({ do: 'steer', row: 5, col: 3 }), true);
+  while (battle.time < 20) first.step();
+  const saved = JSON.parse(JSON.stringify(first.record()));
+  assert.deepEqual(saved.log.map(([, , cmd]) => cmd), [
+    { do: 'steer', row: 4, col: 8 },
+    { do: 'steer', row: 5, col: 3 },
+  ]);
+  const again = new BattleRun(make, { seed: saved.seed, follow: saved });
+  while (!again.atEnd) again.step();
+  assert.equal(again.broken, null);
+  assert.equal(state(again.battle), state(first.battle));
+  assert.deepEqual(again.record(), first.record());
+});
+
+test('replay-bar formats every replay command including steer and seeks across steer actions', async () => {
+  const { TEXT, createReplayBar } = await import('../public/arkpedia/replay-bar.js');
+  const replaySource = await readFile(new URL('server/sim/arkpedia-replay.js', root), 'utf8');
+  const commandsBlock = replaySource.match(/const COMMANDS = \{([\s\S]*?)\n\};/)?.[1] ?? '';
+  const commandKeys = [...commandsBlock.matchAll(/^\s{2}([a-zA-Z]+):/gm)].map(m => m[1]).sort();
+  assert.deepEqual(Object.keys(TEXT.actions).sort(), commandKeys, 'every COMMANDS entry has a replay-bar formatter');
+  assert.equal(typeof TEXT.actions.steer(), 'string');
+
+  // Minimal DOM harness for createReplayBar UI updates and seek buttons.
+  const makeEl = tag => {
+    const el = {
+      tag, className: '', hidden: false, disabled: false, title: '', textContent: '', value: '', max: '',
+      dataset: {}, attrs: {}, children: [],
+      style: { props: {}, setProperty(k, v) { this.props[k] = v; } },
+      classList: { set: new Set(), toggle(k, on) { on ? this.set.add(k) : this.set.delete(k); } },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      append(...nodes) { this.children.push(...nodes); },
+      set innerHTML(v) { this._html = v; this.children = []; },
+      get innerHTML() { return this._html ?? ''; },
+      querySelector(sel) { return this._parts?.[sel] ?? null; },
+    };
+    return el;
+  };
+  const prevDocument = globalThis.document;
+  globalThis.document = {
+    createElement(tag) {
+      const el = makeEl(tag);
+      if (tag === 'div') {
+        const parts = {
+          '.replay-marks': makeEl('div'), 'input': makeEl('input'), '.replay-time': makeEl('output'),
+          '.replay-previous': makeEl('button'), '.replay-next': makeEl('button'),
+          '.replay-play': makeEl('button'), '.replay-close': makeEl('button'),
+        };
+        el._parts = parts;
+      }
+      return el;
+    },
+  };
+  try {
+    const seeks = [];
+    const bar = createReplayBar({ names: () => null, dt: 1 / 30, seek: t => seeks.push(t), play() {}, close() {} });
+    const follow = { seed: 9, end: 600, log: [[90, 0, { do: 'steer', row: 4, col: 8 }], [240, 1, { do: 'steer', row: 5, col: 3 }]] };
+    bar.show(follow);
+    assert.deepEqual(bar.element._parts['.replay-marks'].children.map(m => m.dataset.do), ['steer', 'steer']);
+    bar.update(0);
+    assert.match(bar.element._parts['.replay-next'].title, /Steer Planetary Debris/);
+    bar.element._parts['.replay-next'].onclick();
+    assert.deepEqual(seeks, [90]);
+    bar.update(150);
+    assert.match(bar.element._parts['.replay-previous'].title, /Steer Planetary Debris/);
+    assert.match(bar.element._parts['.replay-next'].title, /Steer Planetary Debris/);
+    bar.element._parts['.replay-previous'].onclick();
+    assert.deepEqual(seeks, [90, 89]);
+    bar.update(600);
+    assert.equal(bar.element._parts['.replay-next'].disabled, true);
+  } finally {
+    if (prevDocument === undefined) delete globalThis.document;
+    else globalThis.document = prevDocument;
+  }
+});
+
 test('the page gives a battle no command except through the run', async () => {
   const app = await readFile(new URL('public/arkpedia/app.js', root), 'utf8');
-  const direct = app.match(/\b(?:battle|current)\.(?:deploy(?:Operator|Token)|retreat\w*|activate\w*|secondaryAction\w*|(?:stage|manual)\w+\.(?:activate|retreat)|step)\(|\b(?:deploy|retreat)RegularSummon\(|FlowingShapeCopyInteraction\.open\(\w+\)/g) ?? [];
+  const direct = app.match(/\b(?:battle|current)\.(?:deploy(?:Operator|Token)|retreat\w*|activate\w*|secondaryAction\w*|(?:stage|manual)\w+\.(?:activate|retreat|steer)|step)\(|\b(?:deploy|retreat)RegularSummon\(|FlowingShapeCopyInteraction\.open\(\w+\)/g) ?? [];
   assert.deepEqual(direct, []);
 });

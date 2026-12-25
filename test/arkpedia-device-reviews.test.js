@@ -10,6 +10,8 @@ test('every stage device still agrees with its evidence, and the browser table s
   assert.deepEqual(table, deviceReviews());
   for (const [name, { keys = [] }] of Object.entries(STAGE_DEVICES)) assert.deepEqual(table.reviewed[name], keys, name);
   assert.equal(table.pulse.length, 13);
+  assert.equal(table.ristar, true);
+  assert.equal(table.crossroadsRistar, true);
 });
 test('the device list brings no evidence into the browser', async () => {
   const source = await readFile(new URL('../shared/arkpedia/stage-devices.js', import.meta.url), 'utf8');
