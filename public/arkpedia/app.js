@@ -844,7 +844,11 @@ async function start(saved = null) {
     const sizes = densities(devicePixelRatio);
     density = Math.min(density, sizes.length - 1);
     shelfMeasured = null;
-    renderer = new StageRenderer(board, data, pick, { density: sizes[density] });
+    renderer = new StageRenderer(board, data, (row, col) => {
+      if (suppressTileClick) { suppressTileClick = false; return; }
+      if (closeBattleSettings()) return;
+      pick(row, col);
+    }, { density: sizes[density] });
     frameCare = new FrameCare(sizes, size => { density = sizes.indexOf(size); renderer?.setDensity(size); }, density);
     workCare = new WorkCare(light => { if (renderer) renderer.light = light; });
     renderer.enemyName = operatorText.enemyName;
@@ -1202,8 +1206,6 @@ function submitBattleInput(operation) {
   if (paused) current.drainPlayerOperations();
 }
 function pick(row, col) {
-  if (suppressTileClick) { suppressTileClick = false; return; }
-  if (closeBattleSettings()) return;
   if (!battle || battle.finished || landscapeRequired || seeking) return;
   if (copyFlow?.active) return;
   if (selectedToken) {
