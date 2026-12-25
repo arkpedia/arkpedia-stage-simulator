@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { buildStatic, rootedAddresses } from '../tools/arkpedia/build-static.mjs';
+import { join, posix, win32 } from 'node:path';
+import { buildStatic, normalizeSourceMap, rootedAddresses } from '../tools/arkpedia/build-static.mjs';
 
 test('the browser bundle builds without warnings or Node-only code, and every data file it imports exists', async () => {
   const out = await mkdtemp(join(tmpdir(), 'arkpedia-static-'));
@@ -38,4 +38,43 @@ test('the build finds an address that would miss a site under a path', () => {
     "import x from '/vendor/three.module.js';", "await import('/sim/arkpedia.js');", "// '/data/a.json'",
     'fetch(`${SITE_BASE}/data/a.json`);', "fetch('/data/a.json');", '`<a href="/arkpedia/?stage=1">`', "script('/vendor/pixi.min.js')",
   ].join('\n')), [5, 6, 7]);
+});
+
+test('source-map normalization handles Windows cross-drive paths, file URIs, and virtual namespaces while rejecting host leaks', () => {
+  const winRoot = 'D:\\a\\arkpedia-stage-simulator\\arkpedia-stage-simulator\\';
+  const winMap = 'C:/Users/RUNNER~1/AppData/Local/Temp/arkpedia-static-test/arkpedia/chunks/arkpedia-HASH.js.map';
+  const normalized = JSON.parse(normalizeSourceMap({
+    version: 3,
+    sources: [
+      'D:/a/arkpedia-stage-simulator/arkpedia-stage-simulator/public/arkpedia/app.js',
+      'd:\\a\\arkpedia-stage-simulator\\arkpedia-stage-simulator\\server\\sim\\ai.js',
+      'file:///D:/a/arkpedia-stage-simulator/arkpedia-stage-simulator/shared/arkpedia/stages.js',
+      'arkpedia-shim:data.js',
+      'arkpedia-node-only:nodeData.js',
+    ],
+  }, winMap, { root: winRoot, pathApi: win32 }));
+  assert.deepEqual(normalized.sources, [
+    'public/arkpedia/app.js',
+    'server/sim/ai.js',
+    'shared/arkpedia/stages.js',
+    'arkpedia-shim:data.js',
+    'arkpedia-node-only:nodeData.js',
+  ]);
+
+  // Paths outside the checkout (on the same drive or another drive) must still be rejected.
+  assert.throws(() => normalizeSourceMap({
+    version: 3,
+    sources: ['C:/Users/RUNNER~1/outside.js'],
+  }, winMap, { root: winRoot, pathApi: win32 }), /names a folder of this computer/);
+  assert.throws(() => normalizeSourceMap({
+    version: 3,
+    sources: ['D:/a/other-repo/outside.js'],
+  }, winMap, { root: winRoot, pathApi: win32 }), /names a folder of this computer/);
+
+  // POSIX relative paths from a temp directory outside the checkout still normalize cleanly.
+  const posixNorm = JSON.parse(normalizeSourceMap({
+    version: 3,
+    sources: ['../../../../workspace/repo/public/arkpedia/app.js', 'arkpedia-shim:data.js'],
+  }, '/tmp/arkpedia-static/arkpedia/chunks/app.js.map', { root: '/workspace/repo/', pathApi: posix }));
+  assert.deepEqual(posixNorm.sources, ['public/arkpedia/app.js', 'arkpedia-shim:data.js']);
 });
